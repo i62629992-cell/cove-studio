@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cove chat studio</title>
+<meta name="claude:search" content="Редактор переписок для вертикальных видео: собираете сценарий из сообщений, фото, видео, голосовых, кружков, стикеров, опросов и карточек с флагом страны, смотрите, как чат проигрывается на экране телефона, и сохраняете ролик в видеофайл. Три панели: сценарий, превью телефона в стеклянном стиле iOS и настройки, снизу таймлайн с дорожками персонажей и музыкой. Похоже на генераторы чатов и текстовых историй для TikTok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app" data-pane="video">
+  <header id="top">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg></div>
+    <div class="doc"><input id="pname" type="text" aria-label="Название проекта" maxlength="90"><small id="saved">загрузка…</small></div>
+    <div class="acts">
+      <button class="ib" id="undo" title="Отменить · Ctrl+Z" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="ib" id="redo" title="Вернуть · Ctrl+Shift+Z" aria-label="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <button class="ib" id="projBtn" title="Проекты" aria-label="Проекты"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="ib" id="helpBtn" title="Как пользоваться" aria-label="Помощь"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>
+      <button class="go" id="expBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Экспорт</span></button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <div class="tabs" id="ltabs">
+      <button data-lt="script" class="on">Сценарий</button>
+      <button data-lt="people">Персонажи</button>
+      <button data-lt="media">Медиа</button>
+    </div>
+    <div id="lbody" class="scroll"></div>
+  </aside>
+
+  <section id="stage">
+    <div class="sbar">
+      <div class="seg sm" id="frameSeg">
+        <button data-frame="vertical" title="Вертикально на весь экран — TikTok, Reels">Телефон</button>
+        <button data-frame="tiktok" title="Чат с чёрными полосами сверху и снизу, на них — текст">Кадр TikTok</button>
+        <button data-frame="wide" title="Горизонтально 16:9 — для ПК и YouTube">ПК 16:9</button>
+        <button data-frame="square" title="Квадрат 1:1">1:1</button>
+        <button data-frame="portrait" title="4:5 — лента">4:5</button>
+      </div>
+      <button class="btn sm" id="zoomBtn" title="Крупнее весь чат: текст, сообщения, шапка (нажмите ещё раз — ещё ближе)">Вблизи</button>
+      <button class="btn sm" id="bigBtn" title="Крупное превью на весь экран (Esc — назад)">Крупно</button>
+      <button class="btn sm" id="safeBtn" title="Показать зоны, которые в TikTok закроют кнопки и подпись">Зоны TikTok</button>
+      <button class="ib sm" id="muteBtn" title="Звук в превью" aria-label="Звук в превью"></button>
+    </div>
+    <div id="cwrap"><canvas id="cv" aria-label="Превью переписки"></canvas><div id="drop">Отпустите, чтобы добавить файлы в чат</div></div>
+  </section>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="rtabs">
+      <button data-rt="item" class="on">Сообщение</button>
+      <button data-rt="chat">Настройки чата</button>
+    </div>
+    <div id="rbody" class="scroll"></div>
+  </aside>
+
+  <section id="tl">
+    <div class="transport">
+      <button class="ib" id="tStart" title="В начало · Home" aria-label="В начало"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+      <button class="ib" id="tBack" title="Назад 1 с · ←" aria-label="Назад на секунду"><svg viewBox="0 0 24 24"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+      <button class="play" id="tPlay" title="Играть / пауза · Пробел" aria-label="Играть"><svg viewBox="0 0 24 24" id="pIco"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <button class="ib" id="tFwd" title="Вперёд 1 с · →" aria-label="Вперёд на секунду"><svg viewBox="0 0 24 24"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg></button>
+      <output id="clock">00:00.0 / 00:00.0</output>
+      <label class="zoom" title="Масштаб дорожек"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="range" id="zoom" min="20" max="160" value="60" aria-label="Масштаб дорожек"></label>
+    </div>
+    <div class="lanes">
+      <div id="labs"></div>
+      <div id="tscroll"><div id="track"><div id="ruler"></div><div id="lanes"></div><div id="endMark"></div><div id="head"></div></div></div>
+    </div>
+  </section>
+
+  <nav id="mnav">
+    <button data-pane="script">Сценарий</button>
+    <button data-pane="video">Видео</button>
+    <button data-pane="settings">Настройки</button>
+  </nav>
+</div>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+
+<script src="flags.js"></script>
+<script src="art.js"></script>
+<script src="music.js"></script>
+<script src="sfx.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
