@@ -122,7 +122,30 @@ function tplNum() {
   ];
   return p;
 }
+/* Готовый сценарий: «Не ошибись с выбором» — флаги Киргизии, Беларуси, Таджикистана */
+function tplPick() {
+  const p = tplCove(), me = p.people[0], cv = p.people[1];
+  const it = (kind, who, o) => Object.assign({ id: uid(), kind, who: who.id, gap: 0.5 }, o);
+  p.name = 'Не ошибись с выбором';
+  p.items = [
+    it('date', cv, { text: 'Сегодня', gap: 0 }),
+    it('text', cv, { text: 'у меня для тебя сюрприз 🎁', gap: 0.3 }),
+    it('text', me, { text: 'какой?', gap: 0.5 }),
+    it('choice', cv, { picks: 'flag:KG,flag:BY,flag:TJ', nums: '+996,+375,+992', text: 'выбирай, но не ошибись с выбором', pick: '2', pickAt: 6.2, gap: 0.5 }),
+    it('text', me, { text: 'а какой лучше?', gap: 0.7 }),
+    it('text', cv, { text: 'секрет 🤫', gap: 0.4 }),
+    it('text', me, { text: 'давай Беларусь 🇧🇾', gap: 0.6 }),
+    it('text', cv, { text: 'уверен?', gap: 0.4 }),
+    it('text', me, { text: 'да', gap: 0.4 }),
+    it('text', cv, { text: 'ну смотри…', gap: 0.5 }),
+    it('notify', cv, { title: '@covesms', text: 'Подарил вам аккаунт +375 🇧🇾', len: 3.5, gap: 0.7 }),
+    it('text', me, { text: 'ЛЕГЕНДА 😭🔥', gap: 0.5 }),
+    it('text', cv, { text: 'следующему подарю ещё 😏', gap: 0.5 }),
+  ];
+  return p;
+}
 const TEMPLATES = [
+  { id: 'pick', name: 'Не ошибись с выбором', desc: 'флаги 🇰🇬 🇧🇾 🇹🇯 → выбор Беларуси → сверху «подарил +375»', make: () => tplPick() },
   { id: 'num', name: 'NFT-номер в подарок', desc: '@covesms пишет → дарит коллекционный номер +888 → уведомление сверху', make: () => tplNum() },
   { id: 'cove', name: '@covesms пишет', desc: '@covesms пишет первым → выбор номера +1 / +7 / +44 → сверху «подарил +1»', make: () => tplCove() },
   { id: 'usa', name: '20 аккаунтов США', desc: 'друг спрашивает → ответ @covesms → сверху «подарили +1 2013 года»', make: () => tplUsa() },
@@ -1051,7 +1074,7 @@ $('dlgBody').addEventListener('click', async e => {
   }
   else if (a === 'exportJson') exportJson(b);
   else if (a === 'importJson') { const f = $('file'); f.accept = '.json,application/json'; f.multiple = false; f.value = ''; pickPath = '_json'; f.click(); }
-  else if (a === 'rec') startExport(exportSize(arg === '720' ? 720 : 1080), arg === '1080x60' ? 60 : 30);
+  else if (a === 'rec') exportVideo(exportSize(arg === '720' ? 720 : 1080), arg === '1080x60' ? 60 : 30);
   else if (a === 'cancelRec') cancelExport();
   else if (a === 'save') saveVideo(b);
 });
@@ -1090,10 +1113,10 @@ async function exportJson(b) {
 let DL = null, lastVideo = null;
 function exportDlg() {
   stop();
-  const can = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
-  openDlg(`<h2>Экспорт видео</h2><p>Ролик ${fmt(PL.total)} запишется в реальном времени со всеми звуками. Не переключайте вкладку во время записи.</p><p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
+  const exact = !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
+  openDlg(`<h2>Экспорт видео</h2><p>${exact ? `Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков, даже на слабом телефоне. В TikTok и CapCut не будет «телепортов».` : `Ролик ${fmt(PL.total)} запишется в реальном времени со всеми звуками. Не переключайте вкладку во время записи.`}</p><p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
   <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${LS.get('cs.silent') ? 'checked' : ''}></label>
-  ${can ? `<div class="row"><button class="btn pri" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с (плавнее)</button><button class="btn" data-d="rec:720">720p · для слабых ПК</button></div><p class="hint">Для TikTok лучше 1080p 30 к/с (9:16): формат MP4 (H.264), высокий битрейт. Если компьютер слабый и видео дёргается — выберите 720p.</p>` : '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome, Edge или Safari на компьютере.</p>'}
+  ${can ? `<div class="row"><button class="btn pri" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с (плавнее)</button><button class="btn" data-d="rec:720">720p · ${exact ? 'быстрее' : 'для слабых ПК'}</button></div><p class="hint">Для TikTok лучше 1080p 30 к/с (9:16): формат MP4 (H.264), высокий битрейт. ${exact ? '60 к/с — плавнее, но файл больше и собирается дольше.' : 'Если компьютер слабый и видео дёргается — выберите 720p.'}</p>` : '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome, Edge или Safari на компьютере.</p>'}
   ${lastVideo ? `<h3>Последняя запись</h3><video src="${lastVideo.url}" controls playsinline></video><div class="row"><button class="btn pri" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${DL ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}
   <div class="row" style="margin-top:14px"><button class="btn" data-d="close">Закрыть</button></div>`);
 }
@@ -1135,8 +1158,125 @@ function startExport(res, fps = 30) {
   rec.start(250);
   play();
 }
+/* ---------- точный экспорт: кадр за кадром (WebCodecs + MP4) ----------
+   Не зависит от скорости устройства: каждый кадр рисуется в свой момент времени,
+   поэтому в TikTok и CapCut нет рывков и «телепортов». Звук собирается отдельно. */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function vCodec(w, h, fps) {
+  const br = Math.min(w, h) >= 1080 ? (fps > 30 ? 16e6 : 12e6) : 6e6;
+  for (const codec of ['avc1.64002A', 'avc1.640033', 'avc1.640028', 'avc1.4D002A', 'avc1.4D0033', 'avc1.42002A', 'avc1.42E033']) {
+    const cfg = { codec, width: w, height: h, bitrate: br, framerate: fps, avc: { format: 'avc' } };
+    try { const r = await VideoEncoder.isConfigSupported(cfg); if (r.supported) return cfg; } catch (e) { }
+  }
+  return null;
+}
+async function aCodec(sr) {
+  if (!window.AudioEncoder) return null;
+  for (const [codec, mux] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) {
+    const cfg = { codec, sampleRate: sr, numberOfChannels: 2, bitrate: 192000 };
+    try { const r = await AudioEncoder.isConfigSupported(cfg); if (r.supported) return { cfg, mux }; } catch (e) { }
+  }
+  return null;
+}
+const decoded = new Map();
+async function decodeMedia(ac, m) {
+  if (decoded.has(m.id)) return decoded.get(m.id);
+  let b = null; try { b = await ac.decodeAudioData(await (await fetch(m.url)).arrayBuffer()); } catch (e) { b = null; }
+  decoded.set(m.id, b); return b;
+}
+// весь звук ролика заранее: звуки сообщений, музыка, голосовые и видео со звуком
+async function mixAudio(total, sr) {
+  const oac = new OfflineAudioContext(2, Math.ceil(total * sr), sr), out = oac.createGain(); out.connect(oac.destination);
+  const keep = [AC, master, NOISE]; AC = oac; master = out; NOISE = null;
+  try { for (const e of PL.list) for (const c of cues(e)) if (c[0] < total) blip(c[1], c[0], c[2] ?? 1, c[3] || 0); } finally { [AC, master, NOISE] = keep; }
+  const put = (buf, at, off, dur, vol, fade) => {
+    if (!buf || dur <= 0) return; const src = oac.createBufferSource(), g = oac.createGain(); src.buffer = buf; g.gain.value = vol;
+    if (fade && P.chat.fadeOut !== false && total > 1.4) { g.gain.setValueAtTime(vol, total - 1.4); g.gain.linearRampToValueAtTime(0, total); }
+    src.connect(g); g.connect(out); src.start(at, off, dur);
+  };
+  const m = P.music, vol = clamp((+(m?.vol ?? 70)) / 100, 0, 1), off = +(m?.off || 0);
+  if (m && m.preset && window.MUSIC) { try { put(await MUSIC.renderOffline(m.preset, off, total + 0.2, sr), 0, 0, total, vol, true); } catch (e) { } }
+  else if (m && m.id && MEDIA.get(m.id)) { const b = await decodeMedia(oac, MEDIA.get(m.id)); if (b) put(b, 0, off, Math.min(total, b.duration - off), vol, true); }
+  for (const e of PL.list) {
+    const it = e.it; if (!['video', 'voice', 'circle'].includes(it.kind) || !(it.kind === 'voice' || it.sound)) continue;
+    const mm = it.media && MEDIA.get(it.media); if (!mm || mm.kind === 'img') continue;
+    const b = await decodeMedia(oac, mm); if (!b) continue;
+    const len = it.kind === 'video' ? b.duration : Math.min(e.len, b.duration);
+    put(b, e.show, 0, Math.min(len, total - e.show), 1, false);
+  }
+  return oac.startRendering();
+}
+// видео из чата: ставим нужный кадр перед отрисовкой
+async function seekMediaAt(tt, fps) {
+  const waits = [];
+  for (const e of PL.list) {
+    const it = e.it; if (!['video', 'voice', 'circle'].includes(it.kind)) continue;
+    const m = it.media && MEDIA.get(it.media); if (!m || m.kind !== 'video' || !m.el) continue;
+    const el = m.el, local = tt - e.show, want = local < 0 ? 0 : Math.min(local, Math.max(0, (m.dur || 0) - 0.05));
+    if (!el.paused) el.pause();
+    if (Math.abs(el.currentTime - want) > 0.5 / fps) waits.push(new Promise(r => { const done = () => { el.removeEventListener('seeked', done); r(); }; el.addEventListener('seeked', done); setTimeout(done, 700); try { el.currentTime = want; } catch (er) { done(); } }));
+  }
+  if (waits.length) await Promise.all(waits);
+}
+async function exportVideo(res, fps = 30) {
+  if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
+  const silent = !!LS.get('cs.silent');
+  const exact = !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.OfflineAudioContext);
+  const vc = exact && await vCodec(res[0], res[1], fps), sr = 48000, ac = exact && !silent ? await aCodec(sr) : null;
+  if (!vc || (!silent && !ac)) { startExport(res, fps); return; } // старый браузер — запись в реальном времени
+  stop(); PL = C.plan(P);
+  const total = PL.total, N = Math.max(1, Math.round(total * fps));
+  const X = exporting = { exact: true, cancelled: false };
+  openDlg(`<h2>Собираем видео</h2><p id="expLab">Готовим звук…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Каждый кадр рисуется отдельно — видео будет ровным, без рывков, даже на слабом телефоне. Можно не ждать у экрана, но вкладку не закрывайте.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
+  const ec = document.createElement('canvas'); ec.width = res[0]; ec.height = res[1]; const ectx = ec.getContext('2d');
+  let fail = null;
+  try {
+    const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+      video: { codec: 'avc', width: res[0], height: res[1], frameRate: fps }, audio: ac ? { codec: ac.mux, sampleRate: sr, numberOfChannels: 2 } : undefined });
+    if (ac) {
+      const buf = await mixAudio(total, sr); if (X.cancelled) throw 'cancel';
+      const aenc = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => { fail = e; } });
+      aenc.configure(ac.cfg);
+      const L = buf.getChannelData(0), R = buf.getChannelData(1), step = 4800;
+      for (let i = 0; i < buf.length; i += step) {
+        const n = Math.min(step, buf.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+        const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / sr), data: d });
+        aenc.encode(ad); ad.close();
+      }
+      await aenc.flush(); aenc.close();
+    }
+    const venc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => { fail = e; } });
+    venc.configure(vc);
+    const t0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      if (X.cancelled) throw 'cancel'; if (fail) throw fail;
+      const tt = i / fps;
+      await seekMediaAt(tt, fps);
+      C.render(ectx, P, tt, { media: M, plan: PL });
+      const vf = new VideoFrame(ec, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      venc.encode(vf, { keyFrame: i % fps === 0 }); vf.close();
+      while (venc.encodeQueueSize > 4) await sleep(2);
+      if (i % 3 === 0) {
+        t = tt; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(ec, 0, 0, cv.width, cv.height); ctx.restore(); clockUi();
+        const bar = $('expBar'); if (bar) bar.style.width = ((i + 1) / N * 100).toFixed(1) + '%';
+        const lab = $('expLab'), el = (performance.now() - t0) / 1000, left = el / (i + 1) * (N - i - 1);
+        if (lab) lab.textContent = `Кадр ${i + 1} из ${N}` + (i > 15 ? ` · осталось ~${Math.max(1, Math.round(left))} с` : '');
+        await sleep(0);
+      }
+    }
+    await venc.flush(); venc.close(); if (fail) throw fail;
+    mux.finalize();
+    const blob = new Blob([mux.target.buffer], { type: 'video/mp4' });
+    if (lastVideo) URL.revokeObjectURL(lastVideo.url);
+    lastVideo = { blob, url: URL.createObjectURL(blob), ext: 'mp4' };
+  } catch (e) { if (e !== 'cancel') { fail = e || 'error'; console.warn('export', e); } }
+  exporting = null; t = 0; draw();
+  if (X.cancelled) { closeDlg(); toast('Запись отменена'); return; }
+  if (fail) { toast('Не получилось собрать видео — пробуем обычную запись'); startExport(res, fps); return; }
+  exportDlg(); toast('Видео готово');
+}
 function finishExport() { if (exporting && exporting.rec.state !== 'inactive') setTimeout(() => exporting && exporting.rec.state !== 'inactive' && exporting.rec.stop(), 300); }
-function cancelExport() { if (!exporting) return; exporting.cancelled = true; stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
+function cancelExport() { if (!exporting) return; if (exporting.exact) { exporting.cancelled = true; return; } exporting.cancelled = true; stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
 async function saveVideo(b) {
   if (!lastVideo || !DL) return;
   b.disabled = true;
