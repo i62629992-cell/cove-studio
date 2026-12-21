@@ -26,11 +26,13 @@ const I = {
   nft: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 4.5 9 8 12 8zm0 0s1.5-5 4.5-3.5S15 8 12 8z"/>',
   choice: '<rect x="2.5" y="7" width="5.5" height="10" rx="1.5"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.5"/><rect x="16" y="7" width="5.5" height="10" rx="1.5"/>',
   notify: '<rect x="3" y="4" width="18" height="9" rx="4.5"/><path d="M7 17h10M9 20.5h6"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', userPlus: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>', swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
 };
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос' };
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
+const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
+const mob = () => MOB.matches;
 const COLORS = ['#2f8cf2', '#ff5a36', '#1fa463', '#8a5cf6', '#e0a100', '#e5407a', '#14a3b8', '#3a3a40'];
 
 /* ---------- проект ---------- */
@@ -468,25 +470,28 @@ function topUi() {
 function renderLeft() {
   [...$('ltabs').children].forEach(b => b.classList.toggle('on', b.dataset.lt === lt));
   const L = $('lbody');
+  L.classList.toggle('split', lt === 'script');
   if (lt === 'script') {
-    L.innerHTML = `<div class="pad">
-      <div class="composer">
-        <div class="who" id="whoRow"></div>
-        <div class="crow"><textarea id="cmp" rows="1" placeholder="Напишите сообщение…" aria-label="Текст сообщения"></textarea><button class="send" id="cmpSend" title="Отправить (Enter)" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>
-        <p class="hint">Enter — отправить · Shift+Enter — новая строка · Tab — сменить, кто пишет</p>
-      </div>
-      <h3>Добавить в чат</h3>
-      <div class="adds">${['text', 'photo', 'video', 'voice', 'circle', 'sticker'].map(k => `<button class="add" data-add="${k}" title="Добавить: ${KINDS[k]}">${ico(k)}${KINDS[k]}</button>`).join('')}
+    const adds = `<div class="adds">${['text', 'photo', 'video', 'voice', 'circle', 'sticker'].map(k => `<button class="add" data-add="${k}" title="Добавить: ${KINDS[k]}">${ico(k)}${KINDS[k]}</button>`).join('')}
       <button class="add wide" data-add="nft" title="Тёмная карточка с предметом, номером и характеристиками">${ico('nft')}Коллекционный подарок</button>
       <button class="add wide" data-add="choice" title="Сообщение с плитками подарков: выбирай один">${ico('choice')}Подарки на выбор</button>
       <button class="add wide" data-add="flag" title="Карточка с флагом страны и анимацией коробки">${ico('flag')}Выдача физов</button>
       <button class="add wide" data-add="notify" title="Баннер-уведомление выезжает сверху экрана">${ico('notify')}Уведомление сверху</button>
-      <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>
-      <p class="hint">Новое появится после выбранного. Фото и видео можно просто перетащить на телефон.</p>
-      <label class="search">${ico('search')}<input type="text" id="q" placeholder="Поиск по сценарию" aria-label="Поиск по сценарию"></label>
+      <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>`;
+    L.innerHTML = `<div class="composer">
+        <div class="tray"><h3>Добавить в чат</h3>${adds}<p class="hint">Появится после выбранного сообщения.</p></div>
+        <div class="who" id="whoRow"></div>
+        <div class="crow"><button class="cplus" type="button" title="Фото, голосовое, подарок и другое" aria-label="Добавить фото, подарок и другое" aria-expanded="false">${ico('plus')}</button><textarea id="cmp" rows="1" placeholder="Напишите сообщение…" aria-label="Текст сообщения" enterkeyhint="send"></textarea><button class="send" id="cmpSend" title="Отправить (Enter)" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>
+        <p class="hint"><kbd>Enter</kbd> отправить · <kbd>Shift+Enter</kbd> новая строка · <kbd>Tab</kbd> сменить, кто пишет</p>
+      </div>
+      <div class="lscroll scroll"><div class="pad">
+      <h3 class="adds-h">Добавить в чат</h3>
+      ${adds}
+      <p class="hint adds-hint">Новое появится после выбранного. Фото и видео можно просто перетащить на телефон.</p>
+      <label class="search">${ico('search')}<input type="text" id="q" placeholder="Поиск по сценарию" aria-label="Поиск по сценарию" enterkeyhint="search"></label>
       <h3 id="cnt"></h3>
       <ul id="list"></ul>
-    </div>`;
+    </div></div>`;
     $('q').value = q;
     renderList();
   } else if (lt === 'people') {
@@ -519,9 +524,10 @@ let writerId = LS.get('cs.writer');
 const writer = () => pp(writerId) || P.people.find(p => !p.me) || P.people[0];
 function renderWho() {
   const w = $('whoRow'); if (!w) return; const cw = writer();
-  w.innerHTML = `<span>Пишет:</span>` + P.people.map(p => `<button data-writer="${p.id}" class="${p.id === cw.id ? 'on' : ''}" title="${p.me ? 'Справа (это вы)' : 'Слева'}"><i style="background:${esc(p.color)};${M(p.avatar) ? `background-image:url(${M(p.avatar).url})` : ''}"></i>${esc(p.name)}</button>`).join('') + `<button class="plus" data-act="addPerson" title="Добавить персонажа">+</button>`;
+  w.innerHTML = `<span>Пишет:</span>` + P.people.map(p => `<button data-writer="${p.id}" class="${p.id === cw.id ? 'on' : ''}" title="${p.me ? 'Справа (это вы)' : 'Слева'}"><i style="background:${esc(p.color)};${M(p.avatar) ? `background-image:url(${M(p.avatar).url})` : ''}"></i>${esc(p.name)}</button>`).join('') + `<button class="plus" data-act="addPerson" title="Добавить персонажа" aria-label="Добавить персонажа">${ico('userPlus')}</button>`;
   const ta = $('cmp'); if (ta) ta.placeholder = (cw.me ? 'Вы пишете справа' : cw.name + ' пишет слева') + '…';
 }
+function trayClose() { const c = document.querySelector('.composer.open'); if (c) { c.classList.remove('open'); c.querySelector('.cplus')?.setAttribute('aria-expanded', 'false'); } }
 function setWriter(id) { writerId = id; LS.set('cs.writer', id); renderWho(); }
 function sendCmp() {
   const ta = $('cmp'); const text = ta.value.trim(); if (!text) { ta.focus(); return; }
@@ -534,7 +540,7 @@ function renderList() {
   const qq = q.trim().toLowerCase();
   const rows = PL.list.filter(e => !qq || (C.preview(e.it) || '').toLowerCase().includes(qq) || (e.p.name || '').toLowerCase().includes(qq));
   $('cnt').textContent = 'Сценарий · ' + P.items.length + ' · ' + PL.total.toFixed(1) + ' с';
-  if (!P.items.length) { ul.innerHTML = `<li class="empty" style="display:block;cursor:default"><div class="big">${ico('text')}</div><b>Сценарий пуст</b>Нажмите «Текст» выше, чтобы добавить первое сообщение.</li>`; return; }
+  if (!P.items.length) { ul.innerHTML = `<li class="empty" style="display:block;cursor:default"><div class="big">${ico('text')}</div><b>Сценарий пуст</b>${mob() ? 'Напишите первое сообщение в поле внизу. Кнопка «+» добавит фото, голосовое или подарок.' : 'Напишите первое сообщение в поле выше или выберите, что добавить в чат.'}</li>`; return; }
   ul.innerHTML = rows.map(e => `<li data-id="${e.it.id}" class="${e.it.id === sel ? 'on' : ''}"><span class="k" ${e.sys ? '' : `data-cyc="${e.it.id}" title="Нажмите — сменить, кто пишет"`} style="background:${e.sys ? '#7a7a85' : esc(e.p.color)}">${ico(e.it.kind)}</span><span class="tx">${e.sys ? '' : `<b>${esc(e.p.name)}</b>`}${esc(C.preview(e.it)) || '<i>пусто</i>'}</span><span class="tm">${e.show.toFixed(1)}с</span></li>`).join('') || '<li class="empty" style="display:block">Ничего не найдено</li>';
 }
 function fileBox(path, id, accept, empty) {
@@ -783,8 +789,8 @@ function addItem(kind, extra, stay) {
   change(() => P.items.splice(idx < 0 ? P.items.length : idx + 1, 0, it));
   select(it.id, true);
   rt = 'item'; renderRight();
-  if (innerWidth <= 900 && !stay) pane('settings');
-  if (!stay) setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && innerWidth > 900) f.focus(); }, 30);
+  if (mob() && !stay) pane('settings');
+  if (!stay) setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && !mob()) f.focus(); }, 30);
   return it;
 }
 function select(id, seekTo) {
@@ -870,7 +876,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('stage')
 $('safeBtn').onclick = () => { safe = !safe; LS.set('cs.safe', safe); $('safeBtn').classList.toggle('on', safe); draw(); };
 $('safeBtn').classList.toggle('on', safe);
 $('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук превью выключен' : 'Звук превью включён'); };
-$('mnav').onclick = e => { const b = e.target.closest('[data-pane]'); if (b) pane(b.dataset.pane); };
+$('mnav').onclick = e => { if (e.target.closest('#mExp')) { $('expBtn').click(); return; } const b = e.target.closest('[data-pane]'); if (b) pane(b.dataset.pane); };
 function pane(p) { $('app').dataset.pane = p; [...$('mnav').children].forEach(b => b.classList.toggle('on', b.dataset.pane === p)); if (p === 'video') setTimeout(() => { sizeCanvas(); renderTl(); }, 0); }
 
 $('lbody').addEventListener('keydown', e => {
@@ -880,15 +886,17 @@ $('lbody').addEventListener('keydown', e => {
 });
 $('lbody').addEventListener('input', e => { if (e.target.id === 'cmp') { e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
 $('lbody').addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'); if (a) { addItem(a.dataset.add); return; }
+  const cp = e.target.closest('.cplus'); if (cp) { const c = cp.closest('.composer'), o = c.classList.toggle('open'); cp.setAttribute('aria-expanded', o); return; }
+  const a = e.target.closest('[data-add]'); if (a) { trayClose(); addItem(a.dataset.add); return; }
   const wb = e.target.closest('[data-writer]'); if (wb) { setWriter(wb.dataset.writer); $('cmp')?.focus(); return; }
   if (e.target.closest('#cmpSend')) { sendCmp(); return; }
   const kk = e.target.closest('#list li[data-id] .k[data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc); if (it && it.kind !== 'date') { const i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); toast('Пишет: ' + pp(it.who).name); } return; }
   if (e.target.closest('[data-swap]')) {
+    trayClose();
     const it = cur(); if (!it || it.kind === 'date') { toast('Выберите сообщение'); return; }
     const i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); return;
   }
-  const li = e.target.closest('#list li[data-id]'); if (li) { select(li.dataset.id, true); if (innerWidth <= 900) pane('settings'); return; }
+  const li = e.target.closest('#list li[data-id]'); if (li) { select(li.dataset.id, true); if (mob()) pane('settings'); return; }
   const col = e.target.closest('[data-pcol]'); if (col) { change(() => pp(col.dataset.pcol).color = col.dataset.col); return; }
   handleAct(e);
 });
@@ -905,7 +913,7 @@ $('rbody').addEventListener('click', e => {
 });
 $('rbody').addEventListener('input', handleInput);
 $('rbody').addEventListener('change', handleChange);
-$('tl').addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pick(p.dataset.pick, p.dataset.accept); if (e.target.closest('#tl [data-act]')) { handleAct(e); if (innerWidth <= 900) pane('settings'); return; } const mu = e.target.closest('[data-mus]'); if (mu) { rt = 'chat'; renderRight(); if (innerWidth <= 900) pane('settings'); } });
+$('tl').addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pick(p.dataset.pick, p.dataset.accept); if (e.target.closest('#tl [data-act]')) { handleAct(e); if (mob()) pane('settings'); return; } const mu = e.target.closest('[data-mus]'); if (mu) { rt = 'chat'; renderRight(); if (mob()) pane('settings'); } });
 
 function readVal(el) {
   if (el.type === 'checkbox') return el.dataset.inv ? !el.checked : el.checked;
@@ -1031,14 +1039,15 @@ dlg.addEventListener('click', e => { if (e.target === dlg && !exporting) closeDl
 dlg.addEventListener('cancel', e => { if (exporting) e.preventDefault(); });
 
 function help(first) {
+  const m = mob();
   openDlg(`<h2>${first ? 'Добро пожаловать!' : 'Как сделать ролик'}</h2><p>Редактор переписок для TikTok, Reels и Shorts. Три шага:</p>
   <div class="steps">
-    <div><b>1</b><div><strong>Соберите переписку</strong><p>Слева нажимайте «Текст», «Фото», «Голосовое» и другие. Справа выбирайте, кто пишет, и меняйте текст.</p></div></div>
-    <div><b>2</b><div><strong>Посмотрите</strong><p>Нажмите круглую кнопку ▶ внизу или пробел. Блоки на дорожках можно тянуть, чтобы менять паузы.</p></div></div>
-    <div><b>3</b><div><strong>Сохраните видео</strong><p>Кнопка «Экспорт» записывает ролик со звуком в MP4 1080×1920 — сразу для TikTok.</p></div></div>
+    <div><b>1</b><div><strong>Соберите переписку</strong><p>${m ? 'Во вкладке «Сценарий» выберите, кто пишет, и отправьте сообщение. Кнопка «+» рядом с полем добавит фото, голосовое или подарок.' : 'Слева выберите, кто пишет, и отправьте сообщение. Ниже — фото, голосовые, подарки. Справа меняйте текст и оформление.'}</p></div></div>
+    <div><b>2</b><div><strong>Посмотрите</strong><p>${m ? 'Нажмите круглую кнопку воспроизведения. Во вкладке «Видео» превью крупнее, там же формат кадра.' : 'Нажмите круглую кнопку внизу или пробел. Блоки на дорожках можно тянуть, чтобы менять паузы.'}</p></div></div>
+    <div><b>3</b><div><strong>Сохраните видео</strong><p>${m ? 'Вкладка «Экспорт»' : 'Кнопка «Экспорт»'} записывает ролик со звуком в MP4 1080×1920 — сразу для TikTok.</p></div></div>
   </div>
   <h3>Подарки</h3><p class="hint"><b>Подарки на выбор</b> — плитки с подарками и текстом. <b>Коллекционный подарок</b> — чёрная карточка с аватаркой или предметом, названием, номером и характеристиками; коробка трясётся и открывается, летит конфетти, звучат колокольчики. <b>Уведомление сверху</b> — баннер «@бот: вам подарили…». Музыку выберите в «Настройки чата → Звук», а кнопка «Зоны TikTok» покажет, что закроют кнопки TikTok.</p>
-  ${first ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть / пауза</span><kbd>← →</kbd><span>На секунду назад / вперёд (с Shift — на 5)</span><kbd>↑ ↓</kbd><span>Предыдущее / следующее сообщение</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div><p style="margin-top:12px">Проекты и файлы сохраняются в этом браузере. Чтобы перенести проект на другое устройство, скачайте его файл в «Проектах».</p>`}
+  ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть / пауза</span><kbd>← →</kbd><span>На секунду назад / вперёд (с Shift — на 5)</span><kbd>↑ ↓</kbd><span>Предыдущее / следующее сообщение</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div><p style="margin-top:12px">Проекты и файлы сохраняются в этом браузере. Чтобы перенести проект на другое устройство, скачайте его файл в «Проектах».</p>`}
   <div class="row" style="margin-top:16px">${first ? `<button class="btn" data-d="blank">Начать с нуля</button><button class="btn pri" data-d="close">Открыть пример</button>` : `<button class="btn pri" data-d="close">Понятно</button>`}</div>`);
 }
 function projects() {
@@ -1284,6 +1293,40 @@ async function saveVideo(b) {
   catch (er) { toast(er && er.code === 'declined' ? 'Сохранение отменено' : er && er.code === 'too_large' ? 'Файл слишком большой — попробуйте 720×1280' : 'Не удалось сохранить видео'); }
   b.disabled = false;
 }
+
+/* ---------- телефон: клавиатура и нижние листы ---------- */
+/* iOS не уменьшает страницу под клавиатуру — подгоняем приложение под видимую область,
+   чтобы поле ввода было прямо над клавиатурой, а превью оставалось на виду */
+const VV = window.visualViewport;
+let kbT = 0;
+function fitKb() {
+  const app = $('app'), el = document.activeElement;
+  const field = el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'file'].includes(el.type)));
+  const kb = !!(VV && mob() && field && app.contains(el) && VV.height < innerHeight - 120);
+  const mode = !kb ? '' : el.id === 'cmp' ? 'cmp' : el.id === 'pname' ? 'h' : 'f';
+  if ((app.dataset.kb || '') !== mode) { if (mode) app.dataset.kb = mode; else delete app.dataset.kb; }
+  app.style.height = kb ? Math.round(VV.height) + 'px' : '';
+  app.style.transform = kb && VV.offsetTop > 0 ? `translateY(${Math.round(VV.offsetTop)}px)` : '';
+  if (kb && mode === 'f') requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+}
+const fitKbSoon = () => { clearTimeout(kbT); kbT = setTimeout(fitKb, 60); };
+if (VV) { VV.addEventListener('resize', fitKbSoon); VV.addEventListener('scroll', fitKbSoon); }
+document.addEventListener('focusin', fitKbSoon);
+document.addEventListener('focusout', fitKbSoon);
+/* нижний лист: потянуть за верх вниз — закрыть */
+dlg.addEventListener('pointerdown', e => {
+  if (!mob() || exporting || e.pointerType === 'mouse') return;
+  const r = dlg.getBoundingClientRect(); if (e.clientY - r.top > 40) return;
+  const y0 = e.clientY; let dy = 0;
+  dlg.classList.add('drag');
+  const mv = ev => { dy = Math.max(0, ev.clientY - y0); dlg.style.transform = `translateY(${dy}px)`; };
+  const up = () => {
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    dlg.classList.remove('drag'); dlg.style.transform = '';
+    if (dy > 90) closeDlg();
+  };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
 
 /* ---------- прочее ---------- */
 let toastT = 0;
