@@ -17,6 +17,47 @@
   function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rnd(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; }; }
 
+  /* ---------- кэш статичных слоёв ----------
+     Фон, рамка телефона, шапка, поле ввода, эмодзи-спрайты рисуются один раз в offscreen-холст
+     и дальше копируются drawImage — тени, градиенты и узоры не пересчитываются каждый кадр. */
+  const LAYERS = {}, LIMIT = { wall: 2, dev: 2, outro: 1, top: 6, input: 4, emoji: 160, spr: 40 };
+  function layer(slot, key, w, h, paint) {
+    const map = LAYERS[slot] || (LAYERS[slot] = new Map());
+    let c = map.get(key);
+    if (c) { map.delete(key); map.set(key, c); return c; }
+    c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
+    paint(c.getContext('2d'));
+    map.set(key, c);
+    if (map.size > (LIMIT[slot] || 8)) { const k = map.keys().next().value, old = map.get(k); map.delete(k); old.width = old.height = 0; }
+    return c;
+  }
+  // Спрайт «мягкого» содержимого (градиенты, тени, фото — без мелкого текста): paint рисует в тех же координатах,
+  // что и вызывающий код; спрайт кэшируется по key и ставится на место drawImage. pad — запас под тень.
+  function sprite(ctx, key, x, y, w, h, pad, paint) {
+    const x0 = Math.floor(x) - pad, y0 = Math.floor(y) - pad, fx = x - Math.floor(x), fy = y - Math.floor(y);
+    const c = layer('spr', key, Math.ceil(w + fx) + pad * 2, Math.ceil(h + fy) + pad * 2, c2 => { c2.translate(-x0, -y0); paint(c2); });
+    if (!c._f) c._f = [fx, fy];
+    ctx.drawImage(c, x0 + fx - c._f[0], y0 + fy - c._f[1]);
+  }
+  function clearLayers() { for (const s in LAYERS) { LAYERS[s].forEach(c => { c.width = c.height = 0; }); LAYERS[s].clear(); } }
+  // эмодзи как спрайт: fillText цветных эмодзи дорогой (особенно в Safari), рисуем глиф один раз
+  // (x,y) — та же точка привязки, что у fillText с textAlign=center и указанным textBaseline
+  let mctx = null;
+  function emoji(ctx, ch, px, x, y, base) {
+    px = Math.max(1, Math.round(px));
+    const mid = base === 'middle', key = ch + '|' + px + '|' + (mid ? 'm' : 'a');
+    let c = LAYERS.emoji && LAYERS.emoji.get(key);
+    if (!c) {
+      mctx = mctx || document.createElement('canvas').getContext('2d');
+      mctx.font = font(px, 400);
+      const w = Math.ceil(Math.max(mctx.measureText(ch).width, px) * 1.3) + 4;
+      const ay = mid ? Math.ceil(px * 0.8) + 2 : Math.ceil(px * 1.15) + 2, h = ay + Math.ceil(px * (mid ? 0.8 : 0.45)) + 2;
+      c = layer('emoji', key, w, h, c2 => { c2.font = font(px, 400); c2.textAlign = 'center'; c2.textBaseline = mid ? 'middle' : 'alphabetic'; c2.fillText(ch, w / 2, ay); });
+      c._ay = ay;
+    }
+    ctx.drawImage(c, x - c.width / 2, y - c._ay);
+  }
+
   function theme(P) {
     const base = THEMES[P.chat.theme] || THEMES.glass;
     if (P.chat.theme !== 'custom') return base;
@@ -101,8 +142,15 @@
     const s = Math.max(w / sw, h / sh), dw = sw * s, dh = sh * s;
     try { ctx.drawImage(src, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); return true; } catch (e) { return false; }
   }
+  let midN = 0;
+  const mediaId = m => (m.el._cid || (m.el._cid = ++midN)) + ':' + m.w + 'x' + m.h;
   function avatar(ctx, p, cx, cy, r, M) {
     const m = p && p.avatar && M(p.avatar);
+    // фото-аватар — спрайт (уменьшать большую картинку каждый кадр дорого); буквенный рисуем как есть
+    if (m && m.el && m.el.tagName !== 'VIDEO' && m.w && m.h) {
+      sprite(ctx, ['av', mediaId(m), r].join('|'), cx - r, cy - r, 2 * r, 2 * r, 1, ctx => { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); cover(ctx, m.el, m.w, m.h, cx - r, cy - r, 2 * r, 2 * r); ctx.restore(); });
+      return;
+    }
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
     if (!(m && cover(ctx, m.el, m.w, m.h, cx - r, cy - r, 2 * r, 2 * r))) {
       const g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
@@ -123,7 +171,7 @@
   /* ---------- текст ---------- */
   const LINK = /^(@[\w\dа-яё_]+|https?:\/\/\S+|t\.me\/\S+|#[\wа-яё_]+)/i;
   const wrapCache = new Map();
-  if (document.fonts) document.fonts.addEventListener('loadingdone', () => wrapCache.clear());
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { wrapCache.clear(); clearLayers(); });
   function wrap(ctx, text, maxW, f) {
     const key = f + '|' + maxW + '|' + text;
     if (wrapCache.has(key)) return wrapCache.get(key);
@@ -351,7 +399,7 @@
         const k = clamp((t - e.show) / 0.5, 0, 1), bounce = 1 + Math.sin(k * Math.PI) * 0.08;
         ctx.save(); ctx.translate(x + sz / 2, y + sz / 2); ctx.scale(bounce, bounce);
         if (m) { const s = Math.min(sz / m.w, sz / m.h); try { ctx.drawImage(m.el, -m.w * s / 2, -m.h * s / 2, m.w * s, m.h * s); } catch (er) { } }
-        else { ctx.font = font(sz * 0.78, 400); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.emoji || '😎', 0, sz * 0.04); ctx.textBaseline = 'alphabetic'; }
+        else emoji(ctx, it.emoji || '😎', sz * 0.78, 0, sz * 0.04, 'middle');
         ctx.restore();
         timeAt(x + sz, y + sz + 18 * u, true);
       } };
@@ -373,11 +421,15 @@
           const tx = x + pad + i * (ts + gapT), av = id === 'avatar', m = av ? M(e.p.avatar) : id.startsWith('img:') ? M(id.slice(4)) : null;
           const ac = artColor(id), bk = BACKS[it.back] || BACKS.black;
           ctx.save(); rr(ctx, tx, ty, ts, ts, (i === 0 ? 14 : 8) * u); ctx.clip();
-          const g = ctx.createRadialGradient(tx + ts / 2, ty + ts * 0.45, 2 * u, tx + ts / 2, ty + ts / 2, ts * 0.75);
-          g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]);
-          ctx.fillStyle = g; ctx.fillRect(tx, ty, ts, ts);
-          const gw = ctx.createRadialGradient(tx + ts / 2, ty + ts / 2, 0, tx + ts / 2, ty + ts / 2, ts * 0.5); gw.addColorStop(0, hexA(ac, 0.3)); gw.addColorStop(1, hexA(ac, 0));
-          ctx.fillStyle = gw; ctx.fillRect(tx, ty, ts, ts);
+          // фон плитки (два градиента) — из спрайта
+          sprite(ctx, ['tile', ts, u, i === 0, bk[1], bk[2], ac].join('|'), tx, ty, ts, ts, 1, ctx => {
+            rr(ctx, tx, ty, ts, ts, (i === 0 ? 14 : 8) * u); ctx.clip();
+            const g = ctx.createRadialGradient(tx + ts / 2, ty + ts * 0.45, 2 * u, tx + ts / 2, ty + ts / 2, ts * 0.75);
+            g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]);
+            ctx.fillStyle = g; ctx.fillRect(tx, ty, ts, ts);
+            const gw = ctx.createRadialGradient(tx + ts / 2, ty + ts / 2, 0, tx + ts / 2, ty + ts / 2, ts * 0.5); gw.addColorStop(0, hexA(ac, 0.3)); gw.addColorStop(1, hexA(ac, 0));
+            ctx.fillStyle = gw; ctx.fillRect(tx, ty, ts, ts);
+          });
           motifs(ctx, tx + 6 * u, ty + 6 * u, ts, ts, u * 0.6, t, hash(it.id) + i);
           drawArt(ctx, m && !av ? '' : id, m, tx + ts / 2, ty + ts / 2 + 2 * u, ts * 0.78, t, u, i * 1.7, av);
           const num = nums[i] !== undefined && nums[i] !== '' ? (nums[i] === '-' ? '' : nums[i]) : '#' + (hash(it.id + i) % (i === 1 ? 90000 : 900) + 1);
@@ -490,7 +542,7 @@
       if (y > S.y + S.h + 40 * u) continue;
       ctx.globalAlpha = clamp(3.2 - a, 0, 1);
       ctx.save(); ctx.translate(S.x + x0 + Math.sin(aa * 2.5 + i) * 14 * u, y); ctx.rotate(Math.sin(aa * 3 + i) * 0.5);
-      ctx.font = font(sz, 400); ctx.fillText(['🎁', '🎁', '⭐', '💎', '🎄'][i % 5], 0, 0); ctx.restore();
+      emoji(ctx, ['🎁', '🎁', '⭐', '💎', '🎄'][i % 5], sz, 0, 0, 'middle'); ctx.restore();
     }
     ctx.restore();
   }
@@ -501,7 +553,7 @@
       const x0 = r() * S.w, sp = (220 + r() * 260) * u, sz = (22 + r() * 26) * u, d = r() * 0.6, aa = a - d; if (aa < 0) continue;
       const y = S.y + S.h + 20 * u - sp * aa;
       ctx.globalAlpha = clamp(2.6 - a, 0, 1) * clamp(aa * 4, 0, 1);
-      ctx.font = font(sz, 400); ctx.fillText(['❤️', '💖', '💛', '💙'][i % 4], S.x + x0 + Math.sin(aa * 3 + i) * 18 * u, y);
+      emoji(ctx, ['❤️', '💖', '💛', '💙'][i % 4], sz, S.x + x0 + Math.sin(aa * 3 + i) * 18 * u, y);
     }
     ctx.restore();
   }
@@ -531,14 +583,19 @@
         ctx.fillStyle = T.pillInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(head, cx, y + 12.5 * u); ctx.textBaseline = 'alphabetic';
       }
       const py = y + headH;
-      ctx.fillStyle = T.pill; rr(ctx, x, py, W, ch + 8 * u, 24 * u); ctx.fill();
       const ix = x + 4 * u, iy = py + 4 * u;
-      // фон карточки
+      // фон карточки (подложка, градиент, ореол) — из спрайта; ореол белый, как и искры, порядок наложения не важен
       const col = window.FLAGS.main(it.country || 'KZ');
+      sprite(ctx, ['gift', W, ch, u, T.pill, col].join('|'), x, py, W, ch + 8 * u, 2, ctx => {
+        ctx.fillStyle = T.pill; rr(ctx, x, py, W, ch + 8 * u, 24 * u); ctx.fill();
+        ctx.save(); rr(ctx, ix, iy, iw, ch, 21 * u); ctx.clip();
+        const g = ctx.createRadialGradient(cx, iy + 70 * u, 6 * u, cx, iy + 90 * u, iw * 0.85);
+        g.addColorStop(0, shade(col, 70)); g.addColorStop(0.45, shade(col, 0)); g.addColorStop(1, shade(col, -85));
+        ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ch);
+        fxHalo(ctx, cx, iy + 62 * u, 78 * u, { x: ix, y: iy, w: iw, h: ch });
+        ctx.restore();
+      });
       ctx.save(); rr(ctx, ix, iy, iw, ch, 21 * u); ctx.clip();
-      const g = ctx.createRadialGradient(cx, iy + 70 * u, 6 * u, cx, iy + 90 * u, iw * 0.85);
-      g.addColorStop(0, shade(col, 70)); g.addColorStop(0.45, shade(col, 0)); g.addColorStop(1, shade(col, -85));
-      ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ch);
       // узор из искр по краям
       const rd = rnd(hash(it.country || 'x') + 3);
       ctx.fillStyle = '#fff';
@@ -550,17 +607,22 @@
       ctx.globalAlpha = 1;
       // раскрытие
       const fcx = cx, fcy = iy + 62 * u;
-      openFx(ctx, e, env, cx, iy + 62 * u, iy + 110 * u, 78 * u, { x: ix, y: iy, w: iw, h: ch }, (sc, al) => {
+      openFx(ctx, e, env, cx, iy + 62 * u, iy + 110 * u, 78 * u, { x: ix, y: iy, w: iw, h: ch, noHalo: 1 }, (sc, al) => {
         const m = it.media && M(it.media);
         const fw = 116 * u, fh = 74 * u;
         ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, iy + 62 * u); ctx.scale(sc, sc);
-        ctx.save(); ctx.shadowColor = 'rgba(8,12,40,0.45)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 5 * u;
-        ctx.fillStyle = 'rgba(0,0,0,0.25)'; rr(ctx, -fw / 2, -fh / 2, fw, fh, 8 * u); ctx.fill(); ctx.restore();
-        ctx.save(); rr(ctx, -fw / 2, -fh / 2, fw, fh, 8 * u); ctx.clip();
-        if (!(m && cover(ctx, m.el, m.w, m.h, -fw / 2, -fh / 2, fw, fh))) window.FLAGS.draw(ctx, it.country || 'KZ', -fw / 2, -fh / 2, fw, fh);
-        const gl = ctx.createLinearGradient(0, -fh / 2, 0, fh / 2); gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
-        ctx.restore();
-        ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.3 * u; rr(ctx, -fw / 2, -fh / 2, fw, fh, 8 * u); ctx.stroke();
+        // флаг/картинка с тенью — из спрайта (видео рисуем вживую)
+        const paint = ctx => {
+          ctx.save(); ctx.shadowColor = 'rgba(8,12,40,0.45)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 5 * u;
+          ctx.fillStyle = 'rgba(0,0,0,0.25)'; rr(ctx, -fw / 2, -fh / 2, fw, fh, 8 * u); ctx.fill(); ctx.restore();
+          ctx.save(); rr(ctx, -fw / 2, -fh / 2, fw, fh, 8 * u); ctx.clip();
+          if (!(m && cover(ctx, m.el, m.w, m.h, -fw / 2, -fh / 2, fw, fh))) window.FLAGS.draw(ctx, it.country || 'KZ', -fw / 2, -fh / 2, fw, fh);
+          const gl = ctx.createLinearGradient(0, -fh / 2, 0, fh / 2); gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.3 * u; rr(ctx, -fw / 2, -fh / 2, fw, fh, 8 * u); ctx.stroke();
+        };
+        if (m && m.el.tagName === 'VIDEO') paint(ctx);
+        else sprite(ctx, ['gflag', u, m ? mediaId(m) : it.country || 'KZ'].join('|'), -fw / 2, -fh / 2, fw, fh, Math.ceil(26 * u) + 2, paint);
         ctx.restore();
       });
       // текст
@@ -574,9 +636,7 @@
   function openFx(ctx, e, env, fcx, fcy, boxY, boxS, card, drawItem) {
     const { u, t } = env, it = e.it;
     const open = it.open ?? (it.kind === 'nft' ? 'box' : ''), since = t - e.show, revealAge = t - e.reveal;
-    const halo = ctx.createRadialGradient(fcx, fcy, 0, fcx, fcy, boxS * 1.25);
-    halo.addColorStop(0, 'rgba(255,255,255,0.3)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = halo; ctx.fillRect(card.x, card.y, card.w, card.h);
+    if (!card.noHalo) fxHalo(ctx, fcx, fcy, boxS, card);
     if ((open === 'rays' || open === 'box') && revealAge > -0.4 && revealAge < 1.4) {
       const ra = open === 'rays' ? (revealAge < 0 ? 1 : 1 - revealAge / 1.4) : clamp(1 - Math.abs(revealAge) / 1.2, 0, 1), R = boxS * 1.25;
       ctx.save(); ctx.translate(fcx, fcy); ctx.rotate(t * 1.2); ctx.fillStyle = 'rgba(255,224,140,' + (0.55 * ra) + ')';
@@ -604,18 +664,28 @@
       ctx.fillStyle = sg; ctx.fillRect(-40 * u, -card.h, 80 * u, card.h * 3); ctx.restore();
     }
   }
+  function fxHalo(ctx, fcx, fcy, boxS, card) {
+    const halo = ctx.createRadialGradient(fcx, fcy, 0, fcx, fcy, boxS * 1.25);
+    halo.addColorStop(0, 'rgba(255,255,255,0.3)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = halo; ctx.fillRect(card.x, card.y, card.w, card.h);
+  }
   /* Рисует предмет подарка: своя картинка, флаг или иллюстрация из ART. */
   function drawArt(ctx, id, media, cx, cy, size, t, u, seed, round) {
     if (media && round) {
       // аватар как круглый медальон с блестящей рамкой
       const r = size * 0.42, bob = Math.sin(t * 2 + seed) * size * 0.015;
       ctx.save(); ctx.translate(cx, cy + bob);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, r + size * 0.06, r * 0.8, r * 0.12, 0, 0, 7); ctx.fill();
-      const ring = ctx.createLinearGradient(-r, -r, r, r); ring.addColorStop(0, '#fff6d6'); ring.addColorStop(0.35, '#e8b64a'); ring.addColorStop(0.7, '#a86f12'); ring.addColorStop(1, '#ffe29a');
-      ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(0, 0, r + size * 0.035, 0, 7); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); cover(ctx, media.el, media.w, media.h, -r, -r, r * 2, r * 2);
-      const gl = ctx.createLinearGradient(0, -r, 0, r); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(-r, -r, r * 2, r * 2);
-      ctx.restore();
+      // медальон (тень, кольцо, фото, блик) — из спрайта: масштабировать фото каждый кадр дорого
+      const R = r + size * 0.035, still = media.el.tagName !== 'VIDEO';
+      const paint = ctx => {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, r + size * 0.06, r * 0.8, r * 0.12, 0, 0, 7); ctx.fill();
+        const ring = ctx.createLinearGradient(-r, -r, r, r); ring.addColorStop(0, '#fff6d6'); ring.addColorStop(0.35, '#e8b64a'); ring.addColorStop(0.7, '#a86f12'); ring.addColorStop(1, '#ffe29a');
+        ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); cover(ctx, media.el, media.w, media.h, -r, -r, r * 2, r * 2);
+        const gl = ctx.createLinearGradient(0, -r, 0, r); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
+      };
+      if (still) sprite(ctx, ['medal', mediaId(media), size].join('|'), -R, -R, R * 2, R + r + size * 0.06 + r * 0.12, 2, paint); else paint(ctx);
       ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + seed); sparkle(ctx, r * 0.62, -r * 0.7, size * 0.05); ctx.globalAlpha = 1;
       ctx.restore(); return;
     }
@@ -655,19 +725,24 @@
   // «номер»: металлическая карточка с крупными цифрами
   function phoneArt(ctx, phone, S, a, u) {
     const w = S * 1.12, h = S * 0.7, x = -w / 2, y = -h / 2, r = 16 * u;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 22 * u; ctx.shadowOffsetY = 8 * u;
-    const rim = ctx.createLinearGradient(x, y, x + w, y + h);
-    rim.addColorStop(0, '#f6e3a8'); rim.addColorStop(0.35, '#b88a2c'); rim.addColorStop(0.65, '#fff1c4'); rim.addColorStop(1, '#8a6420');
-    ctx.fillStyle = rim; rr(ctx, x, y, w, h, r); ctx.fill(); ctx.shadowColor = 'transparent';
-    const bg = ctx.createLinearGradient(x, y, x, y + h); bg.addColorStop(0, '#1b1c22'); bg.addColorStop(1, '#0a0a0d');
-    ctx.fillStyle = bg; rr(ctx, x + 2.5 * u, y + 2.5 * u, w - 5 * u, h - 5 * u, r - 2 * u); ctx.fill();
-    // чип
     const cx0 = x + 16 * u, cy0 = y + 14 * u, cw = 22 * u, chh = 16 * u;
-    const cg = ctx.createLinearGradient(cx0, cy0, cx0 + cw, cy0 + chh); cg.addColorStop(0, '#f3d98b'); cg.addColorStop(1, '#a7792a');
-    ctx.fillStyle = cg; rr(ctx, cx0, cy0, cw, chh, 4 * u); ctx.fill();
-    ctx.strokeStyle = 'rgba(60,40,0,0.55)'; ctx.lineWidth = 1 * u; ctx.beginPath();
-    ctx.moveTo(cx0 + cw / 3, cy0); ctx.lineTo(cx0 + cw / 3, cy0 + chh); ctx.moveTo(cx0 + cw * 2 / 3, cy0); ctx.lineTo(cx0 + cw * 2 / 3, cy0 + chh); ctx.moveTo(cx0, cy0 + chh / 2); ctx.lineTo(cx0 + cw, cy0 + chh / 2); ctx.stroke();
+    ctx.save();
+    // рамка с тенью, фон и чип — статичны, из спрайта (тень с большим размытием — самое дорогое здесь)
+    sprite(ctx, 'phone|' + S + '|' + u, x, y, w, h, Math.ceil(42 * u) + 2, ctx => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 22 * u; ctx.shadowOffsetY = 8 * u;
+      const rim = ctx.createLinearGradient(x, y, x + w, y + h);
+      rim.addColorStop(0, '#f6e3a8'); rim.addColorStop(0.35, '#b88a2c'); rim.addColorStop(0.65, '#fff1c4'); rim.addColorStop(1, '#8a6420');
+      ctx.fillStyle = rim; rr(ctx, x, y, w, h, r); ctx.fill(); ctx.shadowColor = 'transparent';
+      const bg = ctx.createLinearGradient(x, y, x, y + h); bg.addColorStop(0, '#1b1c22'); bg.addColorStop(1, '#0a0a0d');
+      ctx.fillStyle = bg; rr(ctx, x + 2.5 * u, y + 2.5 * u, w - 5 * u, h - 5 * u, r - 2 * u); ctx.fill();
+      // чип
+      const cg = ctx.createLinearGradient(cx0, cy0, cx0 + cw, cy0 + chh); cg.addColorStop(0, '#f3d98b'); cg.addColorStop(1, '#a7792a');
+      ctx.fillStyle = cg; rr(ctx, cx0, cy0, cw, chh, 4 * u); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,40,0,0.55)'; ctx.lineWidth = 1 * u; ctx.beginPath();
+      ctx.moveTo(cx0 + cw / 3, cy0); ctx.lineTo(cx0 + cw / 3, cy0 + chh); ctx.moveTo(cx0 + cw * 2 / 3, cy0); ctx.lineTo(cx0 + cw * 2 / 3, cy0 + chh); ctx.moveTo(cx0, cy0 + chh / 2); ctx.lineTo(cx0 + cw, cy0 + chh / 2); ctx.stroke();
+      ctx.restore();
+    });
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = font(9.5 * u, 700);
     ctx.fillText('НОМЕР', x + w - 14 * u, cy0 + chh / 2);
     // цифры: код страны отдельно, остальное крупно
@@ -682,7 +757,8 @@
     const sp = ((a * 0.45) % 1.6) - 0.3, bx = x + w * sp;
     ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
     const sh = ctx.createLinearGradient(bx - 40 * u, 0, bx + 40 * u, 0); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,0.16)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sh; ctx.translate(0, 0); ctx.fillRect(x, y, w, h); ctx.restore();
+    const sx0 = Math.max(x, bx - 40 * u), sx1 = Math.min(x + w, bx + 40 * u); // за пределами полосы градиент прозрачный
+    if (sx1 > sx0) { ctx.fillStyle = sh; ctx.fillRect(sx0, y, sx1 - sx0, h); } ctx.restore();
     ctx.restore();
   }
   // ценник: «⭐ 2 500» в углу карточки
@@ -726,22 +802,30 @@
         drawLinesC(ctx, headLines, cx, y + 18 * u, 17 * u, T.pillInk, font(13.5 * u, 600));
       }
       const py = y + headH;
-      ctx.fillStyle = T.pill; rr(ctx, x, py, W, ch + 8 * u, 26 * u); ctx.fill();
       const ix = x + 4 * u, iy = py + 4 * u;
-      ctx.save(); rr(ctx, ix, iy, iw, ch, 23 * u); ctx.clip();
-      const g = ctx.createRadialGradient(cx, iy + 95 * u, 10 * u, cx, iy + 120 * u, ch * 0.95);
-      g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]);
-      ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ch);
-      const ac = artColor(art);
-      const glow = ctx.createRadialGradient(cx, iy + 14 * u + artS / 2, 0, cx, iy + 14 * u + artS / 2, artS * 0.75);
-      glow.addColorStop(0, hexA(ac, 0.35)); glow.addColorStop(1, hexA(ac, 0));
-      ctx.fillStyle = glow; ctx.fillRect(ix, iy, iw, ch);
       const acy = iy + 14 * u + artS / 2;
+      // подложка, фон-градиент, свечение и ореол вокруг предмета — статичны, из спрайта
+      // (ореол белый, как искры и лента, поэтому порядок наложения не важен; ценник — не белый, с ним ореол рисуем как раньше)
+      const halo = !it.price;
+      sprite(ctx, ['nft', W, ch, u, T.pill, bk[1], bk[2], art, halo].join('|'), x, py, W, ch + 8 * u, 2, ctx => {
+        ctx.fillStyle = T.pill; rr(ctx, x, py, W, ch + 8 * u, 26 * u); ctx.fill();
+        ctx.save(); rr(ctx, ix, iy, iw, ch, 23 * u); ctx.clip();
+        const g = ctx.createRadialGradient(cx, iy + 95 * u, 10 * u, cx, iy + 120 * u, ch * 0.95);
+        g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]);
+        ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ch);
+        const ac = artColor(art);
+        const glow = ctx.createRadialGradient(cx, iy + 14 * u + artS / 2, 0, cx, iy + 14 * u + artS / 2, artS * 0.75);
+        glow.addColorStop(0, hexA(ac, 0.35)); glow.addColorStop(1, hexA(ac, 0));
+        ctx.fillStyle = glow; ctx.fillRect(ix, iy, iw, ch);
+        if (halo) fxHalo(ctx, cx, acy, 96 * u, { x: ix, y: iy, w: iw, h: ch });
+        ctx.restore();
+      });
+      ctx.save(); rr(ctx, ix, iy, iw, ch, 23 * u); ctx.clip();
       motifs(ctx, ix + 10 * u, iy + 10 * u, iw, ch, u, t, hash(it.id), (px, py2) => Math.hypot(px - cx, py2 - acy) < artS * 0.62);
       ribbon(ctx, ix, iy, iw, it.ribbon === '-' ? '' : (it.ribbon || 'подарок'), 'rgba(255,255,255,0.16)', u);
       if (it.price) priceTag(ctx, ix + 12 * u, iy + 12 * u, it.price, u);
       const av = art === 'avatar' && !it.media, m = av ? M(e.p.avatar) : (it.media && M(it.media));
-      openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x: ix, y: iy, w: iw, h: ch }, (sc, al) => {
+      openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x: ix, y: iy, w: iw, h: ch, noHalo: halo }, (sc, al) => {
         ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, acy); ctx.scale(sc, sc);
         if (isPh) phoneArt(ctx, phone, artS, t - e.reveal, u); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av);
         ctx.restore();
@@ -817,9 +901,16 @@
     const col = window.FLAGS.main(it.country || 'KZ');
     const m = it.media && M(it.media);
     ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
-    const g = ctx.createRadialGradient(x + w / 2, y + h * 0.42, 0, x + w / 2, y + h * 0.5, w * 0.75);
-    g.addColorStop(0, shade(col, 90)); g.addColorStop(0.5, shade(col, 10)); g.addColorStop(1, shade(col, -70));
-    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    // фон с ореолом (ореол белый, как искры — порядок не важен) и флаг в рамке с тенью — из спрайтов
+    sprite(ctx, ['prize', w, h, r, u, col].join('|'), x, y, w, h, 1, ctx => {
+      rr(ctx, x, y, w, h, r); ctx.clip();
+      const g = ctx.createRadialGradient(x + w / 2, y + h * 0.42, 0, x + w / 2, y + h * 0.5, w * 0.75);
+      g.addColorStop(0, shade(col, 90)); g.addColorStop(0.5, shade(col, 10)); g.addColorStop(1, shade(col, -70));
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      const halo = ctx.createRadialGradient(x + w / 2, y + h * 0.47, 0, x + w / 2, y + h * 0.47, w * 0.42);
+      halo.addColorStop(0, 'rgba(255,255,255,0.45)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = halo; ctx.fillRect(x, y, w, h);
+    });
     const rd = rnd(hash((it.id || '') + (it.country || '')));
     ctx.fillStyle = '#fff';
     for (let i = 0; i < 22; i++) {
@@ -829,16 +920,17 @@
       sparkle(ctx, px, py, sr);
     }
     ctx.globalAlpha = 1;
-    const halo = ctx.createRadialGradient(x + w / 2, y + h * 0.47, 0, x + w / 2, y + h * 0.47, w * 0.42);
-    halo.addColorStop(0, 'rgba(255,255,255,0.45)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = halo; ctx.fillRect(x, y, w, h);
     const fw = w * 0.52, fh = fw * 0.66, fx = x + (w - fw) / 2, fy = y + h * 0.47 - fh / 2;
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 6 * u;
-    ctx.fillStyle = '#fff'; rr(ctx, fx - 3 * u, fy - 3 * u, fw + 6 * u, fh + 6 * u, 11 * u); ctx.fill(); ctx.restore();
-    ctx.save(); rr(ctx, fx, fy, fw, fh, 8 * u); ctx.clip();
-    if (!(m && cover(ctx, m.el, m.w, m.h, fx, fy, fw, fh))) window.FLAGS.draw(ctx, it.country || 'KZ', fx, fy, fw, fh);
-    const gl = ctx.createLinearGradient(0, fy, 0, fy + fh); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(fx, fy, fw, fh);
-    ctx.restore();
+    const paint = ctx => {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 6 * u;
+      ctx.fillStyle = '#fff'; rr(ctx, fx - 3 * u, fy - 3 * u, fw + 6 * u, fh + 6 * u, 11 * u); ctx.fill(); ctx.restore();
+      ctx.save(); rr(ctx, fx, fy, fw, fh, 8 * u); ctx.clip();
+      if (!(m && cover(ctx, m.el, m.w, m.h, fx, fy, fw, fh))) window.FLAGS.draw(ctx, it.country || 'KZ', fx, fy, fw, fh);
+      const gl = ctx.createLinearGradient(0, fy, 0, fy + fh); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(fx, fy, fw, fh);
+      ctx.restore();
+    };
+    if (m && m.el.tagName === 'VIDEO') paint(ctx);
+    else sprite(ctx, ['pflag', fw, u, m ? mediaId(m) : it.country || 'KZ'].join('|'), fx - 3 * u, fy - 3 * u, fw + 6 * u, fh + 6 * u, Math.ceil(30 * u) + 2, paint);
     if (it.label) {
       ctx.font = font(12.5 * u, 700); const lw = ctx.measureText(it.label).width + 18 * u;
       ctx.fillStyle = 'rgba(255,255,255,0.22)'; rr(ctx, x + 10 * u, y + 10 * u, lw, 24 * u, 12 * u); ctx.fill();
@@ -1025,8 +1117,11 @@
     return y + h;
   }
 
-  function inputBar(ctx, P, S, u, T, typed) {
+  // part: 'bg' — только подложки и иконки (кэшируются), 'text' — только набираемый текст; без part — всё
+  function inputBar(ctx, P, S, u, T, typed, part) {
     const K = uiK(P), big = K === 1, h = 50 * u * K, m = (big ? 14 : 12) * u, y = S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * K - h, is = 30 * u * K, fI = (big ? 18 : 15.5) * u;
+    const rx0 = S.x + S.w - m - h, ix0 = S.x + m + h + 8 * u;
+    if (part === 'text') { inputText(ctx, T, typed, ix0, rx0 - 10 * u - ix0, y, h, u, fI); return y; }
     glass(ctx, S.x + m, y, h, h, h / 2, T, u);
     icon(ctx, 'clip', S.x + m + h / 2, y + h / 2, is, T.gInk);
     const rx = S.x + S.w - m - h;
@@ -1036,6 +1131,12 @@
     } else { glass(ctx, rx, y, h, h, h / 2, T, u); icon(ctx, P.chat.rightIcon === 'mic' ? 'mic' : 'cam', rx + h / 2, y + h / 2, is, T.gInk); }
     const ix = S.x + m + h + 8 * u, iw = rx - 10 * u - ix;
     glass(ctx, ix, y, iw, h, h / 2, T, u);
+    if (part !== 'bg' || typed === null) inputText(ctx, T, typed, ix, iw, y, h, u, fI);
+    icon(ctx, 'stick', ix + iw - 20 * u * K, y + h / 2, is, T.inputInk);
+    ctx.textBaseline = 'alphabetic';
+    return y;
+  }
+  function inputText(ctx, T, typed, ix, iw, y, h, u, fI) {
     ctx.save(); rr(ctx, ix, y, iw - 40 * u, h, h / 2); ctx.clip();
     ctx.font = font(fI, 400); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     if (typed !== null) {
@@ -1043,12 +1144,9 @@
       const w = ctx.measureText(typed).width, max = iw - 56 * u;
       const tx = ix + 16 * u - Math.max(0, w - max);
       ctx.fillText(typed, tx, y + h / 2);
-      if ((Date.now() / 500 | 0) % 2 === 0 || true) { ctx.fillStyle = T.accent; ctx.fillRect(tx + w + 2 * u, y + h / 2 - fI * 0.6, 2 * u, fI * 1.2); }
+      ctx.fillStyle = T.accent; ctx.fillRect(tx + w + 2 * u, y + h / 2 - fI * 0.6, 2 * u, fI * 1.2);
     } else { ctx.fillStyle = T.inputInk; ctx.fillText('Сообщение', ix + 16 * u, y + h / 2); }
     ctx.restore();
-    icon(ctx, 'stick', ix + iw - 20 * u * K, y + h / 2, is, T.inputInk);
-    ctx.textBaseline = 'alphabetic';
-    return y;
   }
 
   function wallpaper(ctx, S, T, P, M) {
@@ -1094,6 +1192,20 @@
     ctx.restore();
   }
 
+  // обои из кэша: ключ — всё, от чего зависит картинка; null — кэшировать нельзя (хромакей, видео-обои)
+  function wallKey(S, T, P, M) {
+    if (P.chat.chroma) return null;
+    const m = P.chat.wallImage && M(P.chat.wallImage);
+    if (m && m.el && m.el.tagName === 'VIDEO') return null;
+    return [S.x, S.y, S.w, S.h, T.wall.join(), m ? P.chat.wallImage + ':' + m.w + 'x' + m.h : '', P.chat.pattern, P.chat.patSym, T.ink].join('|');
+  }
+  function wallCached(ctx, S, T, P, M) {
+    const key = wallKey(S, T, P, M);
+    if (key === null) return wallpaper(ctx, S, T, P, M);
+    const x0 = Math.floor(S.x), y0 = Math.floor(S.y), x1 = Math.ceil(S.x + S.w), y1 = Math.ceil(S.y + S.h);
+    ctx.drawImage(layer('wall', key, x1 - x0, y1 - y0, c => { c.translate(-x0, -y0); wallpaper(c, S, T, P, M); }), x0, y0);
+  }
+
   function banner(ctx, P, S, u, T, e, t, M) {
     const it = e.it, a = t - e.show, len = Math.max(1, +it.len || 3.5);
     if (a < 0 || a > len + 0.5) return;
@@ -1109,17 +1221,25 @@
     const y0 = S.y + (P.chat.statusBar !== false ? 50 * u : (P.chat.uiSize === 'l' ? 14 : 8) * u);
     const y = y0 - (1 - inK) * (h + 30 * u) - outK * (h + 40 * u);
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 18 * q; ctx.shadowOffsetY = 6 * q;
     const dark = T.ink === '#fff', R = 18 * q;
-    rr(ctx, x, y, w, h, R); ctx.fillStyle = T.banner || (dark ? '#1c1f27' : '#f6f6f8'); ctx.fill();
-    ctx.shadowColor = 'transparent';
-    if (!dark) { ctx.lineWidth = 1 * u; ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.stroke(); }
-    // иконка
     const ix = x + pad, iy = y + (h - is) / 2;
-    ctx.save(); rr(ctx, ix, iy, is, is, 9 * q); ctx.clip();
-    const m = (it.media && M(it.media)) || (e.p.avatar && M(e.p.avatar));
-    if (!(m && cover(ctx, m.el, m.w, m.h, ix, iy, is, is))) { ctx.fillStyle = e.p.color || T.accent; ctx.fillRect(ix, iy, is, is); ctx.fillStyle = '#fff'; ctx.font = font(17 * q, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(([...(title.replace(/^@/, ''))][0] || '?').toUpperCase(), ix + is / 2, iy + is / 2); ctx.textBaseline = 'alphabetic'; }
-    ctx.restore();
+    const m = (it.media && M(it.media)) || (e.p.avatar && M(e.p.avatar)), img = m && m.el && m.el.tagName !== 'VIDEO' && m.w && m.h;
+    // плашка с тенью и картинка-иконка — из спрайта (тень с большим размытием дорогая); текст рисуем как есть
+    sprite(ctx, ['ban', w, h, q, u, T.banner, dark, img ? mediaId(m) : ''].join('|'), x, y, w, h, Math.ceil(36 * q) + 2, ctx => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 18 * q; ctx.shadowOffsetY = 6 * q;
+      rr(ctx, x, y, w, h, R); ctx.fillStyle = T.banner || (dark ? '#1c1f27' : '#f6f6f8'); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      if (!dark) { ctx.lineWidth = 1 * u; ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.stroke(); }
+      if (img) { rr(ctx, ix, iy, is, is, 9 * q); ctx.clip(); cover(ctx, m.el, m.w, m.h, ix, iy, is, is); }
+      ctx.restore();
+    });
+    // иконка
+    if (!img) {
+      ctx.save(); rr(ctx, ix, iy, is, is, 9 * q); ctx.clip();
+      if (!(m && cover(ctx, m.el, m.w, m.h, ix, iy, is, is))) { ctx.fillStyle = e.p.color || T.accent; ctx.fillRect(ix, iy, is, is); ctx.fillStyle = '#fff'; ctx.font = font(17 * q, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(([...(title.replace(/^@/, ''))][0] || '?').toUpperCase(), ix + is / 2, iy + is / 2); ctx.textBaseline = 'alphabetic'; }
+      ctx.restore();
+    }
     const tx = ix + is + 10 * q, ink = dark ? '#fff' : '#000', sub = dark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.45)';
     const ty = y + (h - (18 * q + lines.length * lh)) / 2;
     ctx.font = font(12 * q, 400); ctx.fillStyle = sub; ctx.textAlign = 'right'; ctx.fillText(it.when || 'сейчас', x + w - pad - 2 * q, ty + 13.5 * q);
@@ -1162,15 +1282,27 @@
     ctx.beginPath(); rr(ctx, S.x - b * 0.85, S.y - b * 0.85, S.w + b * 1.7, S.h + b * 1.7, L.r + b * 0.85); ctx.stroke();
   }
 
+  // статусы «печатает…» всех участников (для ширины плашки в шапке) — один раз на план
+  const statusMemo = new WeakMap();
+  function statusList(pl, group) {
+    let m = statusMemo.get(pl);
+    if (!m || m.group !== group) { m = { group, list: [...new Set(pl.list.filter(e => e.actText && !e.me).map(e => (group ? e.p.name + ' ' : '') + e.actText))] }; statusMemo.set(pl, m); }
+    return m.list;
+  }
+
   /* ---------- главный рендер ---------- */
   function render(ctx, P, t, opt) {
     const W = ctx.canvas.width, H = ctx.canvas.height;
     const M = opt.media, pl = opt.plan || plan(P), T = theme(P);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = P.chat.outside || '#000'; ctx.fillRect(0, 0, W, H);
     const L = layout(P, W, H);
     let S = L.S;
-    if (L.phone) device(ctx, P, T, M, L, W, H);
+    if (L.phone) {
+      // фон вокруг телефона + рамка с тенью — статичны, рисуем один раз
+      const wk = wallKey({ x: 0, y: 0, w: W, h: H }, T, P, M), paintDev = c => { c.fillStyle = P.chat.outside || '#000'; c.fillRect(0, 0, W, H); device(c, P, T, M, L, W, H); };
+      if (wk === null) paintDev(ctx);
+      else ctx.drawImage(layer('dev', [W, H, P.chat.outside, wk, L.frame, L.r, S.x, S.y, S.w, S.h].join('|'), W, H, paintDev), 0, 0);
+    }
     const u = S.w / (390 / L.zoom);
 
     // экранные эффекты: тряска
@@ -1178,9 +1310,12 @@
     for (const e of pl.list) {
       if (e.it.fx === 'shake') { const a = t - e.show; if (a >= 0 && a < 0.5) { const k = 1 - a / 0.5; sx += Math.sin(a * 70) * 9 * u * k; sy += Math.cos(a * 55) * 5 * u * k; } }
     }
+    // заливка вокруг экрана не видна, если непрозрачные обои закрывают весь кадр — не тратим на неё время
+    const covered = !L.r && !sx && !sy && S.x === 0 && S.y === 0 && S.w === W && S.h === H && (P.chat.chroma || (!P.chat.wallImage && T.wall.slice(1).every(c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))));
+    if (!L.phone && !covered) { ctx.fillStyle = P.chat.outside || '#000'; ctx.fillRect(0, 0, W, H); }
     ctx.save(); ctx.beginPath(); if (L.r) rr(ctx, S.x, S.y, S.w, S.h, L.r); else ctx.rect(S.x, S.y, S.w, S.h); ctx.clip();
     ctx.translate(sx, sy);
-    wallpaper(ctx, S, T, P, M);
+    wallCached(ctx, S, T, P, M);
 
     const others = P.people.filter(p => !p.me);
     const group = P.chat.type === 'group';
@@ -1204,9 +1339,10 @@
       const e = vis[i], prev = vis[i - 1], next = vis[i + 1];
       const same = (a, b) => a && b && !a.sys && !b.sys && a.p.id === b.p.id;
       const ee = Object.assign({}, e, { first: !same(prev, e), tail: !same(e, next) && !['circle', 'sticker'].includes(e.it.kind) });
-      const b = block(ctx, ee, env);
-      blocks.push({ e: ee, b, gapTop: same(prev, e) ? 3 * u : 9 * u });
+      // сам блок (замеры текста) строим лениво — только для тех, что попадут на экран
+      blocks.push({ e: ee, b: null, gapTop: same(prev, e) ? 3 * u : 9 * u });
     }
+    const blk = r => r.b || (r.b = block(ctx, r.e, env));
     if (act && (act.actKind === 'typing') && P.chat.dots === true) {
       const dp = act.p;
       blocks.push({ e: { me: false, p: dp, tail: true, first: true, dots: 1, show: act.start }, b: { w: 66 * u, h: 40 * u, draw(ctx, x, y) {
@@ -1219,13 +1355,13 @@
     const last = blocks[blocks.length - 1];
     if (last) {
       const age = t - last.e.show, k = P.chat.appear === 'instant' ? 1 : ease(age / 0.42);
-      bottom += (1 - k) * (last.b.h + last.gapTop);
+      if (k < 1) bottom += (1 - k) * (blk(last).h + last.gapTop);
     }
     ctx.save();
     const clipTop = hideUi ? S.y : topY + 6 * u * UK + 52 * u * UK + 6 * u;
     if (!hideUi) { ctx.beginPath(); ctx.rect(S.x, clipTop, S.w, inputTop - clipTop + 4 * u); ctx.clip(); }
     for (let i = blocks.length - 1; i >= 0; i--) {
-      const { e, b } = blocks[i];
+      const e = blocks[i].e, b = blk(blocks[i]);
       const y = bottom - b.h;
       if (y + b.h < S.y - 50 * u) break;
       let x;
@@ -1252,10 +1388,20 @@
 
     // шапка, ввод
     if (!hideUi) {
-      if (P.chat.statusBar !== false) statusBar(ctx, P, S, u, T);
+      // статус-бар + шапка и поле ввода — из кэша; перерисовываются, только когда меняется их содержимое
       const actText = act && act.actText && !act.me ? act.actText : '';
-      header(ctx, P, S, u, T, { headPerson, group, actor: act && act.p, M, statuses: [...new Set(pl.list.filter(e => e.actText && !e.me).map(e => (group ? e.p.name + ' ' : '') + e.actText))] }, topY, actText);
-      inputBar(ctx, P, S, u, T, typed);
+      const statuses = statusList(pl, group), av = headPerson && headPerson.avatar && M(headPerson.avatar);
+      const base = [W, H, S.x, S.y, S.w, S.h, u, JSON.stringify(P.chat), JSON.stringify(P.people)].join('|');
+      const x0 = Math.floor(S.x), x1 = Math.ceil(S.x + S.w);
+      const ty0 = Math.floor(S.y), ty1 = Math.ceil(Math.min(S.y + S.h, topY + 58 * u * UK + 40 * u));
+      ctx.drawImage(layer('top', base + '|' + actText + '|' + (act ? act.p.id : '') + '|' + (av ? 1 : 0) + '|' + statuses.join('\n'), x1 - x0, ty1 - ty0, c => {
+        c.translate(-x0, -ty0);
+        if (P.chat.statusBar !== false) statusBar(c, P, S, u, T);
+        header(c, P, S, u, T, { headPerson, group, actor: act && act.p, M, statuses }, topY, actText);
+      }), x0, ty0);
+      const iy0 = Math.floor(inputTop - 30 * u), iy1 = Math.ceil(S.y + S.h);
+      ctx.drawImage(layer('input', base + '|' + (typed !== null), x1 - x0, iy1 - iy0, c => { c.translate(-x0, -iy0); inputBar(c, P, S, u, T, typed, 'bg'); }), x0, iy0);
+      if (typed !== null) inputBar(ctx, P, S, u, T, typed, 'text');
     }
 
     // эффекты
@@ -1316,9 +1462,12 @@
     const head = P.people.find(p => p.id === P.chat.head) || P.people.find(p => !p.me);
     const fin = clamp((len - a) / 0.5, 0, 1), ap = ease(a / 0.6);
     ctx.save(); ctx.globalAlpha = fin;
-    const bg = ctx.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.45, H * 0.7);
-    bg.addColorStop(0, shade(acc, -55)); bg.addColorStop(1, '#05070d');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // фон концовки — большой градиент на весь кадр, рисуем один раз
+    ctx.drawImage(layer('outro', [W, H, acc].join('|'), W, H, ctx => {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.45, H * 0.7);
+      bg.addColorStop(0, shade(acc, -55)); bg.addColorStop(1, '#05070d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    }), 0, 0);
     const r0 = rnd(77); ctx.fillStyle = '#fff';
     for (let i = 0; i < 40; i++) { const x = r0() * W, y = r0() * H, ph = r0() * 6; ctx.globalAlpha = fin * (0.15 + 0.25 * Math.max(0, Math.sin(a * 2 + ph))); sparkle(ctx, x, y, (2 + r0() * 4) * u); }
     ctx.globalAlpha = fin;
