@@ -1134,7 +1134,7 @@ async function exportJson(b) {
 /* ---------- экспорт видео ---------- */
 let DL = null, lastVideo = null;
 const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-const canExact = () => !!(window.VideoEncoder && window.VideoFrame && window.WritableStream && OAC);
+const canExact = () => !!(window.VideoEncoder && window.VideoFrame && window.MUX && OAC);
 function canShareVideo() {
   if (!lastVideo || !navigator.share || !navigator.canShare) return false;
   try { return navigator.canShare({ files: [lastVideo.file] }); } catch (e) { return false; }
@@ -1212,26 +1212,14 @@ function rtTick(ts) {
   if (t >= PL.total) { finishExport(); stop(); return; }
   X.raf = requestAnimationFrame(rtTick);
 }
-/* ---------- точный экспорт: кадр за кадром (WebCodecs + Mediabunny) ----------
+/* ---------- точный экспорт: кадр за кадром (WebCodecs + mux.js) ----------
    Не зависит от скорости устройства: каждый кадр рисуется в свой момент времени,
    поэтому в TikTok и CapCut нет рывков и «телепортов». Звук собирается заранее (OfflineAudioContext).
    Контейнер и звук:
    - есть AudioEncoder с AAC (Chrome, Edge, Safari 26+) → MP4, H.264 + AAC;
-   - нет AAC в браузере (Safari до 26, Firefox) → MP4, H.264 + AAC из WASM-кодировщика FFmpeg;
-   - он не запустился → Opus в MP4, если есть, иначе MOV с несжатым звуком PCM (его понимают Фото, CapCut, TikTok).
-   Библиотеки (подгружаются только при экспорте, см. licenses/THIRD-PARTY.txt):
-   mediabunny.min.js — Mediabunny 1.66.8, © Vanilagy, MPL-2.0;
-   mediabunny-aac-encoder.min.js — @mediabunny/aac-encoder 1.66.8, MPL-2.0, внутри FFmpeg AAC (LGPL-2.1+). */
+   - нет (Safari до 26, Firefox, Chrome на Linux) → MOV, H.264 + несжатый звук PCM 16 бит —
+     его понимают «Фото» на iPhone, CapCut и TikTok. */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const libs = {};
-function loadScript(src) {
-  if (!libs[src]) libs[src] = new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = src; s.async = true;
-    s.onload = ok; s.onerror = () => { delete libs[src]; s.remove(); no(new Error('не загрузился ' + src)); };
-    document.head.appendChild(s);
-  });
-  return libs[src];
-}
 // уступаем браузеру: в фоне setTimeout сильно тормозят, поэтому там — MessageChannel
 const chan = new MessageChannel(), chanQ = []; chan.port1.onmessage = () => chanQ.shift()?.();
 const yieldUi = () => document.hidden ? new Promise(r => { chanQ.push(r); chan.port2.postMessage(0); }) : sleep(0);
@@ -1265,50 +1253,39 @@ async function vCodec(w, h, fps) {
     }
   return null;
 }
-let aacWasm = false;
 async function aPlan(sr) {
-  const MB = Mediabunny, o = { numberOfChannels: 2, sampleRate: sr, bitrate: 192e3 };
-  const can = async c => { try { return await MB.canEncodeAudio(c, o); } catch (e) { return false; } };
   const list = [];
-  if (await can('aac')) list.push({ codec: 'aac', fmt: 'mp4', name: 'AAC' });
-  if (!aacWasm) list.push({ codec: 'aac', fmt: 'mp4', name: 'AAC', prep: async () => { await loadScript('mediabunny-aac-encoder.min.js'); if (!aacWasm) { MediabunnyAacEncoder.registerAacEncoder(); aacWasm = true; } } });
-  if (await can('opus')) list.push({ codec: 'opus', fmt: 'mp4', name: 'Opus' });
-  list.push({ codec: 'pcm-s16', fmt: 'mov', name: 'PCM' });
+  if (window.AudioEncoder) {
+    const cfg = { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, bitrate: 192e3 };
+    let ok = false; try { ok = (await AudioEncoder.isConfigSupported(cfg)).supported; } catch (e) { }
+    if (ok) list.push({ kind: 'aac', fmt: 'mp4', name: 'AAC', cfg });
+  }
+  list.push({ kind: 'pcm', fmt: 'mov', name: 'PCM' });
   return list;
 }
-// файл собирается кусками в памяти; поправки задним числом (размер mdat) пишем прямо в куски
-function memSink() {
-  const parts = []; let size = 0;
-  const ws = new WritableStream({ write(c) {
-    let d = c.data; const pos = c.position;
-    if (d.byteLength !== d.buffer.byteLength) d = d.slice(); // не держим весь буфер ради кусочка
-    if (pos > size) { parts.push(new Uint8Array(pos - size)); size = pos; }
-    if (pos < size) {
-      let off = 0;
-      for (const p of parts) {
-        const end = off + p.byteLength;
-        if (end > pos && off < pos + d.byteLength) { const a = Math.max(pos, off), b = Math.min(pos + d.byteLength, end); p.set(d.subarray(a - pos, b - pos), a - off); }
-        off = end;
-      }
-      if (pos + d.byteLength <= size) return;
-      d = d.subarray(size - pos);
+// AAC через AudioEncoder; проверяем, что пакеты действительно пришли
+async function encAudio(a, mux, buf, X) {
+  let err = null;
+  const ae = new AudioEncoder({ output: (c, m) => mux.audio(c, m), error: e => { err = err || e; } });
+  try {
+    ae.configure(a.cfg);
+    const sr = buf.sampleRate, L = buf.getChannelData(0), R = buf.getChannelData(1), step = 4800;
+    for (let i = 0; i < buf.length; i += step) {
+      if (X.cancelled) throw 'cancel'; if (err) throw err;
+      const n = Math.min(step, buf.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / sr), data: d });
+      try { ae.encode(ad); } finally { ad.close(); }
+      if (ae.encodeQueueSize > 20) await sleep(1);
     }
-    parts.push(d); size += d.byteLength;
-  } });
-  return { ws, blob: type => { const b = new Blob(parts, { type }); parts.length = 0; return b; } };
+    await timeout(ae.flush(), 30000, 'звук'); if (err) throw err;
+    if (!mux.audioPackets) throw new Error('звук: нет данных');
+  } finally { try { ae.state !== 'closed' && ae.close(); } catch (e) { } }
 }
-async function addAudio(src, tr, buf, X) {
-  const MB = Mediabunny, sr = buf.sampleRate, L = buf.getChannelData(0), R = buf.getChannelData(1), step = sr / 2;
-  for (let i = 0; i < buf.length; i += step) {
-    if (X.cancelled) throw 'cancel';
-    const n = Math.min(step, buf.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
-    const s = new MB.AudioSample({ data: d, format: 'f32-planar', numberOfChannels: 2, sampleRate: sr, timestamp: i / sr });
-    try { await src.add(s); } finally { s.close(); }
-  }
-  // убеждаемся, что кодировщик действительно выдаёт звук (WASM мог не запуститься)
-  const need = Math.max(0, Math.min(buf.duration * 0.5, buf.duration - 1.5)), t0 = performance.now();
-  while (tr.end < need) { if (X.cancelled) throw 'cancel'; if (performance.now() - t0 > 20000) throw new Error('звук: нет данных'); await sleep(20); }
-  src.close();
+// несжатый звук: 16 бит, каналы вперемешку
+function pcm16(buf) {
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), n = buf.length, o = new Int16Array(n * 2);
+  for (let i = 0; i < n; i++) { const l = Math.max(-1, Math.min(1, L[i])), r = Math.max(-1, Math.min(1, R[i])); o[2 * i] = l < 0 ? l * 32768 : l * 32767; o[2 * i + 1] = r < 0 ? r * 32768 : r * 32767; }
+  return o;
 }
 const decoded = new Map();
 async function decodeMedia(ac, m) {
@@ -1391,11 +1368,9 @@ async function exportVideo(base = 1080, fps = 30) {
   const onVis = () => { if (document.hidden) X.hid = true; }; document.addEventListener('visibilitychange', onVis);
   openDlg(`<h2>Собираем видео</h2><p id="expLab">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Каждый кадр рисуется отдельно — видео будет ровным даже на слабом телефоне. Не закрывайте вкладку и не блокируйте экран.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
   let wake = null; try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { }
-  let fail = null, venc = null, out = null, blob = null, ext = 'mp4', info = '', vids = [];
+  let fail = null, venc = null, blob = null, ext = 'mp4', info = '', vids = [];
   try {
     lab('Подключаем кодировщик…');
-    if (!window.Mediabunny) await loadScript('mediabunny.min.js');
-    const MB = Mediabunny;
     let res = null, vc = null;
     for (const b of base >= 1080 ? [1080, 720, 540] : [720, 540]) { res = exportSize(b); vc = await vCodec(res[0], res[1], fps); if (vc || X.cancelled) break; }
     if (X.cancelled) throw 'cancel';
@@ -1404,34 +1379,20 @@ async function exportVideo(base = 1080, fps = 30) {
     const total = PL.total, N = Math.max(1, Math.round(total * fps)), sr = 48000;
     let buf = null;
     if (!silent) { lab('Готовим звук…'); buf = await mixAudio(total, sr); if (X.cancelled) throw 'cancel'; }
-    for (const a of silent ? [null] : await aPlan(sr)) {
-      const sink = memSink(), tr = { end: 0 };
-      const o = new MB.Output({ format: a && a.fmt === 'mov' ? new MB.MovOutputFormat({ fastStart: false }) : new MB.Mp4OutputFormat({ fastStart: false }), target: new MB.StreamTarget(sink.ws, { chunked: true, chunkSize: 4 << 20 }) });
-      const vsrc = new MB.EncodedVideoPacketSource('avc'); o.addVideoTrack(vsrc, { frameRate: fps });
-      let asrc = null;
+    let mux = null, a = null;
+    for (const p of silent ? [null] : await aPlan(sr)) {
+      const mx = MUX.create({ width: res[0], height: res[1], fps, container: p ? p.fmt : 'mp4', audio: p ? { kind: p.kind, sampleRate: sr, channels: 2 } : null });
       try {
-        if (a) {
-          if (a.prep) await a.prep();
-          asrc = new MB.AudioSampleSource({ codec: a.codec, bitrate: 192e3, onEncodedPacket: p => { tr.end = Math.max(tr.end, p.timestamp + p.duration); } });
-          o.addAudioTrack(asrc);
-        }
-        await o.start();
-        if (a) { lab('Кодируем звук…'); await addAudio(asrc, tr, buf, X); }
-        out = { o, vsrc, sink, a }; console.info('export: audio', a ? a.name + ' → ' + a.fmt : 'нет'); break;
-      } catch (e) {
-        try { await o.cancel(); } catch (er) { }
-        if (e === 'cancel') throw e;
-        console.warn('export audio', a && a.name, e);
-      }
+        if (p && p.kind === 'pcm') mx.pcm(pcm16(buf));
+        else if (p) { lab('Кодируем звук…'); await encAudio(p, mx, buf, X); }
+        mux = mx; a = p; break;
+      } catch (e) { if (e === 'cancel') throw e; console.warn('export audio', p && p.name, e); }
     }
     buf = null;
-    if (!out) throw new Error('не удалось записать звук');
-    const { o, vsrc, sink, a } = out;
-    let vErr = null, pend = Promise.resolve();
-    venc = new VideoEncoder({
-      output: (c, m) => { const p = MB.EncodedPacket.fromEncodedChunk(c); pend = pend.then(() => vsrc.add(p, m)).catch(e => { vErr = vErr || e; }); },
-      error: e => { vErr = vErr || e; },
-    });
+    if (!mux) throw new Error('не удалось записать звук');
+    console.info('export: audio', a ? a.name + ' → ' + a.fmt : 'нет');
+    let vErr = null;
+    venc = new VideoEncoder({ output: (c, m) => { try { mux.video(c, m); } catch (e) { vErr = vErr || e; } }, error: e => { vErr = vErr || e; } });
     venc.configure(vc.cfg);
     const ec = document.createElement('canvas'); ec.width = res[0]; ec.height = res[1]; const ectx = ec.getContext('2d');
     vids = videoEntries();
@@ -1457,15 +1418,13 @@ async function exportVideo(base = 1080, fps = 30) {
     }
     console.info(`export: ${N} кадров, ${((performance.now() - t0) / N).toFixed(1)} мс/кадр`);
     lab('Сохраняем файл…');
-    await venc.flush(); venc.close(); venc = null; await pend; if (vErr) throw vErr;
-    await o.finalize();
+    await venc.flush(); venc.close(); venc = null; if (vErr) throw vErr;
     ext = a && a.fmt === 'mov' ? 'mov' : 'mp4';
-    blob = sink.blob(ext === 'mov' ? 'video/quicktime' : 'video/mp4');
+    blob = mux.blob();
     info = `${ext.toUpperCase()} · H.264 ${res.join('×')} · ${fps} к/с · ${a ? 'звук ' + a.name : 'без звука'}`;
   } catch (e) {
     if (e !== 'cancel') { fail = e || new Error('ошибка'); console.warn('export', e); }
     try { venc && venc.state !== 'closed' && venc.close(); } catch (er) { }
-    if (out) { try { await out.o.cancel(); } catch (er) { } }
   }
   document.removeEventListener('visibilitychange', onVis);
   try { wake && wake.release(); } catch (e) { }
