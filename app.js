@@ -324,20 +324,22 @@ let lastAspect = '';
 function sizeCanvas() {
   const w = $('cwrap').clientWidth, h = $('cwrap').clientHeight;
   if (!w || !h) return;
-  // размер холста ровно в пикселях экрана — без растяжения, текст чёткий
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  // размер холста ровно в пикселях экрана — без растяжения, текст чёткий.
+  // Но не больше 2× и не больше кадра экспорта (1080×1920): на 3× экранах (iPhone) это в 2,25 раза меньше пикселей
+  // на кадр, а на глаз разницы почти нет.
+  const sdpr = window.devicePixelRatio || 1, dpr = Math.min(2, sdpr);
   const [aw, ah] = aspect();
   const ok = v => Math.abs(v - Math.round(v)) < 1e-4, good = k => ok(k * aw * dpr) && ok(k * ah * dpr);
   const k0 = Math.max(1, Math.floor(Math.min(w / aw, h / ah)));
   let k = k0; while (k > k0 * 0.9 && !good(k)) k--; if (!good(k)) k = k0;
   cv.style.width = k * aw + 'px'; cv.style.height = k * ah + 'px';
   let W = Math.round(k * aw * dpr), H = Math.round(k * ah * dpr);
-  const big = Math.max(W, H); if (big > 3840) { W = Math.round(W * 3840 / big); H = Math.round(H * 3840 / big); }
+  const big = Math.max(W, H); if (big > 1920) { W = Math.round(W * 1920 / big); H = Math.round(H * 1920 / big); }
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   cv.style.position = 'relative'; cv.style.left = cv.style.top = '0px';
   const r = cv.getBoundingClientRect();
-  cv.style.left = (Math.round(r.left * dpr) - r.left * dpr) / dpr + 'px';
-  cv.style.top = (Math.round(r.top * dpr) - r.top * dpr) / dpr + 'px';
+  cv.style.left = (Math.round(r.left * sdpr) - r.left * sdpr) / sdpr + 'px';
+  cv.style.top = (Math.round(r.top * sdpr) - r.top * sdpr) / sdpr + 'px';
   draw();
 }
 (function watchDpr() { try { matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { sizeCanvas(); watchDpr(); }, { once: true }); } catch (e) { } })();
@@ -351,9 +353,11 @@ function draw() {
   if (safe && aspect()[0] === 9) safeZones();
   clockUi();
 }
+// часы и курсор таймлайна: трогаем DOM, только когда значение изменилось; курсор двигаем transform'ом (без перерасчёта раскладки)
+let clockTxt = '', headX = null;
 function clockUi() {
-  $('clock').textContent = fmt(t) + ' / ' + fmt(PL.total);
-  $('head').style.left = t * pps() + 'px';
+  const s = fmt(t) + ' / ' + fmt(PL.total); if (s !== clockTxt) { clockTxt = s; $('clock').textContent = s; }
+  const x = Math.round(t * pps() * 4) / 4; if (x !== headX) { const h = $('head'); if (headX === null) { h.style.left = '0px'; h.style.willChange = 'transform'; } headX = x; h.style.transform = `translateX(${x}px)`; }
 }
 
 /* ---------- воспроизведение ---------- */
@@ -406,9 +410,11 @@ function syncMusic() {
   else MUS.h.setVolume(musVol());
 }
 const presetName = id => (window.MUSIC?.presets.find(x => x.id === id) || {}).name || 'Музыка';
+let CUES = null, cuesPL = null;
 function events(a, b) {
   if (b <= a) return;
-  for (const e of PL.list) for (const c of cues(e)) if (c[0] > a && c[0] <= b) blip(c[1], 0, c[2] ?? 1, c[3] || 0);
+  if (cuesPL !== PL) { cuesPL = PL; CUES = PL.list.flatMap(cues); } // список звуков считаем один раз на план
+  for (const c of CUES) if (c[0] > a && c[0] <= b) blip(c[1], 0, c[2] ?? 1, c[3] || 0);
 }
 let raf = 0;
 function tick(ts) {
@@ -443,7 +449,12 @@ function stop() {
   if (PL) { syncMedia(); draw(); }
 }
 function seek(v) { t = clamp(v, 0, PL.total); if (playing) { lastTs = 0; } syncMedia(); draw(); }
-function followHead() { const sc = $('tscroll'), x = t * pps(); if (x > sc.scrollLeft + sc.clientWidth - 60 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 80); }
+// автопрокрутка таймлайна за курсором; размеры ленты читаем не чаще раза в 0.25 с, чтобы не форсировать раскладку каждый кадр
+let fhAt = 0;
+function followHead() {
+  const now = performance.now(); if (now - fhAt < 250) return; fhAt = now;
+  const sc = $('tscroll'), x = t * pps(); if (x > sc.scrollLeft + sc.clientWidth - 60 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 80);
+}
 
 /* ---------- обновление интерфейса ---------- */
 function refresh(level) {
@@ -727,7 +738,8 @@ function chatPanel() {
 
 /* ---------- таймлайн ---------- */
 let PPS = LS.get('cs.zoom') || 60;
-const pps = () => (innerWidth < 600 ? Math.min(PPS, 44) : PPS);
+let IW = innerWidth; addEventListener('resize', () => { IW = innerWidth; });
+const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
   if (P.items.some(i => i.kind === 'date' || i.kind === 'notify')) L.push({ id: '_date', label: 'Даты, баннеры' });
