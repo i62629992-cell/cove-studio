@@ -1,0 +1,15 @@
+Сторонние библиотеки (загружаются только при экспорте видео)
+
+mediabunny.min.js
+  Mediabunny 1.66.8 — https://github.com/Vanilagy/mediabunny (npm "mediabunny")
+  Файл dist/bundles/mediabunny.min.cjs без изменений.
+  Лицензия: Mozilla Public License 2.0 — см. MPL-2.0.txt.
+
+mediabunny-aac-encoder.min.js
+  @mediabunny/aac-encoder 1.66.8 — https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder
+  Файл dist/bundles/mediabunny-aac-encoder.min.js без изменений.
+  Лицензия обёртки: Mozilla Public License 2.0 — см. MPL-2.0.txt.
+  Внутри — WASM-сборка AAC-кодировщика FFmpeg (libavcodec), https://ffmpeg.org/,
+  лицензия GNU LGPL 2.1 или новее — см. FFmpeg-LGPL-2.1.txt и FFmpeg-LICENSE.md.
+  Исходники FFmpeg: https://ffmpeg.org/download.html; скрипты сборки — в репозитории Mediabunny.
+  Файл подключается отдельно и может быть заменён своей сборкой.
