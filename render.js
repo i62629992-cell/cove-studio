@@ -158,11 +158,21 @@
     wrapCache.set(key, lines);
     return lines;
   }
+  // ссылка в моём пузыре: если пузырь насыщенный/тёмный — белая с подчёркиванием, иначе цвет темы
+  function meLink(T, ink) {
+    const h = String(T.me || '').replace('#', ''); if (h.length < 6) return T.link;
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 150 ? ink : T.link;
+  }
   function drawLines(ctx, lines, x, y, lh, ink, link, f) {
     ctx.font = f; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     lines.forEach((ln, i) => {
       let cx = x;
-      for (const s of ln.segs) { ctx.fillStyle = s.l ? link : ink; ctx.fillText(s.s, cx, y + i * lh + lh * 0.76); cx += s.w; }
+      for (const s of ln.segs) {
+        ctx.fillStyle = s.l ? link : ink; const by = y + i * lh + lh * 0.76; ctx.fillText(s.s, cx, by);
+        if (s.l && link === ink) ctx.fillRect(cx, by + lh * 0.1, s.w, Math.max(1, lh * 0.05)); // ссылка того же цвета — подчёркиваем
+        cx += s.w;
+      }
     });
   }
   function ticks(ctx, x, y, u, color, two) {
@@ -249,7 +259,7 @@
           ctx.restore();
           ty += qH;
         }
-        drawLines(ctx, lines, x + padX, ty, lh, ink, T.link, fText);
+        drawLines(ctx, lines, x + padX, ty, lh, ink, e.me ? meLink(T, ink) : T.link, fText);
         if (react) reactAt(x + padX, ty + h + 4 * u);
         timeAt(x + W - padX + 4 * u, y + H - padY);
       } };
