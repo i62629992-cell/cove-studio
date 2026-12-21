@@ -1,4 +1,4 @@
-/* Cove chat studio — белая новогодняя студия
+/* Cove chat studio — новогодняя студия: тёмная (по умолчанию, класс .dark) и светлая
    Шкала отступов: 4 · 8 · 12 · 16 · 20 · 24. Красный — только для главных действий. */
 :root{color-scheme:light;
 --bg:#eef3f8;
@@ -275,6 +275,7 @@ dialog::backdrop{background:rgba(16,24,32,.42)}
 #dlgBody h3{margin-top:24px}
 #dlgBody h2.again{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:18px}
 #dlgBody>.row{margin-top:16px}
+#dlgBody:focus,#dlgBody:focus-visible{outline:none}
 .steps{display:grid;gap:8px;margin:16px 0}
 .steps>div{display:flex;gap:12px;align-items:flex-start;background:var(--pan2);border-radius:14px;padding:12px 14px}
 .steps b{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;font-size:14px}
@@ -502,4 +503,40 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
   #stage::before{animation:none;will-change:auto}
+}
+
+/* ---------- тёмная тема (по умолчанию) ---------- */
+#uiBtn .i-sun{display:none}
+.dark #uiBtn .i-sun{display:block}
+.dark #uiBtn .i-moon{display:none}
+.dark{color-scheme:dark;
+--bg:#0b0d10;--pan:#15181c;--pan2:#1c2025;--fill:#252a30;
+--ink:#f1f3f5;--ink2:#c6ccd3;--mut:#8a939d;
+--line:#23282e;--line2:#30363e;
+--hot:#e5484d;--hot-d:#ff7a7e;--hot2:#341517;
+--gold:#e9b23a;--gold-d:#f0c460;--pine:#2c9c69;--ok:#2fb26f;--sel:#1e2833;
+--sh1:0 1px 2px rgba(0,0,0,.4);
+--sh2:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.35)}
+.dark #app{background:radial-gradient(1100px 520px at 50% -8%,#1a1f26,transparent 70%),linear-gradient(180deg,#0e1114,#08090b)}
+.dark .sbar .btn.on,.dark .play,.dark .steps b{color:#0b0d10}
+.dark .add.wide{background:linear-gradient(180deg,#2a2313,#211b0f);border-color:#4b3c1b;color:#f3d891}
+.dark #stage::before{opacity:.55}
+.dark .add.wide:hover{background:#2e2615;border-color:#6a5524}
+.dark .sbar .btn,.dark #muteBtn{background:rgba(28,32,37,.88)}
+.dark #safeBtn.on{background:var(--hot2);border-color:#6b2a2d;color:var(--hot-d)}
+.dark #cv{box-shadow:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.dark #drop{background:rgba(11,13,16,.82)}
+.dark .chk input{background:#3a4048}
+.dark .chk input:checked{background:var(--pine)}
+.dark .plist .card.cur{border-color:#2f6b4f;background:#122019}
+.dark #left::before,.dark #right::before,.dark dialog::before{background:#3a4048}
+.dark #toast{background:rgba(44,50,58,.95)}
+.dark dialog{background:var(--pan);color:var(--ink)}
+.dark dialog::backdrop{background:rgba(0,0,0,.6)}
+@media (max-width:900px), (max-height:520px) and (orientation:landscape){
+  .dark #mnav{background:rgba(18,21,25,.96)}
+  .dark #mnav button{color:#7d8691}
+  .dark #mnav button.on{color:var(--ink)}
+  .dark #mnav #mExp{color:var(--hot)}
+  .dark #app:not([data-pane=video]) #cv{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
 }

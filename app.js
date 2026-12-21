@@ -1149,6 +1149,13 @@ function exportDlg() {
   <div class="row" style="margin-top:14px"><button class="btn" data-d="close">Закрыть</button></div>`);
 }
 $('expBtn').onclick = exportDlg;
+// тема студии: тёмная по умолчанию, светлую можно включить кнопкой в шапке
+function uiTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0b0d10' : '#ffffff';
+}
+uiTheme(LS.get('cs.ui') !== 'light');
+$('uiBtn').onclick = () => { const dark = !document.documentElement.classList.contains('dark'); LS.set('cs.ui', dark ? 'dark' : 'light'); uiTheme(dark); toast(dark ? 'Тёмная тема' : 'Светлая тема'); };
 function setLastVideo(blob, ext, info) {
   if (lastVideo) URL.revokeObjectURL(lastVideo.url);
   const name = (P.name || 'ролик').replace(/[\\/:*?"<>|]/g, '').trim() || 'ролик';
