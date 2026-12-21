@@ -273,6 +273,7 @@ dialog::backdrop{background:rgba(16,24,32,.42)}
 #dlgBody h2{margin:0 0 6px;font-size:22px;line-height:1.2;letter-spacing:-.01em}
 #dlgBody p{margin:0 0 12px;color:var(--mut)}
 #dlgBody h3{margin-top:24px}
+#dlgBody h2.again{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:18px}
 #dlgBody>.row{margin-top:16px}
 .steps{display:grid;gap:8px;margin:16px 0}
 .steps>div{display:flex;gap:12px;align-items:flex-start;background:var(--pan2);border-radius:14px;padding:12px 14px}
@@ -449,6 +450,20 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
   #frameSeg button{padding:0 9px;font-size:12.5px}
   .composer .who>span{display:none}
 }
+
+/* невысокие телефоны (iPhone SE, mini): компактные панели, чтобы превью было крупнее */
+@media (max-width:900px) and (max-height:780px) and (orientation:portrait){
+  #app[data-pane=video] .lanes{height:104px}
+  #app[data-pane=video] #stage{padding-top:6px;padding-bottom:6px}
+  .sbar{gap:6px}
+  #frameSeg button,.sbar .tools .btn{min-height:38px;height:38px}
+  .sbar .tools .ib{width:38px;height:38px}
+  .transport{padding:4px 10px}
+  .transport .ib{width:40px;height:40px}
+  .play{width:46px;height:46px}
+}
+#clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:400px){#clock{font-size:13px}}
 
 /* открытая клавиатура iOS: держим ввод над ней и оставляем превью видимым */
 #app[data-kb] #mnav{display:none}
