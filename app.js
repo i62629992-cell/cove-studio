@@ -1083,9 +1083,10 @@ $('dlgBody').addEventListener('click', async e => {
   }
   else if (a === 'exportJson') exportJson(b);
   else if (a === 'importJson') { const f = $('file'); f.accept = '.json,application/json'; f.multiple = false; f.value = ''; pickPath = '_json'; f.click(); }
-  else if (a === 'rec') exportVideo(exportSize(arg === '720' ? 720 : 1080), arg === '1080x60' ? 60 : 30);
+  else if (a === 'rec') exportVideo(arg === '720' ? 720 : 1080, arg === '1080x60' ? 60 : 30);
   else if (a === 'cancelRec') cancelExport();
   else if (a === 'save') saveVideo(b);
+  else if (a === 'share') shareVideo();
 });
 const origPick = $('file').onchange;
 $('file').onchange = async e => {
@@ -1120,72 +1121,182 @@ async function exportJson(b) {
 
 /* ---------- экспорт видео ---------- */
 let DL = null, lastVideo = null;
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+const canExact = () => !!(window.VideoEncoder && window.VideoFrame && window.WritableStream && OAC);
+function canShareVideo() {
+  if (!lastVideo || !navigator.share || !navigator.canShare) return false;
+  try { return navigator.canShare({ files: [lastVideo.file] }); } catch (e) { return false; }
+}
 function exportDlg() {
   stop();
-  const exact = !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
-  openDlg(`<h2>Экспорт видео</h2><p>${exact ? `Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков, даже на слабом телефоне. В TikTok и CapCut не будет «телепортов».` : `Ролик ${fmt(PL.total)} запишется в реальном времени со всеми звуками. Не переключайте вкладку во время записи.`}</p><p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
+  const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), share = canShareVideo();
+  openDlg(`<h2>Экспорт видео</h2>${exact ? `<p>Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков и «телепортов» в TikTok и CapCut.</p>` : can ? `<p>Браузер устарел, поэтому ролик ${fmt(PL.total)} запишется в реальном времени в 720p — возможны рывки. Для ровного видео обновите iOS или откройте страницу в Chrome.</p>` : ''}<p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
   <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${LS.get('cs.silent') ? 'checked' : ''}></label>
-  ${can ? `<div class="row"><button class="btn pri" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с (плавнее)</button><button class="btn" data-d="rec:720">720p · ${exact ? 'быстрее' : 'для слабых ПК'}</button></div><p class="hint">Для TikTok лучше 1080p 30 к/с (9:16): формат MP4 (H.264), высокий битрейт. ${exact ? '60 к/с — плавнее, но файл больше и собирается дольше.' : 'Если компьютер слабый и видео дёргается — выберите 720p.'}</p>` : '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome, Edge или Safari на компьютере.</p>'}
-  ${lastVideo ? `<h3>Последняя запись</h3><video src="${lastVideo.url}" controls playsinline></video><div class="row"><button class="btn pri" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${DL ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}
+  ${!can ? '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.</p>' : exact ? `<div class="row"><button class="btn pri" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с</button><button class="btn" data-d="rec:720">720p · быстрее</button></div><p class="hint">Для TikTok лучше всего 1080p · 30 к/с. 60 к/с — плавнее, но файл больше и собирается дольше.</p>` : `<div class="row"><button class="btn pri" data-d="rec:720">Записать 720p</button></div><p class="hint">Не переключайте вкладку и не блокируйте экран, пока идёт запись.</p>`}
+  ${lastVideo ? `<h3>Последняя запись</h3><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}<div class="row">${share ? '<button class="btn pri" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn${share ? '' : ' pri'}" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}
   <div class="row" style="margin-top:14px"><button class="btn" data-d="close">Закрыть</button></div>`);
 }
 $('expBtn').onclick = exportDlg;
+function setLastVideo(blob, ext, info) {
+  if (lastVideo) URL.revokeObjectURL(lastVideo.url);
+  const name = (P.name || 'ролик').replace(/[\\/:*?"<>|]/g, '').trim() || 'ролик';
+  lastVideo = { blob, url: URL.createObjectURL(blob), ext, info, file: new File([blob], name + '.' + ext, { type: blob.type }) };
+}
+/* запасной путь для старых браузеров без VideoEncoder: запись в реальном времени */
 function startExport(res, fps = 30) {
   if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
-  audio();
+  stop(); audio();
   const ec = document.createElement('canvas'); ec.width = res[0]; ec.height = res[1];
   ec.style.cssText = 'position:fixed;left:-20000px;top:0;width:8px;height:8px;pointer-events:none';
   document.body.appendChild(ec);
   const ectx = ec.getContext('2d');
   C.render(ectx, P, 0, { media: M, plan: PL });
-  // кадры отдаём вручную ровно с нужной частотой (30 или 60 в секунду)
+  // кадры отдаём вручную ровно с нужной частотой
   let stream = ec.captureStream(0), track = stream.getVideoTracks()[0];
   if (!track || typeof track.requestFrame !== 'function') { stream = ec.captureStream(fps); track = null; }
   const silent = !!LS.get('cs.silent');
   if (recDest && !silent) recDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
-  // H.264 High + AAC — лучший формат для TikTok; дальше запасные варианты
-  const lvl = fps > 30 ? '2A' : '28';
-  const types = [`video/mp4;codecs=avc1.6400${lvl},mp4a.40.2`, `video/mp4;codecs=avc1.4D00${lvl},mp4a.40.2`, 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', `video/mp4;codecs=avc1.6400${lvl},opus`, 'video/mp4;codecs=avc1,opus', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  // H.264 + AAC — лучший формат для TikTok; дальше запасные варианты
+  const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
   if (silent) types.forEach((m, i) => types[i] = m.replace(/,(mp4a\.40\.2|opus)/, ''));
   const mime = types.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
   if (!mime) { ec.remove(); toast('Браузер не поддерживает запись видео'); return; }
   let rec;
-  try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.min(res[0], res[1]) >= 1080 ? (fps > 30 ? 20e6 : 16e6) : 8e6, audioBitsPerSecond: 192e3 }); } catch (e) { ec.remove(); toast('Не удалось начать запись'); return; }
+  try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.min(res[0], res[1]) >= 1080 ? 16e6 : 8e6, audioBitsPerSecond: 192e3 }); } catch (e) { ec.remove(); toast('Не удалось начать запись'); return; }
   const chunks = [];
   rec.ondataavailable = ev => ev.data && ev.data.size && chunks.push(ev.data);
-  exporting = { rec, cv: ec, ctx: ectx, mime, chunks, cancelled: false, track, fps, fi: -1 };
+  const X = exporting = { rec, cv: ec, ctx: ectx, mime, chunks, cancelled: false, track, fps, fi: -1, last: 0, n: 0, raf: 0 };
   rec.onstop = () => {
-    const x = exporting; exporting = null; ec.remove(); audio();
-    if (x.cancelled) { draw(); return; }
-    const blob = new Blob(chunks, { type: mime.split(';')[0] });
-    if (lastVideo) URL.revokeObjectURL(lastVideo.url);
-    lastVideo = { blob, url: URL.createObjectURL(blob), ext: mime.includes('mp4') ? 'mp4' : 'webm' };
+    cancelAnimationFrame(X.raf); exporting = null; ec.remove(); audio();
+    if (X.cancelled) { draw(); return; }
+    const type = mime.split(';')[0], ext = type.includes('mp4') ? 'mp4' : 'webm';
+    setLastVideo(new Blob(chunks, { type }), ext, `${ext.toUpperCase()} · ${res.join('×')} · запись в реальном времени`);
+    chunks.length = 0;
     draw(); exportDlg(); toast('Видео готово');
   };
-  openDlg(`<h2>Записываем видео</h2><p id="expLab">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Звук превью сейчас включён — он идёт в запись.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
-  t = 0; syncMedia();
+  openDlg(`<h2>Записываем видео</h2><p id="expLab">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Браузер устарел, поэтому запись идёт в реальном времени. Не переключайте вкладку и не блокируйте экран.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
+  audio(); // после exporting: звук превью идёт в запись, даже если в редакторе он выключен
+  t = 0; playing = true; syncMedia();
   rec.start(250);
-  play();
+  X.raf = requestAnimationFrame(rtTick);
 }
-/* ---------- точный экспорт: кадр за кадром (WebCodecs + MP4) ----------
+// свой цикл записи: если кадр опоздал, время ролика сдвигается не больше чем на один кадр — без скачков
+function rtTick(ts) {
+  const X = exporting; if (!X || X.exact || X.cancelled || !playing) return;
+  const dt = X.last ? (ts - X.last) / 1000 : 0; X.last = ts;
+  const a = t; t = Math.min(PL.total, t + Math.min(dt, 1 / X.fps));
+  events(a, t); syncMedia();
+  const fi = Math.floor(t * X.fps);
+  if (fi !== X.fi || !X.track) {
+    X.fi = fi; C.render(X.ctx, P, t, { media: M, plan: PL });
+    if (X.track) { try { X.track.requestFrame(); } catch (e) { } }
+  }
+  if (++X.n % 6 === 0) {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(X.cv, 0, 0, cv.width, cv.height); ctx.restore();
+    const bar = $('expBar'); if (bar) bar.style.width = (t / PL.total * 100).toFixed(1) + '%';
+    const lab = $('expLab'); if (lab) lab.textContent = 'Записываем… ' + fmt(t) + ' из ' + fmt(PL.total);
+    clockUi();
+  }
+  if (t >= PL.total) { finishExport(); stop(); return; }
+  X.raf = requestAnimationFrame(rtTick);
+}
+/* ---------- точный экспорт: кадр за кадром (WebCodecs + Mediabunny) ----------
    Не зависит от скорости устройства: каждый кадр рисуется в свой момент времени,
-   поэтому в TikTok и CapCut нет рывков и «телепортов». Звук собирается отдельно. */
+   поэтому в TikTok и CapCut нет рывков и «телепортов». Звук собирается заранее (OfflineAudioContext).
+   Контейнер и звук:
+   - есть AudioEncoder с AAC (Chrome, Edge, Safari 26+) → MP4, H.264 + AAC;
+   - нет AAC в браузере (Safari до 26, Firefox) → MP4, H.264 + AAC из WASM-кодировщика FFmpeg;
+   - он не запустился → Opus в MP4, если есть, иначе MOV с несжатым звуком PCM (его понимают Фото, CapCut, TikTok).
+   Библиотеки (подгружаются только при экспорте, см. licenses/THIRD-PARTY.txt):
+   mediabunny.min.js — Mediabunny 1.66.8, © Vanilagy, MPL-2.0;
+   mediabunny-aac-encoder.min.js — @mediabunny/aac-encoder 1.66.8, MPL-2.0, внутри FFmpeg AAC (LGPL-2.1+). */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const libs = {};
+function loadScript(src) {
+  if (!libs[src]) libs[src] = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = ok; s.onerror = () => { delete libs[src]; s.remove(); no(new Error('не загрузился ' + src)); };
+    document.head.appendChild(s);
+  });
+  return libs[src];
+}
+// уступаем браузеру: в фоне setTimeout сильно тормозят, поэтому там — MessageChannel
+const chan = new MessageChannel(), chanQ = []; chan.port1.onmessage = () => chanQ.shift()?.();
+const yieldUi = () => document.hidden ? new Promise(r => { chanQ.push(r); chan.port2.postMessage(0); }) : sleep(0);
+const timeout = (p, ms, what) => Promise.race([p, sleep(ms).then(() => { throw new Error(what + ': нет ответа'); })]);
+// пробуем кодек по-настоящему: Safari иногда говорит «поддерживается», а потом падает
+async function tryVenc(cfg, opt) {
+  let ok = false, err = null, enc = null;
+  try {
+    enc = new VideoEncoder({ output: (c, m) => { if (c.byteLength) ok = true; }, error: e => { err = e; } });
+    enc.configure(cfg);
+    const c = document.createElement('canvas'); c.width = cfg.width; c.height = cfg.height;
+    const g = c.getContext('2d'); g.fillStyle = '#123'; g.fillRect(0, 0, c.width, c.height);
+    const f = new VideoFrame(c, { timestamp: 0 }); try { enc.encode(f, { ...opt, keyFrame: true }); } finally { f.close(); }
+    await timeout(enc.flush(), 6000, 'кодек');
+  } catch (e) { err = err || e; }
+  try { enc && enc.state !== 'closed' && enc.close(); } catch (e) { }
+  return ok && !err;
+}
 async function vCodec(w, h, fps) {
-  const br = Math.min(w, h) >= 1080 ? (fps > 30 ? 16e6 : 12e6) : 6e6;
-  for (const codec of ['avc1.64002A', 'avc1.640033', 'avc1.640028', 'avc1.4D002A', 'avc1.4D0033', 'avc1.42002A', 'avc1.42E033']) {
-    const cfg = { codec, width: w, height: h, bitrate: br, framerate: fps, avc: { format: 'avc' } };
-    try { const r = await VideoEncoder.isConfigSupported(cfg); if (r.supported) return cfg; } catch (e) { }
-  }
+  const big = Math.min(w, h) >= 1080, br = big ? (fps > 30 ? 16e6 : 12e6) : fps > 30 ? 9e6 : 7e6;
+  const lv = [...new Set([fps > 30 ? '2A' : big ? '28' : '1F', '28', '2A', '32', '33'])];
+  const codecs = []; for (const p of ['6400', '4D00', '42E0']) for (const l of lv) codecs.push('avc1.' + p + l);
+  for (const codec of codecs) for (const hardwareAcceleration of ['prefer-hardware', 'no-preference'])
+    // constant или quantizer — чтобы аппаратный кодек не «экономил» битрейт на тёмных градиентах
+    for (const bitrateMode of ['constant', 'quantizer', 'variable']) {
+      const cfg = { codec, width: w, height: h, bitrate: br, framerate: fps, bitrateMode, hardwareAcceleration, latencyMode: 'quality', avc: { format: 'avc' } };
+      const opt = bitrateMode === 'quantizer' ? { avc: { quantizer: big ? 18 : 20 } } : {};
+      if (bitrateMode === 'quantizer') delete cfg.bitrate;
+      let r = null; try { r = await VideoEncoder.isConfigSupported(cfg); } catch (e) { }
+      if (r && r.supported && await tryVenc(cfg, opt)) { console.info('export: video', cfg); return { cfg, opt }; }
+    }
   return null;
 }
-async function aCodec(sr) {
-  if (!window.AudioEncoder) return null;
-  for (const [codec, mux] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) {
-    const cfg = { codec, sampleRate: sr, numberOfChannels: 2, bitrate: 192000 };
-    try { const r = await AudioEncoder.isConfigSupported(cfg); if (r.supported) return { cfg, mux }; } catch (e) { }
+let aacWasm = false;
+async function aPlan(sr) {
+  const MB = Mediabunny, o = { numberOfChannels: 2, sampleRate: sr, bitrate: 192e3 };
+  const can = async c => { try { return await MB.canEncodeAudio(c, o); } catch (e) { return false; } };
+  const list = [];
+  if (await can('aac')) list.push({ codec: 'aac', fmt: 'mp4', name: 'AAC' });
+  if (!aacWasm) list.push({ codec: 'aac', fmt: 'mp4', name: 'AAC', prep: async () => { await loadScript('mediabunny-aac-encoder.min.js'); if (!aacWasm) { MediabunnyAacEncoder.registerAacEncoder(); aacWasm = true; } } });
+  if (await can('opus')) list.push({ codec: 'opus', fmt: 'mp4', name: 'Opus' });
+  list.push({ codec: 'pcm-s16', fmt: 'mov', name: 'PCM' });
+  return list;
+}
+// файл собирается кусками в памяти; поправки задним числом (размер mdat) пишем прямо в куски
+function memSink() {
+  const parts = []; let size = 0;
+  const ws = new WritableStream({ write(c) {
+    let d = c.data; const pos = c.position;
+    if (d.byteLength !== d.buffer.byteLength) d = d.slice(); // не держим весь буфер ради кусочка
+    if (pos > size) { parts.push(new Uint8Array(pos - size)); size = pos; }
+    if (pos < size) {
+      let off = 0;
+      for (const p of parts) {
+        const end = off + p.byteLength;
+        if (end > pos && off < pos + d.byteLength) { const a = Math.max(pos, off), b = Math.min(pos + d.byteLength, end); p.set(d.subarray(a - pos, b - pos), a - off); }
+        off = end;
+      }
+      if (pos + d.byteLength <= size) return;
+      d = d.subarray(size - pos);
+    }
+    parts.push(d); size += d.byteLength;
+  } });
+  return { ws, blob: type => { const b = new Blob(parts, { type }); parts.length = 0; return b; } };
+}
+async function addAudio(src, tr, buf, X) {
+  const MB = Mediabunny, sr = buf.sampleRate, L = buf.getChannelData(0), R = buf.getChannelData(1), step = sr / 2;
+  for (let i = 0; i < buf.length; i += step) {
+    if (X.cancelled) throw 'cancel';
+    const n = Math.min(step, buf.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+    const s = new MB.AudioSample({ data: d, format: 'f32-planar', numberOfChannels: 2, sampleRate: sr, timestamp: i / sr });
+    try { await src.add(s); } finally { s.close(); }
   }
-  return null;
+  // убеждаемся, что кодировщик действительно выдаёт звук (WASM мог не запуститься)
+  const need = Math.max(0, Math.min(buf.duration * 0.5, buf.duration - 1.5)), t0 = performance.now();
+  while (tr.end < need) { if (X.cancelled) throw 'cancel'; if (performance.now() - t0 > 20000) throw new Error('звук: нет данных'); await sleep(20); }
+  src.close();
 }
 const decoded = new Map();
 async function decodeMedia(ac, m) {
@@ -1195,7 +1306,7 @@ async function decodeMedia(ac, m) {
 }
 // весь звук ролика заранее: звуки сообщений, музыка, голосовые и видео со звуком
 async function mixAudio(total, sr) {
-  const oac = new OfflineAudioContext(2, Math.ceil(total * sr), sr), out = oac.createGain(); out.connect(oac.destination);
+  const oac = new OAC(2, Math.ceil(total * sr), sr), out = oac.createGain(); out.connect(oac.destination);
   const keep = [AC, master, NOISE]; AC = oac; master = out; NOISE = null;
   try { for (const e of PL.list) for (const c of cues(e)) if (c[0] < total) blip(c[1], c[0], c[2] ?? 1, c[3] || 0); } finally { [AC, master, NOISE] = keep; }
   const put = (buf, at, off, dur, vol, fade) => {
@@ -1213,85 +1324,165 @@ async function mixAudio(total, sr) {
     const len = it.kind === 'video' ? b.duration : Math.min(e.len, b.duration);
     put(b, e.show, 0, Math.min(len, total - e.show), 1, false);
   }
-  return oac.startRendering();
+  try { return await oac.startRendering(); } finally { decoded.clear(); }
 }
-// видео из чата: ставим нужный кадр перед отрисовкой
-async function seekMediaAt(tt, fps) {
-  const waits = [];
+// видео из чата: какие элементы надо ставить на нужный кадр (одно видео в нескольких сообщениях — один элемент)
+function videoEntries() {
+  const by = new Map();
   for (const e of PL.list) {
     const it = e.it; if (!['video', 'voice', 'circle'].includes(it.kind)) continue;
     const m = it.media && MEDIA.get(it.media); if (!m || m.kind !== 'video' || !m.el) continue;
-    const el = m.el, local = tt - e.show, want = local < 0 ? 0 : Math.min(local, Math.max(0, (m.dur || 0) - 0.05));
+    if (!by.has(m.el)) by.set(m.el, { m, es: [] }); by.get(m.el).es.push(e);
+  }
+  return [...by.values()];
+}
+const once = (el, ev, ms) => new Promise(r => { const f = () => { clearTimeout(to); el.removeEventListener(ev, f); r(); }; const to = setTimeout(f, ms); el.addEventListener(ev, f); });
+// iPhone не грузит кадры видео, пока его ни разу не запускали: коротко запускаем без звука
+async function primeVideos(vs) {
+  for (const { m } of vs) {
+    const el = m.el; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', '');
+    if (el.readyState >= 2) continue;
+    try { const p = el.play(); if (p) await timeout(p, 2000, 'видео'); } catch (e) { }
+    el.pause();
+    if (el.readyState < 2) await once(el, 'loadeddata', 2000);
+  }
+}
+function seekEl(el, want) {
+  return new Promise(r => {
+    let done = false; const fin = () => { if (done) return; done = true; clearTimeout(to); el.removeEventListener('seeked', fin); el.removeEventListener('error', fin); r(); };
+    const to = setTimeout(fin, 2000); el.addEventListener('seeked', fin); el.addEventListener('error', fin);
+    try { el.currentTime = want; } catch (er) { fin(); }
+  });
+}
+async function seekMediaAt(vs, tt, fps) {
+  const waits = [];
+  for (const { m, es } of vs) {
+    const e = es.reduce((a, x) => x.show <= tt ? x : a, es[0]), el = m.el, local = tt - e.show;
+    const want = local < 0 ? 0 : Math.min(local, Math.max(0, (m.dur || 0) - 0.05));
     if (!el.paused) el.pause();
-    if (Math.abs(el.currentTime - want) > 0.5 / fps) waits.push(new Promise(r => { const done = () => { el.removeEventListener('seeked', done); r(); }; el.addEventListener('seeked', done); setTimeout(done, 700); try { el.currentTime = want; } catch (er) { done(); } }));
+    if (Math.abs(el.currentTime - want) > 0.5 / fps || el.seeking) waits.push(seekEl(el, want));
   }
   if (waits.length) await Promise.all(waits);
+  for (const { m } of vs) if (m.el.readyState < 2) await once(m.el, 'loadeddata', 1000);
 }
-async function exportVideo(res, fps = 30) {
+async function drain(enc, k) {
+  while (enc.encodeQueueSize > k) await new Promise(r => { const f = () => { clearTimeout(to); enc.removeEventListener('dequeue', f); r(); }; const to = setTimeout(f, 8); enc.addEventListener('dequeue', f); });
+}
+async function exportVideo(base = 1080, fps = 30) {
   if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
+  if (exporting) return;
+  if (!canExact()) { startExport(exportSize(720), 30); return; } // старый браузер — запись в реальном времени
   const silent = !!LS.get('cs.silent');
-  const exact = !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.OfflineAudioContext);
-  const vc = exact && await vCodec(res[0], res[1], fps), sr = 48000, ac = exact && !silent ? await aCodec(sr) : null;
-  if (!vc || (!silent && !ac)) { startExport(res, fps); return; } // старый браузер — запись в реальном времени
   stop(); PL = C.plan(P);
-  const total = PL.total, N = Math.max(1, Math.round(total * fps));
-  const X = exporting = { exact: true, cancelled: false };
-  openDlg(`<h2>Собираем видео</h2><p id="expLab">Готовим звук…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Каждый кадр рисуется отдельно — видео будет ровным, без рывков, даже на слабом телефоне. Можно не ждать у экрана, но вкладку не закрывайте.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
-  const ec = document.createElement('canvas'); ec.width = res[0]; ec.height = res[1]; const ectx = ec.getContext('2d');
-  let fail = null;
+  const X = exporting = { exact: true, cancelled: false, hid: false };
+  const lab = s => { const el = $('expLab'); if (el) el.textContent = s; };
+  const onVis = () => { if (document.hidden) X.hid = true; }; document.addEventListener('visibilitychange', onVis);
+  openDlg(`<h2>Собираем видео</h2><p id="expLab">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Каждый кадр рисуется отдельно — видео будет ровным даже на слабом телефоне. Не закрывайте вкладку и не блокируйте экран.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
+  let wake = null; try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { }
+  let fail = null, venc = null, out = null, blob = null, ext = 'mp4', info = '', vids = [];
   try {
-    const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
-      video: { codec: 'avc', width: res[0], height: res[1], frameRate: fps }, audio: ac ? { codec: ac.mux, sampleRate: sr, numberOfChannels: 2 } : undefined });
-    if (ac) {
-      const buf = await mixAudio(total, sr); if (X.cancelled) throw 'cancel';
-      const aenc = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => { fail = e; } });
-      aenc.configure(ac.cfg);
-      const L = buf.getChannelData(0), R = buf.getChannelData(1), step = 4800;
-      for (let i = 0; i < buf.length; i += step) {
-        const n = Math.min(step, buf.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
-        const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / sr), data: d });
-        aenc.encode(ad); ad.close();
+    lab('Подключаем кодировщик…');
+    if (!window.Mediabunny) await loadScript('mediabunny.min.js');
+    const MB = Mediabunny;
+    let res = null, vc = null;
+    for (const b of base >= 1080 ? [1080, 720, 540] : [720, 540]) { res = exportSize(b); vc = await vCodec(res[0], res[1], fps); if (vc || X.cancelled) break; }
+    if (X.cancelled) throw 'cancel';
+    if (!vc) throw new Error('кодек H.264 не запустился');
+    if (Math.min(...res) < base) toast(`${base}p здесь не поддерживается — собираем в ${Math.min(...res)}p`);
+    const total = PL.total, N = Math.max(1, Math.round(total * fps)), sr = 48000;
+    let buf = null;
+    if (!silent) { lab('Готовим звук…'); buf = await mixAudio(total, sr); if (X.cancelled) throw 'cancel'; }
+    for (const a of silent ? [null] : await aPlan(sr)) {
+      const sink = memSink(), tr = { end: 0 };
+      const o = new MB.Output({ format: a && a.fmt === 'mov' ? new MB.MovOutputFormat({ fastStart: false }) : new MB.Mp4OutputFormat({ fastStart: false }), target: new MB.StreamTarget(sink.ws, { chunked: true, chunkSize: 4 << 20 }) });
+      const vsrc = new MB.EncodedVideoPacketSource('avc'); o.addVideoTrack(vsrc, { frameRate: fps });
+      let asrc = null;
+      try {
+        if (a) {
+          if (a.prep) await a.prep();
+          asrc = new MB.AudioSampleSource({ codec: a.codec, bitrate: 192e3, onEncodedPacket: p => { tr.end = Math.max(tr.end, p.timestamp + p.duration); } });
+          o.addAudioTrack(asrc);
+        }
+        await o.start();
+        if (a) { lab('Кодируем звук…'); await addAudio(asrc, tr, buf, X); }
+        out = { o, vsrc, sink, a }; console.info('export: audio', a ? a.name + ' → ' + a.fmt : 'нет'); break;
+      } catch (e) {
+        try { await o.cancel(); } catch (er) { }
+        if (e === 'cancel') throw e;
+        console.warn('export audio', a && a.name, e);
       }
-      await aenc.flush(); aenc.close();
     }
-    const venc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => { fail = e; } });
-    venc.configure(vc);
-    const t0 = performance.now();
+    buf = null;
+    if (!out) throw new Error('не удалось записать звук');
+    const { o, vsrc, sink, a } = out;
+    let vErr = null, pend = Promise.resolve();
+    venc = new VideoEncoder({
+      output: (c, m) => { const p = MB.EncodedPacket.fromEncodedChunk(c); pend = pend.then(() => vsrc.add(p, m)).catch(e => { vErr = vErr || e; }); },
+      error: e => { vErr = vErr || e; },
+    });
+    venc.configure(vc.cfg);
+    const ec = document.createElement('canvas'); ec.width = res[0]; ec.height = res[1]; const ectx = ec.getContext('2d');
+    vids = videoEntries();
+    if (vids.length) { lab('Готовим видео из чата…'); await primeVideos(vids); }
+    const t0 = performance.now(); let ui = 0;
     for (let i = 0; i < N; i++) {
-      if (X.cancelled) throw 'cancel'; if (fail) throw fail;
+      if (X.cancelled) throw 'cancel'; if (vErr) throw vErr;
       const tt = i / fps;
-      await seekMediaAt(tt, fps);
+      if (vids.length) await seekMediaAt(vids, tt, fps);
       C.render(ectx, P, tt, { media: M, plan: PL });
       const vf = new VideoFrame(ec, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
-      venc.encode(vf, { keyFrame: i % fps === 0 }); vf.close();
-      while (venc.encodeQueueSize > 4) await sleep(2);
-      if (i % 3 === 0) {
-        t = tt; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(ec, 0, 0, cv.width, cv.height); ctx.restore(); clockUi();
+      try { venc.encode(vf, { ...vc.opt, keyFrame: i % fps === 0 }); } finally { vf.close(); }
+      if (venc.encodeQueueSize > 3) await drain(venc, 3);
+      const now = performance.now();
+      if (now - ui > 150 || i === N - 1) {
+        ui = now; t = tt;
+        if (!document.hidden) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ec, 0, 0, cv.width, cv.height); ctx.restore(); clockUi(); }
         const bar = $('expBar'); if (bar) bar.style.width = ((i + 1) / N * 100).toFixed(1) + '%';
-        const lab = $('expLab'), el = (performance.now() - t0) / 1000, left = el / (i + 1) * (N - i - 1);
-        if (lab) lab.textContent = `Кадр ${i + 1} из ${N}` + (i > 15 ? ` · осталось ~${Math.max(1, Math.round(left))} с` : '');
-        await sleep(0);
+        const left = (now - t0) / 1000 / (i + 1) * (N - i - 1);
+        lab(`Кадр ${i + 1} из ${N}` + (i > 15 ? ` · осталось ~${Math.max(1, Math.round(left))} с` : ''));
+        await yieldUi();
       }
     }
-    await venc.flush(); venc.close(); if (fail) throw fail;
-    mux.finalize();
-    const blob = new Blob([mux.target.buffer], { type: 'video/mp4' });
-    if (lastVideo) URL.revokeObjectURL(lastVideo.url);
-    lastVideo = { blob, url: URL.createObjectURL(blob), ext: 'mp4' };
-  } catch (e) { if (e !== 'cancel') { fail = e || 'error'; console.warn('export', e); } }
+    console.info(`export: ${N} кадров, ${((performance.now() - t0) / N).toFixed(1)} мс/кадр`);
+    lab('Сохраняем файл…');
+    await venc.flush(); venc.close(); venc = null; await pend; if (vErr) throw vErr;
+    await o.finalize();
+    ext = a && a.fmt === 'mov' ? 'mov' : 'mp4';
+    blob = sink.blob(ext === 'mov' ? 'video/quicktime' : 'video/mp4');
+    info = `${ext.toUpperCase()} · H.264 ${res.join('×')} · ${fps} к/с · ${a ? 'звук ' + a.name : 'без звука'}`;
+  } catch (e) {
+    if (e !== 'cancel') { fail = e || new Error('ошибка'); console.warn('export', e); }
+    try { venc && venc.state !== 'closed' && venc.close(); } catch (er) { }
+    if (out) { try { await out.o.cancel(); } catch (er) { } }
+  }
+  document.removeEventListener('visibilitychange', onVis);
+  try { wake && wake.release(); } catch (e) { }
+  for (const { m } of vids) m.el.muted = true;
   exporting = null; t = 0; draw();
   if (X.cancelled) { closeDlg(); toast('Запись отменена'); return; }
-  if (fail) { toast('Не получилось собрать видео — пробуем обычную запись'); startExport(res, fps); return; }
+  if (fail) { failDlg(base, fps, fail, X.hid); return; }
+  setLastVideo(blob, ext, info); blob = null;
   exportDlg(); toast('Видео готово');
 }
+function failDlg(base, fps, e, hid) {
+  const why = String((e && (e.message || e.name)) || e || '').slice(0, 160);
+  openDlg(`<h2>Видео не собралось</h2><p>${hid ? 'Похоже, вкладку свернули или экран заблокировался — браузер остановил сборку.' : 'Что-то пошло не так при сборке видео.'} Попробуйте ещё раз${base > 720 ? ', а если снова не выйдет — выберите 720p' : ''}.</p>${why ? `<p class="hint">Причина: ${esc(why)}</p>` : ''}
+  <div class="row"><button class="btn pri" data-d="rec:${base > 720 ? (fps > 30 ? '1080x60' : '1080') : '720'}">Повторить</button>${base > 720 ? '<button class="btn" data-d="rec:720">Собрать в 720p</button>' : ''}<button class="btn" data-d="close">Закрыть</button></div>`);
+}
 function finishExport() { if (exporting && exporting.rec.state !== 'inactive') setTimeout(() => exporting && exporting.rec.state !== 'inactive' && exporting.rec.stop(), 300); }
-function cancelExport() { if (!exporting) return; if (exporting.exact) { exporting.cancelled = true; return; } exporting.cancelled = true; stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
+function cancelExport() { if (!exporting) return; exporting.cancelled = true; if (exporting.exact) return; cancelAnimationFrame(exporting.raf); stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
 async function saveVideo(b) {
   if (!lastVideo || !DL) return;
   b.disabled = true;
-  try { await DL.save({ filename: (P.name || 'ролик').replace(/[\\/:*?"<>|]/g, '') + '.' + lastVideo.ext, data: lastVideo.blob }); toast('Видео сохранено'); }
-  catch (er) { toast(er && er.code === 'declined' ? 'Сохранение отменено' : er && er.code === 'too_large' ? 'Файл слишком большой — попробуйте 720×1280' : 'Не удалось сохранить видео'); }
+  try { await DL.save({ filename: lastVideo.file.name, data: lastVideo.blob }); toast('Видео сохранено'); }
+  catch (er) { toast(er && er.code === 'declined' ? 'Сохранение отменено' : er && er.code === 'too_large' ? 'Файл слишком большой — попробуйте 720p' : 'Не удалось сохранить видео'); }
   b.disabled = false;
+}
+// iPhone: системное меню «Поделиться» → «Сохранить видео» (в Фото) или сразу в TikTok
+async function shareVideo() {
+  if (!lastVideo) return;
+  try { await navigator.share({ files: [lastVideo.file] }); }
+  catch (er) { if (!er || er.name !== 'AbortError') toast('Не получилось — попробуйте «Скачать»'); }
 }
 
 /* ---------- телефон: клавиатура и нижние листы ---------- */
@@ -1358,5 +1549,5 @@ async function boot(hot) {
 try { window.claude?.hot?.snapshot?.(() => ({ P, pid, sel, t })); } catch (e) { }
 const hotReady = window.claude?.hot?.ready;
 if (hotReady) { try { window.claude.hot.ready(d => boot(d)); } catch (e) { boot(null); } } else boot(window.claude?.hot?.data || null);
-}
 dlg.addEventListener('change', e => { if (e.target.id === 'silentChk') { LS.set('cs.silent', e.target.checked); toast(e.target.checked ? 'Видео запишется без звука' : 'Видео запишется со звуком'); } });
+}
