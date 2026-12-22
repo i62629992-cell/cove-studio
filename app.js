@@ -1246,6 +1246,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'importJson') { const f = $('file'); f.accept = '.json,application/json'; f.multiple = false; f.value = ''; pickPath = '_json'; f.click(); }
   else if (a === 'rec') exportVideo(arg === '720' ? 720 : 1080, arg === '1080x60' ? 60 : 30);
   else if (a === 'cancelRec') cancelExport();
+  else if (a === 'tiktok') toTikTok(b);
   else if (a === 'save') saveVideo(b);
   else if (a === 'share') shareVideo();
 });
@@ -1289,10 +1290,12 @@ function canShareVideo() {
   if (!lastVideo || !navigator.share || !navigator.canShare) return false;
   try { return navigator.canShare({ files: [lastVideo.file] }); } catch (e) { return false; }
 }
+// сразу в приложение TikTok видео передаёт только телефон; на компьютере в системном меню TikTok нет
+const canTikTokShare = () => (/iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && canShareVideo();
 function exportDlg() {
   stop();
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), share = canShareVideo();
-  const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}${BOT ? `<div class="row"><button class="btn pri" data-d="toBot">Отправить в чат с ботом</button></div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn pri" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn${share ? '' : ' pri'}" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
+  const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}<div class="row"><button class="btn pri" data-d="tiktok">Опубликовать в TikTok</button></div><p class="hint" id="ttHint">${canTikTokShare() ? 'Откроется список приложений — выберите TikTok, видео уже будет внутри.' : BOT && BOT.inTg ? 'Видео придёт в чат с ботом, под ним будет кнопка TikTok.' : 'Видео скачается, и откроется страница загрузки TikTok.'}</p>${BOT ? `<div class="row"><button class="btn" data-d="toBot">Отправить в чат с ботом</button></div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
   openDlg(`${done}<h2${lastVideo ? ' class="again"' : ''}>${lastVideo ? 'Собрать заново' : 'Экспорт видео'}</h2>${exact ? `<p>Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков и «телепортов» в TikTok и CapCut.</p>` : can ? `<p>Браузер устарел, поэтому ролик ${fmt(PL.total)} запишется в реальном времени в 720p — возможны рывки. Для ровного видео обновите iOS или откройте страницу в Chrome.</p>` : ''}<p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5', three: '3:4' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
   <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${LS.get('cs.silent') ? 'checked' : ''}></label>
   ${!can ? '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.</p>' : exact ? `<div class="row"><button class="btn${lastVideo ? '' : ' pri'}" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с</button><button class="btn" data-d="rec:720">720p · быстрее</button></div><p class="hint">Для TikTok лучше всего 1080p · 30 к/с. 60 к/с — плавнее, но файл больше и собирается дольше.</p>` : `<div class="row"><button class="btn pri" data-d="rec:720">Записать 720p</button></div><p class="hint">Не переключайте вкладку и не блокируйте экран, пока идёт запись.</p>`}
@@ -1600,12 +1603,27 @@ function failDlg(base, fps, e, hid) {
 function finishExport() { if (exporting && exporting.rec.state !== 'inactive') setTimeout(() => exporting && exporting.rec.state !== 'inactive' && exporting.rec.stop(), 300); }
 function cancelExport() { if (!exporting) return; exporting.cancelled = true; if (exporting.exact) return; cancelAnimationFrame(exporting.raf); stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
 async function sendToBot(b) {
-  if (!lastVideo || !BOT) return;
-  if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return; }
+  if (!lastVideo || !BOT) return false;
+  let ok = false;
+  if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return false; }
   b.disabled = true; b.textContent = 'Отправляем…';
-  try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; }
+  try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; ok = true; }
   catch (er) { toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
-  b.disabled = false;
+  b.disabled = false; return ok;
+}
+async function toTikTok(b) {
+  if (!lastVideo) return;
+  if (canTikTokShare()) {
+    try { await navigator.share({ files: [lastVideo.file] }); return; }
+    catch (er) { if (er && er.name === 'AbortError') return; } // меню не открылось — идём запасным путём
+  }
+  if (BOT && BOT.inTg) {
+    const label = b.textContent;
+    if (await sendToBot(b)) { b.textContent = label; const h = $('ttHint'); if (h) h.textContent = 'Готово: сверните студию. В чате сохраните видео и нажмите «Открыть TikTok».'; }
+    return;
+  }
+  const a = document.createElement('a'); a.href = 'https://www.tiktok.com/upload'; a.target = '_blank'; a.rel = 'noopener';
+  const saved = saveVideo(b); a.click(); await saved;
 }
 async function saveVideo(b) {
   if (!lastVideo || !DL) return;

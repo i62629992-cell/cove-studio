@@ -244,7 +244,7 @@ async function sendVideo(req, env, uid, url) {
   if (!r.meta.changes) return json({ error: 'Подождите пару секунд и попробуйте снова' }, 429);
   const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\p{L}\p{N} ._()-]/gu, '_').slice(-80), b = 'cove' + crypto.randomUUID().replace(/-/g, '');
   const f = (k, v) => `--${b}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
-  const head = enc.encode(f('chat_id', uid) + f('disable_content_type_detection', 'true') + f('caption', 'Готово! Сохраните файл и загрузите в TikTok.') + `--${b}\r\nContent-Disposition: form-data; name="document"; filename="${name}"\r\nContent-Type: ${/\.mov$/i.test(name) ? 'video/quicktime' : 'video/mp4'}\r\n\r\n`), tail = enc.encode(`\r\n--${b}--\r\n`);
+  const head = enc.encode(f('chat_id', uid) + f('disable_content_type_detection', 'true') + f('caption', 'Готово! Чтобы опубликовать: сохраните видео в галерею, откройте TikTok и выберите его.') + f('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: 'Открыть TikTok', url: 'https://www.tiktok.com/upload' }]] })) + `--${b}\r\nContent-Disposition: form-data; name="document"; filename="${name}"\r\nContent-Type: ${/\.mov$/i.test(name) ? 'video/quicktime' : 'video/mp4'}\r\n\r\n`), tail = enc.encode(`\r\n--${b}--\r\n`);
   const { readable, writable } = new FixedLengthStream(head.length + size + tail.length);
   const pump = (async () => { let w = writable.getWriter(); await w.write(head); w.releaseLock(); await req.body.pipeTo(writable, { preventClose: true }); w = writable.getWriter(); await w.write(tail); await w.close(); })();
   try {
