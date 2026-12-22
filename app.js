@@ -43,7 +43,7 @@ function demo() {
   const me = person('Вы', '#2f8cf2', true), c = person('covesms', '#ff5a36'); c.avatar = 'builtin:covesms';
   const it = (kind, who, o) => Object.assign({ id: uid(), kind, who: who.id, gap: 0.5 }, o);
   return {
-    v: 4, name: 'Мой первый ролик',
+    v: 5, name: 'Мой первый ролик',
     chat: { theme: 'deep', title: '@covesms', status: 'был(а) только что', verified: true, showTime: false, head: c.id, type: 'personal', groupName: 'Наш чат', frame: 'full', statusBar: false, appear: 'slide', clock: '00:26', battery: 22, net: 'LTE', msgTime: '23:44', fontSize: 14.5, uiSize: 'm', typing: true, dots: false, typeInput: true, cps: 16, sfx: true, sfxVol: 60, startPause: 0.4, endPause: 1.5, fadeOut: true, outro: { on: false, text: '@covesms', len: 3 }, unread: 0, custom: { wallA: '#7a7a7a', wallB: '#262626', me: '#ffffff', other: '#ffffff', accent: '#2f8cf2', dark: false } },
     people: [me, c],
     music: { preset: 'phonk', vol: 45, off: 0 },
@@ -158,13 +158,13 @@ function tplTree() {
     it('text', cv, { text: 'ты под ёлку уже смотрел?', gap: 0.2 }),
     it('text', me, { text: 'неа, а что там', gap: 0.4 }),
     it('text', cv, { text: 'посмотри', gap: 0.3 }),
-    it('nft', cv, { art: 'num:strip', country: 'BY', back: 'auto', num: '#777', label: '@covesms дарит вам номер', open: 'box', gap: 0.4 }),
+    it('nft', cv, { art: 'num:strip', country: 'BY', back: 'auto', num: '#777', label: '@covesms дарит вам номер', open: '', hold: 1.8, gap: 0.4 }),
     it('text', me, { text: 'БЕЛАРУСЬ??', gap: 0.3 }),
     it('text', me, { text: 'стоп, а это точно мне', gap: 0.2 }),
     it('text', cv, { text: 'тебе', gap: 0.3 }),
     it('text', cv, { text: 'но там ещё один лежал 👀', gap: 0.3 }),
     it('date', cv, { text: '1 января', gap: 0.6 }),
-    it('nft', cv, { art: 'num:strip', country: 'KZ', design: 'globe', back: 'auto', pat: 'snow', num: '#2027', label: '@covesms дарит вам номер', open: 'box', time: '00:00', gap: 0.3 }),
+    it('nft', cv, { art: 'num:strip', country: 'KZ', design: 'globe', back: 'auto', pat: 'snow', num: '#2027', label: '@covesms дарит вам номер', open: '', hold: 1.8, time: '00:00', gap: 0.3 }),
     it('text', me, { text: 'с новым годом меня 😭', gap: 0.4 }),
     it('text', cv, { text: 'с новым годом 🎄', gap: 0.3, fx: 'confetti' }),
   ];
@@ -182,7 +182,7 @@ function tplCountry() {
     it('text', me, { text: 'сложно…', gap: 0.5 }),
     it('text', me, { text: 'давай Узбекистан', gap: 0.5 }),
     it('text', cv, { text: 'хороший вкус', gap: 0.4 }),
-    it('nft', cv, { art: 'num:strip', country: 'UZ', design: 'card', back: 'auto', num: '#001', label: '@covesms дарит вам номер', open: 'box', gap: 0.4 }),
+    it('nft', cv, { art: 'num:strip', country: 'UZ', design: 'card', back: 'auto', num: '#001', label: '@covesms дарит вам номер', open: '', hold: 1.8, gap: 0.4 }),
     it('text', me, { text: 'ого, он реально красивый', gap: 0.4 }),
   ];
   return p;
@@ -204,7 +204,7 @@ function mini(name, theme, end, o) {
     gift(cc, num, x) {
       const f = window.FLAGS.list.find(q => q.code === cc);
       if (end === 'mail') add('notify', cv, { title: '@covesms', text: 'Подарил вам номер +' + f.dial + ' · ' + f.name, country: cc, len: 3.5, gap: 0.6, fx: 'confetti' });
-      else add('nft', cv, Object.assign({ art: 'num:strip', country: cc, back: 'auto', num, label: '@covesms дарит вам номер', open: 'box' }, x));
+      else add('nft', cv, Object.assign({ art: 'num:strip', country: cc, back: 'auto', num, label: '@covesms дарит вам номер', open: '', hold: 1.8 }, x));
     } };
 }
 function tplAdvice(end) {
@@ -299,6 +299,7 @@ function fix(p) {
   const d = demo();
   if (!(p.v >= 2)) { p.chat = p.chat || {}; p.chat.statusBar = false; p.chat.dots = false; p.chat.appear = 'slide'; p.v = 2; }
   if (!(p.v >= 4)) { if (p.chat && (+p.chat.fontSize || 16) >= 16) p.chat.fontSize = 14.5; p.v = 4; }
+  if (!(p.v >= 5)) { (p.items || []).forEach(i => { if (i.kind === 'nft' && i.art === 'num:strip' && (i.open ?? 'box') === 'box') i.open = ''; }); p.v = 5; } // номер страны сразу с флагом, без коробки
   p.chat = Object.assign({}, d.chat, p.chat || {});
   p.chat.custom = Object.assign({}, d.chat.custom, p.chat.custom || {});
   if (!p.people?.length) p.people = d.people;
@@ -925,7 +926,7 @@ function renderTl() {
 
 /* ---------- действия ---------- */
 function addItem(kind, extra, stay) {
-  if (kind === 'num') { kind = 'nft'; extra = Object.assign({ art: 'num:strip', country: 'BY', back: 'auto' }, extra || {}); }
+  if (kind === 'num') { kind = 'nft'; extra = Object.assign({ art: 'num:strip', country: 'BY', back: 'auto', open: '' }, extra || {}); }
   const idx = P.items.findIndex(i => i.id === sel);
   const prev = idx >= 0 ? P.items[idx] : P.items[P.items.length - 1];
   const others = P.people.filter(p => !p.me);
