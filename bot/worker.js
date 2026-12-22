@@ -144,7 +144,7 @@ async function onUpdate(env, origin, up) {
 
 /* ---------- видео в чат: поток идёт насквозь, в память целиком не читается ---------- */
 async function sendVideo(req, env, uid, url) {
-  const size = +req.headers.get('content-length');
+  const size = +(req.headers.get('content-length') || req.headers.get('x-file-size'));
   if (!size || !req.body) return json({ error: 'Пустой файл' }, 400);
   if (size > MAX) return json({ error: 'Файл больше 49 МБ. Откройте студию в браузере или выберите 720p' }, 413);
   const t = now(), r = await env.DB.prepare('UPDATE users SET sent = ?1 WHERE id = ?2 AND until > ?1 AND sent < ?1 - 5').bind(t, uid).run();
@@ -155,7 +155,7 @@ async function sendVideo(req, env, uid, url) {
   const { readable, writable } = new FixedLengthStream(head.length + size + tail.length);
   const pump = (async () => { let w = writable.getWriter(); await w.write(head); w.releaseLock(); await req.body.pipeTo(writable, { preventClose: true }); w = writable.getWriter(); await w.write(tail); await w.close(); })();
   try {
-    const [res] = await Promise.all([fetch(apiBase(env) + 'sendDocument', { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=' + b }, body: readable }), pump]);
+    const [res] = await Promise.all([fetch(apiBase(env) + 'sendDocument', { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=' + b, 'content-length': String(head.length + size + tail.length) }, body: readable, duplex: 'half' }), pump]);
     const j = await res.json(); if (!j.ok) throw new Error(j.description);
     return json({ ok: true });
   } catch (e) { console.error('send', e.message); return json({ error: 'Telegram не принял файл, попробуйте ещё раз' }, 502); }

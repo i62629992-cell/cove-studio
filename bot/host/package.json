@@ -1,0 +1,9 @@
+{
+  "name": "cove-studio-bot",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=20" },
+  "optionalDependencies": { "better-sqlite3": "^12.0.0" }
+}

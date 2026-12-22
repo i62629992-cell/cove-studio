@@ -13,7 +13,7 @@
     max: 49 * 1024 * 1024,
     openBrowser() { const u = location.origin + location.pathname, tg = app(); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); },
     async send(file) {
-      const r = await fetch('send?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file });
+      const r = await fetch('send?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-size': String(file.size) }, body: file });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Не удалось отправить');
     }
