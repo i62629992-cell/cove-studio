@@ -29,8 +29,9 @@ const I = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', userPlus: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>', swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
 };
 I.sim = '<path d="M6 3h8l4 4v14H6z"/><rect x="9" y="11" width="6" height="6" rx="1"/><path d="M9 14h6"/>';
+I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
-const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос' };
+const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка' };
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -186,9 +187,76 @@ function tplCountry() {
   ];
   return p;
 }
+/* Пять сценариев про номера. У каждого две концовки: 'nft' — карточка номера в чате, 'mail' — уведомление сверху, что номер подарили */
+function mini(name, theme, end, o) {
+  const p = tplCove(), me = p.people[0], cv = p.people[1];
+  const add = (kind, who, x) => p.items.push(Object.assign({ id: uid(), kind, who: who.id, gap: 0.4 }, x));
+  p.name = name + (end === 'mail' ? ' · уведомление' : ' · NFT'); p.items = [];
+  Object.assign(p.chat, { theme, format: 'three', fontSize: 13.5, showTime: true, msgTime: '21:07', rightIcon: 'mic', staged: 'инсценировка', verified: false }, o);
+  return { p,
+    day: (text = 'Сегодня') => add('date', cv, { text, gap: 0 }),
+    he: (text, x) => add('text', cv, Object.assign({ text }, x)),
+    me: (text, x) => add('text', me, Object.assign({ text }, x)),
+    big: (emoji, x) => add('sticker', cv, Object.assign({ emoji }, x)),
+    pick: (codes, text, x) => add('choice', cv, Object.assign({ picks: codes.map(c => 'flag:' + c).join(','), nums: codes.map(c => '+' + window.FLAGS.list.find(f => f.code === c).dial).join(','), back: 'auto', text }, x)),
+    block: () => add('block', cv, { text: 'Разблокировать', gap: 1 }),
+    // подарок: карточка в чат или уведомление сверху
+    gift(cc, num, x) {
+      const f = window.FLAGS.list.find(q => q.code === cc);
+      if (end === 'mail') add('notify', cv, { title: '@covesms', text: 'Подарил вам номер +' + f.dial + ' · ' + f.name, country: cc, len: 3.5, gap: 0.6, fx: 'confetti' });
+      else add('nft', cv, Object.assign({ art: 'num:strip', country: cc, back: 'auto', num, label: '@covesms дарит вам номер', open: 'box' }, x));
+    } };
+}
+function tplAdvice(end) {
+  const s = mini('Совет или номер', 'deep', end);
+  s.day(); s.he('йо, это ты номер искал?', { gap: 0.2 }); s.me('допустим'); s.me('а ты кто?', { gap: 0.2 });
+  s.he('неважно, выбирай'); s.he('совет или номер', { gap: 0.2 }); s.me('нуу давай совет');
+  s.he('лови совет:'); s.he('когда дают номер, бери номер', { gap: 0.3 });
+  s.gift('US', '#2013', { design: 'card' }); s.me('ЧТО 😳', { gap: 0.6 }); s.me('беру свои слова назад', { gap: 0.2 });
+  return s.p;
+}
+function tplLeft(end) {
+  const s = mini('Самый левый', 'midnight', end);
+  s.day(); s.pick(['KZ', 'GB', 'DE'], 'выбирай, только подумай', { gap: 0.2 }); s.me('в чём подвох?'); s.he('узнаешь в конце');
+  s.me('тогда второй'); s.he('точно?'); s.me('не, стой'); s.me('самый левый давай', { gap: 0.2 });
+  s.he('принято'); s.he('держи', { gap: 0.2 }); s.gift('KZ', '#94', { design: 'card' });
+  s.me('а подвох где?', { gap: 0.6 }); s.he('все три были твои 😅');
+  return s.p;
+}
+function tplCommand(end) {
+  const s = mini('Тайная команда', 'lavender', end);
+  s.day(); s.me('видел новую команду?', { gap: 0.2 }); s.he('какую?'); s.me('/номер страна=любая фон=чёрный');
+  s.gift('AM', '#374', { back: 'black', design: 'card' }); s.he('не понял', { gap: 0.5 }); s.big('🤨', { gap: 0.2 });
+  s.me('/номер ещё раз', { gap: 0.6 }); s.gift('GE', '#995', { design: 'holo' });
+  s.he('кто тебе дал команды 😭', { gap: 0.5 });
+  return s.p;
+}
+function tplFive(end) {
+  const s = mini('5 секунд на выбор', 'neon', end, { unread: 12 });
+  s.day(); s.he('БЫСТРО, У ТЕБЯ 5 СЕКУНД', { gap: 0.2, act: 0.6 }); s.pick(['KZ', 'BY'], 'забирай один', { gap: 0.1, act: 0.6 });
+  s.he('5', { gap: 0, act: 0.3 }); s.me('ААА КАЗАХСТАН', { gap: 0, act: 0.6, del: 1 }); s.he('4', { gap: 0.1, act: 0.4 });
+  s.me('НЕТ СТОП', { gap: 0, act: 0.6, del: 1 }); s.he('3', { gap: 0.1, act: 0.4 }); s.me('БЕЛАРУСЬ', { gap: 0, act: 0.6, del: 1 });
+  s.he('2', { gap: 0.1, act: 0.4 }); s.me('ИЛИ КАЗАХСТАН', { gap: 0, act: 0.6, del: 1 }); s.he('1', { gap: 0.1, act: 0.4 });
+  s.me('ЛАДНО БЕЛАРУСЬ', { gap: 0.1, act: 0.8 }); s.he('наконец-то'); s.gift('BY', '#5'); s.me('я поседел', { gap: 0.6 });
+  return s.p;
+}
+function tplOops(end) {
+  const s = mini('Не тому отправил', 'clouds', end, { status: 'был(а) только что', unread: 7 });
+  s.day(); s.me('когда уже раздача?', { gap: 0.2 }); s.gift('TR', '#90'); s.he('ой', { gap: 0.4 }); s.he('это не тебе', { gap: 0.2 }); s.big('🤦', { gap: 0.2 }); s.he('вернёшь?', { gap: 0.2 });
+  s.me('эх'); s.me('я думал мне', { gap: 0.2 }); s.me('ну ладно', { gap: 0.2 }); s.me('аа стой', { gap: 0.3 });
+  s.me('один не отправляется, только парой', { gap: 0.3 }); s.me('кинь ещё один?', { gap: 0.2 }); s.he('ну хорошо');
+  s.gift('JP', '#81'); s.he('жду', { gap: 0.4 }); s.block();
+  s.p.chat.endPause = 2;
+  return s.p;
+}
 const TEMPLATES = [
-  { id: 'tree', name: 'Номер под ёлкой', desc: 'новое: тёплая тема, кадр 3:4 → номера Беларуси и Казахстана', make: () => tplTree() },
-  { id: 'country', name: 'Выбери страну', desc: 'новое: лавандовая тема, квадрат → три страны на выбор → номер Узбекистана', make: () => tplCountry() },
+  { id: 'advice', two: 1, name: 'Совет или номер', desc: 'выбрал совет, а совет был «бери номер»', make: tplAdvice },
+  { id: 'left', two: 1, name: 'Самый левый', desc: 'три страны на выбор, передумал в последний момент', make: tplLeft },
+  { id: 'command', two: 1, name: 'Тайная команда', desc: 'пишешь /номер, и @covesms сам не понимает, что дарит', make: tplCommand },
+  { id: 'five', two: 1, name: '5 секунд на выбор', desc: 'обратный отсчёт, паника, сообщения рассыпаются в пыль', make: tplFive },
+  { id: 'oops', two: 1, name: 'Не тому отправил', desc: 'просит вернуть номер, а в конце «Разблокировать»', make: tplOops },
+  { id: 'tree', name: 'Номер под ёлкой', desc: 'тёплая тема, кадр 3:4 → номера Беларуси и Казахстана', make: () => tplTree() },
+  { id: 'country', name: 'Выбери страну', desc: 'лавандовая тема, квадрат → три страны на выбор → номер Узбекистана', make: () => tplCountry() },
   { id: 'pick', name: 'Не ошибись с выбором', desc: 'флаги 🇰🇬 🇧🇾 🇹🇯 → выбор Беларуси → сверху «подарил +375»', make: () => tplPick() },
   { id: 'num', name: 'NFT-номер в подарок', desc: '@covesms пишет → дарит коллекционный номер +888 → уведомление сверху', make: () => tplNum() },
   { id: 'cove', name: '@covesms пишет', desc: '@covesms пишет первым → выбор номера +1 / +7 / +44 → сверху «подарил +1»', make: () => tplCove() },
@@ -532,7 +600,7 @@ function renderLeft() {
       <button class="add wide" data-add="choice" title="Сообщение с плитками подарков: выбирай один">${ico('choice')}Подарки на выбор</button>
       <button class="add wide" data-add="flag" title="Карточка с флагом страны и анимацией коробки">${ico('flag')}Выдача физов</button>
       <button class="add wide" data-add="notify" title="Баннер-уведомление выезжает сверху экрана">${ico('notify')}Уведомление сверху</button>
-      <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>`;
+      <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-add="block" title="Поле ввода меняется на кнопку «Разблокировать»">${ico('block')}Блокировка</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>`;
     L.innerHTML = `<div class="composer">
         <div class="tray"><h3>Добавить в чат</h3>${adds}<p class="hint">Появится после выбранного сообщения.</p></div>
         <div class="who" id="whoRow"></div>
@@ -635,7 +703,7 @@ function renderRight() {
   const idx = P.items.indexOf(it);
   const prevTime = (() => { let tm = P.chat.msgTime; for (let i = 0; i < idx; i++) if (P.items[i].time) tm = P.items[i].time; return tm; })();
   let h = `<div class="pad"><h3 style="display:flex;justify-content:space-between"><span>${KINDS[it.kind]}</span><span>${idx + 1} из ${P.items.length}</span></h3>`;
-  if (it.kind !== 'date') h += `<label class="f">Кто отправляет</label><div class="seg">${P.people.map(p => `<button data-who="${p.id}" class="${it.who === p.id ? 'on' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('')}</div>`;
+  if (it.kind !== 'date' && it.kind !== 'block') h += `<label class="f">Кто отправляет</label><div class="seg">${P.people.map(p => `<button data-who="${p.id}" class="${it.who === p.id ? 'on' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('')}</div>`;
   const k = it.kind;
   if (k === 'text') {
     h += F.area('Текст сообщения', 'it.text', it.text, 'Напишите сообщение… Эмодзи и @ссылки работают');
@@ -719,6 +787,7 @@ function renderRight() {
   if (k === 'notify') {
     h += F.text('Заголовок', 'it.title', it.title || '', pp(it.who)?.name || '', 'Пусто — имя отправителя. Иконка — его аватар.');
     h += F.area('Текст уведомления', 'it.text', it.text || '', 'Например: Вам подарили аккаунт +7');
+    h += F.sel('Флаг страны справа', 'it.country', it.country || '', [['', 'Без флага'], ...window.FLAGS.list.map(f => [f.code, f.name])]);
     h += F.text('Подпись справа', 'it.when', it.when || '', 'сейчас');
     h += F.seg('Размер', 'it.size', it.size || 'm', [['s', 'Маленький'], ['m', 'Средний'], ['l', 'Большой']]);
     h += F.range('Сколько висит на экране', 'it.len', it.len || 3.5, 1, 10, 0.5, ' с');
@@ -726,6 +795,7 @@ function renderRight() {
     h += `<label class="f">Своя иконка (необязательно)</label>` + fileBox('it.media', it.media, 'image/*', 'Аватар отправителя');
     h += `<p class="hint">Баннер выезжает сверху поверх чата и не попадает в переписку. Следующее сообщение идёт сразу, не дожидаясь, пока баннер уедет.</p>`;
   }
+  if (k === 'block') h += F.text('Текст на кнопке', 'it.text', it.text || '', 'Разблокировать', 'С этого момента поле ввода исчезает. Обычно ставят последним.');
   if (k === 'date') h += F.text('Текст плашки', 'it.text', it.text, 'Например: Сегодня', 'Плашка по центру, как смена дня в чате.');
   if (k === 'poll') {
     h += F.area('Вопрос', 'it.question', it.question || '', 'Ваш вопрос');
@@ -736,7 +806,8 @@ function renderRight() {
   h += `<h3>Тайминг</h3>`;
   h += F.range('Пауза перед появлением', 'it.gap', it.gap || 0, 0, 6, 0.1, ' с');
   if (k !== 'date' && P.chat.showTime) h += F.text('Время у сообщения', 'it.time', it.time || '', prevTime, 'Пусто — как у предыдущего (' + esc(prevTime) + ')');
-  if (k !== 'date') {
+  if (k !== 'date' && k !== 'notify' && k !== 'block') h += F.sel('Удалить сообщение', 'it.del', it.del || '', [['', 'Не удалять'], ...[0.6, 1, 1.5, 2, 3, 5].map(x => [x, 'Через ' + String(x).replace('.', ',') + ' с — рассыплется в пыль'])]);
+  if (k !== 'date' && k !== 'block') {
     h += `<h3>Оформление</h3>` + F.sel('Эффект при появлении', 'it.fx', it.fx || '', FX);
     h += F.text('Реакция под сообщением', 'it.react', it.react || '', 'например ❤️', 'Пусто — без реакции');
     h += `<details><summary>Дополнительно</summary>
@@ -822,7 +893,7 @@ let IW = innerWidth; addEventListener('resize', () => { IW = innerWidth; });
 const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
-  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify')) L.push({ id: '_date', label: 'Даты, баннеры' });
+  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block')) L.push({ id: '_date', label: 'Даты, баннеры' });
   L.push({ id: '_mus', label: 'Музыка' });
   return L;
 }
@@ -864,7 +935,7 @@ function addItem(kind, extra, stay) {
   if (kind === 'choice') extra = Object.assign({ text: 'выбирай, но не ошибись с выбором' }, extra || {});
   if (kind === 'notify') extra = Object.assign({ text: 'Вам подарили аккаунт +7 🎁' }, extra || {});
   const it = Object.assign({ id: uid(), kind, who, gap: 0.6 }, {
-    text: kind === 'text' ? '' : kind === 'date' ? today() : undefined,
+    text: kind === 'text' ? '' : kind === 'block' ? 'Разблокировать' : kind === 'date' ? today() : undefined,
     emoji: kind === 'sticker' ? '😎' : undefined,
     country: kind === 'flag' ? 'RU' : undefined, open: kind === 'flag' || kind === 'nft' ? 'box' : undefined,
     art: kind === 'nft' ? 'avatar' : undefined, back: kind === 'nft' ? 'black' : undefined,
@@ -1142,7 +1213,7 @@ function projects() {
   const ix = index();
   openDlg(`<h2>Проекты</h2><p>Хранятся в этом браузере.</p>
   <div class="row"><button class="btn pri" data-d="new">${ico('plus')}Новый проект</button></div>
-  <h3>Готовые сценарии</h3><div class="plist">${TEMPLATES.map(x => `<div class="card"><div><strong>${esc(x.name)}</strong><small>${esc(x.desc)}</small></div><button class="btn" data-d="tpl:${x.id}">Создать</button></div>`).join('')}</div>
+  <h3>Готовые сценарии</h3><p class="hint">Две кнопки — две концовки: номер приходит карточкой в чат или сверху выезжает уведомление, что его подарили.</p><div class="plist">${TEMPLATES.map(x => `<div class="card"><div><strong>${esc(x.name)}</strong><small>${esc(x.desc)}</small></div>${x.two ? `<span class="ends"><button class="btn" data-d="tpl:${x.id}:nft">NFT в чат</button><button class="btn" data-d="tpl:${x.id}:mail">Уведомление</button></span>` : `<button class="btn" data-d="tpl:${x.id}">Создать</button>`}</div>`).join('')}</div>
   <h3>Мои проекты</h3>
   <div class="plist">${ix.map(x => `<div class="card${x.id === pid ? ' cur' : ''}"><div><strong>${esc(x.name || 'Без названия')}</strong><small>${new Date(x.at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${x.n} ${plural(x.n, 'элемент', 'элемента', 'элементов')}</small></div>
     ${x.id === pid ? '<small>открыт</small>' : `<button class="btn" data-d="open:${x.id}">Открыть</button>`}<button class="btn" data-d="copy:${x.id}" aria-label="Копия">${ico('copy')}</button><button class="btn del" data-d="rm:${x.id}" aria-label="Удалить">${ico('trash')}</button></div>`).join('')}</div>
@@ -1160,7 +1231,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), blank()); }
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), blank()); toast('Новый проект'); }
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), demo()); }
-  else if (a === 'tpl') { const tp = TEMPLATES.find(x => x.id === arg); if (tp) { closeDlg(); openProject(uid('pr'), tp.make()); toast('Сценарий «' + tp.name + '» создан'); } }
+  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), tp.make(end || 'nft')); toast('Сценарий «' + tp.name + '» создан'); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
   else if (a === 'rm') {

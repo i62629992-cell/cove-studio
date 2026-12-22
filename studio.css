@@ -294,6 +294,7 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
 .plist .card small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px}
 .plist .card>small{flex:none;font-weight:600;color:var(--pine);padding:0 6px}
 .plist .card .btn{flex:none}
+.plist .ends{display:flex;gap:6px;flex:none}
 .plist .card .btn[aria-label]{width:44px;padding:0}
 .plist .card.cur{border-color:#9fd0b8;background:#f6fbf8}
 
@@ -549,3 +550,5 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
 .designs canvas{width:100%;height:96px;border-radius:10px;background:linear-gradient(160deg,#aab4c4,#6d7a90);display:block}
 .designs button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--ink)}
 .designs button:first-child{grid-column:1/-1}
+
+@media (max-width:560px){.plist .card:has(.ends){flex-wrap:wrap}.plist .ends{width:100%}.plist .ends .btn{flex:1}}
