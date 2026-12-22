@@ -252,31 +252,26 @@ function tplOops(end) {
 }
 /* Три ролика под музыку: строчки свои — замените их словами своей песни. Музыку добавляют в TikTok, поэтому здесь её нет */
 function song(name, o) {
-  const p = tplCove(), cv = p.people[1]; p.name = name; p.items = []; p.music = null;
+  const p = tplCove(), cv = p.people[1]; p.name = name; p.items = []; p.music = null; p.silent = true; // звук человек добавит сам в TikTok
   Object.assign(p.chat, { title: '@covesms', verified: false, showTime: false, rightIcon: 'mic', staged: 'инсценировка', startPause: 0.3, endPause: 1 }, o);
   return { p, add: (kind, x) => p.items.push(Object.assign({ id: uid(), kind, who: cv.id, gap: 0 }, x)) };
 }
 function tplHearts() {
   const s = song('Сердца под песню', { theme: 'black', pattern: 'space', format: 'portrait', fontSize: 13.5, unread: 24 });
-  [['FR', 'без тебя скучно даже в Париже', 'skyb'], ['US', 'думал минуту, а выбрал тебя', 'lilac'], ['IT', 'ты теплее, чем лето в июле', 'sea'], ['JP', 'моё сердце теперь на твоём', 'clay']]
-    .forEach(([country, line, back]) => s.add('nft', { art: 'num:strip', design: 'bow', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold: 2.9 }));
-  return s.p;
-}
-function tplFootage() {
-  const s = song('Футаж: строчки и номер', { format: 'three' });
-  [['tree', 'этой зимой', '', 2.2], ['fire', 'я не просил подарков', 'US', 3.2], ['night', 'просто выпал снег', '', 2.4], ['city', 'и пришёл твой номер', 'DE', 3.2], ['gold', 'загадай и ты', '', 2.2], ['tree', 'вдруг он твой', 'GB', 3.2]]
-    .forEach(([scene, text, country, len]) => s.add('lyric', { scene, text, country, len, foot: '@covesms' }));
+  [['FR', 'без тебя скучно даже в Париже', 'skyb', 3.05], ['US', 'думал минуту, а выбрал тебя', 'lilac', 3.2], ['IT', 'ты теплее, чем лето в июле', 'sea', 3.8], ['CA', 'моё сердце теперь на твоём', 'clay', 2.3]]
+    .forEach(([country, line, back, hold]) => s.add('nft', { art: 'num:strip', design: 'bow', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold }));
+  s.p.chat.startPause = 0.05;
   return s.p;
 }
 function tplLines() {
   const s = song('Номера под песню', { theme: 'black', pattern: 'space', format: 'vertical', frame: 'tiktok', barTop: 16, barBottom: 16, caption: '', caption2: '@covesms', unread: 24 });
-  [['US', 'город не спит, и я вместе с ним', 'skyb'], ['DE', 'забираю зиму, сдачи не надо', 'lilac'], ['CN', 'мы опять по кругу, как гирлянда', 'clay'], ['MX', 'жара в декабре, а я в шапке', 'lilac'], ['BR', 'танцуй, пока не растаял снег', 'sea']]
-    .forEach(([country, line, back]) => s.add('nft', { art: 'num:strip', design: 'gift', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold: 2.4 }));
+  [['US', 'город не спит, и я вместе с ним', 'skyb', 1.1], ['DE', 'забираю зиму, сдачи не надо', 'lilac', 4.65], ['CN', 'мы опять по кругу, как гирлянда', 'clay', 2.6], ['MX', 'жара в декабре, а я в шапке', 'lilac', 1.4], ['BD', 'танцуй, пока не растаял снег', 'sea', 1.7]]
+    .forEach(([country, line, back, hold]) => s.add('nft', { art: 'num:strip', design: 'gift', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold }));
+  s.p.chat.startPause = 0.35;
   return s.p;
 }
 const TEMPLATES = [
   { id: 'hearts', name: 'Сердца под песню', desc: 'флаг-сердце перевязывают лентой, под номером строчка', make: tplHearts },
-  { id: 'footage', name: 'Футаж: строчки и номер', desc: 'слова по одному на зимних фонах, ниже флаг и код страны', make: tplFootage },
   { id: 'lines', name: 'Номера под песню', desc: 'номера один за другим, под каждым строчка, кадр TikTok', make: tplLines },
   { id: 'advice', two: 1, name: 'Совет или номер', desc: 'выбрал совет, а совет был «бери номер»', make: tplAdvice },
   { id: 'left', two: 1, name: 'Самый левый', desc: 'три страны на выбор, передумал в последний момент', make: tplLeft },
@@ -291,6 +286,7 @@ const TEMPLATES = [
   { id: 'usa', name: '20 аккаунтов США', desc: 'друг спрашивает → ответ @covesms → сверху «подарили +1 2013 года»', make: () => tplUsa() },
   { id: 'nft', name: 'Выбор подарка и NFT', desc: 'плитки «выбирай» → коллекционный подарок → уведомление +1', make: () => demo() },
 ];
+const SONGBTN = '<button class="btn" data-act="songText" style="width:100%;margin-top:8px">Вставить весь текст сразу</button>';
 function blank() { const p = demo(); p.name = 'Новый ролик'; p.items = []; return p; }
 
 let P, pid, sel = null, undo = [], redo = [], mk = null, PL;
@@ -781,6 +777,7 @@ function renderRight() {
       h += F.text('Название', 'it.nftName', it.nftName || '', f.name || '', 'Пусто — название страны.');
       h += F.text('Код или номер целиком', 'it.phone', it.phone || '', f.dial ? '+' + f.dial : '', 'Например: +375 29 *** ** 17. Пусто — код страны.');
       h += F.area('Строчка под номером', 'it.line', it.line || '', 'Например: слова из вашей песни');
+      if (it.line) h += SONGBTN;
       h += F.text('Число NFT', 'it.num', it.num || '', '#5043', 'Любое: #1, #777. Пусто — авто, «-» — скрыть.');
       h += F.sel('Фон', 'it.back', it.back || 'auto', Object.entries(C.BACKS).map(([k2, v]) => [k2, v[0]]));
       h += F.sel('Узор на фоне', 'it.pat', it.pat || 'code', Object.entries(C.NUM_PATS));
@@ -828,7 +825,7 @@ function renderRight() {
     h += `<p class="hint">Баннер выезжает сверху поверх чата и не попадает в переписку. Следующее сообщение идёт сразу, не дожидаясь, пока баннер уедет.</p>`;
   }
   if (k === 'lyric') {
-    h += F.area('Строчка', 'it.text', it.text || '', 'Слова из вашей песни');
+    h += F.area('Строчка', 'it.text', it.text || '', 'Слова из вашей песни') + SONGBTN;
     h += F.sel('Номер страны под строчкой', 'it.country', it.country || '', [['', 'Без номера'], ...window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')])]);
     if (it.country) h += F.text('Код или номер', 'it.phone', it.phone || '', 'Код страны');
     h += F.sel('Фон', 'it.scene', it.scene || 'tree', Object.entries(C.SCENES));
@@ -1146,6 +1143,7 @@ function handleAct(e) {
   else if (a === 'down' && i < P.items.length - 1) change(() => { P.items.splice(i, 1); P.items.splice(i + 1, 0, it); });
   else if (a === 'dup') { const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); }
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
+  else if (a === 'songText') songText();
   else if (a === 'addOpt') change(() => (it.options = it.options || []).push({ t: 'Вариант', v: 10 }));
   else if (a === 'delOpt') change(() => it.options.splice(+arg, 1));
   else if (a === 'clear') change(() => setPath(arg, null));
@@ -1253,6 +1251,16 @@ function help(first) {
   ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть / пауза</span><kbd>← →</kbd><span>На секунду назад / вперёд (с Shift — на 5)</span><kbd>↑ ↓</kbd><span>Предыдущее / следующее сообщение</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div><p style="margin-top:12px">Проекты и файлы сохраняются в этом браузере. Чтобы перенести проект на другое устройство, скачайте его файл в «Проектах».</p>`}
   <div class="row" style="margin-top:16px">${first ? `<button class="btn" data-d="blank">Начать с нуля</button><button class="btn pri" data-d="close">Открыть пример</button>` : `<button class="btn pri" data-d="close">Понятно</button>`}</div>`);
 }
+const isSilent = () => !!(P.silent ?? LS.get('cs.silent'));
+/* Все строчки ролика одним текстом: одна строка — одна карточка или кадр. */
+const songItems = () => P.items.filter(i => i.kind === 'lyric' || (i.kind === 'nft' && i.line));
+function songText() {
+  const L = songItems(); if (!L.length) return;
+  openDlg(`<h2>Текст песни</h2><p>Вставьте свой текст. Одна строка — один номер, всего ${L.length} ${plural(L.length, 'строка', 'строки', 'строк')}.</p>
+  <textarea id="songTa" rows="${Math.min(10, L.length + 3)}" aria-label="Текст песни" style="width:100%">${esc(L.map(i => (i.kind === 'lyric' ? i.text : i.line) || '').join('\n'))}</textarea>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-d="songSave">Готово</button><button class="btn" data-d="close">Отмена</button></div>`);
+  $('songTa').select();
+}
 function projects() {
   const ix = index();
   openDlg(`<h2>Проекты</h2><p>Хранятся в этом браузере.</p>
@@ -1274,9 +1282,10 @@ $('dlgBody').addEventListener('click', async e => {
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), blank()); }
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), blank()); toast('Новый проект'); }
+  else if (a === 'songSave') { const T = $('songTa').value.split(/\n+/).map(x => x.trim()).filter(Boolean), L = songItems(); change(() => L.forEach((i, n) => { if (T[n]) i[i.kind === 'lyric' ? 'text' : 'line'] = T[n]; })); closeDlg(); toast(T.length > L.length ? 'Лишние строки не вошли: номеров ' + L.length : 'Текст заменён'); }
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), demo()); }
-  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), tp.make(end || 'nft')); toast('Сценарий «' + tp.name + '» создан'); } }
+  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), tp.make(end || 'nft')); toast('Сценарий «' + tp.name + '» создан'); if (P.silent) songText(); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
   else if (a === 'rm') {
@@ -1340,7 +1349,7 @@ function exportDlg() {
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), share = canShareVideo();
   const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}<div class="row"><button class="btn pri" data-d="tiktok">Опубликовать в TikTok</button></div><p class="hint" id="ttHint">${canTikTokShare() ? 'Откроется список приложений — выберите TikTok, видео уже будет внутри.' : BOT && BOT.inTg ? 'Видео придёт в чат с ботом, под ним будет кнопка TikTok.' : 'Видео скачается, и откроется страница загрузки TikTok.'}</p>${BOT ? `<div class="row"><button class="btn" data-d="toBot">Отправить в чат с ботом</button></div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
   openDlg(`${done}<h2${lastVideo ? ' class="again"' : ''}>${lastVideo ? 'Собрать заново' : 'Экспорт видео'}</h2>${exact ? `<p>Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков и «телепортов» в TikTok и CapCut.</p>` : can ? `<p>Браузер устарел, поэтому ролик ${fmt(PL.total)} запишется в реальном времени в 720p — возможны рывки. Для ровного видео обновите iOS или откройте страницу в Chrome.</p>` : ''}<p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5', three: '3:4' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
-  <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${LS.get('cs.silent') ? 'checked' : ''}></label>
+  <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
   ${!can ? '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.</p>' : exact ? `<div class="row"><button class="btn${lastVideo ? '' : ' pri'}" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с</button><button class="btn" data-d="rec:720">720p · быстрее</button></div><p class="hint">Для TikTok лучше всего 1080p · 30 к/с. 60 к/с — плавнее, но файл больше и собирается дольше.</p>` : `<div class="row"><button class="btn pri" data-d="rec:720">Записать 720p</button></div><p class="hint">Не переключайте вкладку и не блокируйте экран, пока идёт запись.</p>`}
   <div class="row" style="margin-top:14px"><button class="btn" data-d="close">Закрыть</button></div>`);
 }
@@ -1369,7 +1378,7 @@ function startExport(res, fps = 30) {
   // кадры отдаём вручную ровно с нужной частотой
   let stream = ec.captureStream(0), track = stream.getVideoTracks()[0];
   if (!track || typeof track.requestFrame !== 'function') { stream = ec.captureStream(fps); track = null; }
-  const silent = !!LS.get('cs.silent');
+  const silent = isSilent();
   if (recDest && !silent) recDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
   // H.264 + AAC — лучший формат для TikTok; дальше запасные варианты
   const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -1564,7 +1573,7 @@ async function exportVideo(base = 1080, fps = 30) {
   if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
   if (exporting) return;
   if (!canExact()) { startExport(exportSize(720), 30); return; } // старый браузер — запись в реальном времени
-  const silent = !!LS.get('cs.silent');
+  const silent = isSilent();
   stop(); PL = C.plan(P);
   const X = exporting = { exact: true, cancelled: false, hid: false };
   const lab = s => { const el = $('expLab'); if (el) el.textContent = s; };
@@ -1746,5 +1755,5 @@ async function boot(hot) {
 try { window.claude?.hot?.snapshot?.(() => ({ P, pid, sel, t })); } catch (e) { }
 const hotReady = window.claude?.hot?.ready;
 if (hotReady) { try { window.claude.hot.ready(d => boot(d)); } catch (e) { boot(null); } } else boot(window.claude?.hot?.data || null);
-dlg.addEventListener('change', e => { if (e.target.id === 'silentChk') { LS.set('cs.silent', e.target.checked); toast(e.target.checked ? 'Видео запишется без звука' : 'Видео запишется со звуком'); } });
+dlg.addEventListener('change', e => { if (e.target.id === 'silentChk') { LS.set('cs.silent', e.target.checked); P.silent = e.target.checked; save(); toast(e.target.checked ? 'Видео запишется без звука' : 'Видео запишется со звуком'); } });
 }
