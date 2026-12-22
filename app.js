@@ -253,7 +253,7 @@ function tplOops(end) {
 /* Три ролика под музыку: строчки свои — замените их словами своей песни. Музыку добавляют в TikTok, поэтому здесь её нет */
 function song(name, o) {
   const p = tplCove(), cv = p.people[1]; p.name = name; p.items = []; p.music = null; p.silent = true; p.chat.fadeOut = false; // звук человек добавит сам в TikTok
-  Object.assign(p.chat, { title: '@covesms', verified: false, showTime: false, rightIcon: 'mic', staged: 'инсценировка', startPause: 0.3, endPause: 1 }, o);
+  Object.assign(p.chat, { title: '@covesms', verified: false, showTime: false, rightIcon: 'mic', staged: '', startPause: 0.3, endPause: 1 }, o);
   return { p, add: (kind, x) => p.items.push(Object.assign({ id: uid(), kind, who: cv.id, gap: 0 }, x)) };
 }
 function tplHearts() {
