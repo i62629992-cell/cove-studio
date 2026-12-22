@@ -715,7 +715,7 @@
   const artName = id => id === 'phone' ? 'Номер' : id === 'avatar' ? 'Аватар' : id && id.startsWith('flag:') ? ((window.FLAGS.list.find(f => f.code === id.slice(5)) || {}).name || 'Флаг') : ((window.ART && ART.list.find(a => a.id === id)) || {}).name || 'Подарок';
   const artColor = id => id === 'avatar' || id === 'phone' ? '#e8b64a' : id && id.startsWith('flag:') ? window.FLAGS.main(id.slice(5)) : ((window.ART && ART.list.find(a => a.id === id)) || {}).color || '#6c5cff';
   /* Фоны коллекционных подарков */
-  const BACKS = { black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
+  const BACKS = { skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
   const backOf = (id, cc) => { if (id !== 'auto') return BACKS[id] || BACKS.black; const c = cc ? window.FLAGS.main(cc) : '#4a6fb5'; return ['Цвет флага', tone(c, 0.12), tone(c, -0.6)]; };
   function ribbon(ctx, x, y, w, text, col, u) {
     if (!text) return;
@@ -831,7 +831,7 @@
     ctx.font = font(12.5 * u, 600); const s = fit(ctx, label, maxW), hw = ctx.measureText(s).width + 24 * u;
     ctx.fillStyle = T.pill; rr(ctx, cx - hw / 2, y, hw, 25 * u, 12.5 * u); ctx.fill(); ctx.fillStyle = T.pillInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, cx, y + 12.9 * u); ctx.textBaseline = 'alphabetic';
   }
-  const DESIGNS = { strip: 'Полоска', card: 'Карточка', mini: 'Плитка', full: 'Весь флаг', clean: 'Без рамки', holo: 'Голограмма', globe: 'Снежный шар', line: 'Со строчкой', bow: 'Сердце с бантом' };
+  const DESIGNS = { strip: 'Полоска', card: 'Карточка', mini: 'Плитка', full: 'Весь флаг', clean: 'Без рамки', holo: 'Голограмма', globe: 'Снежный шар', gift: 'Подарок', line: 'Со строчкой', bow: 'Сердце с бантом' };
   const HOLO = ['#8ff5ff', '#b79bff', '#ff9fe0', '#ffe59a', '#9dffc4', '#8fb8ff'], GOLD5 = ['#fff1bd', '#d19c38', '#fff4cf', '#b27a20', '#f1cf78'];
   const bands = (ctx, w, h, list) => { const g = ctx.createLinearGradient(0, 0, w, h); list.forEach((c, i) => g.addColorStop(i / (list.length - 1), c)); return g; };
   const glow2 = (ctx, bk, w, h, fy, r) => { const g = ctx.createRadialGradient(w / 2, fy, 0, w / 2, fy, r); g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
@@ -871,11 +871,25 @@
     }
     ctx.restore();
   }
+  // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
+  function giftBack(c, o, w, h, fy) {
+    c.fillStyle = '#3c3f47'; c.fillRect(0, 0, w, h); c.save(); rr(c, 4, 4, w - 8, h - 8, 22); c.clip(); const g = c.createRadialGradient(w / 2, fy + 14, 0, w / 2, fy + 30, w * 0.78); g.addColorStop(0, tone(o.bk[1], 0.1)); g.addColorStop(0.5, o.bk[1]); g.addColorStop(1, o.bk[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); o.pic(c);
+    c.strokeStyle = tone(o.bk[2], -0.35); c.lineCap = 'round';
+    [[40, 30, 9, 0.6], [24, 62, 6, 0.45], [44, 92, 8, 0.5], [212, 96, 8, 0.5], [236, 70, 6, 0.4], [204, 34, 6, 0.4], [20, 122, 8, 0.45], [240, 132, 9, 0.45], [22, h - 40, 9, 0.5], [238, h - 34, 8, 0.45]].forEach(([x, y, r, a], i) => { c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(i); c.lineWidth = r * 0.17; for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r); c.moveTo(-r * 0.25, r * 0.82); c.lineTo(0, r * 0.55); c.lineTo(r * 0.25, r * 0.82); c.stroke(); } c.restore(); });
+    if (o.ribbon) ribbon(c, 4, 4, w - 8, o.ribbon, tone(o.bk[2], -0.28), 1.2);
+    c.restore();
+  }
+  function giftBtn(c, o, cx, cy, t) {
+    if (!o.btn) return; c.fillStyle = 'rgba(0,0,0,0.17)'; rr(c, cx - 68, cy - 18, 136, 36, 18); c.fill(); txt(c, o.btn, cx, cy + 0.5, 120, 16, 700, '#fff'); c.fillStyle = '#fff';
+    const al = c.globalAlpha; for (let i = 0; i < 12; i++) { const p = (t * 0.45 + i * 0.381) % 1, x = cx + ((i * 0.618) % 1 - 0.5) * 128, y = cy + ((i * 0.37) % 1 - 0.5) * 32 - p * 5; c.globalAlpha = al * Math.sin(p * Math.PI) * 0.9; sparkle(c, x, y, 1.4 + (i % 3) * 0.6); } c.globalAlpha = al;
+  }
   const NUMD = {
     line: { w: 256, h: 216, r: 28, line: 1, flag: [128, 72, 122], fill(c, o) { glow2(c, o.bk, 256, 216, 70, 190); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name + '  ' + o.code, 128, 143, 224, 20, 800, '#fff'); songLine(c, o.line, 128, 179, 224, 14.5, 'rgba(255,255,255,0.9)'); if (o.num) txt(c, o.num, 18, 24, 70, 12.5, 700, 'rgba(255,255,255,0.85)', 'left'); }, stars: [[36, 60], [222, 34], [214, 116]] },
-    bow: { w: 256, h: 252, r: 28, line: 1, flag: [128, 92, 132], art: 1, fill(c, o) { glow2(c, o.bk, 256, 252, 90, 200); o.pic(c); o.pattern(c); },
-      text(c, o) { txt(c, o.name + '  ' + o.code, 128, 184, 224, 20, 800, '#fff'); songLine(c, o.line, 128, 218, 224, 14.5, 'rgba(255,255,255,0.9)'); if (o.num) txt(c, o.num, 18, 24, 70, 12.5, 700, 'rgba(255,255,255,0.85)', 'left'); }, stars: [[30, 70], [226, 40], [220, 146]] },
+    gift: { w: 260, h: 234, r: 26, line: 1, frame: 1, flag: [130, 64, 114], flat: 1, fill(c, o) { giftBack(c, o, 260, 234, 64); },
+      text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 128, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 155, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 196, t); }, stars: [] },
+    bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290, 90); },
+      text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 184, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252, t); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name, 92, 149, 160, 19, 800, '#fff'); txt(c, o.code + (o.num ? '  ·  ' + o.num : ''), 92, 173, 160, 13.5, 600, 'rgba(255,255,255,0.75)'); }, stars: [[26, 28], [158, 122], [160, 26]] },
     full: { w: 236, h: 160, r: 26, rim: 'gold', flag: [118, 78, 268], fill(c, o) { glow2(c, o.bk, 236, 160, 76, 170); },
@@ -899,7 +913,7 @@
       text(c, o) { txt(c, o.code + ' · ' + o.name, 98, 193.5, 118, 14, 800, '#3a2205'); if (o.num) txt(c, o.num, 98, 163, 80, 12, 800, 'rgba(40,60,95,0.75)'); }, stars: [] },
   };
   function numDesign(ctx, e, env, d) {
-    const { u, T, M, t } = env, it = e.it, o = Object.assign(numInfo(e), { line: (it.line || '').trim() }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
+    const { u, T, M, t } = env, it = e.it, o = Object.assign(numInfo(e), { line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' ? '' : (it.ribbon || 'подарок') }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
     o.pic = c => { if (bgM) { cover(c, bgM.el, bgM.w, bgM.h, 0, 0, d.w, d.h); c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(0, 0, d.w, d.h); } };
     const maxW = Math.min(330 * u, env.S.w - 40 * u);
@@ -907,7 +921,7 @@
       if (o.label) numLabel(ctx, T, u, o.label, x + W / 2, y, maxW);
       const py = y + headH, fx = x + d.flag[0] * u, cy = py + d.flag[1] * u, fw = d.flag[2] * u;
       const local = f => c => { c.save(); c.translate(x, py); c.scale(u, u); f(c); c.restore(); };
-      const key = [it.design, u, o.bk[1], o.bk[2], pat, o.code, o.cc, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
+      const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
       sprite(ctx, 'nd|' + key, x, py, W, H, pad, local(c => {
         if (d.bare) { d.fill(c, o); return; }
         c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore();
@@ -921,14 +935,15 @@
       ctx.save();
       if (d.ball) { ctx.beginPath(); ctx.arc(x + d.ball[0] * u, py + d.ball[1] * u, d.ball[2] * u, 0, 7); ctx.clip(); } else if (!d.bare) { rr(ctx, x, py, W, H, d.r * u); ctx.clip(); }
       openFx(ctx, e, env, fx, cy, cy + 38 * u, 66 * u, { x, y: py, w: W, h: H, noHalo: 1, noShine: it.design === 'clean' }, (sc, al) => {
-        ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t); } else cloth(ctx, o.cc, 0, 0, fw, t); ctx.restore();
+        ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t); }
+        else if (d.flat) { const fh = fw * 0.66, R = 7 * u; sprite(ctx, ['nflat', o.cc, fw].join('|'), -fw / 2, -fh / 2, fw, fh, Math.ceil(16 * u), c => { c.save(); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 12 * u; c.shadowOffsetY = 4 * u; c.fillStyle = '#222'; rr(c, -fw / 2, -fh / 2, fw, fh, R); c.fill(); c.restore(); c.save(); rr(c, -fw / 2, -fh / 2, fw, fh, R); c.clip(); window.FLAGS.draw(c, o.cc, -fw / 2, -fh / 2, fw, fh); c.restore(); }); } else cloth(ctx, o.cc, 0, 0, fw, t); ctx.restore();
       });
       if (d.ball) { ctx.fillStyle = '#fff'; for (let i = 0; i < 30; i++) { const a = (i * 0.618) % 1, v = (i * 0.37 + t * (0.05 + (i % 5) * 0.012)) % 1; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(x + (10 + a * 176 + Math.sin(t + i) * 4) * u, py + v * 184 * u, (1 + (i % 4) * 0.5) * u, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
       ctx.restore();
       if (d.over && (it.design !== 'full' || mv > 0)) { ctx.save(); if (it.design === 'full') ctx.globalAlpha *= mv; sprite(ctx, 'no|' + key, x, py, W, H, 2, local(c => { if (!d.bare) { rr(c, 0, 0, d.w, d.h, d.r); c.clip(); } d.over(c, o); })); ctx.restore(); }
-      if (!d.bare) { const lw = d.rim ? 3.6 * u : 1.2 * u; ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.save(); ctx.translate(x, py); if (d.rim) ctx.strokeStyle = bands(ctx, W, H, d.rim === 'gold' ? GOLD5 : HOLO); rr(ctx, lw / 2, lw / 2, W - lw, H - lw, d.r * u - lw / 2); ctx.stroke(); ctx.restore(); }
+      if (!d.bare && !d.frame) { const lw = d.rim ? 3.6 * u : 1.2 * u; ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.save(); ctx.translate(x, py); if (d.rim) ctx.strokeStyle = bands(ctx, W, H, d.rim === 'gold' ? GOLD5 : HOLO); rr(ctx, lw / 2, lw / 2, W - lw, H - lw, d.r * u - lw / 2); ctx.stroke(); ctx.restore(); }
       if (mv > 0) {
-        ctx.save(); ctx.globalAlpha *= mv; ctx.translate(x, py + (1 - mv) * 8 * u); ctx.scale(u, u); d.text(ctx, o);
+        ctx.save(); ctx.globalAlpha *= mv; ctx.translate(x, py + (1 - mv) * 8 * u); ctx.scale(u, u); d.text(ctx, o, t);
         ctx.fillStyle = '#fff'; d.stars.forEach(([a, b], i) => { const k = Math.max(0, Math.sin(t * 2.2 + i * 2)); if (k > 0) { ctx.globalAlpha = k * 0.9 * mv; sparkle(ctx, a, b, 5.5); } }); ctx.restore(); ctx.textBaseline = 'alphabetic';
       }
     } };
@@ -1491,12 +1506,22 @@
   }
   // узор поверх фона: рисуем плитку один раз и кэшируем
   const patCache = new Map();
-  const PATS = { dots: 'Точки', stars: 'Звёзды', snow: 'Снежинки', hearts: 'Сердечки', gifts: 'Подарки', sym: 'Свой символ' };
+  const PATS = { space: 'Космос', dots: 'Точки', stars: 'Звёзды', snow: 'Снежинки', hearts: 'Сердечки', gifts: 'Подарки', sym: 'Свой символ' };
   function pattern(ctx, S, T, P) {
     const kind = P.chat.pattern === true ? 'dots' : P.chat.pattern, light = T.ink === '#fff';
     const sym = kind === 'sym' ? ([...(P.chat.patSym || '✦')].slice(0, 2).join('')) : '';
     const st = Math.round(S.w / (kind === 'dots' ? 9 : 6.5)), key = [kind, sym, st, light].join('|');
     let tile = patCache.get(key);
+    if (!tile && kind === 'space') { // свои рисунки линией: ракеты, планеты, месяц, звёзды, кометы
+      const n = Math.round(S.w / 1.7); tile = document.createElement('canvas'); tile.width = tile.height = n; const c = tile.getContext('2d'), k = n / 230; c.scale(k, k); c.strokeStyle = c.fillStyle = light ? '#fff' : '#000'; c.lineWidth = 1.7; c.lineCap = c.lineJoin = 'round';
+      const at = (x, y, r, s, f) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); c.beginPath(); f(); c.stroke(); c.restore(); };
+      const rocket = () => { c.moveTo(0, -17); c.bezierCurveTo(9, -9, 8, 4, 6, 10); c.lineTo(-6, 10); c.bezierCurveTo(-8, 4, -9, -9, 0, -17); c.moveTo(3, -4); c.arc(0, -4, 3, 0, 7); c.moveTo(-7, 2); c.lineTo(-13, 11); c.lineTo(-6, 9); c.moveTo(7, 2); c.lineTo(13, 11); c.lineTo(6, 9); c.moveTo(-3, 13); c.lineTo(0, 20); c.lineTo(3, 13); };
+      const planet = () => { c.arc(0, 0, 9, 0, 7); c.moveTo(-8.6, -3); c.bezierCurveTo(-22, 4, -18, 9, 0, 3); c.bezierCurveTo(18, -3, 21, -9, 8, -5); };
+      const moon = () => { c.arc(0, 0, 12, 0.6, 5); c.bezierCurveTo(-6, -7, -5, 7, 9.9, 6.8); }, star = () => star5(c, 13), comet = () => { c.arc(0, 0, 5, 0, 7); c.moveTo(5, -4); c.lineTo(20, -15); c.moveTo(6, 0); c.lineTo(17, -7); c.moveTo(1, -7); c.lineTo(9, -15); };
+      [[34, 34, 0.6, 1, rocket], [98, 26, -0.2, 0.95, planet], [160, 38, 0.3, 1, star], [206, 82, 0.2, 0.9, moon], [62, 92, 0.1, 0.85, comet], [124, 88, 0.9, 0.95, rocket], [26, 146, -0.3, 0.9, star], [84, 152, 0.4, 0.95, moon], [150, 146, 0.35, 1, planet], [202, 154, -0.7, 0.9, rocket], [48, 204, -0.4, 0.95, planet], [112, 206, 0.15, 0.8, star], [172, 204, 0, 0.9, comet]].forEach(q => at(...q));
+      for (const [x, y] of [[66, 50], [130, 56], [190, 22], [178, 104], [94, 118], [32, 100], [118, 176], [178, 178], [14, 184], [78, 222], [144, 222], [212, 212], [220, 122], [12, 68]]) { c.beginPath(); c.arc(x, y, 1.3, 0, 7); c.fill(); }
+      patCache.set(key, tile);
+    }
     if (!tile) {
       tile = document.createElement('canvas'); tile.width = st * 2; tile.height = st * 2;
       const c = tile.getContext('2d'), col = light ? '#fff' : '#000';
@@ -1516,7 +1541,7 @@
       if (patCache.size > 12) patCache.clear();
       patCache.set(key, tile);
     }
-    ctx.save(); ctx.globalAlpha = kind === 'sym' ? 0.16 : light ? 0.09 : 0.08;
+    ctx.save(); ctx.globalAlpha = kind === 'sym' ? 0.16 : kind === 'space' ? 0.3 : light ? 0.09 : 0.08;
     const pat = ctx.createPattern(tile, 'repeat'); ctx.translate(S.x, S.y); ctx.fillStyle = pat; ctx.fillRect(0, 0, S.w, S.h);
     ctx.restore();
   }

@@ -257,9 +257,9 @@ function song(name, o) {
   return { p, add: (kind, x) => p.items.push(Object.assign({ id: uid(), kind, who: cv.id, gap: 0 }, x)) };
 }
 function tplHearts() {
-  const s = song('Сердца под песню', { theme: 'black', format: 'portrait', fontSize: 13.5 });
-  [['FR', 'без тебя скучно даже в Париже'], ['US', 'думал минуту, а выбрал тебя'], ['IT', 'ты теплее, чем лето в июле'], ['JP', 'моё сердце на твоём, дальше не едем']]
-    .forEach(([country, line]) => s.add('nft', { art: 'num:strip', design: 'bow', country, back: 'auto', pat: 'stars', num: '-', line, label: '@covesms дарит вам номер', open: '', hold: 2.9 }));
+  const s = song('Сердца под песню', { theme: 'black', pattern: 'space', format: 'portrait', fontSize: 13.5, unread: 24 });
+  [['FR', 'без тебя скучно даже в Париже', 'skyb'], ['US', 'думал минуту, а выбрал тебя', 'lilac'], ['IT', 'ты теплее, чем лето в июле', 'sea'], ['JP', 'моё сердце теперь на твоём', 'clay']]
+    .forEach(([country, line, back]) => s.add('nft', { art: 'num:strip', design: 'bow', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold: 2.9 }));
   return s.p;
 }
 function tplFootage() {
@@ -269,9 +269,9 @@ function tplFootage() {
   return s.p;
 }
 function tplLines() {
-  const s = song('Номера под песню', { theme: 'midnight', format: 'vertical', frame: 'tiktok', barTop: 16, barBottom: 16, caption: '', caption2: '@covesms', unread: 24 });
-  [['US', 'город не спит, и я вместе с ним'], ['DE', 'забираю зиму, сдачи не надо'], ['CN', 'мы опять по кругу, как гирлянда'], ['MX', 'жара в декабре, а я в шапке'], ['BR', 'танцуй, пока не растаял снег']]
-    .forEach(([country, line]) => s.add('nft', { art: 'num:strip', design: 'line', country, back: 'auto', pat: 'snow', num: '-', line, label: '@covesms дарит вам номер', open: '', hold: 2.4 }));
+  const s = song('Номера под песню', { theme: 'black', pattern: 'space', format: 'vertical', frame: 'tiktok', barTop: 16, barBottom: 16, caption: '', caption2: '@covesms', unread: 24 });
+  [['US', 'город не спит, и я вместе с ним', 'skyb'], ['DE', 'забираю зиму, сдачи не надо', 'lilac'], ['CN', 'мы опять по кругу, как гирлянда', 'clay'], ['MX', 'жара в декабре, а я в шапке', 'lilac'], ['BR', 'танцуй, пока не растаял снег', 'sea']]
+    .forEach(([country, line, back]) => s.add('nft', { art: 'num:strip', design: 'gift', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold: 2.4 }));
   return s.p;
 }
 const TEMPLATES = [
@@ -786,6 +786,7 @@ function renderRight() {
       h += F.sel('Узор на фоне', 'it.pat', it.pat || 'code', Object.entries(C.NUM_PATS));
       h += `<label class="f">Своя картинка на фон</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — цветной фон');
       if (it.design === 'card') h += F.text('Заголовок', 'it.title', it.title || '', 'Подарок от ' + (pp(it.who)?.name || '')) + F.area('Характеристики (каждая с новой строки)', 'it.attrs', it.attrs || '', 'Страна: Беларусь\nКод: +375\nФон: Чёрный') + F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
+      if (it.design === 'gift' || it.design === 'bow') h += F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки');
       h += F.text('Надпись над подарком', 'it.label', it.label || '', (pp(it.who)?.name || '') + ' дарит вам номер', 'Пусто — авто. «-» — скрыть.');
     } else {
     if (it.art === 'phone') h += F.text('Номер телефона', 'it.phone', it.phone || '', '+888 0 777 7777', 'Код страны отдельно, потом номер. Например +1 202 555 0147');
