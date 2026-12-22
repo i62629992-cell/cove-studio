@@ -43,7 +43,7 @@ function demo() {
   const it = (kind, who, o) => Object.assign({ id: uid(), kind, who: who.id, gap: 0.5 }, o);
   return {
     v: 4, name: 'Мой первый ролик',
-    chat: { theme: 'midnight', title: '@covesms', status: 'был(а) только что', verified: true, showTime: false, head: c.id, type: 'personal', groupName: 'Наш чат', frame: 'full', statusBar: false, appear: 'slide', clock: '00:26', battery: 22, net: 'LTE', msgTime: '23:44', fontSize: 14.5, uiSize: 'm', typing: true, dots: false, typeInput: true, cps: 16, sfx: true, sfxVol: 60, startPause: 0.4, endPause: 1.5, fadeOut: true, outro: { on: false, text: '@covesms', len: 3 }, unread: 0, custom: { wallA: '#7a7a7a', wallB: '#262626', me: '#ffffff', other: '#ffffff', accent: '#2f8cf2', dark: false } },
+    chat: { theme: 'deep', title: '@covesms', status: 'был(а) только что', verified: true, showTime: false, head: c.id, type: 'personal', groupName: 'Наш чат', frame: 'full', statusBar: false, appear: 'slide', clock: '00:26', battery: 22, net: 'LTE', msgTime: '23:44', fontSize: 14.5, uiSize: 'm', typing: true, dots: false, typeInput: true, cps: 16, sfx: true, sfxVol: 60, startPause: 0.4, endPause: 1.5, fadeOut: true, outro: { on: false, text: '@covesms', len: 3 }, unread: 0, custom: { wallA: '#7a7a7a', wallB: '#262626', me: '#ffffff', other: '#ffffff', accent: '#2f8cf2', dark: false } },
     people: [me, c],
     music: { preset: 'phonk', vol: 45, off: 0 },
     items: [
@@ -787,6 +787,7 @@ function chatPanel() {
   h += F.chk('Строка статуса (время, батарея)', 'chat.statusBar', c.statusBar !== false);
   if (c.statusBar !== false) h += `<div class="row">${F.text('Время', 'chat.clock', c.clock).replace('<label', '<div><label') + '</div>'}${F.text('Сеть', 'chat.net', c.net).replace('<label', '<div><label') + '</div>'}</div>` + F.range('Заряд батареи', 'chat.battery', c.battery, 1, 100, 1, '%');
   h += F.seg('Кнопка справа от поля ввода', 'chat.rightIcon', c.rightIcon || 'cam', [['cam', 'Камера'], ['mic', 'Микрофон']]);
+  h += F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false);
   h += F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false, 'Сообщения мягко тают в дымке, когда уезжают вверх.');
   h += F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Маленькая плашка слева: сразу видно, что переписка постановочная. Пусто — без метки.');
   h += F.chk('Только сообщения (без шапки и поля ввода)', 'chat.hideUi', c.hideUi);

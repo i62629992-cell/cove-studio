@@ -4,6 +4,7 @@
 
   // soft — мягкие темы: цельный цвет, плоские плашки; фон 'm' — градиент с двумя цветными пятнами
   const THEMES = {
+    deep: { banner: '#0f1c33', soft: 1, gloss: 0, n: 'Глубина', wall: ['m', '#0b1830', '#060b18', '#173a6b', '#2a1f5c'], other: '#13233c', me: '#2f6bb0', ink: '#ffffff', oTime: '#6f86a6', mTime: '#b9d6f7', link: '#7dbcff', tick: '#cfe6ff', glass: 'rgba(8,18,36,0.86)', gLine: 'rgba(130,175,235,0.22)', gInk: '#ffffff', gSub: '#6fb0ff', status: '#fff', pill: 'rgba(7,16,33,0.86)', pillInk: '#fff', accent: '#4a9dff', inputInk: '#7f93b0', quote: '#7dbcff' },
     mandarin: { soft: 1, gloss: 0, n: 'Мандарин', wall: ['m', '#f9b571', '#c4633b', '#ffd79a', '#a9472f'], other: '#fff', me: '#fff1d2', ink: '#2a160a', oTime: '#a3907f', mTime: '#a97b45', link: '#b5521b', tick: '#b5521b', glass: '#fde8cb', gLine: 'rgba(255,255,255,0.35)', gInk: '#2b1608', gSub: '#91491a', status: '#2b1608', pill: 'rgba(132,64,26,0.86)', pillInk: '#fff', accent: '#d9650f', inputInk: '#a7774f', quote: '#b5521b' },
     lavender: { soft: 1, gloss: 0, n: 'Лаванда', wall: ['m', '#c3b2f7', '#7057c6', '#e6d3ff', '#5742ad'], other: '#fff', me: '#ebe1ff', ink: '#1c1433', oTime: '#968fa8', mTime: '#8a76c4', link: '#6440c9', tick: '#6440c9', glass: '#eee7ff', gLine: 'rgba(255,255,255,0.35)', gInk: '#21163f', gSub: '#6b51b8', status: '#21163f', pill: 'rgba(66,44,128,0.8)', pillInk: '#fff', accent: '#7a52e0', inputInk: '#8a7bb5', quote: '#6440c9' },
     mint: { soft: 1, gloss: 0, n: 'Мята', wall: ['m', '#9be3c8', '#2f8a78', '#d3f7dc', '#1f6d68'], other: '#fff', me: '#dcfbe6', ink: '#0c261f', oTime: '#8a9e97', mTime: '#5aa384', link: '#12805f', tick: '#12805f', glass: '#e2f8ee', gLine: 'rgba(255,255,255,0.35)', gInk: '#0d2b23', gSub: '#2c7d64', status: '#0d2b23', pill: 'rgba(18,84,70,0.8)', pillInk: '#fff', accent: '#12a37a', inputInk: '#6b9a89', quote: '#12805f' },
@@ -117,7 +118,9 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
   function bubble(ctx, x, y, w, h, r, me, tail, u, color) {
-    ctx.fillStyle = color;
+    // тонкая тень снизу и лёгкий вертикальный перелив: пузырь выглядит объёмнее, а не плоской заливкой
+    ctx.fillStyle = 'rgba(0,0,0,0.11)'; rr(ctx, x, y + 1.1 * u, w, h, r); ctx.fill();
+    if (/^#[0-9a-f]{6}$/i.test(color)) { const n = parseInt(color.slice(1), 16), dark = (n >> 16) + (n >> 8 & 255) + (n & 255) < 480, g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, tone(color, dark ? 0.09 : 0.25)); g.addColorStop(1, dark ? tone(color, -0.1) : color); ctx.fillStyle = g; } else ctx.fillStyle = color;
     rr(ctx, x, y, w, h, r); ctx.fill();
     if (!tail) return;
     ctx.beginPath();
@@ -515,7 +518,7 @@
 
   /* ---------- иконки ---------- */
   function icon(ctx, name, cx, cy, s, color) {
-    ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = s * 0.09; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = s * 0.074; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
     if (name === 'search') { ctx.arc(-s * 0.08, -s * 0.08, s * 0.3, 0, 7); ctx.moveTo(s * 0.14, s * 0.14); ctx.lineTo(s * 0.4, s * 0.4); ctx.lineWidth = s * 0.11; ctx.stroke(); }
     else if (name === 'back') { ctx.moveTo(s * 0.12, -s * 0.32); ctx.lineTo(-s * 0.2, 0); ctx.lineTo(s * 0.12, s * 0.32); ctx.stroke(); }
@@ -523,6 +526,7 @@
     else if (name === 'cam') { rr(ctx, -s * 0.3, -s * 0.3, s * 0.6, s * 0.6, s * 0.16); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.14, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(s * 0.17, -s * 0.17, s * 0.025, 0, 7); ctx.fill(); }
     else if (name === 'mic') { rr(ctx, -s * 0.1, -s * 0.32, s * 0.2, s * 0.4, s * 0.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -s * 0.02, s * 0.2, 0.15, Math.PI - 0.15); ctx.moveTo(0, s * 0.18); ctx.lineTo(0, s * 0.3); ctx.stroke(); }
     else if (name === 'stick') { ctx.arc(0, 0, s * 0.3, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.15, 0.25, Math.PI - 0.25); ctx.stroke(); ctx.beginPath(); ctx.arc(-s * 0.1, -s * 0.08, s * 0.04, 0, 7); ctx.arc(s * 0.1, -s * 0.08, s * 0.04, 0, 7); ctx.fill(); }
+    else if (name === 'gift') { rr(ctx, -s * 0.31, -s * 0.15, s * 0.62, s * 0.15, s * 0.04); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * 0.25, 0); ctx.lineTo(-s * 0.25, s * 0.26); ctx.arcTo(-s * 0.25, s * 0.31, -s * 0.2, s * 0.31, s * 0.05); ctx.lineTo(s * 0.2, s * 0.31); ctx.arcTo(s * 0.25, s * 0.31, s * 0.25, s * 0.26, s * 0.05); ctx.lineTo(s * 0.25, 0); ctx.moveTo(0, -s * 0.15); ctx.lineTo(0, s * 0.31); ctx.moveTo(0, -s * 0.15); ctx.bezierCurveTo(-s * 0.05, -s * 0.36, -s * 0.26, -s * 0.34, -s * 0.2, -s * 0.2); ctx.bezierCurveTo(-s * 0.18, -s * 0.15, -s * 0.08, -s * 0.15, 0, -s * 0.15); ctx.bezierCurveTo(s * 0.05, -s * 0.36, s * 0.26, -s * 0.34, s * 0.2, -s * 0.2); ctx.bezierCurveTo(s * 0.18, -s * 0.15, s * 0.08, -s * 0.15, 0, -s * 0.15); ctx.stroke(); }
     else if (name === 'send') { ctx.moveTo(0, s * 0.26); ctx.lineTo(0, -s * 0.24); ctx.moveTo(-s * 0.2, -s * 0.04); ctx.lineTo(0, -s * 0.26); ctx.lineTo(s * 0.2, -s * 0.04); ctx.stroke(); }
     ctx.restore();
   }
@@ -1276,12 +1280,20 @@
     let bx0 = tx + ctx.measureText(title).width / 2;
     if (P.chat.verified) { ctx.fillStyle = T.accent; window.FLAGS.star(ctx, bx0 + fT * 0.72, y + h * 0.45 - fT * 0.35, fT * 0.55); bx0 += fT * 1.2; }
     if (emo) { ctx.textAlign = 'left'; ctx.fillText(emo, bx0 + fT * 0.25, y + h * 0.45); ctx.textAlign = 'center'; }
-    ctx.font = font(fS, 500); ctx.fillStyle = actText ? T.accent : T.gSub; ctx.fillText(status, S.x + S.w / 2, y + h * 0.8);
+    ctx.font = font(fS, 500); ctx.fillStyle = actText ? T.accent : T.gSub; ctx.fillText(status.replace(/…$/, ''), S.x + S.w / 2 + (/…$/.test(status) ? 9 * u : 0), y + h * 0.8);
     ctx.restore();
     return y + h;
   }
 
   // part: 'bg' — только подложки и иконки (кэшируются), 'text' — только набираемый текст; без part — всё
+  // живые точки перед «печатает» — рисуются поверх кэша шапки
+  function typingDots(ctx, P, S, u, T, status, y, h, t) {
+    const fS = (uiK(P) === 1 ? 14 : 11.5) * u; ctx.save(); ctx.font = font(fS, 500);
+    const x = S.x + S.w / 2 + 9 * u - ctx.measureText(status.replace(/…$/, '')).width / 2 - 17 * u; ctx.fillStyle = T.accent;
+    for (let i = 0; i < 3; i++) { const k = 0.5 + 0.5 * Math.sin(t * 7 - i * 1.1); ctx.globalAlpha = 0.45 + 0.55 * k; ctx.beginPath(); ctx.arc(x + i * 5.2 * u, y + h * 0.8 - fS * 0.28, (1.35 + 0.55 * k) * u, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
   function inputBar(ctx, P, S, u, T, typed, part) {
     const K = uiK(P), big = K === 1, h = 50 * u * K, m = (big ? 14 : 12) * u, y = S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * K - h, is = 30 * u * K, fI = (big ? 18 : 15.5) * u;
     const rx0 = S.x + S.w - m - h, ix0 = S.x + m + h + 8 * u;
@@ -1296,12 +1308,13 @@
     const ix = S.x + m + h + 8 * u, iw = rx - 10 * u - ix;
     glass(ctx, ix, y, iw, h, h / 2, T, u);
     if (part !== 'bg' || typed === null) inputText(ctx, T, typed, ix, iw, y, h, u, fI);
-    icon(ctx, 'stick', ix + iw - 20 * u * K, y + h / 2, is, T.inputInk);
+    icon(ctx, 'stick', ix + iw - 22 * u * K, y + h / 2, is, T.inputInk);
+    if (typed === null && P.chat.giftIcon !== false) icon(ctx, 'gift', ix + iw - 54 * u * K, y + h / 2, is, T.inputInk);
     ctx.textBaseline = 'alphabetic';
     return y;
   }
   function inputText(ctx, T, typed, ix, iw, y, h, u, fI) {
-    ctx.save(); rr(ctx, ix, y, iw - 40 * u, h, h / 2); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(ix + 8 * u, y, iw - 46 * u, h); ctx.clip();
     ctx.font = font(fI, 400); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     if (typed !== null) {
       ctx.fillStyle = T.gInk;
@@ -1313,6 +1326,12 @@
     ctx.restore();
   }
 
+  // едва заметное зерно: убирает «ступеньки» на градиентах после сжатия видео
+  let grainC = null;
+  function grain(ctx, S) {
+    if (!grainC) { grainC = document.createElement('canvas'); grainC.width = grainC.height = 160; const g = grainC.getContext('2d'), d = g.createImageData(160, 160), r = rnd(77); for (let i = 0; i < d.data.length; i += 4) { const v = r() < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = r() * 9; } g.putImageData(d, 0, 0); }
+    ctx.save(); ctx.fillStyle = ctx.createPattern(grainC, 'repeat'); ctx.fillRect(S.x, S.y, S.w, S.h); ctx.restore();
+  }
   function wallpaper(ctx, S, T, P, M) {
     const w = T.wall;
     if (P.chat.chroma) { ctx.fillStyle = P.chat.chroma === 'blue' ? '#0047bb' : '#00b140'; ctx.fillRect(S.x, S.y, S.w, S.h); return; }
@@ -1330,6 +1349,7 @@
       }
     }
     if (P.chat.pattern) pattern(ctx, S, T, P);
+    grain(ctx, S);
   }
   // узор поверх фона: рисуем плитку один раз и кэшируем
   const patCache = new Map();
@@ -1601,6 +1621,7 @@
         if (P.chat.statusBar !== false) statusBar(c, P, S, u, T);
         header(c, P, S, u, T, { headPerson, group, actor: act && act.p, M, statuses }, topY, actText);
       }), x0, ty0);
+      if (/…$/.test(actText)) { const K = uiK(P); typingDots(ctx, P, S, u, T, group && act.p ? act.p.name + ' ' + actText : actText, topY + 6 * u * K, 52 * u * K, t); }
       const iy0 = Math.floor(inputTop - 30 * u), iy1 = Math.ceil(S.y + S.h);
       ctx.drawImage(layer('input', base + '|' + (typed !== null), x1 - x0, iy1 - iy0, c => { c.translate(-x0, -iy0); inputBar(c, P, S, u, T, typed, 'bg'); }), x0, iy0);
       if (typed !== null) inputBar(ctx, P, S, u, T, typed, 'text');
