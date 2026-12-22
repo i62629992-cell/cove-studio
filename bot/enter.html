@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Cove chat studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d10;color:#f2f4f7;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+main{width:100%;max-width:360px}
+h1{font-size:26px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 20px;color:#9aa4b2}
+button,a.b{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:#e5484d;color:#fff;font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #7dbcff;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h">Открываем студию</h1>
+  <p id="p">Проверяем доступ…</p>
+  <button id="b" hidden></button>
+  <a id="a" class="b" hidden>Открыть бота</a>
+</main>
+<script>
+let tg = null; const $ = id => document.getElementById(id);
+const say = (h, p) => { $('h').textContent = h; $('p').textContent = p; };
+let link = '';
+async function enter() {
+  const r = await fetch('/api/enter', { method: 'POST', body: (tg && tg.initData) || '' }), j = await r.json();
+  if (j.url) { location.replace(j.url); return true; }
+  if (j.bot) { say('Студия открывается через бота', 'Зайдите в бота в Telegram, там же можно купить доступ.'); $('a').href = 'https://t.me/' + j.bot; $('a').hidden = false; return false; }
+  if (!j.invoice) throw new Error(j.error || 'Ошибка');
+  link = j.invoice;
+  say(j.had ? 'Доступ закончился' : 'Нужен доступ', 'Все сценарии, номера стран, темы и экспорт в 1080p. Доступ на ' + j.days + ' дн. с момента оплаты, без автосписания.');
+  $('b').textContent = 'Купить за ' + j.stars + ' ⭐'; $('b').disabled = false; $('b').hidden = false;
+  return false;
+}
+$('b').onclick = () => {
+  if (!link) { location.reload(); return; }
+  $('b').disabled = true;
+  tg.openInvoice(link, async s => {
+    if (s !== 'paid') { $('b').disabled = false; return; }
+    $('b').hidden = true; say('Оплата прошла', 'Открываем студию…');
+    // бот получает подтверждение оплаты чуть позже окна — ждём его
+    for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 1000)); try { if (await enter()) return; } catch (e) { } $('b').hidden = true; say('Оплата прошла', 'Ждём подтверждение от Telegram…'); }
+    say('Оплата прошла', 'Подтверждение задерживается. Не платите второй раз: закройте окно и откройте студию через минуту.');
+  });
+};
+// внутри Telegram адрес приходит с данными мини-приложения; в обычном браузере их нет
+const boot = async () => {
+  let was = false; try { was = sessionStorage.getItem('cove.tg') === '1'; } catch (e) { }
+  if (was || /tgWebApp/.test(location.hash)) {
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    tg = window.Telegram.WebApp; try { sessionStorage.setItem('cove.tg', '1'); tg.ready(); tg.expand(); } catch (e) { }
+  }
+  await enter();
+};
+boot().catch(() => { say('Не получилось открыть', 'Проверьте интернет и попробуйте ещё раз.'); $('b').textContent = 'Повторить'; $('b').hidden = false; });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "cove-studio-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "update": "node build.mjs && wrangler deploy",
+    "test": "node test.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.176.2" }
+}
