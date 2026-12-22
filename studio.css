@@ -39,7 +39,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .scroll{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
 /* ---------- каркас ---------- */
-#app{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr) 330px;grid-template-rows:56px minmax(0,1fr) 232px;grid-template-areas:"h h h" "l s r" "t t t";
+#app{height:100%;display:grid;grid-template-columns:300px minmax(0,1fr) 308px;grid-template-rows:52px minmax(0,1fr) 196px;grid-template-areas:"h h h" "l s r" "t t t";
  background:radial-gradient(1100px 520px at 50% -8%,#fff,transparent 70%),linear-gradient(180deg,#f1f6fb,#e5edf5)}
 header{grid-area:h;display:flex;align-items:center;gap:12px;padding:0 16px 0 calc(16px + var(--sl));padding-right:calc(16px + var(--sr));background:var(--pan);border-bottom:1px solid var(--line);position:relative;z-index:5}
 .logo{width:32px;height:32px;border-radius:9px;background:var(--hot);display:grid;place-items:center;flex:none;color:#fff;position:relative}
@@ -141,7 +141,7 @@ h3:first-child{margin-top:0}
 .empty .big svg{width:26px;height:26px}
 
 /* ---------- сцена с превью ---------- */
-#stage{grid-area:s;display:flex;flex-direction:column;align-items:center;padding:12px;gap:12px;min-height:0;position:relative;overflow:hidden}
+#stage{grid-area:s;display:flex;flex-direction:column;align-items:center;padding:8px 10px;gap:8px;min-height:0;position:relative;overflow:hidden}
 #stage::before{content:"";position:absolute;left:0;right:0;top:-240px;height:calc(100% + 240px);pointer-events:none;opacity:.9;
  background-image:radial-gradient(circle at 20px 30px,#fff 1.4px,rgba(160,186,212,.55) 2px,transparent 2.6px),radial-gradient(circle at 92px 128px,#fff 1.8px,rgba(160,186,212,.5) 2.4px,transparent 3px),radial-gradient(circle at 168px 64px,#fff 1.2px,rgba(160,186,212,.5) 1.8px,transparent 2.4px),radial-gradient(circle at 236px 176px,#fff 1.6px,rgba(160,186,212,.5) 2.2px,transparent 2.8px),radial-gradient(circle at 296px 96px,#fff 1.2px,rgba(160,186,212,.5) 1.8px,transparent 2.4px);
  background-size:320px 240px;will-change:transform;transform:translate3d(0,0,0);animation:snowfall 22s linear infinite}
@@ -305,7 +305,7 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
 
 /* ---------- средние экраны ---------- */
 @media (max-width:1240px){
-  #app{grid-template-columns:288px minmax(0,1fr) 312px}
+  #app{grid-template-columns:280px minmax(0,1fr) 296px}
   .sbar .btn{padding:0 10px}
   #frameSeg button{padding:0 10px}
 }
@@ -540,3 +540,12 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
   .dark #mnav #mExp{color:var(--hot)}
   .dark #app:not([data-pane=video]) #cv{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
 }
+
+.dark #frameSeg{background:rgba(37,42,48,.9)}
+
+/* меню дизайнов подарка */
+.designs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.designs button{border:1px solid var(--line);border-radius:14px;padding:6px 6px 8px;background:var(--pan2);font-size:12.5px;font-weight:600;color:var(--ink2);display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.designs canvas{width:100%;height:96px;border-radius:10px;background:linear-gradient(160deg,#aab4c4,#6d7a90);display:block}
+.designs button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--ink)}
+.designs button:first-child{grid-column:1/-1}
