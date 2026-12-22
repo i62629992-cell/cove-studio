@@ -29,9 +29,10 @@ const I = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', userPlus: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>', swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
 };
 I.sim = '<path d="M6 3h8l4 4v14H6z"/><rect x="9" y="11" width="6" height="6" rx="1"/><path d="M9 14h6"/>';
+I.lyric = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10.5h10M9.5 14h5"/>';
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
-const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка' };
+const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой' };
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -58,7 +59,7 @@ function demo() {
       it('text', me, { text: 'какое?', gap: 0.4 }),
       it('text', c, { text: 'потом узнаешь', gap: 0.3 }),
       it('nft', c, { art: 'avatar', back: 'black', nftName: 'Космо Планета', num: '#3 875', open: 'box', gap: 0.5 }),
-      it('notify', c, { title: '@covesms_bot', text: 'Вам подарили аккаунт +7 🎁', len: 3, gap: 0.2 }),
+      it('notify', c, { title: '@covesms_bot', text: 'Вам подарили аккаунт +1 🎁', len: 3, gap: 0.2 }),
       it('text', me, { text: 'а какое но??', gap: 0.4 }),
     ]
   };
@@ -98,7 +99,7 @@ function tplCove() {
     it('text', me, { text: 'а что?', gap: 0.2 }),
     it('text', cv, { text: 'хочу сделать тебе подарок 🎁', gap: 0.5 }),
     it('text', me, { text: 'ЧТО?? 😳', gap: 0.4 }),
-    it('choice', cv, { picks: 'flag:US,flag:RU,flag:GB', nums: '+1,+7,+44', text: 'выбирай любой номер', pick: '1', pickAt: 2.6, gap: 0.5 }),
+    it('choice', cv, { picks: 'flag:US,flag:DE,flag:GB', nums: '+1,+49,+44', text: 'выбирай любой номер', pick: '1', pickAt: 2.6, gap: 0.5 }),
     it('text', me, { text: 'можно США? 🇺🇸', gap: 0.5 }),
     it('text', cv, { text: 'держи 😎', gap: 0.4 }),
     it('notify', cv, { title: '@covesms', text: 'Подарил вам аккаунт +1 🇺🇸', len: 3.5, gap: 0.6 }),
@@ -164,7 +165,7 @@ function tplTree() {
     it('text', cv, { text: 'тебе', gap: 0.3 }),
     it('text', cv, { text: 'но там ещё один лежал 👀', gap: 0.3 }),
     it('date', cv, { text: '1 января', gap: 0.6 }),
-    it('nft', cv, { art: 'num:strip', country: 'KZ', design: 'globe', back: 'auto', pat: 'snow', num: '#2027', label: '@covesms дарит вам номер', open: '', hold: 1.8, time: '00:00', gap: 0.3 }),
+    it('nft', cv, { art: 'num:strip', country: 'GE', design: 'globe', back: 'auto', pat: 'snow', num: '#2027', label: '@covesms дарит вам номер', open: '', hold: 1.8, time: '00:00', gap: 0.3 }),
     it('text', me, { text: 'с новым годом меня 😭', gap: 0.4 }),
     it('text', cv, { text: 'с новым годом 🎄', gap: 0.3, fx: 'confetti' }),
   ];
@@ -217,9 +218,9 @@ function tplAdvice(end) {
 }
 function tplLeft(end) {
   const s = mini('Самый левый', 'midnight', end);
-  s.day(); s.pick(['KZ', 'GB', 'DE'], 'выбирай, только подумай', { gap: 0.2 }); s.me('в чём подвох?'); s.he('узнаешь в конце');
+  s.day(); s.pick(['US', 'GB', 'DE'], 'выбирай, только подумай', { gap: 0.2 }); s.me('в чём подвох?'); s.he('узнаешь в конце');
   s.me('тогда второй'); s.he('точно?'); s.me('не, стой'); s.me('самый левый давай', { gap: 0.2 });
-  s.he('принято'); s.he('держи', { gap: 0.2 }); s.gift('KZ', '#94', { design: 'card' });
+  s.he('принято'); s.he('держи', { gap: 0.2 }); s.gift('US', '#94', { design: 'card' });
   s.me('а подвох где?', { gap: 0.6 }); s.he('все три были твои 😅');
   return s.p;
 }
@@ -233,10 +234,10 @@ function tplCommand(end) {
 }
 function tplFive(end) {
   const s = mini('5 секунд на выбор', 'neon', end, { unread: 12 });
-  s.day(); s.he('БЫСТРО, У ТЕБЯ 5 СЕКУНД', { gap: 0.2, act: 0.6 }); s.pick(['KZ', 'BY'], 'забирай один', { gap: 0.1, act: 0.6 });
-  s.he('5', { gap: 0, act: 0.3 }); s.me('ААА КАЗАХСТАН', { gap: 0, act: 0.6, del: 1 }); s.he('4', { gap: 0.1, act: 0.4 });
+  s.day(); s.he('БЫСТРО, У ТЕБЯ 5 СЕКУНД', { gap: 0.2, act: 0.6 }); s.pick(['DE', 'BY'], 'забирай один', { gap: 0.1, act: 0.6 });
+  s.he('5', { gap: 0, act: 0.3 }); s.me('ААА ГЕРМАНИЯ', { gap: 0, act: 0.6, del: 1 }); s.he('4', { gap: 0.1, act: 0.4 });
   s.me('НЕТ СТОП', { gap: 0, act: 0.6, del: 1 }); s.he('3', { gap: 0.1, act: 0.4 }); s.me('БЕЛАРУСЬ', { gap: 0, act: 0.6, del: 1 });
-  s.he('2', { gap: 0.1, act: 0.4 }); s.me('ИЛИ КАЗАХСТАН', { gap: 0, act: 0.6, del: 1 }); s.he('1', { gap: 0.1, act: 0.4 });
+  s.he('2', { gap: 0.1, act: 0.4 }); s.me('ИЛИ ГЕРМАНИЯ', { gap: 0, act: 0.6, del: 1 }); s.he('1', { gap: 0.1, act: 0.4 });
   s.me('ЛАДНО БЕЛАРУСЬ', { gap: 0.1, act: 0.8 }); s.he('наконец-то'); s.gift('BY', '#5'); s.me('я поседел', { gap: 0.6 });
   return s.p;
 }
@@ -249,19 +250,46 @@ function tplOops(end) {
   s.p.chat.endPause = 2;
   return s.p;
 }
+/* Три ролика под музыку: строчки свои — замените их словами своей песни. Музыку добавляют в TikTok, поэтому здесь её нет */
+function song(name, o) {
+  const p = tplCove(), cv = p.people[1]; p.name = name; p.items = []; p.music = null;
+  Object.assign(p.chat, { title: '@covesms', verified: false, showTime: false, rightIcon: 'mic', staged: 'инсценировка', startPause: 0.3, endPause: 1 }, o);
+  return { p, add: (kind, x) => p.items.push(Object.assign({ id: uid(), kind, who: cv.id, gap: 0 }, x)) };
+}
+function tplHearts() {
+  const s = song('Сердца под песню', { theme: 'black', format: 'portrait', fontSize: 13.5 });
+  [['FR', 'без тебя скучно даже в Париже'], ['US', 'думал минуту, а выбрал тебя'], ['IT', 'ты теплее, чем лето в июле'], ['JP', 'моё сердце на твоём, дальше не едем']]
+    .forEach(([country, line]) => s.add('nft', { art: 'num:strip', design: 'bow', country, back: 'auto', pat: 'stars', num: '-', line, label: '@covesms дарит вам номер', open: '', hold: 2.9 }));
+  return s.p;
+}
+function tplFootage() {
+  const s = song('Футаж: строчки и номер', { format: 'three' });
+  [['tree', 'этой зимой', '', 2.2], ['fire', 'я не просил подарков', 'US', 3.2], ['night', 'просто выпал снег', '', 2.4], ['city', 'и пришёл твой номер', 'DE', 3.2], ['gold', 'загадай и ты', '', 2.2], ['tree', 'вдруг он твой', 'GB', 3.2]]
+    .forEach(([scene, text, country, len]) => s.add('lyric', { scene, text, country, len, foot: '@covesms' }));
+  return s.p;
+}
+function tplLines() {
+  const s = song('Номера под песню', { theme: 'midnight', format: 'vertical', frame: 'tiktok', barTop: 16, barBottom: 16, caption: '', caption2: '@covesms', unread: 24 });
+  [['US', 'город не спит, и я вместе с ним'], ['DE', 'забираю зиму, сдачи не надо'], ['CN', 'мы опять по кругу, как гирлянда'], ['MX', 'жара в декабре, а я в шапке'], ['BR', 'танцуй, пока не растаял снег']]
+    .forEach(([country, line]) => s.add('nft', { art: 'num:strip', design: 'line', country, back: 'auto', pat: 'snow', num: '-', line, label: '@covesms дарит вам номер', open: '', hold: 2.4 }));
+  return s.p;
+}
 const TEMPLATES = [
+  { id: 'hearts', name: 'Сердца под песню', desc: 'флаг-сердце перевязывают лентой, под номером строчка', make: tplHearts },
+  { id: 'footage', name: 'Футаж: строчки и номер', desc: 'слова по одному на зимних фонах, ниже флаг и код страны', make: tplFootage },
+  { id: 'lines', name: 'Номера под песню', desc: 'номера один за другим, под каждым строчка, кадр TikTok', make: tplLines },
   { id: 'advice', two: 1, name: 'Совет или номер', desc: 'выбрал совет, а совет был «бери номер»', make: tplAdvice },
   { id: 'left', two: 1, name: 'Самый левый', desc: 'три страны на выбор, передумал в последний момент', make: tplLeft },
   { id: 'command', two: 1, name: 'Тайная команда', desc: 'пишешь /номер, и @covesms сам не понимает, что дарит', make: tplCommand },
   { id: 'five', two: 1, name: '5 секунд на выбор', desc: 'обратный отсчёт, паника, сообщения рассыпаются в пыль', make: tplFive },
   { id: 'oops', two: 1, name: 'Не тому отправил', desc: 'просит вернуть номер, а в конце «Разблокировать»', make: tplOops },
-  { id: 'tree', name: 'Номер под ёлкой', desc: 'тёплая тема, кадр 3:4 → номера Беларуси и Казахстана', make: () => tplTree() },
+  { id: 'tree', name: 'Номер под ёлкой', desc: 'тёплая тема, кадр 3:4 → номера Беларуси и Грузии', make: () => tplTree() },
   { id: 'country', name: 'Выбери страну', desc: 'лавандовая тема, квадрат → три страны на выбор → номер Узбекистана', make: () => tplCountry() },
   { id: 'pick', name: 'Не ошибись с выбором', desc: 'флаги 🇰🇬 🇧🇾 🇹🇯 → выбор Беларуси → сверху «подарил +375»', make: () => tplPick() },
   { id: 'num', name: 'NFT-номер в подарок', desc: '@covesms пишет → дарит коллекционный номер +888 → уведомление сверху', make: () => tplNum() },
-  { id: 'cove', name: '@covesms пишет', desc: '@covesms пишет первым → выбор номера +1 / +7 / +44 → сверху «подарил +1»', make: () => tplCove() },
+  { id: 'cove', name: '@covesms пишет', desc: '@covesms пишет первым → выбор номера +1 / +49 / +44 → сверху «подарил +1»', make: () => tplCove() },
   { id: 'usa', name: '20 аккаунтов США', desc: 'друг спрашивает → ответ @covesms → сверху «подарили +1 2013 года»', make: () => tplUsa() },
-  { id: 'nft', name: 'Выбор подарка и NFT', desc: 'плитки «выбирай» → коллекционный подарок → уведомление +7', make: () => demo() },
+  { id: 'nft', name: 'Выбор подарка и NFT', desc: 'плитки «выбирай» → коллекционный подарок → уведомление +1', make: () => demo() },
 ];
 function blank() { const p = demo(); p.name = 'Новый ролик'; p.items = []; return p; }
 
@@ -601,6 +629,7 @@ function renderLeft() {
       <button class="add wide" data-add="choice" title="Сообщение с плитками подарков: выбирай один">${ico('choice')}Подарки на выбор</button>
       <button class="add wide" data-add="flag" title="Карточка с флагом страны и анимацией коробки">${ico('flag')}Выдача физов</button>
       <button class="add wide" data-add="notify" title="Баннер-уведомление выезжает сверху экрана">${ico('notify')}Уведомление сверху</button>
+      <button class="add wide" data-add="lyric" title="Полный экран: слова песни по одному на зимнем фоне и номер страны">${ico('lyric')}Футаж со строчкой</button>
       <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-add="block" title="Поле ввода меняется на кнопку «Разблокировать»">${ico('block')}Блокировка</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>`;
     L.innerHTML = `<div class="composer">
         <div class="tray"><h3>Добавить в чат</h3>${adds}<p class="hint">Появится после выбранного сообщения.</p></div>
@@ -729,10 +758,10 @@ function renderRight() {
     h += `<div style="margin-top:10px">${fileBox('it.media', it.media, 'image/*', 'Своя картинка не выбрана')}</div>`;
   }
   if (k === 'flag') {
-    h += F.sel('Страна', 'it.country', it.country || 'KZ', window.FLAGS.list.map(f => [f.code, f.name]));
+    h += F.sel('Страна', 'it.country', it.country || 'US', window.FLAGS.list.map(f => [f.code, f.name]));
     h += F.text('Надпись над карточкой', 'it.label', it.label === 'Выдача' ? '' : (it.label || ''), 'Авто: «Вы получили подарок»', 'Пусто — авто. Поставьте «-», чтобы скрыть.');
     h += F.text('Название страны', 'it.countryName', it.countryName || '', (window.FLAGS.list.find(f => f.code === it.country) || {}).name || '', 'Пусто — как в списке');
-    h += F.chk('Код страны в названии, например [+7]', 'it.showDial', it.showDial !== false);
+    h += F.chk('Код страны в названии, например [+1]', 'it.showDial', it.showDial !== false);
     h += F.area('Строка под названием', 'it.caption', it.caption || '', 'Авто: «Подарок от …»');
     h += F.sel('Анимация открытия', 'it.open', it.open ?? 'box', [['box', 'Открытие коробки'], ['rays', 'Вспышка с лучами'], ['reveal', 'Появление флага'], ['', 'Без открытия'], ['big', 'Большой подарок на весь экран']]);
     h += F.chk('Конфетти на весь экран', 'it.confetti', it.confetti !== false);
@@ -751,6 +780,7 @@ function renderRight() {
       h += F.sel('Страна', 'it.country', it.country || 'BY', window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')]));
       h += F.text('Название', 'it.nftName', it.nftName || '', f.name || '', 'Пусто — название страны.');
       h += F.text('Код или номер целиком', 'it.phone', it.phone || '', f.dial ? '+' + f.dial : '', 'Например: +375 29 *** ** 17. Пусто — код страны.');
+      h += F.area('Строчка под номером', 'it.line', it.line || '', 'Например: слова из вашей песни');
       h += F.text('Число NFT', 'it.num', it.num || '', '#5043', 'Любое: #1, #777. Пусто — авто, «-» — скрыть.');
       h += F.sel('Фон', 'it.back', it.back || 'auto', Object.entries(C.BACKS).map(([k2, v]) => [k2, v[0]]));
       h += F.sel('Узор на фоне', 'it.pat', it.pat || 'code', Object.entries(C.NUM_PATS));
@@ -787,7 +817,7 @@ function renderRight() {
   }
   if (k === 'notify') {
     h += F.text('Заголовок', 'it.title', it.title || '', pp(it.who)?.name || '', 'Пусто — имя отправителя. Иконка — его аватар.');
-    h += F.area('Текст уведомления', 'it.text', it.text || '', 'Например: Вам подарили аккаунт +7');
+    h += F.area('Текст уведомления', 'it.text', it.text || '', 'Например: Вам подарили аккаунт +1');
     h += F.sel('Флаг страны справа', 'it.country', it.country || '', [['', 'Без флага'], ...window.FLAGS.list.map(f => [f.code, f.name])]);
     h += F.text('Подпись справа', 'it.when', it.when || '', 'сейчас');
     h += F.seg('Размер', 'it.size', it.size || 'm', [['s', 'Маленький'], ['m', 'Средний'], ['l', 'Большой']]);
@@ -795,6 +825,17 @@ function renderRight() {
     h += F.sel('Звук уведомления', 'it.sound', it.sound ?? 'notify', [['notify', 'Уведомление'], ['in', 'Как входящее сообщение'], ['', 'Без звука']]);
     h += `<label class="f">Своя иконка (необязательно)</label>` + fileBox('it.media', it.media, 'image/*', 'Аватар отправителя');
     h += `<p class="hint">Баннер выезжает сверху поверх чата и не попадает в переписку. Следующее сообщение идёт сразу, не дожидаясь, пока баннер уедет.</p>`;
+  }
+  if (k === 'lyric') {
+    h += F.area('Строчка', 'it.text', it.text || '', 'Слова из вашей песни');
+    h += F.sel('Номер страны под строчкой', 'it.country', it.country || '', [['', 'Без номера'], ...window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')])]);
+    if (it.country) h += F.text('Код или номер', 'it.phone', it.phone || '', 'Код страны');
+    h += F.sel('Фон', 'it.scene', it.scene || 'tree', Object.entries(C.SCENES));
+    h += `<label class="f">Своё фото на фон</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрано — рисованный фон');
+    h += F.text('Подпись внизу', 'it.foot', it.foot || '', pp(it.who)?.name || '', '«-» — скрыть.');
+    h += F.range('Размер букв', 'it.size', it.size || 40, 24, 60, 1, '');
+    h += F.range('Сколько на экране', 'it.len', it.len || 3, 0.8, 10, 0.1, ' с');
+    h += `<p class="hint">Слова появляются по одному. Подгоните длительность под свою музыку.</p>`;
   }
   if (k === 'block') h += F.text('Текст на кнопке', 'it.text', it.text || '', 'Разблокировать', 'С этого момента поле ввода исчезает. Обычно ставят последним.');
   if (k === 'date') h += F.text('Текст плашки', 'it.text', it.text, 'Например: Сегодня', 'Плашка по центру, как смена дня в чате.');
@@ -806,8 +847,8 @@ function renderRight() {
   }
   h += `<h3>Тайминг</h3>`;
   h += F.range('Пауза перед появлением', 'it.gap', it.gap || 0, 0, 6, 0.1, ' с');
-  if (k !== 'date' && P.chat.showTime) h += F.text('Время у сообщения', 'it.time', it.time || '', prevTime, 'Пусто — как у предыдущего (' + esc(prevTime) + ')');
-  if (k !== 'date' && k !== 'notify' && k !== 'block') h += F.sel('Удалить сообщение', 'it.del', it.del || '', [['', 'Не удалять'], ...[0.6, 1, 1.5, 2, 3, 5].map(x => [x, 'Через ' + String(x).replace('.', ',') + ' с — рассыплется в пыль'])]);
+  if (k !== 'date' && k !== 'lyric' && P.chat.showTime) h += F.text('Время у сообщения', 'it.time', it.time || '', prevTime, 'Пусто — как у предыдущего (' + esc(prevTime) + ')');
+  if (k !== 'date' && k !== 'notify' && k !== 'block' && k !== 'lyric') h += F.sel('Удалить сообщение', 'it.del', it.del || '', [['', 'Не удалять'], ...[0.6, 1, 1.5, 2, 3, 5].map(x => [x, 'Через ' + String(x).replace('.', ',') + ' с — рассыплется в пыль'])]);
   if (k !== 'date' && k !== 'block') {
     h += `<h3>Оформление</h3>` + F.sel('Эффект при появлении', 'it.fx', it.fx || '', FX);
     h += F.text('Реакция под сообщением', 'it.react', it.react || '', 'например ❤️', 'Пусто — без реакции');
@@ -894,7 +935,7 @@ let IW = innerWidth; addEventListener('resize', () => { IW = innerWidth; });
 const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
-  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block')) L.push({ id: '_date', label: 'Даты, баннеры' });
+  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block' || i.kind === 'lyric')) L.push({ id: '_date', label: 'Даты, баннеры, футажи' });
   L.push({ id: '_mus', label: 'Музыка' });
   return L;
 }
@@ -932,13 +973,14 @@ function addItem(kind, extra, stay) {
   const others = P.people.filter(p => !p.me);
   let who = prev ? prev.who : (others[0] || P.people[0]).id;
   if (kind === 'text' && prev && prev.kind !== 'date') { const pPrev = pp(prev.who); who = pPrev && pPrev.me ? (others[0] || P.people[0]).id : meP().id; }
-  if (kind === 'flag' || kind === 'nft' || kind === 'choice' || kind === 'poll' || kind === 'notify') who = (others[0] || P.people[0]).id;
+  if (kind === 'flag' || kind === 'nft' || kind === 'choice' || kind === 'poll' || kind === 'notify' || kind === 'lyric') who = (others[0] || P.people[0]).id;
   if (kind === 'choice') extra = Object.assign({ text: 'выбирай, но не ошибись с выбором' }, extra || {});
-  if (kind === 'notify') extra = Object.assign({ text: 'Вам подарили аккаунт +7 🎁' }, extra || {});
+  if (kind === 'notify') extra = Object.assign({ text: 'Вам подарили аккаунт +1 🎁' }, extra || {});
+  if (kind === 'lyric') extra = Object.assign({ text: 'ваша строчка', scene: 'tree', country: 'US', len: 3, gap: 0 }, extra || {});
   const it = Object.assign({ id: uid(), kind, who, gap: 0.6 }, {
     text: kind === 'text' ? '' : kind === 'block' ? 'Разблокировать' : kind === 'date' ? today() : undefined,
     emoji: kind === 'sticker' ? '😎' : undefined,
-    country: kind === 'flag' ? 'RU' : undefined, open: kind === 'flag' || kind === 'nft' ? 'box' : undefined,
+    country: kind === 'flag' ? 'US' : undefined, open: kind === 'flag' || kind === 'nft' ? 'box' : undefined,
     art: kind === 'nft' ? 'avatar' : undefined, back: kind === 'nft' ? 'black' : undefined,
     picks: kind === 'choice' ? 'stocking,lamp,crystal' : undefined,
     title: kind === 'notify' ? '@covesms_bot' : undefined, len: (kind === 'voice' || kind === 'circle') ? 5 : kind === 'notify' ? 3.5 : undefined,
