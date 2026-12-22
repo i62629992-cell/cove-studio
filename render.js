@@ -82,7 +82,7 @@
   function plan(P) {
     const ppl = {}; P.people.forEach(p => ppl[p.id] = p);
     const me0 = P.people.find(p => p.me) || P.people[0];
-    let cur = +P.chat.startPause || 0.4, time = P.chat.msgTime || '12:00';
+    let cur = P.items[0] && P.items[0].kind === 'lyric' ? 0 : +P.chat.startPause || 0.4, time = P.chat.msgTime || '12:00';
     const out = [];
     for (const it of P.items) {
       const p = ppl[it.who] || P.people.find(p => !p.me) || me0;
@@ -935,7 +935,7 @@
   }
   /* Миниатюра дизайна для меню в редакторе */
   function nftThumb(ctx, w, h, P, it, who, design, M) {
-    const i2 = Object.assign({}, it, { design, label: '-', open: '' }), e = { it: i2, p: who, me: who.me, show: 0, reveal: 0 };
+    const i2 = Object.assign({}, it, { design, label: '-', open: '', line: '' }), e = { it: i2, p: who, me: who.me, show: 0, reveal: 0 };
     const mk = u => nftCard(ctx, e, { u, T: theme(P), P, M, t: 0.9, S: { x: 0, y: 0, w: 390 * u, h: 700 * u } }), b1 = mk(1), u = Math.min(w * 0.9 / b1.w, h * 0.88 / b1.h), b = mk(u);
     ctx.save(); b.draw(ctx, (w - b.w) / 2, (h - b.h) / 2); ctx.restore();
   }
