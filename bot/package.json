@@ -7,5 +7,8 @@
     "update": "node build.mjs && wrangler deploy",
     "test": "node test.mjs"
   },
-  "devDependencies": { "wrangler": "^4.176.2" }
+  "devDependencies": {
+    "terser": "^5.51.4",
+    "wrangler": "^4.176.2"
+  }
 }

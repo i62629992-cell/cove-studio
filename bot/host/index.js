@@ -6,6 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url)), E = process.env, data = E.DATA_DIR || join(here, 'data');
 mkdirSync(data, { recursive: true });
@@ -44,23 +46,39 @@ const ASSETS = { async fetch(u) {
   if (!files.has(f)) { try { files.set(f, await readFile(join(here, 'site', f))); } catch (e) { return new Response('', { status: 404 }); } }
   return new Response(files.get(f), { headers: { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' } });
 } };
-const env = { DB, ASSETS, BOT_TOKEN: token, HOOK_SECRET: HOOK, SIGN_KEY: E.SIGN_KEY || st.sign, TG_API: E.TG_API, get ADMIN_ID() { return E.ADMIN_ID || String(st.admin || 0); } };
+const env = { DB, ASSETS, BOT_TOKEN: token, HOOK_SECRET: HOOK, SIGN_KEY: E.SIGN_KEY || st.sign, TG_API: E.TG_API, CB_API: E.CB_API, XR_API: E.XR_API, get CRYPTOBOT() { return E.CRYPTOBOT || st.cb; }, get XROCKET() { return E.XROCKET || st.xr; }, get PUBLIC_URL() { return base(); }, get ADMIN_ID() { return E.ADMIN_ID || String(st.admin || 0); } };
 globalThis.FixedLengthStream ||= class extends TransformStream { constructor() { super(); } }; // длину задаёт заголовок content-length
-const worker = (await import('./worker.js')).default, base = () => E.PUBLIC_URL || st.url;
+const { default: worker, settle, PAY } = await import('./worker.js'), base = () => E.PUBLIC_URL || st.url;
 
 /* ---------- сайт ---------- */
+const zip = promisify(gzip), hits = new Map(); let busy = 0;
+// адрес посетителя за прокси хостинга; без такого заголовка все выглядят одним человеком, поэтому личный лимит тогда не применяем
+const ipOf = q => { const h = q.headers['cf-connecting-ip'] || q.headers['x-real-ip'] || (q.headers['x-forwarded-for'] || '').split(',').pop().trim(); return h || ''; };
+function tooMany(key, max) { // не больше max запросов в минуту
+  const m = Math.floor(Date.now() / 60000), h = hits.get(key); if (hits.size > 5000) hits.clear();
+  if (!h || h.m !== m) { hits.set(key, { m, n: 1 }); return false; } return ++h.n > max;
+}
+const BIG = 50 * 1024 * 1024;
 const port = +(E.SERVER_PORT || E.PORT || 3000);
-createServer(async (q, s) => {
+const web = createServer(async (q, s) => {
   try {
     if (q.url === '/health') { s.end(probe); return; }
+    const ip = ipOf(q), api = q.url.startsWith('/api/'), send = q.url.startsWith('/studio/send'), len = +q.headers['content-length'] || 0;
+    if (tooMany('all', 3000) || (api && tooMany('api', 600)) || (ip && (tooMany(ip, 180) || (api && tooMany('a' + ip, 30))))) { s.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'retry-after': '60', connection: 'close' }); s.end('{"error":"Слишком много запросов, подождите минуту"}'); return; }
+    if (len > (send ? BIG : 16384) || (!send && q.headers['transfer-encoding'])) { s.writeHead(413, { connection: 'close' }); s.end(); return; }
+    if (send) { if (busy >= 6) { s.writeHead(503, { 'content-type': 'application/json; charset=utf-8', connection: 'close' }); s.end('{"error":"Сейчас много отправок, попробуйте через минуту"}'); return; } busy++; s.on('close', () => busy--); }
     const has = !['GET', 'HEAD'].includes(q.method), h = new Headers(); for (const [k, v] of Object.entries(q.headers)) if (typeof v === 'string') h.set(k, v);
     const origin = base() || 'http://localhost', path = q.url.startsWith('/') ? q.url : '/';
     if (E.TEST && path.startsWith('/__scheduled')) { await worker.scheduled({}, env); s.end('ok'); return; }
     const r = await worker.fetch(new Request(origin + path, { method: q.method, headers: h, ...(has ? { body: Readable.toWeb(q), duplex: 'half' } : {}) }), env);
-    s.writeHead(r.status, Object.fromEntries(r.headers));
+    const out = Object.fromEntries(r.headers); // cookie тут один, поэтому обычного объекта хватает
+    if (r.body && r.status === 200 && /text\/|javascript/.test(out['content-type'] || '') && /gzip/.test(q.headers['accept-encoding'] || '')) { const b = await zip(Buffer.from(await r.arrayBuffer())); s.writeHead(200, { ...out, 'content-encoding': 'gzip', 'content-length': b.length, vary: 'accept-encoding' }); s.end(b); return; }
+    s.writeHead(r.status, out);
     if (r.body) Readable.fromWeb(r.body).on('error', () => s.destroy()).pipe(s); else s.end();
   } catch (e) { console.error('http', e.message); if (!s.headersSent) s.writeHead(500); s.end(); }
-}).listen(port, '0.0.0.0', () => console.log('Сайт слушает порт ' + port));
+});
+web.headersTimeout = 15000; web.requestTimeout = 300000; web.keepAliveTimeout = 10000; web.maxConnections = 500;
+web.listen(port, '0.0.0.0', () => console.log('Сайт слушает порт ' + port));
 
 /* ---------- Telegram ---------- */
 const wait = ms => new Promise(r => setTimeout(r, ms)), clean = e => String(e && e.message || e).replaceAll(token, '***');
@@ -68,7 +86,7 @@ async function tg(m, p) {
   const r = await (await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p || {}), signal: AbortSignal.timeout(60000) })).json();
   if (!r.ok) throw new Error(m + ': ' + r.description); return r.result;
 }
-const CMDS = [['start', 'Главная'], ['buy', 'Купить или продлить доступ'], ['web', 'Открыть в браузере'], ['id', 'Мой ID'], ['terms', 'Условия'], ['paysupport', 'Помощь с оплатой']].map(([command, description]) => ({ command, description }));
+const CMDS = [['start', 'Главная'], ['buy', 'Купить или продлить доступ'], ['id', 'Мой ID'], ['terms', 'Условия'], ['paysupport', 'Помощь с оплатой']].map(([command, description]) => ({ command, description }));
 async function publish() {
   await tg('setMyCommands', { commands: CMDS });
   await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: base() + '/' } } });
@@ -85,26 +103,38 @@ async function own(m) {
     if (!u) { await say('Пришлите адрес с https, например:\n/url https://swift-heron.hostedbyfps.com'); return true; }
     let ok = false; try { ok = (await (await fetch(u + '/health', { signal: AbortSignal.timeout(15000) })).text()) === probe; } catch (e) { }
     if (!ok) { await say('По этому адресу бот не отвечает. Проверьте, что скопировали Public URL своего сервера целиком.'); return true; }
-    st.url = u; keep(); await publish(); await say('Готово, студия открыта: ' + u + '\n\nНажмите /start, чтобы увидеть бота как покупатель. Панель хозяина: /admin. Себе доступ: /give ' + id + ' 365'); return true;
+    st.url = u; keep(); await publish(); await say('Готово, студия открыта: ' + u + '\n\nНажмите /start, чтобы увидеть бота как покупатель. Панель хозяина: /admin'); return true;
+  }
+  if (boss && (c === '/cryptobot' || c === '/xrocket')) {
+    const k = c === '/cryptobot' ? 'cb' : 'xr', old = st[k];
+    await tg('deleteMessage', { chat_id: id, message_id: m.message_id }).catch(() => { }); // ключ в переписке не оставляем
+    if (!a) { await say(old ? 'Ключ уже подключён. Чтобы заменить, пришлите: ' + c + ' НОВЫЙ_КЛЮЧ\nОтключить: ' + c + ' off' : 'Пришлите ключ так: ' + c + ' КЛЮЧ'); return true; }
+    if (a === 'off') { st[k] = ''; keep(); await say(PAY[k].name + ' отключён'); return true; }
+    st[k] = a; try { const n = await PAY[k].check(env); keep(); await say('Готово, ' + PAY[k].name + ' подключён' + (n ? ': ' + n : '')); } catch (e) { st[k] = old; console.error('key', k, String(e.message).replaceAll(a, '***')); await say(PAY[k].name + ' не принял ключ. Проверьте, что скопировали его целиком.'); }
+    return true;
   }
   if (boss && c === '/backup') { const f = new FormData(); f.set('chat_id', String(id)); f.set('caption', 'Копия базы: люди и оплаты'); f.set('document', new Blob([readFileSync(join(data, 'bot.db'))]), 'bot.db'); await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/sendDocument`, { method: 'POST', body: f }); return true; }
   if (!base()) { await say(boss ? 'Сначала пришлите адрес сайта: /url https://…' : 'Студия скоро откроется, загляните чуть позже.'); return true; }
   return false;
 }
 async function handle(up) {
-  if (up.message && up.message.from && up.message.chat.type === 'private' && !up.message.successful_payment && await own(up.message)) return true;
-  const r = await worker.fetch(new Request((base() || 'http://localhost') + '/tg', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': HOOK }, body: JSON.stringify(up) }), env);
-  return r.status !== 500; // 500 — оплата не записалась, повторяем
+  const who = ((up.message || up.callback_query || {}).from || {}).id; if (who !== +env.ADMIN_ID && tooMany('u' + who, 25)) return; // спам одного человека не мешает остальным
+  if (up.message && up.message.from && up.message.chat.type === 'private' && await own(up.message)) return;
+  await worker.fetch(new Request((base() || 'http://localhost') + '/tg', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': HOOK }, body: JSON.stringify(up) }), env);
 }
 async function poll() {
   let off = 0, me = null;
   for (;;) {
     try {
       if (!me) { me = await tg('getMe'); await tg('deleteWebhook'); if (base()) await publish(); console.log('Бот @' + me.username + ' работает' + (base() ? '. Студия: ' + base() : '. Ждёт команды /owner и /url')); }
-      const list = await tg('getUpdates', { offset: off, timeout: 25, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'] });
-      for (const u of list) { let ok = false; for (let i = 0; i < 5 && !ok; i++) { try { ok = await handle(u); } catch (e) { console.error('update', clean(e)); ok = !(u.message && u.message.successful_payment); } if (!ok) await wait(1500); } if (!ok) throw new Error('оплата не записалась, повторим'); off = u.update_id + 1; }
+      const list = await tg('getUpdates', { offset: off, timeout: 25, allowed_updates: ['message', 'callback_query'] });
+      for (const u of list) { try { await handle(u); } catch (e) { console.error('update', clean(e)); } off = u.update_id + 1; }
     } catch (e) { console.error('telegram', clean(e)); await wait(4000); }
   }
 }
 if (!E.NO_POLL) poll();
 setInterval(() => worker.scheduled({}, env).catch(e => console.error('cron', clean(e))), 3600e3);
+
+// неоплаченные счета: свежие проверяем часто, старые реже
+let round = 0, checking = false;
+if (!E.NO_POLL) setInterval(async () => { if (checking || !base()) return; checking = true; try { await settle(env, base(), round++ % 6 ? 900 : 7200); } catch (e) { console.error('pay', clean(e)); } checking = false; }, 10000);

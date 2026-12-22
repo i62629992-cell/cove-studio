@@ -11,6 +11,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d1
 main{width:100%;max-width:360px}
 h1{font-size:26px;line-height:1.2;margin:0 0 10px}
 p{margin:0 0 20px;color:#9aa4b2}
+#w{display:grid;gap:10px}
 button,a.b{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:#e5484d;color:#fff;font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.6}
 :focus-visible{outline:3px solid #7dbcff;outline-offset:3px}
@@ -21,34 +22,35 @@ button:disabled{opacity:.6}
 <main>
   <h1 id="h">Открываем студию</h1>
   <p id="p">Проверяем доступ…</p>
+  <div id="w"></div>
   <button id="b" hidden></button>
   <a id="a" class="b" hidden>Открыть бота</a>
 </main>
 <script>
 let tg = null; const $ = id => document.getElementById(id);
 const say = (h, p) => { $('h').textContent = h; $('p').textContent = p; };
-let link = '';
+const post = async (u, body) => (await fetch(u, { method: 'POST', body })).json();
 async function enter() {
-  const r = await fetch('/api/enter', { method: 'POST', body: (tg && tg.initData) || '' }), j = await r.json();
+  const j = await post('/api/enter', (tg && tg.initData) || '');
   if (j.url) { location.replace(j.url); return true; }
-  if (j.bot) { say('Студия открывается через бота', 'Зайдите в бота в Telegram, там же можно купить доступ.'); $('a').href = 'https://t.me/' + j.bot; $('a').hidden = false; return false; }
-  if (!j.invoice) throw new Error(j.error || 'Ошибка');
-  link = j.invoice;
-  say(j.had ? 'Доступ закончился' : 'Нужен доступ', 'Все сценарии, номера стран, темы и экспорт в 1080p. Доступ на ' + j.days + ' дн. с момента оплаты, без автосписания.');
-  $('b').textContent = 'Купить за ' + j.stars + ' ⭐'; $('b').disabled = false; $('b').hidden = false;
+  if (j.bot) { say('Студия открывается в Telegram', 'Зайдите в бота и нажмите «Открыть студию».'); $('a').href = 'https://t.me/' + j.bot; $('a').hidden = false; return false; }
+  if (!j.pay) { say('Не получилось открыть', j.error || 'Попробуйте ещё раз.'); return false; }
+  say(j.had ? 'Доступ закончился' : 'Нужен доступ', 'Все сценарии, номера стран, темы и экспорт в 1080p. ' + j.price + ' за ' + j.days + ' дн., без автосписания.' + (j.pay.length ? '' : ' Оплата временно недоступна, загляните позже.'));
+  $('w').replaceChildren(...j.pay.map(x => { const b = document.createElement('button'); b.textContent = 'Оплатить через ' + x.name; b.onclick = () => pay(x.id, b); return b; }));
   return false;
 }
-$('b').onclick = () => {
-  if (!link) { location.reload(); return; }
-  $('b').disabled = true;
-  tg.openInvoice(link, async s => {
-    if (s !== 'paid') { $('b').disabled = false; return; }
-    $('b').hidden = true; say('Оплата прошла', 'Открываем студию…');
-    // бот получает подтверждение оплаты чуть позже окна — ждём его
-    for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 1000)); try { if (await enter()) return; } catch (e) { } $('b').hidden = true; say('Оплата прошла', 'Ждём подтверждение от Telegram…'); }
-    say('Оплата прошла', 'Подтверждение задерживается. Не платите второй раз: закройте окно и откройте студию через минуту.');
-  });
-};
+let waiting = 0;
+async function pay(way, b) {
+  b.disabled = true;
+  try {
+    const j = await post('/api/pay', JSON.stringify({ way, init: tg.initData })); if (!j.url) throw new Error(j.error);
+    tg.openTelegramLink(j.url); $('p').textContent = 'Счёт открыт в Telegram и действует час. После оплаты доступ откроется сам, а бот пришлёт сообщение.';
+    clearInterval(waiting); let n = 0; waiting = setInterval(() => { if (++n > 60) clearInterval(waiting); else if (!document.hidden) check(); }, 5000);
+  } catch (e) { $('p').textContent = e.message || 'Счёт не создался, попробуйте ещё раз.'; }
+  b.disabled = false;
+}
+const check = async () => { try { const j = await post('/api/enter', tg.initData); if (j.url) location.replace(j.url); } catch (e) { } };
+$('b').onclick = () => location.reload();
 // внутри Telegram адрес приходит с данными мини-приложения; в обычном браузере их нет
 const boot = async () => {
   let was = false; try { was = sessionStorage.getItem('cove.tg') === '1'; } catch (e) { }

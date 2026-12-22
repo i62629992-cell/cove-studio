@@ -1232,7 +1232,6 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), blank()); }
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), blank()); toast('Новый проект'); }
   else if (a === 'toBot') sendToBot(b);
-  else if (a === 'toWeb') BOT.openBrowser();
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), demo()); }
   else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), tp.make(end || 'nft')); toast('Сценарий «' + tp.name + '» создан'); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
@@ -1293,7 +1292,7 @@ function canShareVideo() {
 function exportDlg() {
   stop();
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), share = canShareVideo();
-  const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}${BOT ? `<div class="row"><button class="btn pri" data-d="toBot">Отправить в чат с ботом</button>${BOT.inTg ? '<button class="btn" data-d="toWeb">Открыть в браузере</button>' : ''}</div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn pri" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn${share ? '' : ' pri'}" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
+  const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}${BOT ? `<div class="row"><button class="btn pri" data-d="toBot">Отправить в чат с ботом</button></div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn pri" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn${share ? '' : ' pri'}" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
   openDlg(`${done}<h2${lastVideo ? ' class="again"' : ''}>${lastVideo ? 'Собрать заново' : 'Экспорт видео'}</h2>${exact ? `<p>Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков и «телепортов» в TikTok и CapCut.</p>` : can ? `<p>Браузер устарел, поэтому ролик ${fmt(PL.total)} запишется в реальном времени в 720p — возможны рывки. Для ровного видео обновите iOS или откройте страницу в Chrome.</p>` : ''}<p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5', three: '3:4' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
   <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${LS.get('cs.silent') ? 'checked' : ''}></label>
   ${!can ? '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.</p>' : exact ? `<div class="row"><button class="btn${lastVideo ? '' : ' pri'}" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с</button><button class="btn" data-d="rec:720">720p · быстрее</button></div><p class="hint">Для TikTok лучше всего 1080p · 30 к/с. 60 к/с — плавнее, но файл больше и собирается дольше.</p>` : `<div class="row"><button class="btn pri" data-d="rec:720">Записать 720p</button></div><p class="hint">Не переключайте вкладку и не блокируйте экран, пока идёт запись.</p>`}
@@ -1602,7 +1601,7 @@ function finishExport() { if (exporting && exporting.rec.state !== 'inactive') s
 function cancelExport() { if (!exporting) return; exporting.cancelled = true; if (exporting.exact) return; cancelAnimationFrame(exporting.raf); stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
 async function sendToBot(b) {
   if (!lastVideo || !BOT) return;
-  if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p или откройте студию в браузере'); return; }
+  if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return; }
   b.disabled = true; b.textContent = 'Отправляем…';
   try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; }
   catch (er) { toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }

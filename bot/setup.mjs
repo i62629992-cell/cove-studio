@@ -67,7 +67,7 @@ must(wr(['secret', 'bulk'], { stdio: ['pipe', 'pipe', 'pipe'], input: JSON.strin
 
 step('5/5. Настройка бота');
 await tg('setWebhook', { url: url + '/tg', secret_token: hook, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
-const cmds = [['start', 'Главная'], ['buy', 'Купить или продлить доступ'], ['web', 'Открыть в браузере'], ['id', 'Мой ID'], ['terms', 'Условия'], ['paysupport', 'Помощь с оплатой']].map(([command, description]) => ({ command, description }));
+const cmds = [['start', 'Главная'], ['buy', 'Купить или продлить доступ'], ['id', 'Мой ID'], ['terms', 'Условия'], ['paysupport', 'Помощь с оплатой']].map(([command, description]) => ({ command, description }));
 await tg('setMyCommands', { commands: cmds });
 await tg('setMyCommands', { commands: [...cmds, { command: 'admin', description: 'Панель хозяина' }], scope: { type: 'chat', chat_id: admin } });
 await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: url + '/' } } });
