@@ -252,22 +252,22 @@ function tplOops(end) {
 }
 /* Три ролика под музыку: строчки свои — замените их словами своей песни. Музыку добавляют в TikTok, поэтому здесь её нет */
 function song(name, o) {
-  const p = tplCove(), cv = p.people[1]; p.name = name; p.items = []; p.music = null; p.silent = true; // звук человек добавит сам в TikTok
+  const p = tplCove(), cv = p.people[1]; p.name = name; p.items = []; p.music = null; p.silent = true; p.chat.fadeOut = false; // звук человек добавит сам в TikTok
   Object.assign(p.chat, { title: '@covesms', verified: false, showTime: false, rightIcon: 'mic', staged: 'инсценировка', startPause: 0.3, endPause: 1 }, o);
   return { p, add: (kind, x) => p.items.push(Object.assign({ id: uid(), kind, who: cv.id, gap: 0 }, x)) };
 }
 function tplHearts() {
   const s = song('Сердца под песню', { theme: 'black', pattern: 'space', format: 'portrait', fontSize: 13.5, unread: 24 });
-  [['FR', 'без тебя скучно даже в Париже', 'skyb', 3.05], ['US', 'думал минуту, а выбрал тебя', 'lilac', 3.2], ['IT', 'ты теплее, чем лето в июле', 'sea', 3.8], ['CA', 'моё сердце теперь на твоём', 'clay', 2.3]]
+  [['FR', 'без тебя скучно даже в Париже', 'skyb', 3.05], ['US', 'думал минуту, а выбрал тебя', 'lilac', 3.335], ['IT', 'ты теплее, чем лето в июле', 'sea', 3.635], ['CA', 'моё сердце теперь на твоём', 'clay', 2.27]]
     .forEach(([country, line, back, hold]) => s.add('nft', { art: 'num:strip', design: 'bow', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold }));
   s.p.chat.startPause = 0.05;
   return s.p;
 }
 function tplLines() {
   const s = song('Номера под песню', { theme: 'black', pattern: 'space', format: 'vertical', frame: 'tiktok', barTop: 16, barBottom: 16, caption: '', caption2: '@covesms', unread: 24 });
-  [['US', 'город не спит, и я вместе с ним', 'skyb', 1.1], ['DE', 'забираю зиму, сдачи не надо', 'lilac', 4.65], ['CN', 'мы опять по кругу, как гирлянда', 'clay', 2.6], ['MX', 'жара в декабре, а я в шапке', 'lilac', 1.4], ['BD', 'танцуй, пока не растаял снег', 'sea', 1.7]]
+  [['US', 'город не спит, и я вместе с ним', 'skyb', 1.07], ['DE', 'забираю зиму, сдачи не надо', 'lilac', 4.7], ['CN', 'мы опять по кругу, как гирлянда', 'clay', 2.6], ['MX', 'жара в декабре, а я в шапке', 'lilac', 1.4], ['BD', 'танцуй, пока не растаял снег', 'sea', 1.6]]
     .forEach(([country, line, back, hold]) => s.add('nft', { art: 'num:strip', design: 'gift', country, back, num: '-', line, label: 'Вы получили номер', open: '', hold }));
-  s.p.chat.startPause = 0.35;
+  s.p.chat.startPause = 0.415;
   return s.p;
 }
 const TEMPLATES = [
