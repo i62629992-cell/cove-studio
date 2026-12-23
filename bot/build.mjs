@@ -4,10 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { minify } from 'terser';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), out = join(here, 'site');
-const JS = ['flags.js', 'art.js', 'music.js', 'sfx.js', 'numfx.js', 'render.js', 'mux.js', 'tour.js', 'app.js']; // порядок как в index.html
+const JS = ['flags.js', 'art.js', 'music.js', 'sfx.js', 'numfx.js', 'render.js', 'mux.js', 'ny.js', 'tour.js', 'app.js']; // порядок как в index.html
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 for (const f of ['studio.css', 'covesms.jpg', 'flags.png']) cpSync(join(root, f), join(out, f));
-cpSync(join(here, 'enter.html'), join(out, 'enter.html'));
+cpSync(join(here, 'hello.jpg'), join(out, 'hello.jpg'));
+const ny = (await minify(readFileSync(join(root, 'ny.js'), 'utf8'))).code.replace(/<\//g, '<\\/');
+for (const f of ['enter.html', 'admin.html']) writeFileSync(join(out, f), readFileSync(join(here, f), 'utf8').replace('/*ny*/', () => ny)); // гирлянда вшита в страницу
 const code = [join(here, 'bridge.js'), ...JS.map(f => join(root, f))].map(f => readFileSync(f, 'utf8')).join('\n;\n');
 const min = await minify(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } });
 if (!min.code.includes('cv0000000000000000')) throw new Error('Пропала метка');

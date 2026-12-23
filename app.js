@@ -10,6 +10,7 @@ const today = () => new Date().toLocaleDateString('ru-RU', { day: 'numeric', mon
 
 /* ---------- иконки ---------- */
 const I = {
+  snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
   text: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/>',
   photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
   video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>',
@@ -651,12 +652,12 @@ function play() {
   if (!P.items.length) { toast('Сначала добавьте сообщение'); return; }
   audio();
   if (t >= PL.total - 0.05) t = 0;
-  playing = true; lastTs = 0;
+  playing = true; lastTs = 0; document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
   $('pIco').innerHTML = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'; $('tPlay').setAttribute('aria-label', 'Пауза');
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
 function stop() {
-  playing = false; cancelAnimationFrame(raf);
+  playing = false; cancelAnimationFrame(raf); document.documentElement.classList.remove('ny-still');
   $('pIco').innerHTML = '<path d="M7 4.5v15l12.5-7.5z"/>'; $('tPlay').setAttribute('aria-label', 'Играть');
   if (PL) { syncMedia(); draw(); }
 }
@@ -968,6 +969,7 @@ function phoneChat(R, st) {
   csec = ''; const th = secs.get('Тема чата').find(n => n.classList.contains('themes')); th.classList.add('strip');
   box.append(pad.querySelector('.prof')); add('<h3 class="mh">Тема чата<button type="button" class="lnk" data-act="sec:Тема чата">Все</button></h3>'); box.append(th);
   CROWS().forEach(g => add(`<div class="mg">${g.map(x => x === '_instant' ? F.chk('Начать сразу', 'chat.instant', !!P.chat.instant).replace('class="chk">', 'class="chk mrow">' + sq('bolt', '#b8862b') + '<span>').replace('<input', '</span><input') : `<button type="button" class="mrow" data-act="sec:${x[0]}">${sq(x[1], x[2])}<span>${x[3]}</span><small>${shown(x[4])}</small>${ico('next')}</button>`).join('')}</div>`));
+  add(`<div class="mg"><button type="button" class="mrow" data-act="ny">${sq('snow', '#2c8a62')}<span>Новогоднее оформление</span><small>${NY.on ? 'Включено' : 'Выключено'}</small></button></div>`);
   R.replaceChildren(box); const on = th.querySelector('.on'); th.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0;
 }
 /* сообщение на телефоне: сначала главное, остальное свёрнуто */
@@ -1296,6 +1298,7 @@ function handleAct(e) {
   else if (a === 'songText') songText();
   else if (a === 'profile') profile();
   else if (a === 'beat') beatOpen();
+  else if (a === 'ny') { NY.set(!NY.on); renderRight(); }
   else if (a === 'over') pick('over.id', 'video/*,image/*');
   else if (a === 'instant') { change(() => P.chat.instant = !P.chat.instant); renderLeft(); seek(0); toast(P.chat.instant ? 'Первое сообщение теперь с первого кадра' : 'Пауза в начале возвращена'); }
   else if (a === 'addOpt') change(() => (it.options = it.options || []).push({ t: 'Вариант', v: 10 }));
@@ -1531,6 +1534,7 @@ function help(first) {
   </div>
   <h3>Подарки</h3><p class="hint"><b>Подарки на выбор</b> — плитки с подарками и текстом. <b>Коллекционный подарок</b> — чёрная карточка с аватаркой или предметом, названием, номером и характеристиками; коробка трясётся и открывается, летит конфетти, звучат колокольчики. <b>Уведомление сверху</b> — баннер «@бот: вам подарили…». Музыку выберите в «Настройки → Весь чат → Музыка и звуки», а кнопка «Зоны TikTok» покажет, что закроют кнопки TikTok.</p>
   ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть / пауза</span><kbd>← →</kbd><span>На секунду назад / вперёд (с Shift — на 5)</span><kbd>↑ ↓</kbd><span>Предыдущее / следующее сообщение</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div><p style="margin-top:12px">Проекты и файлы сохраняются в этом браузере. Чтобы перенести проект на другое устройство, скачайте его файл в «Проектах».</p>`}
+  ${first ? '' : `<label class="chk" style="margin-top:14px">Новогоднее оформление<input type="checkbox" id="nyOn" data-d="ny" ${NY.on ? 'checked' : ''}></label>`}
   <div class="row" style="margin-top:16px">${first ? `<button class="btn" data-d="blank">Начать с нуля</button><button class="btn pri" data-d="close">Открыть пример</button>` : `${window.TOUR ? `<button class="btn pri" data-d="tour">Показать на экране</button>` : ''}<button class="btn${window.TOUR ? '' : ' pri'}" data-d="close">Понятно</button>`}</div>`);
 }
 const isSilent = () => !!(P.silent ?? LS.get('cs.silent'));
@@ -1582,6 +1586,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); toast('Новый проект'); }
   else if (a === 'songSave') { const T = $('songTa').value.split(/\n+/).map(x => x.trim()).filter(Boolean), L = songItems(); change(() => L.forEach((i, n) => { if (T[n]) i[i.kind === 'lyric' ? 'text' : 'line'] = T[n]; })); closeDlg(); toast(T.length > L.length ? 'Лишние строки не вошли: номеров ' + L.length : 'Текст заменён'); }
   else if (a === 'ptab') { projects(arg); $('dlgBody').scrollTop = 0; }
+  else if (a === 'ny') { NY.set(!NY.on); const b = $('nyOn'); if (b) b.checked = NY.on; }
   else if (a === 'tour') { closeDlg(); TOUR.start(tourApi); }
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
@@ -1650,6 +1655,7 @@ function exportDlg() {
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), share = canShareVideo();
   const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}<div class="row"><button class="btn pri" data-d="tiktok">Опубликовать в TikTok</button></div><p class="hint" id="ttHint">${canTikTokShare() ? 'Откроется список приложений — выберите TikTok, видео уже будет внутри.' : BOT && BOT.inTg ? 'Видео придёт в чат с ботом, под ним будет кнопка TikTok.' : 'Видео скачается, и откроется страница загрузки TikTok.'}</p>${BOT ? `<div class="row"><button class="btn" data-d="toBot">Отправить в чат с ботом</button></div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
   openDlg(`${done}<h2${lastVideo ? ' class="again"' : ''}>${lastVideo ? 'Собрать заново' : 'Скачать видео'}</h2>${exact ? `<p>Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков и «телепортов» в TikTok и CapCut.</p>` : can ? `<p>Браузер устарел, поэтому ролик ${fmt(PL.total)} запишется в реальном времени в 720p — возможны рывки. Для ровного видео обновите iOS или откройте страницу в Chrome.</p>` : ''}<p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5', three: '3:4' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
+  ${BOT ? `<p class="hint" id="botNote">Готовый ролик сам придёт в чат с ботом.${(BOT.told = BOT.copy) ? ' Копию видит владелец студии.' : ''}</p>` : ''}
   <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
   ${!can ? '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.</p>' : exact ? `<div class="row"><button class="btn${lastVideo ? '' : ' pri'}" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с</button><button class="btn" data-d="rec:720">720p · быстрее</button></div><p class="hint">Для TikTok лучше всего 1080p · 30 к/с. 60 к/с — плавнее, но файл больше и собирается дольше.</p>` : `<div class="row"><button class="btn pri" data-d="rec:720">Записать 720p</button></div><p class="hint">Не переключайте вкладку и не блокируйте экран, пока идёт запись.</p>`}
   <div class="row" style="margin-top:14px"><button class="btn" data-d="close">Закрыть</button></div>`);
@@ -1948,6 +1954,7 @@ async function exportVideo(base = 1080, fps = 30) {
   if (fail) { failDlg(base, fps, fail, X.hid); return; }
   setLastVideo(blob, ext, info); blob = null;
   exportDlg(); toast('Видео готово');
+  if (BOT && BOT.inTg) { const b = document.querySelector('[data-d=toBot]'); if (b) sendToBot(b); } // внутри Telegram ролик сразу уходит в чат
 }
 function failDlg(base, fps, e, hid) {
   const why = String((e && (e.message || e.name)) || e || '').slice(0, 160);
@@ -1961,7 +1968,7 @@ async function sendToBot(b) {
   let ok = false;
   if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return false; }
   b.disabled = true; b.textContent = 'Отправляем…';
-  try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; ok = true; }
+  try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; lastVideo.sent = ok = true; }
   catch (er) { toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
   b.disabled = false; return ok;
 }
@@ -1973,7 +1980,7 @@ async function toTikTok(b) {
   }
   if (BOT && BOT.inTg) {
     const label = b.textContent;
-    if (await sendToBot(b)) { b.textContent = label; const h = $('ttHint'); if (h) h.textContent = 'Готово: сверните студию. В чате сохраните видео и нажмите «Открыть TikTok».'; }
+    if (lastVideo.sent || await sendToBot(b)) { b.textContent = label; const h = $('ttHint'); if (h) h.textContent = 'Готово: сверните студию. В чате сохраните видео и нажмите «Открыть TikTok».'; }
     return;
   }
   const a = document.createElement('a'); a.href = 'https://www.tiktok.com/upload'; a.target = '_blank'; a.rel = 'noopener';

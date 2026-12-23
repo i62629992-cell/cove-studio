@@ -16,14 +16,21 @@
     b.style.cssText = 'border:0;border-radius:14px;padding:15px 24px;background:#e5484d;color:#fff;font:600 16px system-ui,sans-serif';
     p.textContent = text; b.textContent = 'Продолжить здесь'; b.onclick = () => location.replace('/'); d.append(p, b); document.body.append(d);
   };
-  const ping = async () => { try { const r = await fetch('ping', { method: 'POST' }); if (r.status === 403) closed((await r.json()).error); } catch (e) { } };
+  // хозяину — вход в админку прямо из шапки
+  const boss = () => {
+    const h = document.querySelector('.acts'); if (!h || document.getElementById('admBtn')) return;
+    const a = document.createElement('a'); a.id = 'admBtn'; a.className = 'ib'; a.href = '/admin/'; a.title = 'Админка'; a.setAttribute('aria-label', 'Админка');
+    a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>'; h.prepend(a);
+  };
+  const ping = async () => { try { const r = await fetch('ping', { method: 'POST' }); const j = await r.json(); if (r.status === 403) closed(j.error); else if (r.ok) { window.COVE_BOT.copy = j.copy; if (j.boss) boss(); } } catch (e) { } };
   ping(); setInterval(ping, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
   window.COVE_BOT = {
     mark: 'cv0000000000000000',
     inTg,
+    copy: true, told: false, // told — человек видел строчку, что копию получает владелец
     max: 49 * 1024 * 1024,
     async send(file) {
-      const r = await fetch('send?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-size': String(file.size) }, body: file });
+      const r = await fetch('send?copy=' + (this.told ? 1 : 0) + '&name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-size': String(file.size) }, body: file });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Не удалось отправить');
     }

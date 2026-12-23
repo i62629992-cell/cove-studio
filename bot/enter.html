@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -16,9 +16,13 @@ button,a.b{display:block;width:100%;border:0;border-radius:14px;padding:15px;bac
 button:disabled{opacity:.6}
 :focus-visible{outline:3px solid #7dbcff;outline-offset:3px}
 [hidden]{display:none!important}
+#top{position:fixed;inset:0 0 auto;height:0}.ny-gar{position:absolute;left:0;top:0;height:34px;pointer-events:none}.ny-gar canvas{position:absolute;left:0;top:0}
+.ny-tw{animation:t 3.6s ease-in-out infinite}.ny-t1{animation-delay:-1.2s}.ny-t2{animation-delay:-2.4s}@keyframes t{50%{opacity:.18}}
+@media (prefers-reduced-motion:reduce){.ny-tw{animation:none}}
 </style>
 </head>
 <body>
+<div id="top"></div>
 <main>
   <h1 id="h">Открываем студию</h1>
   <p id="p">Проверяем доступ…</p>
@@ -32,7 +36,7 @@ const say = (h, p) => { $('h').textContent = h; $('p').textContent = p; };
 const post = async (u, body) => (await fetch(u, { method: 'POST', body })).json();
 async function enter() {
   const j = await post('/api/enter', (tg && tg.initData) || '');
-  if (j.url) { location.replace(j.url); return true; }
+  if (j.url) { location.replace(/[?&]to=admin/.test(location.search) ? '/admin/' : j.url); return true; }
   if (j.bot) { say('Студия открывается в Telegram', 'Зайдите в бота и нажмите «Открыть студию».'); $('a').href = 'https://t.me/' + j.bot; $('a').hidden = false; return false; }
   if (!j.pay) { say('Не получилось открыть', j.error || 'Попробуйте ещё раз.'); return false; }
   say(j.had ? 'Доступ закончился' : 'Нужен доступ', 'Все сценарии, номера стран, темы и экспорт в 1080p. ' + j.price + ' за ' + j.days + ' дн., без автосписания.' + (j.pay.length ? '' : ' Оплата временно недоступна, загляните позже.'));
@@ -62,5 +66,6 @@ const boot = async () => {
 };
 boot().catch(() => { say('Не получилось открыть', 'Проверьте интернет и попробуйте ещё раз.'); $('b').textContent = 'Повторить'; $('b').hidden = false; });
 </script>
+<script>/*ny*/</script>
 </body>
 </html>

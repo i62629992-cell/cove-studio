@@ -86,9 +86,13 @@ async function tg(m, p) {
   const r = await (await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p || {}), signal: AbortSignal.timeout(60000) })).json();
   if (!r.ok) throw new Error(m + ': ' + r.description); return r.result;
 }
-const CMDS = [['start', 'Главная'], ['buy', 'Купить или продлить доступ'], ['id', 'Мой ID'], ['terms', 'Условия'], ['paysupport', 'Помощь с оплатой']].map(([command, description]) => ({ command, description }));
+const CMDS = [['start', 'Главная'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description }));
 async function publish() {
   await tg('setMyCommands', { commands: CMDS });
+  if (+env.ADMIN_ID) await tg('setMyCommands', { commands: [{ command: 'admin', description: 'Админка' }, ...CMDS], scope: { type: 'chat', chat_id: +env.ADMIN_ID } }).catch(() => { });
+  // текст на пустом экране до кнопки «Старт» и в профиле бота
+  await tg('setMyDescription', { description: 'Студия роликов-переписок для TikTok.\n\nВыберите сценарий, впишите свой ник и слова, подарите номер страны и заберите готовое видео в 1080p.\n\nНажмите «Старт».' }).catch(() => { });
+  await tg('setMyShortDescription', { short_description: 'Ролики-переписки с подарками и номерами стран для TikTok' }).catch(() => { });
   await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: base() + '/' } } });
 }
 // команды первого запуска: /owner код — кто хозяин, /url адрес — где открыт сайт

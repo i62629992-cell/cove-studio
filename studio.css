@@ -767,3 +767,23 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
   .designs.strip canvas{height:120px}
   #rbody .mset{padding-top:12px}
 }
+
+/* ---------- новогоднее оформление (ny.js) ---------- */
+.ny-gar{position:absolute;left:0;right:0;top:100%;height:34px;overflow:hidden;pointer-events:none;z-index:6}
+.ny-gar canvas,.ny-fir canvas{position:absolute;left:0;top:0;display:block}
+#stage>.ny-back{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ny-hill{position:absolute;left:0;bottom:0;display:block}
+.ny-fir{position:absolute}.ny-fir canvas{position:absolute}.ny-fir canvas:first-child{position:static}
+.ny-tw{will-change:opacity;animation:nytw 3.6s ease-in-out infinite}
+.ny-t1{animation-delay:-1.2s}.ny-t2{animation-delay:-2.4s}
+@keyframes nytw{0%,100%{opacity:1}50%{opacity:.18}}
+.ny-still .ny-tw{animation-play-state:paused}
+.ny #stage{padding-top:22px}
+.ny .panel>.tabs{margin-top:22px}
+@media (max-width:900px), (max-height:520px) and (orientation:landscape){
+  .ny #app[data-pane=video] #stage,.ny #app #stage{padding-top:22px}
+  .ny .panel>.tabs{margin-top:16px}
+}
+.ny #stage.big{padding-top:calc(10px + var(--st))}.ny #stage.big .ny-back{display:none}
+.ny-back.part .ny-hill{-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+#admBtn{text-decoration:none}
