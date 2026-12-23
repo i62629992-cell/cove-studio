@@ -270,7 +270,31 @@ function tplLines() {
   s.p.chat.startPause = 0.415;
   return s.p;
 }
+/* Пять роликов под звук: at — секунды появления карточек, конец — длина ролика. */
+function beat(name, chat, at, end, cards, first) {
+  const s = song(name, Object.assign({ format: 'vertical', frame: 'tiktok', outside: 'wall', barTop: 15, barBottom: 15, caption2: '@covesms', capSize: 24, unread: 24, endPause: 0.05 }, chat));
+  const p = s.p; let cur = 0.05; p.chat.startPause = 0.05; p.chat.typeInput = false;
+  if (first) p.items.push(Object.assign({ id: uid(), who: p.people[0].id, gap: 0, act: 0 }, first));
+  cards.forEach((c, i) => { const next = i + 1 < at.length ? at[i + 1] : end - 0.05, gap = i ? 0 : Math.max(0, at[0] - cur); s.add('nft', Object.assign({ art: 'num:strip', design: 'bow', back: 'glass', num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', gap, hold: next - at[i] }, c)); });
+  return p;
+}
+const RARE = { art: 'phone', design: undefined, phone: '+888 0 777 7777', back: 'black', title: 'Самый редкий номер', attrs: '-', open: '', label: '@covesms отправил вам коллекционный номер' };
+const tplLove = () => beat('Номера с любовью', { theme: 'electric', caption: 'отправь тому, кто это заслужил' }, [0.25, 1.75, 3.62, 5.7, 6.87, 7.67], 9.3,
+  [['FR', 'тебе из Парижа'], ['ES', 'тебе от солнца'], ['JP', 'тебе от сакуры'], ['IT', 'тебе от моря'], ['CA', 'тебе от снега'], ['GE', 'и всё одному тебе']].map(([country, line]) => ({ country, line })), { kind: 'text', text: 'подари мне весь мир 🌍' });
+const tplRepeat = () => beat('Номера на повторе', { theme: 'paper', caption: 'жми паузу: какой номер выпал тебе?' }, [0.2, 1.35, 3.15, 4.05, 5.4, 8.75, 9.5, 11.25, 12.2, 13.6], 15.5,
+  [...[['US', 'ещё один'], ['DE', 'и ещё'], ['BR', 'не останавливай'], ['GB', 'давай заново'], ['SE', 'по кругу'], ['MX', 'ещё один'], ['PT', 'и ещё'], ['KR', 'не останавливай'], ['TR', 'давай заново']].map(([country, line]) => ({ country, line, back: 'auto' })), RARE], { kind: 'text', text: 'кидай номера без остановки!!' });
+const tplParty = () => beat('Вокруг света за ночь', { theme: 'electric', caption: 'досмотри: последний самый редкий' }, [1, 2.4, 4.45, 5.72, 7.4, 8.95, 10.8, 13.4], 14.9,
+  [...[['FR', 'открываем вечер'], ['ES', 'танцуем до утра'], ['IT', 'поём на балконе'], ['MX', 'всей семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче'], ['GB', 'и чай на рассвете']].map(([country, line]) => ({ country, line, design: 'line', back: 'auto' })), Object.assign({}, RARE, { back: 'emerald' })], { kind: 'text', text: 'гуляем сегодня? 🤙' });
+const tplWrong = () => beat('Не так понял', { theme: 'candy', caption: 'попросил у него номер… походу он не так понял' }, [0.1, 2.1, 4.1, 6.1, 8.1], 10.4,
+  [['US', 97], ['DE', 98], ['JP', 99], ['BR', 100], ['FR', 101]].map(([country, n]) => ({ country, line: 'номер ' + n + ' из 101', design: 'gift' })));
+const tplYours = () => beat('Какая страна твоя', { theme: 'opal', pattern: 'space', caption: 'какая страна твоя? пиши в комменты' }, [0.13, 2.96, 5.66, 8.8], 11.45,
+  [['IT', 'если любишь долго гулять'], ['US', 'если мечтаешь по-крупному'], ['JP', 'если любишь тишину'], ['BR', 'если танцуешь каждый день']].map(([country, line]) => ({ country, line })));
 const TEMPLATES = [
+  { id: 'love', name: 'Номера с любовью', desc: 'просят весь мир → шесть флагов-сердец быстро под звук', make: tplLove },
+  { id: 'repeat', name: 'Номера на повторе', desc: 'белый фон, девять стран подряд → в конце редкий +888', make: tplRepeat },
+  { id: 'party', name: 'Вокруг света за ночь', desc: 'семь стран под звук → в конце редкий +888', make: tplParty },
+  { id: 'wrong', name: 'Не так понял', desc: 'шутка: попросил номер, а получил 101', make: tplWrong },
+  { id: 'yours', name: 'Какая страна твоя', desc: 'четыре страны, вопрос в комменты', make: tplYours },
   { id: 'hearts', name: 'Сердца под песню', desc: 'флаг-сердце перевязывают лентой, под номером строчка', make: tplHearts },
   { id: 'lines', name: 'Номера под песню', desc: 'номера один за другим, под каждым строчка, кадр TikTok', make: tplLines },
   { id: 'advice', two: 1, name: 'Совет или номер', desc: 'выбрал совет, а совет был «бери номер»', make: tplAdvice },
@@ -890,7 +914,7 @@ function chatPanel() {
   const fk = fmtKey();
   h += `<h3>Формат видео</h3>` + F.seg('Размер кадра', 'chat.fmt', fk, [['vertical', 'Телефон'], ['tiktok', 'Кадр TikTok'], ['wide', 'ПК 16:9'], ['three', '3:4'], ['portrait', '4:5'], ['square', '1:1']]);
   h += `<p class="hint">${({ vertical: 'Вертикальное видео на весь экран — для TikTok, Reels, Shorts.', tiktok: 'Кадр TikTok: чат посередине, сверху и снизу чёрные полосы. На полосах можно написать текст.', wide: 'Горизонтальное видео 1920×1080 для ПК и YouTube: телефон с чатом в центре.', three: 'Кадр 3:4 (1080×1440) — чат крупно, без пустоты по краям. В TikTok встаёт по центру.', square: 'Квадрат 1080×1080 — для ленты. Чат мельче, чтобы помещалось больше сообщений.', portrait: 'Формат 4:5 (1080×1350) — для ленты Instagram.' })[fk]}</p>`;
-  if (fk === 'tiktok') h += F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись 👇') + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound, 'Чат как карточка с отступом по бокам.');
+  if (fk === 'tiktok') h += F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись 👇') + F.seg('Цвет полос', 'chat.outside', c.outside === 'wall' ? 'wall' : '#000', [['#000', 'Чёрные'], ['wall', 'Как фон чата']]) + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound, 'Чат как карточка с отступом по бокам.');
   if (fk === 'wide') h += F.chk('Рамка телефона', 'chat.device', c.device !== false) + F.text('Текст сбоку', 'chat.caption', c.caption || '', 'Например: @covesms дарит номера', 'Крупная надпись слева от телефона. Пусто — нет.');
   if (fk === 'square' || fk === 'portrait' || fk === 'three') h += F.chk('Показать как телефон в центре', 'chat.device', !!c.device, 'Выключено — чат на весь кадр.');
   h += F.seg('Масштаб чата', 'chat.zoom', +c.zoom || 1, C.ZOOMS) + `<p class="hint">«Вблизи» — всё крупнее: текст, сообщения, шапка. Удобно смотреть с телефона.</p>`;

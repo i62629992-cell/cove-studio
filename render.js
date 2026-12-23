@@ -21,6 +21,12 @@
     peach: { n: 'Персик', wall: ['l', '#f7d9c4', '#eea58f'], other: '#fff', me: '#fff1e6', ink: '#1d1d1f', oTime: '#a08f86', mTime: '#c9805f', link: '#d1542f', tick: '#d1542f', glass: 'rgba(255,248,242,0.78)', gLine: 'rgba(255,255,255,0.95)', gInk: '#1d1d1f', gSub: '#8c7b72', status: '#1d1d1f', pill: 'rgba(120,60,40,0.45)', pillInk: '#fff', accent: '#e8643d', inputInk: '#a08f86', quote: '#e8643d' },
   };
 
+  const mk = (from, o) => Object.assign({}, THEMES[from], o);
+  THEMES.electric = mk('deep', { n: 'Электрик', wall: ['m', '#0a6cff', '#0a22e0', '#12b4ff', '#1410c8'], glass: 'rgba(6,26,120,0.72)', pill: 'rgba(4,18,96,0.72)', gLine: 'rgba(150,200,255,0.28)', gSub: '#8fd0ff', inputInk: '#9cc4ff', other: '#0b2a9c', me: '#3f8dff' });
+  THEMES.candy = mk('clouds', { n: 'Леденец', wall: ['m', '#5b8cff', '#c06cff', '#45c4ff', '#d98bff'] });
+  THEMES.opal = mk('clouds', { n: 'Опал', wall: ['m', '#a9b6f2', '#e3a3dc', '#8fdcea', '#f0b4d8'], pill: 'rgba(70,80,150,0.62)' });
+  THEMES.paper = mk('clouds', { n: 'Белый', wall: ['l', '#ffffff', '#e8ebf2'], glass: 'rgba(255,255,255,0.94)', gLine: 'rgba(0,0,0,0.07)', gInk: '#15171c', gSub: '#80858f', status: '#15171c', pill: 'rgba(96,102,116,0.82)', me: '#3a3e49', meInk: '#ffffff', mTime: '#c3c8d3', tick: '#dfe5f0', inputInk: '#8b909b' });
+
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
   const back = k => { k = clamp(k, 0, 1); const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
@@ -715,7 +721,7 @@
   const artName = id => id === 'phone' ? 'Номер' : id === 'avatar' ? 'Аватар' : id && id.startsWith('flag:') ? ((window.FLAGS.list.find(f => f.code === id.slice(5)) || {}).name || 'Флаг') : ((window.ART && ART.list.find(a => a.id === id)) || {}).name || 'Подарок';
   const artColor = id => id === 'avatar' || id === 'phone' ? '#e8b64a' : id && id.startsWith('flag:') ? window.FLAGS.main(id.slice(5)) : ((window.ART && ART.list.find(a => a.id === id)) || {}).color || '#6c5cff';
   /* Фоны коллекционных подарков */
-  const BACKS = { skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
+  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
   const backOf = (id, cc) => { if (id !== 'auto') return BACKS[id] || BACKS.black; const c = cc ? window.FLAGS.main(cc) : '#4a6fb5'; return ['Цвет флага', tone(c, 0.12), tone(c, -0.6)]; };
   function ribbon(ctx, x, y, w, text, col, u) {
     if (!text) return;
@@ -873,6 +879,9 @@
   }
   // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
   function giftBack(c, o, w, h, fy) {
+    if (o.bk[0] === 'Стекло') { // полупрозрачная карточка: цвет берёт у обоев
+      c.fillStyle = 'rgba(8,20,92,0.42)'; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
+    }
     c.fillStyle = '#3c3f47'; c.fillRect(0, 0, w, h); c.save(); rr(c, 4, 4, w - 8, h - 8, 22); c.clip(); const g = c.createRadialGradient(w / 2, fy + 14, 0, w / 2, fy + 30, w * 0.78); g.addColorStop(0, tone(o.bk[1], 0.1)); g.addColorStop(0.5, o.bk[1]); g.addColorStop(1, o.bk[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); o.pic(c);
     c.strokeStyle = tone(o.bk[2], -0.35); c.lineCap = 'round';
     [[40, 30, 9, 0.6], [24, 62, 6, 0.45], [44, 92, 8, 0.5], [212, 96, 8, 0.5], [236, 70, 6, 0.4], [204, 34, 6, 0.4], [20, 122, 8, 0.45], [240, 132, 9, 0.45], [22, h - 40, 9, 0.5], [238, h - 34, 8, 0.45]].forEach(([x, y, r, a], i) => { c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(i); c.lineWidth = r * 0.17; for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r); c.moveTo(-r * 0.25, r * 0.82); c.lineTo(0, r * 0.55); c.lineTo(r * 0.25, r * 0.82); c.stroke(); } c.restore(); });
@@ -924,7 +933,7 @@
       const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
       sprite(ctx, 'nd|' + key, x, py, W, H, pad, local(c => {
         if (d.bare) { d.fill(c, o); return; }
-        c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore();
+        if (o.bk[0] !== 'Стекло') { c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore(); }
         c.save(); rr(c, 0, 0, d.w, d.h, d.r); c.clip(); d.fill(c, o); c.restore();
       }));
       const open = it.open ?? 'box', age = open ? t - e.reveal : 9, mv = open ? ease((age - 0.25) / 0.45) : 1;
@@ -1689,7 +1698,7 @@
     a.clearRect(0, 0, aw, ah); a.drawImage(vB, 0, 0, aw, ah);
     a.globalAlpha = 0.5; const d = aw / bw * 0.6; a.drawImage(vB, d, d, aw, ah); a.globalAlpha = 0.33; a.drawImage(vB, -d, d * 0.5, aw, ah);
     // дымка цвета фона
-    a.save(); a.globalAlpha = 0.5; a.scale(aw / w, ah / h); a.translate(-x0, -y0); a.beginPath(); a.rect(x0, y0, w, h); a.clip(); wallCached(a, S, T, P, M); a.restore();
+    a.save(); a.globalAlpha = 0.5; a.scale(aw / w, ah / h); a.translate(-x0, -y0); a.beginPath(); a.rect(x0, y0, w, h); a.clip(); wallCached(a, S.wall || S, T, P, M); a.restore();
     a.globalAlpha = 1; a.globalCompositeOperation = 'destination-in';
     const g = a.createLinearGradient(0, 0, 0, ah); g.addColorStop(0, '#000'); g.addColorStop(0.6, 'rgba(0,0,0,0.96)'); g.addColorStop(0.8, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     a.fillStyle = g; a.fillRect(0, 0, aw, ah);
@@ -1702,7 +1711,7 @@
     const M = opt.media, pl = opt.plan || plan(P), T = theme(P);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const L = layout(P, W, H);
-    let S = L.S;
+    let S = L.S; if (P.chat.outside === 'wall' && L.bands) S.wall = { x: 0, y: 0, w: W, h: H }; // обои продолжаются на полосы
     if (L.phone) {
       // фон вокруг телефона + рамка с тенью — статичны, рисуем один раз
       const wk = wallKey({ x: 0, y: 0, w: W, h: H }, T, P, M), paintDev = c => { c.fillStyle = P.chat.outside || '#000'; c.fillRect(0, 0, W, H); device(c, P, T, M, L, W, H); };
@@ -1718,10 +1727,11 @@
     }
     // заливка вокруг экрана не видна, если непрозрачные обои закрывают весь кадр — не тратим на неё время
     const covered = !L.r && !sx && !sy && S.x === 0 && S.y === 0 && S.w === W && S.h === H && (P.chat.chroma || (!P.chat.wallImage && T.wall.slice(1).every(c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))));
-    if (!L.phone && !covered) { ctx.fillStyle = P.chat.outside || '#000'; ctx.fillRect(0, 0, W, H); }
+    if (S.wall) wallCached(ctx, S.wall, T, P, M);
+    else if (!L.phone && !covered) { ctx.fillStyle = P.chat.outside || '#000'; ctx.fillRect(0, 0, W, H); }
     ctx.save(); ctx.beginPath(); if (L.r) rr(ctx, S.x, S.y, S.w, S.h, L.r); else ctx.rect(S.x, S.y, S.w, S.h); ctx.clip();
     ctx.translate(sx, sy);
-    wallCached(ctx, S, T, P, M);
+    wallCached(ctx, S.wall || S, T, P, M);
 
     const others = P.people.filter(p => !p.me);
     const group = P.chat.type === 'group';
@@ -1798,6 +1808,10 @@
     ctx.restore();
 
     if (haze && under) veil(ctx, S, T, P, M, u, clipTop + 30 * u);
+    if (S.wall && under) { // старая карточка тает у верхней полосы, а не обрезается по линейке
+      const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };
+      if (wk !== null) ctx.drawImage(layer('fadeTop', [wk, fw, fh, S.y].join('|'), fw, fh, paintF), S.x, S.y);
+    }
 
     // шапка, ввод
     if (!hideUi) {
@@ -1860,9 +1874,9 @@
         // ровные строки: сужаем ширину, пока число строк не меняется (без «висящего» слова)
         if (lines.length > 1) { const n = lines.length; let mw = W - 44 * cu; while (mw > W * 0.35) { const t2 = wrap(ctx, txt, mw - 8 * cu, f()); if (t2.length > n) break; mw -= 8 * cu; lines = t2; } }
         lines = lines.slice(0, 3);
-        ctx.save(); ctx.font = f(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
-        ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 3 * cu; ctx.shadowOffsetY = 1 * cu;
-        lines.forEach((ln, i) => ctx.fillText(ln.segs.map(g => g.s).join(''), W / 2, cy + (i - (lines.length - 1) / 2) * fs * 1.22));
+        ctx.save(); ctx.font = f(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const dark = S.wall && P.chat.theme === 'paper'; ctx.fillStyle = dark ? '#15171c' : '#fff';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0)' : S.wall ? 'rgba(20,14,60,0.75)' : 'rgba(0,0,0,0.45)'; ctx.shadowBlur = (S.wall ? 9 : 3) * cu; ctx.shadowOffsetY = 1 * cu;
+        lines.forEach((ln, i) => { for (let k = S.wall && !dark ? 2 : 1; k--;) ctx.fillText(ln.segs.map(g => g.s).join(''), W / 2, cy + (i - (lines.length - 1) / 2) * fs * 1.22); });
         ctx.restore();
       };
       band(P.chat.caption, S.y / 2, S.y);
