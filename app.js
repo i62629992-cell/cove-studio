@@ -272,13 +272,13 @@ function tplLines() {
 }
 /* Пять роликов под звук: at — секунды появления карточек, конец — длина ролика. */
 function beat(name, chat, at, end, cards, first) {
-  const s = song(name, Object.assign({ format: 'vertical', frame: 'tiktok', outside: 'wall', barTop: 5, barBottom: 8, caption: '', caption2: '', unread: 24, endPause: 0.05 }, chat));
+  const s = song(name, Object.assign({ format: 'three', outside: 'wall', caption: '', caption2: '', unread: 24, endPause: 0.05 }, chat));
   const p = s.p; let cur = 0.05; p.chat.startPause = 0.05; p.chat.typeInput = false;
   if (first) p.items.push(Object.assign({ id: uid(), who: p.people[0].id, gap: 0, act: 0 }, first));
   cards.forEach((c, i) => { const next = i + 1 < at.length ? at[i + 1] : end - 0.05, gap = i ? 0 : Math.max(0, at[0] - cur); s.add('nft', Object.assign({ art: 'num:strip', design: 'bow', back: 'glass', num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', gap, hold: next - at[i] }, c)); });
   return p;
 }
-const RARE = { art: 'phone', design: undefined, phone: '+888 0 777 7777', back: 'black', title: 'Самый редкий номер', attrs: '-', open: '', label: '@covesms отправил вам коллекционный номер' };
+const RARE = { art: 'phone', design: undefined, phone: '+888 0 777 7777', back: 'black', title: 'Самый редкий номер', nftName: 'Единственный', num: '1/1', attrs: '-', open: '', label: '@covesms отправил вам коллекционный номер' };
 const tplLove = () => beat('Номера с любовью', { theme: 'electric' }, [0.25, 1.75, 3.62, 5.7, 6.87, 7.67], 9.3,
   [['FR', 'тебе из Парижа'], ['ES', 'тебе от солнца'], ['JP', 'тебе от сакуры'], ['IT', 'тебе от моря'], ['CA', 'тебе от снега'], ['GE', 'и всё одному тебе']].map(([country, line]) => ({ country, line })), { kind: 'text', text: 'подари мне весь мир 🌍' });
 const tplRepeat = () => beat('Номера на повторе', { theme: 'paper' }, [0.2, 1.35, 3.15, 4.05, 5.4, 8.75, 9.5, 11.25, 12.2, 13.6], 15.5,
