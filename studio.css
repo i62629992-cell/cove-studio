@@ -552,3 +552,40 @@ kbd{background:var(--pan2);border:1px solid var(--line);border-bottom-width:2px;
 .designs button:first-child{grid-column:1/-1}
 
 @media (max-width:560px){.plist .card:has(.ends){flex-wrap:wrap}.plist .ends{width:100%}.plist .ends .btn{flex:1}}
+
+/* ---------- сообщения в такт ---------- */
+#beat{display:none;position:fixed;z-index:50;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:var(--pan);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + var(--sb))}
+.beating #beat{display:block}
+#beat .bh{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+#beat .bh span{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+#beat p{margin:4px 0 12px;min-height:44px;color:var(--mut);font-size:14px;overflow:hidden}
+#beat p b{color:var(--ink);font-weight:600}
+#beatTap{width:100%;height:96px;border:0;border-radius:16px;background:var(--hot);color:#fff;font-weight:700;font-size:22px;margin-bottom:10px;touch-action:none}
+#beatTap:active{background:var(--hot-d)}
+.beating #tl,.beating #mnav,.beating .panel,.beating .sbar{display:none!important}
+.beating #app{display:flex;flex-direction:column;height:calc(100% - 292px - var(--sb))}
+.beating #stage{flex:1;display:flex!important}
+
+/* ---------- профиль ---------- */
+.prof{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px 8px 8px;border:0;border-radius:14px;background:var(--pan2);text-align:start;margin-bottom:8px}
+.prof .av{width:48px;height:48px;font-size:19px}
+.prof .pn{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.prof .pn b{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .pn small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .pe,.lnk{color:#4c9be8;font-weight:600;font-size:14px}
+.pad>.prof+h3{margin-top:16px}
+.quick{display:flex;gap:6px;margin-bottom:12px}
+.quick button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--pan2);color:var(--ink2);font-weight:600;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;white-space:nowrap}
+.quick svg{width:17px;height:17px;flex:none}
+.quick button.on{background:var(--pine);color:#fff}
+.pfTop{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px}
+.pfAv{position:relative;border:0;background:none;padding:0;border-radius:50%}
+.av.xl{width:104px;height:104px;font-size:42px}
+.pfAv i{position:absolute;right:0;bottom:0;width:34px;height:34px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px var(--pan)}
+.pfAv i svg{width:18px;height:18px}
+.lnk{border:0;background:none;min-height:40px;padding:0 12px}
+.pfMe{display:flex;align-items:center;gap:10px}
+.pfMe button{border:0;background:none;padding:0;flex:none;border-radius:50%}
+#pfBox .chk{margin:10px 0}
+@media (max-width:400px){.quick button{font-size:11.5px;gap:4px}.quick svg{width:15px;height:15px}}
+@media (min-width:901px){.quick button{flex-direction:column;gap:3px;font-size:12px;min-height:54px}}

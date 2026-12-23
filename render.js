@@ -89,7 +89,7 @@
   function plan(P) {
     const ppl = {}; P.people.forEach(p => ppl[p.id] = p);
     const me0 = P.people.find(p => p.me) || P.people[0];
-    let cur = P.items[0] && P.items[0].kind === 'lyric' ? 0 : +P.chat.startPause || 0.4, time = P.chat.msgTime || '12:00';
+    const inst = !!P.chat.instant; let lead = inst, cur = P.items[0] && P.items[0].kind === 'lyric' ? 0 : inst ? -0.5 : +(P.chat.startPause ?? 0.4) || 0, time = P.chat.msgTime || '12:00';
     const out = [];
     for (const it of P.items) {
       const p = ppl[it.who] || P.people.find(p => !p.me) || me0;
@@ -106,16 +106,17 @@
       }
       if (it.act !== undefined && it.act !== null && it.act !== '') act = Math.max(0, +it.act);
       if (it.time) time = it.time;
-      const start = cur + (+it.gap || 0), show = start + act;
+      if (lead) act = 0;
+      const start = cur + (lead ? 0 : +it.gap || 0), show = start + act; if (it.kind !== 'date') lead = false; // «сразу»: первое сообщение уже стоит на первом кадре
       const len = it.kind === 'lyric' ? Math.max(0.8, +it.len || 3) : (it.kind === 'voice' || it.kind === 'circle') ? Math.max(0.5, +it.len || 5) : 0;
       const gift = it.kind === 'flag' || it.kind === 'nft', open = it.open ?? (it.kind === 'nft' ? 'box' : '');
       const opening = gift && open && open !== 'big';
-      const reveal = gift ? show + (opening ? 0.4 + (open === 'box' ? 1.0 : 0.05) : 0) : show;
+      const reveal = gift ? show + (opening ? 0.4 + (open === 'box' ? 1.0 : 0.05) : 0) + (FXN.opens[open] ? FXN.opens[open].t - 0.45 : 0) : show;
       const hold = gift ? (it.hold !== undefined && it.hold !== '' ? +it.hold : (opening ? 2.4 : 1.2)) : it.kind === 'choice' ? 0.6 : 0;
       cur = it.kind === 'notify' ? show + 0.6 : show + len + hold;
       out.push({ it, p, me, sys, act, actKind, actText, start, show, len, time, reveal });
     }
-    let end = cur + (+P.chat.endPause || 1.5); const oc = P.chat.outro;
+    let end = cur + (+P.chat.endPause || 1.5); if (P.over && P.over.id && P.over.fit !== false && +P.over.dur) end = Math.max(end, +P.over.dur); const oc = P.chat.outro;
     for (const e of out) if (e.it.kind === 'notify') end = Math.max(end, e.show + Math.max(1, +e.it.len || 3.5) + 0.5);
     return { list: out, end, total: end + (oc && oc.on ? clamp(+oc.len || 3, 1.5, 8) : 0) };
   }
@@ -922,6 +923,10 @@
       },
       text(c, o) { txt(c, o.code + ' · ' + o.name, 98, 193.5, 118, 14, 800, '#3a2205'); if (o.num) txt(c, o.num, 98, 163, 80, 12, 800, 'rgba(40,60,95,0.75)'); }, stars: [] },
   };
+  // дополнительные дизайны и анимации номеров — в numfx.js
+  const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a) };
+  const FXN = Object.assign({ designs: {}, names: {}, opens: {} }, window.NUMFX && window.NUMFX(HX), window.NUMANIM && window.NUMANIM(HX));
+  Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
     const { u, T, M, t } = env, it = e.it, o = Object.assign(numInfo(e), { line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' ? '' : (it.ribbon || 'подарок') }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
@@ -945,7 +950,7 @@
       ctx.save();
       if (d.ball) { ctx.beginPath(); ctx.arc(x + d.ball[0] * u, py + d.ball[1] * u, d.ball[2] * u, 0, 7); ctx.clip(); } else if (!d.bare) { rr(ctx, x, py, W, H, d.r * u); ctx.clip(); }
       openFx(ctx, e, env, fx, cy, cy + 38 * u, 66 * u, { x, y: py, w: W, h: H, noHalo: 1, noShine: it.design === 'clean' }, (sc, al) => {
-        ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t); }
+        ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (typeof d.art === 'function') { ctx.scale(u, u); d.art(ctx, o, open ? t - e.reveal : t - e.show, t); } else if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t); }
         else if (d.flat) { const fh = fw * 0.66, R = 7 * u; sprite(ctx, ['nflat', o.cc, fw].join('|'), -fw / 2, -fh / 2, fw, fh, Math.ceil(16 * u), c => { c.save(); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 12 * u; c.shadowOffsetY = 4 * u; c.fillStyle = '#222'; rr(c, -fw / 2, -fh / 2, fw, fh, R); c.fill(); c.restore(); c.save(); rr(c, -fw / 2, -fh / 2, fw, fh, R); c.clip(); window.FLAGS.draw(c, o.cc, -fw / 2, -fh / 2, fw, fh); c.restore(); }); } else cloth(ctx, o.cc, 0, 0, fw, t); ctx.restore();
       });
       if (d.ball) { ctx.fillStyle = '#fff'; for (let i = 0; i < 30; i++) { const a = (i * 0.618) % 1, v = (i * 0.37 + t * (0.05 + (i % 5) * 0.012)) % 1; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(x + (10 + a * 176 + Math.sin(t + i) * 4) * u, py + v * 184 * u, (1 + (i % 4) * 0.5) * u, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
@@ -1091,6 +1096,11 @@
 
   // строчка из песни под номером: у «Со строчкой» и «Сердца» она внутри карточки, у остальных — плашкой снизу
   function nftCard(ctx, e, env) {
+    const O = isStrip(e.it) && FXN.opens[e.it.open];
+    if (O) { // карточка целиком: внутри уже готовая, анимацию рисует numfx
+      const lab = numInfo(e).label, H0 = lab ? 33 * env.u : 0, sub = (x2, o2) => nftCard(ctx, Object.assign({}, e, { show: e.reveal - 0.35 }, x2, { it: Object.assign({}, e.it, { open: '', label: '-' }, o2) }), env), b = sub();
+      return { w: b.w, h: b.h + H0, center: 1, draw(c, x, y) { if (lab) numLabel(c, env.T, env.u, lab, x + b.w / 2, y, Math.min(330 * env.u, env.S.w - 40 * env.u)); O.draw(c, { x, y: y + H0, w: b.w, h: b.h, u: env.u, t: env.t, age: env.t - e.show, rev: env.t - e.reveal, e, env, card: b, sub }); } };
+    }
     const b = nftCard0(ctx, e, env), s = (e.it.line || '').trim(), u = env.u;
     if (!s || !isStrip(e.it) || (NUMD[e.it.design] || {}).line) return b;
     return Object.assign({}, b, { h: b.h + 33 * u, draw(c, x, y) { b.draw(c, x, y); numLabel(c, env.T, u, s, x + b.w / 2, y + b.h + 8 * u, env.S.w - 40 * u); } });
@@ -1699,6 +1709,19 @@
     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(vA, x0, y0, w, h); ctx.restore();
   }
 
+  /* Видео поверх чата. x, y — центр окошка, w — ширина; всё в долях экрана чата, поэтому место одинаковое в любом формате. */
+  function overRect(P, S, m) {
+    const o = P.over, w = clamp(+o.w || 0.42, 0.15, 1) * S.w, ar = o.shape === 'src' && m && m.w && m.h ? m.h / m.w : 1, h = w * ar;
+    return { x: S.x + clamp(o.x ?? 0.74, 0, 1) * S.w - w / 2, y: S.y + clamp(o.y ?? 0.34, 0, 1) * S.h - h / 2, w, h };
+  }
+  function overlay(ctx, P, S, M, t, u) {
+    const o = P.over, m = M(o.id); if (!m) return;
+    if (o.fit === false && o.dur && t > o.dur) return; // видео кончилось раньше ролика
+    const q = overRect(P, S, m), R = o.shape === 'circle' ? q.w / 2 : o.shape === 'rect' ? 0 : 14 * u;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 5 * u; ctx.fillStyle = '#111'; rr(ctx, q.x, q.y, q.w, q.h, R); ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx, q.x, q.y, q.w, q.h, R); ctx.clip(); cover(ctx, m.el, m.w, m.h, q.x, q.y, q.w, q.h); ctx.restore();
+  }
+
   /* ---------- главный рендер ---------- */
   function render(ctx, P, t, opt) {
     const W = ctx.canvas.width, H = ctx.canvas.height;
@@ -1849,6 +1872,8 @@
       if (fx === 'flash' && a >= 0 && a < 0.45) { ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * (1 - a / 0.45)) + ')'; ctx.fillRect(S.x, S.y, S.w, S.h); }
     }
 
+    if (P.over && P.over.id) overlay(ctx, P, S, M, t, u);
+
     // уведомления сверху
     for (const e of pl.list) if (e.it.kind === 'notify') banner(ctx, P, S, u, T, e, t, M);
 
@@ -1934,5 +1959,5 @@
     ctx.restore();
   }
 
-  window.CHAT = { SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
+  window.CHAT = { overRect, OPENS: FXN.opens, SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
 })();

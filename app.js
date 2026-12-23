@@ -29,6 +29,8 @@ const I = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', userPlus: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>', swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
 };
 I.sim = '<path d="M6 3h8l4 4v14H6z"/><rect x="9" y="11" width="6" height="6" rx="1"/><path d="M9 14h6"/>';
+I.bolt = '<path d="M13 3 5 13.5h6L10 21l9-11h-6z"/>';
+I.tap = '<path d="M9 11V5.5a1.75 1.75 0 0 1 3.5 0V10l4.6 1.1A2.5 2.5 0 0 1 19 13.6l-.7 4A4 4 0 0 1 14.4 21h-2.6a4 4 0 0 1-3.2-1.6L5 14.6a1.6 1.6 0 0 1 2.4-2.1L9 14"/><path d="M6.2 7.5a4.8 4.8 0 0 1 9.1 0"/>';
 I.lyric = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10.5h10M9.5 14h5"/>';
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
@@ -298,7 +300,7 @@ const tplCash = () => beat('Три дорогих номера', { theme: 'black
   [{ country: 'US', line: 'сегодня с неба сыплет золото ✨', back: 'lilac' }, { country: 'AE', line: 'и всё это я забираю 💸', back: 'emerald' }, { country: 'JP', line: 'такой только у меня', back: 'black' }]);
 function tplPink() {
   const s = mini('Розовый чат', 'pink', '', { staged: '', caption: '', caption2: '', msgTime: '16:41', startPause: 0.1 });
-  s.p.name = 'Розовый чат'; s.day(); s.me('cove, дай номер', { act: 0.7 }); s.he('неа'); s.me('ну дай мне номер'); s.he('без подписки не дам'); s.me('так я подписан'); s.he('да шучу я)', { gap: 0.6 });
+  s.p.name = 'Розовый чат'; s.day(); s.me('дай номер', { act: 0.7 }); s.he('неа'); s.me('ну дай мне номер'); s.he('без подписки не дам'); s.me('так я подписан'); s.he('да шучу я)', { gap: 0.6 });
   s.gift('JP', '-', { design: 'bow', back: 'lilac', ribbon: '-', line: 'держи, заслужил', gap: 0.5, hold: 3 });
   return s.p;
 }
@@ -523,13 +525,22 @@ function sizeCanvas() {
   draw();
 }
 (function watchDpr() { try { matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { sizeCanvas(); watchDpr(); }, { once: true }); } catch (e) { } })();
+let LAST = null, BEAT = null;
+const overQ = () => LAST && P.over && M(P.over.id) ? C.overRect(P, LAST.S, M(P.over.id)) : null;
+function overHandle() {
+  const q = overQ(); if (!q) return; const k = cv.width / cv.clientWidth || 1;
+  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(q.x, q.y, q.w, q.h); ctx.setLineDash([]);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 5 * k; ctx.beginPath(); ctx.arc(q.x + q.w, q.y + q.h, 9 * k, 0, 7); ctx.fill(); ctx.restore();
+}
 let drawQ = 0;
 function draw() {
   if (!P) return;
   if (!PL) PL = C.plan(P);
   if (exporting) return;
   const asp = aspect().join(':'); if (asp !== lastAspect) { lastAspect = asp; sizeCanvas(); return; }
-  C.render(ctx, P, t, { media: M, plan: PL, sel, showSel: !playing });
+  LAST = C.render(ctx, P, t, { media: M, plan: PL, sel, showSel: !playing && !BEAT });
+  cv.style.touchAction = P.over ? 'none' : '';
+  if (P.over && !playing && !BEAT) overHandle();
   if (safe && aspect()[0] === 9) safeZones();
   clockUi();
 }
@@ -541,8 +552,13 @@ function clockUi() {
 }
 
 /* ---------- воспроизведение ---------- */
+/* видео поверх чата играет с самого начала ролика — для звука и кадров это обычное видео */
+function mediaList() {
+  const m = P.over && MEDIA.get(P.over.id); if (!m || m.kind !== 'video') return PL.list;
+  return [...PL.list, { show: 0, len: m.dur || 0, it: { kind: 'video', media: m.id, sound: P.over.sound !== false } }];
+}
 function syncMedia() {
-  for (const e of PL.list) {
+  for (const e of mediaList()) {
     const it = e.it;
     if (!['video', 'voice', 'circle'].includes(it.kind)) continue;
     const m = it.media && MEDIA.get(it.media);
@@ -628,7 +644,7 @@ function stop() {
   $('pIco').innerHTML = '<path d="M7 4.5v15l12.5-7.5z"/>'; $('tPlay').setAttribute('aria-label', 'Играть');
   if (PL) { syncMedia(); draw(); }
 }
-function seek(v) { t = clamp(v, 0, PL.total); if (playing) { lastTs = 0; } syncMedia(); draw(); }
+function seek(v) { if (!PL) PL = C.plan(P); t = clamp(v, 0, PL.total); if (playing) { lastTs = 0; } syncMedia(); draw(); }
 // автопрокрутка таймлайна за курсором; размеры ленты читаем не чаще раза в 0.25 с, чтобы не форсировать раскладку каждый кадр
 let fhAt = 0;
 function followHead() {
@@ -667,6 +683,8 @@ function renderLeft() {
       <button class="add wide" data-add="choice" title="Сообщение с плитками подарков: выбирай один">${ico('choice')}Подарки на выбор</button>
       <button class="add wide" data-add="flag" title="Карточка с флагом страны и анимацией коробки">${ico('flag')}Выдача физов</button>
       <button class="add wide" data-add="notify" title="Баннер-уведомление выезжает сверху экрана">${ico('notify')}Уведомление сверху</button>
+      <button class="add wide" data-act="over" title="Окошко с вашим видео поверх переписки">${ico('video')}Видео поверх чата</button>
+      <button class="add wide" data-act="beat" title="Тапайте под видео или музыку — сообщения встанут в эти моменты">${ico('tap')}Сообщения в такт</button>
       <button class="add wide" data-add="lyric" title="Полный экран: слова песни по одному на зимнем фоне и номер страны">${ico('lyric')}Футаж со строчкой</button>
       <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-add="block" title="Поле ввода меняется на кнопку «Разблокировать»">${ico('block')}Блокировка</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>`;
     L.innerHTML = `<div class="composer">
@@ -676,6 +694,7 @@ function renderLeft() {
         <p class="hint"><kbd>Enter</kbd> отправить · <kbd>Shift+Enter</kbd> новая строка · <kbd>Tab</kbd> сменить, кто пишет</p>
       </div>
       <div class="lscroll scroll"><div class="pad">
+      ${profCard()}<div class="quick"><button type="button" data-act="instant" class="${P.chat.instant ? 'on' : ''}">${ico('bolt')}Начать сразу</button><button type="button" data-act="over">${ico('video')}Видео поверх</button><button type="button" data-act="beat">${ico('tap')}В такт</button></div>
       <h3 class="adds-h">Добавить в чат</h3>
       ${adds}
       <p class="hint adds-hint">Новое появится после выбранного. Фото и видео можно просто перетащить на телефон.</p>
@@ -686,7 +705,7 @@ function renderLeft() {
     $('q').value = q;
     renderList();
   } else if (lt === 'people') {
-    L.innerHTML = `<div class="pad"><p class="hint" style="margin:0 0 12px">«Я» — тот, чьи сообщения справа. Остальные пишут слева. Если персонажей больше двух, включите «Группа» в настройках чата.</p>
+    L.innerHTML = `<div class="pad">${profCard()}<p class="hint" style="margin:0 0 12px">«Я» — тот, чьи сообщения справа. Остальные пишут слева. Если персонажей больше двух, включите «Группа» в настройках чата.</p>
     ${P.people.map(p => `<div class="card${p.me ? ' me' : ''}">
       <div class="row" style="flex-wrap:nowrap"><div class="av" style="background-color:${esc(p.color)};${M(p.avatar) ? `background-image:url(${M(p.avatar).url})` : ''}">${M(p.avatar) ? '' : esc([...(p.name || '?').replace(/^@/, '')][0] || '?').toUpperCase()}</div>
       <input type="text" data-f="person.${p.id}.name" value="${esc(p.name)}" aria-label="Имя персонажа"></div>
@@ -904,7 +923,7 @@ function renderRight() {
 }
 function chatPanel() {
   const c = P.chat, others = P.people.filter(p => !p.me), Tm = C.THEMES;
-  let h = `<div class="pad"><h3>Тема чата</h3><div class="themes">${Object.entries(Tm).map(([k, v]) => `<button data-theme="${k}" class="${c.theme === k ? 'on' : ''}"><i style="background:${v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}
+  let h = `<div class="pad">${profCard()}<h3>Тема чата</h3><div class="themes">${Object.entries(Tm).map(([k, v]) => `<button data-theme="${k}" class="${c.theme === k ? 'on' : ''}"><i style="background:${v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}
   <button data-theme="custom" class="${c.theme === 'custom' ? 'on' : ''}"><i style="background:linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)});--o:${esc(c.custom.other)};--m:${esc(c.custom.me)}"></i>Свои цвета</button></div>`;
   if (c.theme === 'custom') {
     h += `<div class="row" style="margin-top:12px">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label style="flex:none;text-align:center;font-size:12px;font-weight:600">${l}<br><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}"></label>`).join('')}</div>`;
@@ -953,6 +972,14 @@ function chatPanel() {
   h += F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false);
   if (c.typeInput !== false) h += F.range('Скорость набора', 'chat.cps', c.cps || 16, 4, 40, 1, ' симв/с');
 
+  h += `<h3>Видео поверх чата</h3>` + fileBox('over.id', P.over?.id, 'video/*,image/*', 'Не выбрано');
+  if (P.over) {
+    h += F.seg('Форма окошка', 'over.shape', P.over.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', P.over.w || 0.42, 0.15, 1, 0.05, '');
+    if (P.over.dur) h += F.chk('Звук этого видео', 'over.sound', P.over.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', P.over.fit !== false);
+    h += `<p class="hint">На превью окошко можно двигать пальцем, а за белый уголок менять размер.</p>`;
+  } else h += `<p class="hint">Окошко с вашим видео будет стоять поверх переписки, а сообщения можно расставить ему в такт.</p>`;
+  h += `<div class="row" style="margin-top:10px"><button class="btn" data-act="beat">${ico('tap')}Расставить сообщения в такт</button></div>`;
+
   h += `<h3>Звук</h3>` + F.chk('Звуки сообщений', 'chat.sfx', c.sfx !== false);
   if (c.sfx !== false) h += (window.SFX ? F.sel('Звук входящего сообщения', 'chat.sndIn', c.sndIn || 'msg', SFX.kinds.filter(k2 => k2.id !== 'sent').map(k2 => [k2.id, k2.name])) : '') + F.range('Громкость звуков', 'chat.sfxVol', c.sfxVol ?? 60, 0, 100, 1, '%');
   const mp = P.music ? (P.music.preset || '_file') : '';
@@ -961,7 +988,7 @@ function chatPanel() {
   if (P.music && (P.music.preset || P.music.id)) h += F.range('Громкость музыки', 'music.vol', P.music.vol ?? 70, 0, 100, 1, '%') + F.range('Начать трек с', 'music.off', P.music.off || 0, 0, P.music.preset ? 60 : Math.max(1, Math.floor(MEDIA.get(P.music.id)?.dur || 60)), 0.5, ' с');
   if (P.music?.preset) h += `<p class="hint">Музыка встроенная: её синтезирует сам редактор, поэтому авторских прав на неё ни у кого нет. Нажмите «Играть», чтобы послушать. В конце ролика она плавно затихает.</p>`;
 
-  h += `<h3>Ролик</h3>` + F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с') + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с');
+  h += `<h3>Ролик</h3>` + F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре: без паузы и без набора текста.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с');
   h += F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false);
   const oc = c.outro || {};
   h += F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!oc.on, 'В конце ролика — аватар и строка поиска, в которой набирается ник.');
@@ -977,6 +1004,7 @@ const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
   if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block' || i.kind === 'lyric')) L.push({ id: '_date', label: 'Даты, баннеры, футажи' });
+  if (P.over && MEDIA.get(P.over.id)) L.push({ id: '_ov', label: 'Видео поверх' });
   L.push({ id: '_mus', label: 'Музыка' });
   return L;
 }
@@ -987,8 +1015,9 @@ function renderTl() {
   let r = ''; const step = s < 35 ? 2 : 1;
   for (let i = 0; i * s < W; i += step) r += `<span style="left:${i * s}px">${i}s</span>`;
   $('ruler').innerHTML = r;
-  $('labs').innerHTML = '<div>Дорожки</div>' + L.map(l => `<div>${l.p ? `<span class="av" style="background-color:${esc(l.p.color)};${M(l.p.avatar) ? `background-image:url(${M(l.p.avatar).url})` : ''}">${M(l.p.avatar) ? '' : esc([...(l.p.name || '?').replace(/^@/, '')][0] || '').toUpperCase()}</span>` : ico(l.id === '_mus' ? 'music' : 'date')}<span>${esc(l.label)}${l.p && l.p.me ? ' (я)' : ''}</span></div>`).join('');
+  $('labs').innerHTML = '<div>Дорожки</div>' + L.map(l => `<div>${l.p ? `<span class="av" style="background-color:${esc(l.p.color)};${M(l.p.avatar) ? `background-image:url(${M(l.p.avatar).url})` : ''}">${M(l.p.avatar) ? '' : esc([...(l.p.name || '?').replace(/^@/, '')][0] || '').toUpperCase()}</span>` : ico(l.id === '_mus' ? 'music' : l.id === '_ov' ? 'video' : 'date')}<span>${esc(l.label)}${l.p && l.p.me ? ' (я)' : ''}</span></div>`).join('');
   $('lanes').innerHTML = L.map(l => {
+    if (l.id === '_ov') return `<div class="lane" data-lane="_ov"><button class="blk mus" data-ov="1" style="left:0;width:${Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s}px">${ico('video')}<span>${esc(MEDIA.get(P.over.id).name)}</span></button></div>`;
     if (l.id === '_mus') {
       if (P.music?.preset) return `<div class="lane" data-lane="_mus"><button class="blk mus" data-mus="1" style="left:0;width:${PL.total * s}px">${ico('music')}<span>${esc(presetName(P.music.preset))}</span></button></div>`;
       const mu = P.music && MEDIA.get(P.music.id);
@@ -998,7 +1027,7 @@ function renderTl() {
     }
     const es = PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id));
     return `<div class="lane" data-lane="${l.id}">${es.map(e => {
-      const x = e.start * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6)) * s), a = (e.show - e.start) * s / w * 100;
+      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6)) * s), a = (e.show - e.start) * s / w * 100;
       return `<button class="blk${e.it.id === sel ? ' on' : ''}" data-id="${e.it.id}" style="left:${x}px;width:${w}px;background:${e.sys ? '#7a7a85' : esc(e.p.color)};--a:${a.toFixed(1)}%" title="${esc(C.preview(e.it))}">${ico(e.it.kind)}<span>${esc(C.preview(e.it))}</span></button>`;
     }).join('')}</div>`;
   }).join('');
@@ -1050,6 +1079,8 @@ function setPath(path, v) {
   if (path === 'chat.fmt') { if (v === 'tiktok') { P.chat.format = 'vertical'; P.chat.frame = 'tiktok'; } else { P.chat.format = v; P.chat.frame = 'full'; } return; }
   if (parts[0] === 'it') obj = cur();
   else if (parts[0] === 'chat') { obj = P.chat; if (parts[1] === 'outro') P.chat.outro = P.chat.outro || {}; }
+  else if (path === 'over.id') { P.over = v ? Object.assign({ x: 0.74, y: 0.34, w: 0.42, shape: 'round', sound: true }, P.over || {}, { id: v, dur: MEDIA.get(v)?.kind === 'video' ? MEDIA.get(v).dur : 0 }) : null; return; }
+  else if (parts[0] === 'over') obj = P.over;
   else if (parts[0] === 'custom') obj = P.chat.custom;
   else if (parts[0] === 'music') { P.music = P.music || { vol: 70, off: 0 }; obj = P.music; }
   else if (parts[0] === 'person') { obj = pp(parts[1]); parts.splice(1, 1); }
@@ -1069,10 +1100,12 @@ $('file').onchange = async e => {
   const ms = await addFiles(files); if (!ms.length) return;
   if (pickPath === '_upload') { toast('Добавлено файлов: ' + ms.length); renderLeft(); return; }
   const m = ms[0];
+  if (pickPath.startsWith('_pf.')) { if (PF) { PF[pickPath.slice(4)] = m.id; profile(true); } return; }
   change(() => {
     setPath(pickPath, m.id);
     const it = cur();
     if (pickPath === 'it.media' && it && m.dur) { if (it.kind === 'voice' || it.kind === 'circle') it.len = Math.round(m.dur * 10) / 10; }
+    if (pickPath === 'over.id') { rt = 'chat'; setTimeout(() => { if (mob()) pane('video'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }, 60); }
     if (pickPath === 'music.id') { P.music.vol = P.music.vol ?? 70; P.music.off = 0; P.music.preset = ''; }
   }, null);
 };
@@ -1156,7 +1189,7 @@ $('rbody').addEventListener('click', e => {
 });
 $('rbody').addEventListener('input', handleInput);
 $('rbody').addEventListener('change', handleChange);
-$('tl').addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pick(p.dataset.pick, p.dataset.accept); if (e.target.closest('#tl [data-act]')) { handleAct(e); if (mob()) pane('settings'); return; } const mu = e.target.closest('[data-mus]'); if (mu) { rt = 'chat'; renderRight(); if (mob()) pane('settings'); } });
+$('tl').addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pick(p.dataset.pick, p.dataset.accept); if (e.target.closest('#tl [data-act]')) { handleAct(e); if (mob()) pane('settings'); return; } const mu = e.target.closest('[data-mus],[data-ov]'); if (mu) { rt = 'chat'; renderRight(); if (mob()) pane('settings'); } });
 
 function readVal(el) {
   if (el.type === 'checkbox') return el.dataset.inv ? !el.checked : el.checked;
@@ -1187,6 +1220,10 @@ function handleAct(e) {
   else if (a === 'dup') { const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); }
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (a === 'songText') songText();
+  else if (a === 'profile') profile();
+  else if (a === 'beat') beatOpen();
+  else if (a === 'over') pick('over.id', 'video/*,image/*');
+  else if (a === 'instant') { change(() => P.chat.instant = !P.chat.instant); renderLeft(); seek(0); toast(P.chat.instant ? 'Первое сообщение теперь с первого кадра' : 'Пауза в начале возвращена'); }
   else if (a === 'addOpt') change(() => (it.options = it.options || []).push({ t: 'Вариант', v: 10 }));
   else if (a === 'delOpt') change(() => it.options.splice(+arg, 1));
   else if (a === 'clear') change(() => setPath(arg, null));
@@ -1203,7 +1240,7 @@ function handleAct(e) {
   else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; }); rt = 'chat'; renderRight(); toast('Добавлена музыка — выберите трек справа в «Звук»'); }
   else if (a === 'asMusic') { change(() => { P.music = { id: arg, vol: 70, off: 0 }; }); toast('Музыка добавлена'); }
   else if (a === 'delMedia') {
-    const used = P.items.some(x => x.media === arg) || P.people.some(p => p.avatar === arg) || P.music?.id === arg || P.chat.wallImage === arg;
+    const used = P.items.some(x => x.media === arg) || P.people.some(p => p.avatar === arg) || P.music?.id === arg || P.chat.wallImage === arg || P.over?.id === arg;
     if (used && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.innerHTML = 'Точно?'; b.style.width = 'auto'; toast('Файл используется в проекте — нажмите ещё раз, чтобы удалить'); return; }
     const m = MEDIA.get(arg); if (m && m.builtin) { toast('Это встроенная аватарка, её нельзя удалить'); return; }
     if (m) { URL.revokeObjectURL(m.url); MEDIA.delete(arg); }
@@ -1211,11 +1248,31 @@ function handleAct(e) {
   }
 }
 
+/* окошко с видео: тянуть за середину — место, за уголок — размер */
+let dragged = false;
+cv.addEventListener('pointerdown', e => {
+  dragged = false; const q = !playing && !BEAT && overQ(); if (!q) return;
+  const r = cv.getBoundingClientRect(), k = cv.width / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k, S = LAST.S, o = P.over;
+  const corner = Math.hypot(px - q.x - q.w, py - q.y - q.h) < 26 * k; if (!corner && (px < q.x || px > q.x + q.w || py < q.y || py > q.y + q.h)) return;
+  const snap = JSON.stringify(P), x0 = o.x, y0 = o.y, cx = q.x + q.w / 2, cy = q.y + q.h / 2; cv.setPointerCapture(e.pointerId);
+  const mv = ev => {
+    const nx = (ev.clientX - r.left) * k, ny = (ev.clientY - r.top) * k; if (!dragged && Math.hypot(nx - px, ny - py) < 4 * k) return;
+    if (!dragged) { dragged = true; undo.push(snap); redo = []; mk = null; }
+    if (corner) o.w = clamp(Math.max(nx - cx, (ny - cy) * q.w / q.h) * 2 / S.w, 0.15, 1);
+    else { o.x = clamp(x0 + (nx - px) / S.w, 0, 1); o.y = clamp(y0 + (ny - py) / S.h, 0, 1); }
+    draw();
+  };
+  const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); if (dragged) { save(); refresh('all'); } };
+  cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+});
 /* клик по телефону — выбрать сообщение */
 cv.addEventListener('click', e => {
+  if (dragged) { dragged = false; return; }
+  if (BEAT) return;
   if ($('stage').classList.contains('big')) { playing ? stop() : play(); return; }
   if (playing) { stop(); return; }
   const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
+  if (LAST && !P.chat.hideUi && (e.clientY - r.top) * cv.height / r.height < LAST.S.y + (P.chat.statusBar !== false ? 104 : 62) * LAST.u) { profile(); return; } // шапка чата — ник и фото
   const vis = PL.list.filter(x => x.show <= t);
   if (!vis.length) return;
   // грубо: нижние сообщения внизу экрана
@@ -1263,6 +1320,7 @@ addEventListener('drop', e => {
 addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !['range', 'checkbox', 'radio'].includes(document.activeElement.type);
   if ($('dlg').open) return;
+  if (BEAT) { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); beatTap(); } else if (e.key === 'Escape') beatEnd(false); return; }
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я') && !typing) { e.preventDefault(); e.shiftKey ? hist(redo, undo) : hist(undo, redo); }
   else if ((e.ctrlKey || e.metaKey) && (k === 'y' || k === 'н') && !typing) { e.preventDefault(); hist(redo, undo); }
@@ -1274,6 +1332,98 @@ addEventListener('keydown', e => {
   else if ((e.key === 'Delete' || e.key === 'Backspace') && cur()) { e.preventDefault(); const i = P.items.indexOf(cur()); change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const i = P.items.indexOf(cur()); const j = clamp(i + (e.key === 'ArrowUp' ? -1 : 1), 0, P.items.length - 1); if (P.items[j]) { e.preventDefault(); select(P.items[j].id, true); } }
 });
+
+/* ---------- профиль: ник и фото ----------
+   Герой — тот, кто дарит номера. Его ник стоит в шапке, в подписях карточек и уведомлениях: меняем везде сразу. */
+const heroOf = p => p.people.find(x => x.hero) || p.people.find(x => !x.me && /covesms/i.test(x.name || '')) || p.people.find(x => x.id === p.chat.head) || p.people.find(x => !x.me) || p.people[0];
+const nickOf = p => { const h = heroOf(p), tt = p.chat.title || ''; return p.chat.head === h.id && tt ? tt : h.nick || (/^covesms$/i.test(h.name) ? '@covesms' : h.name); };
+function renick(p, to) {
+  const h = heroOf(p), from = nickOf(p); h.hero = true; h.nick = to; if (!to || to === from) return;
+  if (/^@\w{3,}$/.test(from)) { // ник внутри текстов: «@covesms дарит вам номер»
+    const re = new RegExp(from + '(_bot)?(?![\\w])', 'gi'), fixS = v => typeof v === 'string' ? v.replace(re, to) : v;
+    p.items.forEach(i => ['text', 'label', 'title', 'line', 'caption', 'question', 'nftName'].forEach(k => { if (i[k]) i[k] = fixS(i[k]); }));
+    p.chat.caption = fixS(p.chat.caption); p.chat.caption2 = fixS(p.chat.caption2); if (p.chat.outro) p.chat.outro.text = fixS(p.chat.outro.text); p.name = fixS(p.name);
+  }
+  h.name = to; if (p.chat.head === h.id) p.chat.title = to;
+}
+// запомненный профиль ставим в каждый новый сценарий
+function mine(p) {
+  const m = LS.get('cs.me'); if (!m) return p;
+  const h = heroOf(p), av = id => !id || String(id).startsWith('builtin:') || MEDIA.has(id) ? id : null; renick(p, m.nick);
+  if (m.avatar !== undefined) h.avatar = av(m.avatar); if (m.status && p.chat.head === h.id) p.chat.status = m.status;
+  const me = p.people.find(x => x.me); if (me && m.myAvatar !== undefined) me.avatar = av(m.myAvatar); if (me && m.myName) me.name = m.myName;
+  return p;
+}
+let PF = null; // черновик, пока окно открыто
+const avHtml = (id, name, cls) => `<span class="av ${cls || ''}" style="background-color:${esc(heroOf(P).color)};${M(id) ? `background-image:url(${M(id).url})` : ''}">${M(id) ? '' : esc([...(name || '?').replace(/^@/, '')][0] || '?').toUpperCase()}</span>`;
+const profCard = () => { const h = heroOf(P); return `<button type="button" class="prof" data-act="profile">${avHtml(h.avatar, nickOf(P))}<span class="pn"><b>${esc(nickOf(P))}</b><small>${esc(P.chat.head === h.id ? P.chat.status || 'в сети' : 'дарит номера')}</small></span><span class="pe">Изменить</span></button>`; };
+function profile(keep) {
+  const h = heroOf(P), me = P.people.find(x => x.me) || {};
+  if (!keep) PF = { nick: nickOf(P), status: P.chat.head === h.id ? P.chat.status || '' : null, avatar: h.avatar, myName: me.name || 'Вы', myAvatar: me.avatar || null, all: true };
+  openDlg(`<div id="pfBox"><div class="pfTop"><button type="button" class="pfAv" data-pf="avatar" aria-label="Сменить фото">${avHtml(PF.avatar, PF.nick, 'xl')}<i>${ico('photo')}</i></button><button type="button" class="lnk" data-pf="avatar">Сменить фото</button></div>
+  <label class="f" for="pfNick">Ник</label><input type="text" id="pfNick" value="${esc(PF.nick)}" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="hint">Поменяется сразу везде: в шапке, на карточках и в уведомлениях.</p>
+  ${PF.status === null ? '' : `<label class="f" for="pfStat">Подпись под ником</label><input type="text" id="pfStat" value="${esc(PF.status)}" placeholder="в сети" maxlength="40">`}
+  <h3>Тот, кто получает номер</h3><div class="pfMe"><button type="button" data-pf="myAvatar" aria-label="Сменить фото получателя">${avHtml(PF.myAvatar, PF.myName)}</button><input type="text" id="pfMy" value="${esc(PF.myName)}" maxlength="40" aria-label="Имя получателя"></div>
+  <label class="chk">Ставить во все новые ролики<input type="checkbox" id="pfAll" ${PF.all ? 'checked' : ''}></label>
+  <div class="row"><button class="btn pri" data-d="pfSave">Сохранить</button><button class="btn" data-d="close">Отмена</button></div></div>`);
+}
+function pfRead() { if (!PF || !$('pfNick')) return; PF.nick = $('pfNick').value.trim() || PF.nick; if ($('pfStat')) PF.status = $('pfStat').value.trim(); PF.myName = $('pfMy').value.trim() || PF.myName; PF.all = $('pfAll').checked; }
+function pfSave() {
+  pfRead(); const f = PF;
+  change(() => { const h = heroOf(P), me = P.people.find(x => x.me); renick(P, f.nick); h.avatar = f.avatar; if (f.status !== null) P.chat.status = f.status || 'в сети'; if (me) { me.name = f.myName; me.avatar = f.myAvatar; } });
+  if (f.all) LS.set('cs.me', { nick: f.nick, avatar: f.avatar, status: f.status, myName: f.myName, myAvatar: f.myAvatar });
+  PF = null; closeDlg(); toast(f.all ? 'Сохранено, поставлю и в новые ролики' : 'Сохранено');
+}
+
+/* ---------- сообщения в такт ----------
+   Включаем видео или музыку, человек тапает в нужные моменты: первый тап — первое сообщение, второй — второе. */
+const beatItems = () => P.items.filter(i => i.kind !== 'date');
+// расставить сообщения по времени тапов; остальные идут следом со своими паузами
+function beatApply(items, times) {
+  const Q = Object.assign({}, P, { chat: Object.assign({}, P.chat, { instant: false, startPause: 0 }), items: [] });
+  const probe = { id: '_', kind: 'text', who: P.people[0].id, text: '', gap: 0, act: 0 }, at = () => { const L = C.plan(Object.assign({}, Q, { items: [...Q.items, probe] })).list; return L[L.length - 1].start; };
+  let n = 0;
+  for (const src of items) {
+    const it = JSON.parse(JSON.stringify(src)); if (it.actSync) { delete it.act; delete it.actSync; } if (it.holdSync) { delete it.hold; delete it.holdSync; }
+    if (it.kind === 'date') { if (n < times.length) it.gap = 0; Q.items.push(it); continue; }
+    if (n >= times.length) { if (times.live) break; Q.items.push(it); n++; continue; }
+    const cur = at(), room = Math.max(0, times[n] - cur), auto = C.plan(Object.assign({}, Q, { items: [it] })).list[0].act;
+    it.gap = Math.max(0, room - auto); if (auto > room) { it.act = room; it.actSync = 1; }
+    Q.items.push(it); n++;
+    if (it.kind === 'nft' && n < times.length && at() > times[n]) { it.hold = Math.max(0.1, times[n] - times[n - 1]); it.holdSync = 1; }
+  }
+  return Q;
+}
+function beatOpen() {
+  if (!beatItems().length) { toast('Сначала добавьте сообщения'); return; }
+  stop(); if (dlg.open) closeDlg(); if (mob()) pane('video');
+  BEAT = { times: [], on: false }; let el = $('beat'); if (!el) { el = document.createElement('section'); el.id = 'beat'; document.body.appendChild(el); el.addEventListener('click', beatClick); el.addEventListener('pointerdown', e => { if (e.target.closest('#beatTap')) { e.preventDefault(); beatTap(); } }); }
+  document.body.classList.add('beating'); t = 0; beatPlan(); beatUi();
+}
+function beatPlan() {
+  const T = BEAT.times.slice(); T.live = true; const Q = beatApply(P.items, T); PL = C.plan(Q);
+  PL.total = PL.end = Math.max(P.over?.dur || 0, P.music?.id && MEDIA.get(P.music.id)?.dur || 0, PL.total, BEAT.times.length ? BEAT.times[BEAT.times.length - 1] + 30 : 30); draw();
+}
+function beatUi() {
+  const L = beatItems(), n = BEAT.times.length, nx = L[n], src = P.over?.dur ? 'ваше видео' : P.music ? 'музыку' : '';
+  $('beat').innerHTML = `<div class="bh"><b>Сообщения в такт</b><span>${n} из ${L.length}</span></div>
+  <p>${BEAT.on ? 'Дальше: <b>' + esc((C.preview(nx) || '').slice(0, 60)) + '</b>' : src ? `Студия включит ${src}. Тапайте в те моменты, когда должно прийти сообщение.` : 'Тапайте, когда должно прийти сообщение. Чтобы попадать под звук, сначала добавьте видео поверх чата или музыку.'}</p>
+  <button id="beatTap" type="button">${BEAT.on ? 'Тап' : 'Начать'}</button>
+  <div class="row"><button class="btn" data-b="cancel">Отмена</button><button class="btn" data-b="again" ${n ? '' : 'disabled'}>Заново</button><button class="btn" data-b="ok" ${n ? '' : 'disabled'}>Готово</button></div>`;
+}
+function beatTap() {
+  if (!BEAT) return;
+  if (!BEAT.on) { BEAT.on = true; t = 0; play(); beatUi(); return; }
+  const el = P.over && MEDIA.get(P.over.id)?.el, now = el && !el.paused && el.currentTime > 0 ? el.currentTime : t;
+  BEAT.times.push(now); beatPlan(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
+  if (BEAT.times.length >= beatItems().length) beatEnd(true); else beatUi();
+}
+function beatEnd(ok) {
+  const T = BEAT.times; stop(); BEAT = null; document.body.classList.remove('beating'); PL = null;
+  if (ok && T.length) { change(() => { const Q = beatApply(P.items, T); P.items = Q.items; P.chat.instant = false; P.chat.startPause = 0; }); seek(0); toast('Готово: сообщения идут в такт. Нажмите «Играть»'); }
+  else { seek(0); all(); }
+}
+function beatClick(e) { const b = e.target.closest('[data-b]'); if (!b || !BEAT) return; if (b.dataset.b === 'cancel') beatEnd(false); else if (b.dataset.b === 'ok') beatEnd(true); else { stop(); BEAT.times = []; BEAT.on = false; t = 0; beatPlan(); beatUi(); } }
 
 /* ---------- диалоги ---------- */
 const dlg = $('dlg');
@@ -1320,21 +1470,23 @@ function projects() {
 $('helpBtn').onclick = () => help(false);
 $('projBtn').onclick = projects;
 $('dlgBody').addEventListener('click', async e => {
+  const pf = e.target.closest('[data-pf]'); if (pf) { pfRead(); pick('_pf.' + pf.dataset.pf, 'image/*'); return; }
   const b = e.target.closest('[data-d]'); if (!b) return;
   const [a, arg] = b.dataset.d.split(/:(.*)/s);
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
-  else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), blank()); }
-  else if (a === 'new') { closeDlg(); openProject(uid('pr'), blank()); toast('Новый проект'); }
+  else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), mine(blank())); }
+  else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); toast('Новый проект'); }
   else if (a === 'songSave') { const T = $('songTa').value.split(/\n+/).map(x => x.trim()).filter(Boolean), L = songItems(); change(() => L.forEach((i, n) => { if (T[n]) i[i.kind === 'lyric' ? 'text' : 'line'] = T[n]; })); closeDlg(); toast(T.length > L.length ? 'Лишние строки не вошли: номеров ' + L.length : 'Текст заменён'); }
+  else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
-  else if (a === 'demo') { closeDlg(); openProject(uid('pr'), demo()); }
-  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), tp.make(end || 'nft')); toast('Сценарий «' + tp.name + '» создан'); if (P.silent) songText(); } }
+  else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
+  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), mine(tp.make(end || 'nft'))); toast('Сценарий «' + tp.name + '» создан'); if (P.silent) songText(); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
   else if (a === 'rm') {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно?'; return; }
     LS.del('cs.p.' + arg); LS.set('cs.index', index().filter(x => x.id !== arg));
-    if (arg === pid) { const nx = index()[0]; nx ? openProject(nx.id) : openProject(uid('pr'), demo()); }
+    if (arg === pid) { const nx = index()[0]; nx ? openProject(nx.id) : openProject(uid('pr'), mine(demo())); }
     projects();
   }
   else if (a === 'exportJson') exportJson(b);
@@ -1363,7 +1515,7 @@ $('file').onchange = async e => {
 async function exportJson(b) {
   if (!DL) return;
   b.disabled = true; b.textContent = 'Готовим…';
-  const ids = new Set([...P.items.map(i => i.media), ...P.people.map(p => p.avatar), P.music?.id, P.chat.wallImage].filter(Boolean));
+  const ids = new Set([...P.items.map(i => i.media), ...P.people.map(p => p.avatar), P.music?.id, P.chat.wallImage, P.over?.id].filter(Boolean));
   const media = [];
   for (const id of ids) {
     const m = MEDIA.get(id); if (!m) continue;
@@ -1552,8 +1704,9 @@ async function decodeMedia(ac, m) {
 async function mixAudio(total, sr) {
   const oac = new OAC(2, Math.ceil(total * sr), sr), out = oac.createGain(); out.connect(oac.destination);
   const keep = [AC, master, NOISE]; AC = oac; master = out; NOISE = null;
-  try { for (const e of PL.list) for (const c of cues(e)) if (c[0] < total) blip(c[1], c[0], c[2] ?? 1, c[3] || 0); } finally { [AC, master, NOISE] = keep; }
+  try { for (const e of PL.list) for (const c of cues(e)) if (c[0] >= 0 && c[0] < total) blip(c[1], c[0], c[2] ?? 1, c[3] || 0); } finally { [AC, master, NOISE] = keep; }
   const put = (buf, at, off, dur, vol, fade) => {
+    if (at < 0) { off -= at; dur += at; at = 0; }
     if (!buf || dur <= 0) return; const src = oac.createBufferSource(), g = oac.createGain(); src.buffer = buf; g.gain.value = vol;
     if (fade && P.chat.fadeOut !== false && total > 1.4) { g.gain.setValueAtTime(vol, total - 1.4); g.gain.linearRampToValueAtTime(0, total); }
     src.connect(g); g.connect(out); src.start(at, off, dur);
@@ -1561,7 +1714,7 @@ async function mixAudio(total, sr) {
   const m = P.music, vol = clamp((+(m?.vol ?? 70)) / 100, 0, 1), off = +(m?.off || 0);
   if (m && m.preset && window.MUSIC) { try { put(await MUSIC.renderOffline(m.preset, off, total + 0.2, sr), 0, 0, total, vol, true); } catch (e) { } }
   else if (m && m.id && MEDIA.get(m.id)) { const b = await decodeMedia(oac, MEDIA.get(m.id)); if (b) put(b, 0, off, Math.min(total, b.duration - off), vol, true); }
-  for (const e of PL.list) {
+  for (const e of mediaList()) {
     const it = e.it; if (!['video', 'voice', 'circle'].includes(it.kind) || !(it.kind === 'voice' || it.sound)) continue;
     const mm = it.media && MEDIA.get(it.media); if (!mm || mm.kind === 'img') continue;
     const b = await decodeMedia(oac, mm); if (!b) continue;
@@ -1573,7 +1726,7 @@ async function mixAudio(total, sr) {
 // видео из чата: какие элементы надо ставить на нужный кадр (одно видео в нескольких сообщениях — один элемент)
 function videoEntries() {
   const by = new Map();
-  for (const e of PL.list) {
+  for (const e of mediaList()) {
     const it = e.it; if (!['video', 'voice', 'circle'].includes(it.kind)) continue;
     const m = it.media && MEDIA.get(it.media); if (!m || m.kind !== 'video' || !m.el) continue;
     if (!by.has(m.el)) by.set(m.el, { m, es: [] }); by.get(m.el).es.push(e);
@@ -1784,9 +1937,9 @@ async function boot(hot) {
   if (hot && hot.P) { pid = hot.pid || uid('pr'); P = hot.P; fix(P); sel = hot.sel; t = hot.t || 0; save(true); all(); }
   else {
     const last = LS.get('cs.last');
-    if (!LS.get('cs.demo6')) { LS.set('cs.demo6', 1); openProject(uid('pr'), tplUsa()); }
+    if (!LS.get('cs.demo6')) { LS.set('cs.demo6', 1); openProject(uid('pr'), mine(tplUsa())); }
     else if (last && LS.get('cs.p.' + last)) openProject(last);
-    else openProject(uid('pr'), demo());
+    else openProject(uid('pr'), mine(demo()));
   }
   pane($('app').dataset.pane);
   sizeCanvas();
