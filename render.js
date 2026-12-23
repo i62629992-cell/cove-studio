@@ -946,6 +946,8 @@
       if (o.label) numLabel(ctx, T, u, o.label, x + W / 2, y, maxW);
       const py = y + headH, fx = x + d.flag[0] * u, cy = py + d.flag[1] * u, fw = d.flag[2] * u;
       const local = f => c => { c.save(); c.translate(x, py); c.scale(u, u); f(c); c.restore(); };
+      const mo = d.moves && d.moves[it.move], ag = t - e.show, live = mo && (mo.loop || ag < mo.len); // короткое движение всей карточки
+      ctx.save(); if (live) { ctx.translate(x, py); ctx.scale(u, u); mo.pre(ctx, ag, t, o); ctx.scale(1 / u, 1 / u); ctx.translate(-x, -py); }
       const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
       sprite(ctx, 'nd|' + key, x, py, W, H, pad, local(c => {
         if (d.bare) { d.fill(c, o); return; }
@@ -971,6 +973,8 @@
         ctx.save(); ctx.globalAlpha *= mv; ctx.translate(x, py + (1 - mv) * 8 * u); ctx.scale(u, u); d.text(ctx, o, t);
         ctx.fillStyle = '#fff'; d.stars.forEach(([a, b], i) => { const k = Math.max(0, Math.sin(t * 2.2 + i * 2)); if (k > 0) { ctx.globalAlpha = k * 0.9 * mv; sparkle(ctx, a, b, 5.5); } }); ctx.restore(); ctx.textBaseline = 'alphabetic';
       }
+      if (live && mo.top) local(c => mo.top(c, ag, t, o))(ctx);
+      ctx.restore(); if (live && mo.post) local(c => mo.post(c, ag, t, o))(ctx);
     } };
   }
   /* Миниатюра дизайна для меню в редакторе */
