@@ -76,10 +76,10 @@ window.NUMFX = h => {
       const p = (t * 0.17) % 1 * 1.8 - 0.4, x = IN.l + p * (IN.r - IN.l);
       if (p > -0.35 && p < 1.35) { c.save(); c.beginPath(); c.rect(IN.l, IN.t, IN.r - IN.l, IN.b - IN.t); c.clip(); c.globalCompositeOperation = 'soft-light'; c.transform(1, 0, -0.35, 1, 40, 0); const g = c.createLinearGradient(x - 46, 0, x + 46, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - 46, 0, 92, IN.h); c.restore(); }
       part(c, 'ingc', o.code, 18, 80, 236, 62, k => { // выпуклые цифры: тень снизу, свет сверху
-        const s = o.code, y = 112, f = (dx, dy, col) => txt(k, s, 136 + dx, y + dy, 222, 58, 900, col);
+        k.font = font(58, 900); const s = o.code, y = 112, z = clamp(222 / k.measureText(s).width, 0.45, 1), f = (dx, dy, col) => txt(k, s, 136 + dx, y + dy, 222, 58, 900, col);
         k.save(); k.shadowColor = 'rgba(70,36,0,0.55)'; k.shadowBlur = 7; k.shadowOffsetY = 4; f(0, 1.5, '#8a5710'); k.restore();
-        for (let i = 6; i > 0; i--) f(i * 0.3, i * 0.42, i > 3 ? '#7a4a0b' : '#9a6717'); f(-0.7, -0.9, '#fffbe6');
-        const g = k.createLinearGradient(0, 90, 0, 134); g.addColorStop(0, '#fff0b4'); g.addColorStop(0.45, '#eec25a'); g.addColorStop(0.55, '#e0ad42'); g.addColorStop(1, '#f6d780'); f(0, 0, g);
+        for (let i = 6; i > 0; i--) f(i * 0.3 * z, i * 0.42 * z, i > 3 ? '#643a06' : '#8a5810'); k.lineJoin = 'round'; k.lineWidth = 2.2 * z; k.strokeStyle = '#7a4a0a'; k.strokeText(s, 136, y, 222); f(-0.7 * z, -0.9 * z, '#fffdf0');
+        const g = k.createLinearGradient(0, 90, 0, 134); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.5, '#fbdf8c'); g.addColorStop(0.56, '#efc45c'); g.addColorStop(1, '#fff0b8'); f(0, 0, g);
       });
       engr(c, o.name, 136, 153, 220, 19.5, 800); if (o.num) engr(c, o.num, 215, 75, 52, 11, 700);
       if (o.line) { songLine(c, o.line, 136, 188.8, 222, 14.5, 'rgba(255,246,205,0.7)'); songLine(c, o.line, 136, 188, 222, 14.5, DARK); }
@@ -108,7 +108,7 @@ window.NUMFX = h => {
     const x = 14, y = 14, w = 244, H = 230, r = 24, gp = 15; c.beginPath(); c.moveTo(x + w / 2 - gp, y + H); c.arcTo(x, y + H, x, y, r); c.arcTo(x, y, x + w, y, r); c.arcTo(x + w, y, x + w, y + H, r); c.arcTo(x + w, y + H, x, y + H, r); c.lineTo(x + w / 2 + gp, y + H);
   };
   const glowStroke = (c, col, path, k) => { // свечение + стекло + горячая сердцевина
-    c.save(); c.lineCap = c.lineJoin = 'round'; path(); c.globalCompositeOperation = 'lighter'; [[30, 0.035], [20, 0.06], [13, 0.10], [8.5, 0.16]].forEach(([w, a]) => { c.lineWidth = w * k; c.strokeStyle = hexA(col, a); c.stroke(); }); c.globalCompositeOperation = 'source-over';
+    c.save(); c.lineCap = c.lineJoin = 'round'; path(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const q = i / 17; c.lineWidth = (34 - 27 * Math.sqrt(q)) * k; c.strokeStyle = hexA(col, 0.012 + 0.032 * q); c.stroke(); } c.globalCompositeOperation = 'source-over';
     c.lineWidth = 4.6 * k; c.strokeStyle = col; c.stroke(); c.lineWidth = 2.5 * k; c.strokeStyle = mix(col, '#ffffff', 0.62); c.stroke(); c.lineWidth = 1.1 * k; c.strokeStyle = '#fff'; c.stroke(); c.restore();
   };
   const WARM = '#ffb45e';
@@ -124,7 +124,7 @@ window.NUMFX = h => {
       }
       o.pic(c);
       // свет трубки ложится на кирпич: color-dodge сохраняет швы
-      c.save(); c.lineJoin = 'round'; c.globalCompositeOperation = 'color-dodge'; [[70, 0.07], [48, 0.1], [30, 0.13], [16, 0.16]].forEach(([w, a]) => { frameTube(c); c.lineWidth = w; c.strokeStyle = hexA(col, a); c.stroke(); }); c.restore();
+      c.save(); c.lineJoin = c.lineCap = 'round'; c.globalCompositeOperation = 'color-dodge'; for (let i = 0; i < 26; i++) { const q = i / 25; frameTube(c); c.lineWidth = 92 - 80 * q; c.strokeStyle = hexA(col, 0.012 + 0.018 * q); c.stroke(); } c.restore();
       const v = c.createRadialGradient(136, 150, 20, 136, 140, 130); v.addColorStop(0, 'rgba(5,3,5,0.62)'); v.addColorStop(0.7, 'rgba(5,3,5,0.38)'); v.addColorStop(1, 'rgba(5,3,5,0)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
       // провод и колпачки в разрыве
       c.lineCap = 'round'; c.strokeStyle = '#050405'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(123, 244); c.bezierCurveTo(128, 254, 144, 236, 149, 244); c.stroke();
@@ -159,7 +159,7 @@ window.NUMFX = h => {
     text(c, o) {
       txt(c, o.name, 136, 180, 212, 19.5, 800, '#fff'); songLine(c, o.line, 136, 211, 212, 14.5, '#f4e6dc');
       if (!o.line) { const col = neonCol(o.cc); c.lineCap = 'round'; for (const [w, q] of [[7, hexA(col, 0.18)], [2.6, col], [1, '#fff']]) { c.lineWidth = w; c.strokeStyle = q; c.beginPath(); c.moveTo(92, 208); for (let x = 92; x <= 180; x += 2) c.lineTo(x, 208 + Math.sin((x - 92) / 88 * PI * 6) * 3.4); c.stroke(); } }
-      if (o.num) txt(c, o.num, 31, 33, 60, 12, 700, 'rgba(255,255,255,0.85)', 'left');
+      if (o.num) txt(c, o.num, 32, 36, 52, 12, 700, '#fff', 'left');
     },
   };
 
@@ -198,9 +198,9 @@ window.NUMFX = h => {
       });
       // печать: падает, вдавливается, вокруг на миг расходится кольцо
       const p = clamp((a - 0.42) / 0.2, 0, 1), hit = a - 0.62; if (p <= 0) return;
-      const ink = stampInk(o), sc = p < 1 ? 2.5 - 1.5 * p * p : 1 - 0.05 * Math.exp(-hit * 16) * Math.cos(hit * 40); c.save(); c.translate(133, 66);
+      const ink = stampInk(o), sc = p < 1 ? 2.1 - 1.1 * p * p : 1 - 0.05 * Math.exp(-hit * 16) * Math.cos(hit * 40); c.save(); c.translate(134, 67);
       if (hit > 0 && hit < 0.4) { const q = hit / 0.4; c.strokeStyle = hexA(ink, 0.4 * (1 - q)); c.lineWidth = 3 * (1 - q) + 0.3; c.beginPath(); c.arc(0, 0, 44 + 14 * ease(q), 0, 7); c.stroke(); }
-      c.rotate(-0.2 - (1 - p) * 0.35); c.scale(sc, sc); c.globalAlpha *= p < 1 ? 0.75 * p : 0.94;
+      c.rotate(-0.2 - (1 - p) * 0.35); c.scale(sc * 0.93, sc * 0.93); c.globalAlpha *= p < 1 ? 0.75 * p : 0.94;
       part(c, 'pass', ink, -56, -48, 112, 96, k => {
         const r = 42, N = rnd(5150); k.strokeStyle = k.fillStyle = ink; k.lineWidth = 2.6; k.beginPath(); k.arc(0, 0, r, 0, 7); k.stroke(); k.lineWidth = 1; k.beginPath(); k.arc(0, 0, r - 4, 0, 7); k.stroke(); k.beginPath(); k.arc(0, 0, r - 17, 0, 7); k.stroke();
         arcText(k, 'COVE', r - 10.4, 0, 11, 900, 2.6); arcText(k, 'ЛЕТИМ', r - 10.4, 0, 10, 800, 2, 1);
@@ -220,7 +220,7 @@ window.NUMFX = h => {
   };
 
   /* ---------- 4. Билет ---------- */
-  const TK = { w: 244, h: 308, cut: 236, n: 9 }, PAPER = '#f5ead3', TINK = '#27201d';
+  const TK = { w: 244, h: 308, cut: 240, n: 9 }, PAPER = '#f5ead3', TINK = '#27201d';
   const tkTop = (c, w) => { const { cut, n } = TK, r = 7; c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.arc(w, 0, r, PI, PI / 2, true); c.lineTo(w, cut - n); c.arc(w, cut, n, -PI / 2, -PI, true); perf(c, w - n, n, cut, 1); c.arc(0, cut, n, 0, -PI / 2, true); c.lineTo(0, r); c.arc(0, 0, r, PI / 2, 0, true); c.closePath(); };
   const perf = (c, x0, x1, y, up) => { const n = 24, d = (x1 - x0) / n; for (let i = 0; i < n; i++) { const a = x0 + d * i; c.lineTo(a + d * 0.22, y); c.arc(a + d * 0.5, y, Math.abs(d) * 0.28, d > 0 ? PI : 0, d > 0 ? 0 : PI, d < 0 ? !!up : !up); c.lineTo(a + d, y); } };
   const tkStub = (c, w) => { const { cut, h: H, n } = TK, r = 7; c.beginPath(); c.moveTo(n, cut); perf(c, n, w - n, cut, 1); c.arc(w, cut, n, PI, PI / 2, true); c.lineTo(w, H - r); c.arc(w, H, r, -PI / 2, PI, true); c.lineTo(r, H); c.arc(0, H, r, 0, -PI / 2, true); c.lineTo(0, cut + n); c.arc(0, cut, n, PI / 2, 0, true); c.closePath(); };
@@ -233,11 +233,11 @@ window.NUMFX = h => {
   };
   const tkInk = o => inkOf(o.bk[1], 0.15);
   const ticket = {
-    w: TK.w, h: TK.h, bare: 1, noShine: 1, line: 1, flag: [122, 86, 126], stars: [],
+    w: TK.w, h: TK.h, bare: 1, noShine: 1, line: 1, flag: [122, 82, 126], stars: [],
     fill(c, o) {
       const A = tkInk(o), R = rnd(313), { w, cut } = TK; paper(c, tkTop, 88); c.save(); tkTop(c, w); c.clip();
       // старая афиша: лучи из-за флага, рамка, шапка
-      c.save(); rr(c, 12, 12, w - 24, cut - 26, 5); c.clip(); c.translate(122, 86); c.fillStyle = hexA(A, 0.15); for (let i = 0; i < 24; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 230, i * TAU / 24, (i + 0.5) * TAU / 24); c.fill(); } c.restore();
+      c.save(); rr(c, 12, 12, w - 24, cut - 26, 5); c.clip(); c.translate(122, 82); c.fillStyle = hexA(A, 0.15); for (let i = 0; i < 24; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 230, i * TAU / 24, (i + 0.5) * TAU / 24); c.fill(); } c.restore();
       const f = c.createLinearGradient(0, 118, 0, 160); f.addColorStop(0, hexA(PAPER, 0)); f.addColorStop(1, hexA(PAPER, 0.92)); c.fillStyle = f; c.fillRect(13, 118, w - 26, cut - 133);
       c.strokeStyle = A; c.lineWidth = 1.8; rr(c, 12, 12, w - 24, cut - 26, 5); c.stroke(); c.lineWidth = 0.7; rr(c, 15, 15, w - 30, cut - 32, 3); c.stroke();
       c.fillStyle = A; c.fillRect(15, 15, w - 30, 22); spaced(c, 'БИЛЕТ', 122, 26.6, 14, 900, '#fff6e2', 5); txt(c, 'COVE', 24, 26.6, 50, 10.5, 800, '#fff6e2', 'left'); txt(c, '1 место', w - 24, 26.6, 50, 10.5, 700, '#fff6e2', 'right');
@@ -246,7 +246,7 @@ window.NUMFX = h => {
     },
     art(c, o) {
       part(c, 'tckf', o.cc + tkInk(o), -76, -54, 152, 108, k => {
-        const W = 124, H = 80, x = -W / 2, y = -H / 2, A = tkInk(o), R = rnd(77); k.fillStyle = A; k.fillRect(x + 2.6, y + 3, W + 3, H + 3); k.fillStyle = '#fff8e8'; k.fillRect(x - 3.4, y - 3.4, W + 6.8, H + 6.8); k.strokeStyle = TINK; k.lineWidth = 1.3; k.strokeRect(x - 3.4, y - 3.4, W + 6.8, H + 6.8);
+        const W = 114, H = 73, x = -W / 2, y = -H / 2, A = tkInk(o), R = rnd(77); k.fillStyle = A; k.fillRect(x + 2.6, y + 3, W + 3, H + 3); k.fillStyle = '#fff8e8'; k.fillRect(x - 3.4, y - 3.4, W + 6.8, H + 6.8); k.strokeStyle = TINK; k.lineWidth = 1.3; k.strokeRect(x - 3.4, y - 3.4, W + 6.8, H + 6.8);
         k.save(); k.beginPath(); k.rect(x, y, W, H); k.clip(); flag(k, o.cc, x, y, W, H); k.globalCompositeOperation = 'multiply'; k.fillStyle = '#fdf6e8'; k.fillRect(x, y, W, H); k.globalCompositeOperation = 'source-over';
         k.fillStyle = 'rgba(30,18,10,0.10)'; for (let q = 0, yy = y; yy < y + H; yy += 2.1, q++) for (let xx = x + (q % 2) * 1.05; xx < x + W; xx += 2.1) { const s = 0.62 * (yy - y) / H + 0.12; k.beginPath(); k.arc(xx, yy, s, 0, 7); k.fill(); } // растр
         speck(k, R, 420, x, y, W, H, '#fff6e2', 0.3, 1, 0.2, 0.7); k.restore(); k.strokeStyle = 'rgba(39,32,29,0.65)'; k.lineWidth = 0.8; k.strokeRect(x, y, W, H);
@@ -254,8 +254,8 @@ window.NUMFX = h => {
     },
     text(c, o, t) {
       const A = tkInk(o), { w, cut, h: H } = TK;
-      txt(c, o.code, 122.9, 155.2, 204, 40, 900, hexA(A, 0.45)); txt(c, o.code, 122, 154, 204, 40, 900, TINK); txt(c, o.name, 122, 183, 206, 18, 800, A);
-      if (o.line) songLine(c, o.line, 122, 206, 204, 13.5, TINK); else { c.fillStyle = A; for (const s of [-1, 1]) c.fillRect(122 + (s < 0 ? -66 : 16), 205, 50, 1.2); c.save(); c.translate(122, 205.6); h.star5(c, 5.5); c.restore(); }
+      txt(c, o.code, 122.9, 147.2, 204, 39, 900, hexA(A, 0.45)); txt(c, o.code, 122, 146, 204, 39, 900, TINK); txt(c, o.name, 122, 175, 206, 18, 800, A);
+      if (o.line) songLine(c, o.line, 122, 205.5, 204, 13.5, TINK); else { c.fillStyle = A; for (const s of [-1, 1]) c.fillRect(122 + (s < 0 ? -66 : 16), 203, 50, 1.2); c.save(); c.translate(122, 203.6); h.star5(c, 5.5); c.restore(); }
       // корешок держится на перфорации и чуть покачивается
       c.save(); c.translate(TK.n, cut); c.rotate(0.017 + Math.sin(t * 1.35) * 0.007); c.translate(-TK.n, -cut + 1.4);
       part(c, 'tcks', o.code + A, -26, cut - 26, w + 52, H - cut + 56, k => {
@@ -297,9 +297,9 @@ window.NUMFX = h => {
       // широкие косые отсветы
       for (const [x, w, a] of [[34, 20, 0.2], [62, 7, 0.16], [168, 11, 0.12]]) { c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.moveTo(x + 52, 28); c.lineTo(x + w + 52, 28); c.lineTo(x + w - 10, 168); c.lineTo(x - 10, 168); c.fill(); }
       // пузырьки воздуха цепочками
-      for (let i = 0; i < 9; i++) { const x = 22 + R() * 208; let y = 150 - R() * 30; for (let j = 0; j < 7; j++) { const s = 0.5 + R() * 1.5; y -= 5 + R() * 9; c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(x + (R() - 0.5) * 3, y, s * 0.75, s * 1.25, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(10,70,120,0.25)'; c.lineWidth = 0.3; c.stroke(); } }
+      for (let i = 0; i < 8; i++) { const x = i === 7 ? 92 : i % 2 ? 214 + R() * 24 : 16 + R() * 26; let y = 150 - R() * 30; for (let j = 0; j < 7; j++) { const s = 0.5 + R() * 1.5; y -= 5 + R() * 9; c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(x + (R() - 0.5) * 3, y, s * 0.75, s * 1.25, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(10,70,120,0.25)'; c.lineWidth = 0.3; c.stroke(); } }
       // трещины: плоскость скола + светлая и тёмная кромка
-      const crack = (p, d) => { c.fillStyle = 'rgba(255,255,255,0.2)'; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); for (let i = p.length - 1; i >= 0; i--) c.lineTo(p[i][0] + d[0] * (1 - i / p.length), p[i][1] + d[1] * (1 - i / p.length)); c.fill(); c.lineJoin = 'bevel'; c.lineWidth = 1; c.strokeStyle = 'rgba(8,60,105,0.35)'; line2(c, p.map(q => [q[0] + 0.9, q[1] + 1])); c.stroke(); c.lineWidth = 1.15; c.strokeStyle = 'rgba(255,255,255,0.95)'; line2(c, p); c.stroke(); };
+      const crack = (p, d) => { c.fillStyle = 'rgba(255,255,255,0.2)'; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); for (let i = p.length - 1; i >= 0; i--) c.lineTo(p[i][0] + d[0] * (1 - i / p.length), p[i][1] + d[1] * (1 - i / p.length)); c.fill(); c.lineJoin = 'bevel'; c.lineWidth = 1; c.strokeStyle = 'rgba(8,60,105,0.35)'; line2(c, p.map(q => [q[0] + 0.9, q[1] + 1])); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineCap = 'round'; for (let i = 1; i < p.length; i++) { c.lineWidth = 1.7 * (1 - i / p.length) + 0.45; line2(c, [p[i - 1], p[i]]); c.stroke(); } };
       crack(CRACK, [-6, 20]); crack([[214, 92], [218, 112], [208, 128], [211, 143]], [7, 3]); crack([[181, 118], [170, 104], [172, 92]], [-5, 1]); crack([[4, 118], [20, 124], [30, 138], [48, 142], [56, 153]], [2, -13]); crack([[92, 29], [97, 41], [90, 50], [94, 60]], [9, 0]);
       // иней снизу — светлое поле под надписи
       const f = c.createLinearGradient(0, 138, 0, 184); f.addColorStop(0, 'rgba(240,251,255,0)'); f.addColorStop(1, 'rgba(240,251,255,0.9)'); c.fillStyle = f; c.fillRect(0, 138, 254, 150);
@@ -338,7 +338,9 @@ window.NUMFX = h => {
       txt(c, 'COVE', sx + 11, sy + 17, 60, 12, 900, light ? '#1d1613' : cream, 'left'); txt(c, 'сторона А', sx + 11, sy + 31, 60, 9.5, 600, light ? 'rgba(29,22,19,0.85)' : 'rgba(244,231,204,0.9)', 'left');
       c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 2.4; c.beginPath(); c.arc(sx + s / 2, sy + s / 2, 71, 0, 7); c.stroke(); c.strokeStyle = 'rgba(0,0,0,0.10)'; c.lineWidth = 1.2; c.beginPath(); c.arc(sx + s / 2, sy + s / 2, 69, 0, 7); c.stroke(); // след от пластинки на картоне
       speck(c, R, 900, sx, sy, s, s, '#fff', 0.3, 0.9, 0.04, 0.2); speck(c, R, 500, sx, sy, s, s, '#000', 0.3, 0.9, 0.05, 0.2);
-      for (let i = 0; i < 150; i++) { const q = R() * s, e = i % 4, m = R() * 1.5; c.fillStyle = `rgba(250,240,220,${0.2 + R() * 0.5})`; c.fillRect(e === 0 ? sx + m : e === 1 ? sx + s - m - 1 : sx + q, e === 2 ? sy + m : e === 3 ? sy + s - m - 1 : sy + q, e < 2 ? 0.9 : 1 + R() * 5, e < 2 ? 1 + R() * 5 : 0.9); }
+      for (let i = 0; i < 420; i++) { // потёртые кромки, сильнее всего по углам
+        const e = i % 4, z = R(), q = (R() < 0.5 ? z * z * z : 1 - z * z * z) * s, near = 1 - Math.min(q, s - q) / (s / 2), m = R() * R() * (1 + 4 * near * near), v = 0.4 + R() * 1.3; c.fillStyle = `rgba(250,240,220,${(0.15 + R() * 0.5 * near).toFixed(2)})`; c.beginPath(); c.ellipse(e === 0 ? sx + m : e === 1 ? X - m : sx + q, e === 2 ? sy + m : e === 3 ? sy + s - m : sy + q, v, v * (0.5 + R() * 0.6), R() * 3, 0, 7); c.fill();
+      }
       const e = c.createLinearGradient(X - 16, 0, X, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,0.3)'); c.fillStyle = e; c.fillRect(X - 16, sy, 16, s); c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(X - 1, sy, 1, s); c.restore();
       c.strokeStyle = 'rgba(255,214,170,0.22)'; c.lineWidth = 1.4; rr(c, 0.7, 0.7, w - 1.4, H - 1.4, 21.3); c.stroke();
     },
@@ -366,7 +368,7 @@ window.NUMFX = h => {
     },
     text(c, o) {
       const light = lum(o.bk[1]) > 0.32; txt(c, o.code, VN.sx + 10, VN.sy + 131, 140, 46, 900, light ? '#1d1613' : '#fff6e2', 'left');
-      txt(c, o.name, 144, 194, 250, 20, 800, '#fff3dc'); songLine(c, o.line, 144, 227, 252, 14.5, '#f1dcc0'); if (o.num) txt(c, o.num, 274, 22, 60, 11.5, 700, '#f1dcc0', 'right');
+      txt(c, o.name, 144, 194, 250, 20, 800, '#fff3dc'); songLine(c, o.line, 144, 227, 252, 14.5, '#f1dcc0'); if (o.num) txt(c, o.num, 274, 176, 60, 11.5, 700, '#f1dcc0', 'right');
       if (!o.line) { c.fillStyle = 'rgba(241,220,192,0.8)'; for (let i = 0; i < 31; i++) { const e = 2 + 9 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)) * (1 - Math.abs(i - 15) / 20); rr(c, 144 + (i - 15) * 5 - 1.1, 226 - e, 2.2, e * 2, 1.1); c.fill(); } }
     },
   };

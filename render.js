@@ -949,7 +949,7 @@
       }
       ctx.save();
       if (d.ball) { ctx.beginPath(); ctx.arc(x + d.ball[0] * u, py + d.ball[1] * u, d.ball[2] * u, 0, 7); ctx.clip(); } else if (!d.bare) { rr(ctx, x, py, W, H, d.r * u); ctx.clip(); }
-      openFx(ctx, e, env, fx, cy, cy + 38 * u, 66 * u, { x, y: py, w: W, h: H, noHalo: 1, noShine: it.design === 'clean' }, (sc, al) => {
+      openFx(ctx, e, env, fx, cy, cy + 38 * u, 66 * u, { x, y: py, w: W, h: H, noHalo: 1, noShine: d.noShine || it.design === 'clean' }, (sc, al) => {
         ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (typeof d.art === 'function') { ctx.scale(u, u); d.art(ctx, o, open ? t - e.reveal : t - e.show, t); } else if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t); }
         else if (d.flat) { const fh = fw * 0.66, R = 7 * u; sprite(ctx, ['nflat', o.cc, fw].join('|'), -fw / 2, -fh / 2, fw, fh, Math.ceil(16 * u), c => { c.save(); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 12 * u; c.shadowOffsetY = 4 * u; c.fillStyle = '#222'; rr(c, -fw / 2, -fh / 2, fw, fh, R); c.fill(); c.restore(); c.save(); rr(c, -fw / 2, -fh / 2, fw, fh, R); c.clip(); window.FLAGS.draw(c, o.cc, -fw / 2, -fh / 2, fw, fh); c.restore(); }); } else cloth(ctx, o.cc, 0, 0, fw, t); ctx.restore();
       });
