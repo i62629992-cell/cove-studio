@@ -26,6 +26,7 @@
   THEMES.candy = mk('clouds', { n: 'Леденец', wall: ['m', '#5b8cff', '#c06cff', '#45c4ff', '#d98bff'] });
   THEMES.opal = mk('clouds', { n: 'Опал', wall: ['m', '#a9b6f2', '#e3a3dc', '#8fdcea', '#f0b4d8'], pill: 'rgba(70,80,150,0.62)' });
   THEMES.paper = mk('clouds', { n: 'Белый', wall: ['l', '#ffffff', '#e8ebf2'], glass: 'rgba(255,255,255,0.94)', gLine: 'rgba(0,0,0,0.07)', gInk: '#15171c', gSub: '#80858f', status: '#15171c', pill: 'rgba(96,102,116,0.82)', me: '#3a3e49', meInk: '#ffffff', mTime: '#c3c8d3', tick: '#dfe5f0', inputInk: '#8b909b' });
+  THEMES.pink = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' });
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
@@ -1488,12 +1489,6 @@
     ctx.restore();
   }
 
-  // едва заметное зерно: убирает «ступеньки» на градиентах после сжатия видео
-  let grainC = null;
-  function grain(ctx, S) {
-    if (!grainC) { grainC = document.createElement('canvas'); grainC.width = grainC.height = 160; const g = grainC.getContext('2d'), d = g.createImageData(160, 160), r = rnd(77); for (let i = 0; i < d.data.length; i += 4) { const v = r() < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = r() * 9; } g.putImageData(d, 0, 0); }
-    ctx.save(); ctx.fillStyle = ctx.createPattern(grainC, 'repeat'); ctx.fillRect(S.x, S.y, S.w, S.h); ctx.restore();
-  }
   function wallpaper(ctx, S, T, P, M) {
     const w = T.wall;
     if (P.chat.chroma) { ctx.fillStyle = P.chat.chroma === 'blue' ? '#0047bb' : '#00b140'; ctx.fillRect(S.x, S.y, S.w, S.h); return; }
@@ -1511,7 +1506,6 @@
       }
     }
     if (P.chat.pattern) pattern(ctx, S, T, P);
-    grain(ctx, S);
   }
   // узор поверх фона: рисуем плитку один раз и кэшируем
   const patCache = new Map();

@@ -296,7 +296,14 @@ const tplWinter = () => beat('Last Christmas с номерами', { theme: 'bla
   [...[['FI', 'Last Christmas', 'skyb'], ['NO', 'the snow knew your name', 'clay'], ['CA', 'now the lights are on again', 'sea'], ['DE', 'and my phone is ringing', 'lilac'], ['SE', 'this winter is all mine', 'amber']].map(([country, line, back]) => ({ country, line, back, design: 'gift', ribbon: 'подарок' })), { country: 'GB', line: 'the last one is yours', back: 'black' }]);
 const tplCash = () => beat('Три дорогих номера', { theme: 'black', pattern: 'space' }, [0.05, 3.9, 8.1], 12.5,
   [{ country: 'US', line: 'сегодня с неба сыплет золото ✨', back: 'lilac' }, { country: 'AE', line: 'и всё это я забираю 💸', back: 'emerald' }, { country: 'JP', line: 'такой только у меня', back: 'black' }]);
+function tplPink() {
+  const s = mini('Розовый чат', 'pink', '', { staged: '', caption: '', caption2: '', msgTime: '16:41', startPause: 0.1 });
+  s.p.name = 'Розовый чат'; s.day(); s.me('cove, дай номер', { act: 0.7 }); s.he('неа'); s.me('ну дай мне номер'); s.he('без подписки не дам'); s.me('так я подписан'); s.he('да шучу я)', { gap: 0.6 });
+  s.gift('JP', '-', { design: 'bow', back: 'lilac', ribbon: '-', line: 'держи, заслужил', gap: 0.5, hold: 3 });
+  return s.p;
+}
 const TEMPLATES = [
+  { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
   { id: 'cash', name: 'Три дорогих номера', desc: 'США, ОАЭ и Япония, спокойный ритм', make: tplCash },
   { id: 'toast', name: 'Десять стран для неё', desc: 'десять флагов-сердец под звук', make: tplToast },
   { id: 'snowtwo', name: 'Подарили друг другу', desc: 'снег, два номера: вам и от вас', make: tplSnowTwo },
