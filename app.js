@@ -279,28 +279,27 @@ function beat(name, chat, at, end, cards, first) {
   return p;
 }
 const RARE = { art: 'phone', design: undefined, phone: '+888 0 777 7777', back: 'black', title: 'Самый редкий номер', nftName: 'Единственный', num: '1/1', attrs: '-', open: '', label: '@covesms отправил вам коллекционный номер' };
-const tplLove = () => beat('Номера с любовью', { theme: 'black', pattern: 'space' }, [0.38, 1.94, 3.77, 5.8, 6.9, 7.7], 9.6,
-  [['FR', 'тебе из Парижа'], ['ES', 'тебе от солнца'], ['JP', 'тебе от сакуры'], ['IT', 'тебе от моря'], ['CA', 'тебе от снега'], ['GE', 'и всё одному тебе']].map(([country, line]) => ({ country, line })), { kind: 'text', text: 'подари мне весь мир 🌍' });
-const tplRepeat = () => beat('Номера на повторе', { theme: 'black', pattern: 'space' }, [0.34, 1.64, 3.2, 4.24, 5.7, 8.8, 9.84, 11.27, 12.3, 13.9], 15.9,
-  [...[['US', 'ещё один'], ['DE', 'и ещё'], ['BR', 'не останавливай'], ['GB', 'давай заново'], ['SE', 'по кругу'], ['MX', 'ещё один'], ['PT', 'и ещё'], ['KR', 'не останавливай'], ['TR', 'давай заново']].map(([country, line]) => ({ country, line, back: 'auto' })), RARE], { kind: 'text', text: 'кидай номера без остановки!!' });
-const tplParty = () => beat('Вокруг света за ночь', { theme: 'black', pattern: 'space' }, [1.17, 2.5, 4.74, 5.77, 7.5, 9.17, 10.87, 13.57], 15,
-  [...[['FR', 'открываем вечер'], ['ES', 'танцуем до утра'], ['IT', 'поём на балконе'], ['MX', 'всей семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче'], ['GB', 'и чай на рассвете']].map(([country, line]) => ({ country, line, design: 'line', back: 'auto' })), Object.assign({}, RARE, { back: 'emerald' })], { kind: 'text', text: 'гуляем сегодня? 🤙' });
-const tplWrong = () => beat('Не так понял', { theme: 'black', pattern: 'space' }, [0.1, 3.55, 7.19, 10.6, 14.4], 17.4,
+const tplLove = () => beat('Номера с любовью', { theme: 'black', pattern: 'space' }, [0.05, 1.94, 3.77, 5.8, 6.9, 7.7], 9.6,
+  [['FR', 'тебе из Парижа'], ['ES', 'тебе от солнца'], ['JP', 'тебе от сакуры'], ['IT', 'тебе от моря'], ['CA', 'тебе от снега'], ['GE', 'и всё одному тебе']].map(([country, line]) => ({ country, line })));
+const tplRepeat = () => beat('Номера на повторе', { theme: 'black', pattern: 'space' }, [0.05, 1.64, 3.2, 4.24, 5.7, 8.8, 9.84, 11.27, 12.3, 13.9], 15.9,
+  [...[['US', 'ещё один'], ['DE', 'и ещё'], ['BR', 'не останавливай'], ['GB', 'давай заново'], ['SE', 'по кругу'], ['MX', 'ещё один'], ['PT', 'и ещё'], ['KR', 'не останавливай'], ['TR', 'давай заново']].map(([country, line]) => ({ country, line, back: 'auto' })), RARE]);
+const tplParty = () => beat('Вокруг света за ночь', { theme: 'black', pattern: 'space' }, [0.05, 2.5, 4.74, 5.77, 7.5, 9.17, 10.87, 13.57], 15,
+  [...[['FR', 'открываем вечер'], ['ES', 'танцуем до утра'], ['IT', 'поём на балконе'], ['MX', 'всей семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче'], ['GB', 'и чай на рассвете']].map(([country, line]) => ({ country, line, design: 'line', back: 'auto' })), Object.assign({}, RARE, { back: 'emerald' })]);
+const tplWrong = () => beat('Не так понял', { theme: 'black', pattern: 'space' }, [0.05, 3.55, 7.19, 10.6, 14.4], 17.4,
   [['US', 97], ['DE', 98], ['JP', 99], ['BR', 100], ['FR', 101]].map(([country, n]) => ({ country, line: 'номер ' + n + ' из 101', design: 'gift' })));
-const tplYours = () => beat('Какая страна твоя', { theme: 'black', pattern: 'space' }, [0.1, 3.06, 5.76, 8.88], 11.45,
+const tplYours = () => beat('Какая страна твоя', { theme: 'black', pattern: 'space' }, [0.05, 3.06, 5.76, 8.88], 11.45,
   [['IT', 'если любишь долго гулять'], ['US', 'если мечтаешь по-крупному'], ['JP', 'если любишь тишину'], ['BR', 'если танцуешь каждый день']].map(([country, line]) => ({ country, line })));
-const tplToast = () => beat('Девять стран для неё', { theme: 'black', pattern: 'space' }, [0.8, 2.44, 4.1, 6.37, 8.1, 9.9, 11.07, 12.64, 14.54, 16.4], 18.5,
-  [...[['US', 'ты с другой планеты'], ['JP', 'тут и спорить нечего'], ['BR', 'все смотрят только на тебя'], ['FR', 'поднимаем бокалы'], ['ES', 'до самого утра'], ['IT', 'громче всех соседей'], ['MX', 'всей большой семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче']].map(([country, line]) => ({ country, line })), Object.assign({}, RARE, { back: 'emerald' })], { kind: 'text', text: 'хочу номер, самый лучший 🍾' });
-const tplSnowTwo = () => beat('Подарили друг другу', { theme: 'black', pattern: 'snow', snow: true }, [1.07, 4.72], 8,
-  [{ country: 'FI', line: 'загадал тебя под первый снег', design: 'line', back: 'skyb' }, { country: 'CA', line: 'вдвоём и зима теплее', design: 'line', back: 'clay', mine: 1, label: 'Вы отправили номер @covesms' }],
-  [{ kind: 'text', cove: 1, text: 'ты уже нарядил ёлку?' }, { kind: 'text', text: 'ещё нет' }, { kind: 'text', cove: 1, text: 'тогда лови' }, { kind: 'text', text: 'что?' }]);
-const tplWinter = () => beat('Новогодние номера', { theme: 'black', pattern: 'snow', snow: true }, [0.17, 2.3, 4.33, 6.85, 9.13, 13.47], 18.3,
-  [...[['FI', 'огни горят для тебя', 'skyb'], ['NO', 'снег идёт не просто так', 'clay'], ['CA', 'загадывай скорей', 'sea'], ['DE', 'к утру всё сбудется', 'lilac'], ['SE', 'этот год был за нас', 'amber']].map(([country, line, back]) => ({ country, line, back, design: 'gift', ribbon: 'подарок' })), Object.assign({}, RARE, { nftName: 'а следующий ещё лучше', num: ' ' })], { kind: 'text', text: 'хочу новогодний вайб..' });
+const tplToast = () => beat('Девять стран для неё', { theme: 'black', pattern: 'space' }, [0.05, 2.44, 4.1, 6.37, 8.1, 9.9, 11.07, 12.64, 14.54, 16.4], 18.5,
+  [...[['US', 'ты с другой планеты'], ['JP', 'тут и спорить нечего'], ['BR', 'все смотрят только на тебя'], ['FR', 'поднимаем бокалы'], ['ES', 'до самого утра'], ['IT', 'громче всех соседей'], ['MX', 'всей большой семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче']].map(([country, line]) => ({ country, line })), Object.assign({}, RARE, { back: 'emerald' })]);
+const tplSnowTwo = () => beat('Подарили друг другу', { theme: 'black', pattern: 'snow', snow: true }, [0.05, 4.72], 8,
+  [{ country: 'FI', line: 'загадал тебя под первый снег', design: 'line', back: 'skyb' }, { country: 'CA', line: 'вдвоём и зима теплее', design: 'line', back: 'clay', mine: 1, label: 'Вы отправили номер @covesms' }]);
+const tplWinter = () => beat('Новогодние номера', { theme: 'black', pattern: 'snow', snow: true }, [0.05, 2.3, 4.33, 6.85, 9.13, 13.47], 18.3,
+  [...[['FI', 'огни горят для тебя', 'skyb'], ['NO', 'снег идёт не просто так', 'clay'], ['CA', 'загадывай скорей', 'sea'], ['DE', 'к утру всё сбудется', 'lilac'], ['SE', 'этот год был за нас', 'amber']].map(([country, line, back]) => ({ country, line, back, design: 'gift', ribbon: 'подарок' })), Object.assign({}, RARE, { nftName: 'а следующий ещё лучше', num: ' ' })]);
 const TEMPLATES = [
   { id: 'toast', name: 'Девять стран для неё', desc: 'девять флагов-сердец под звук → в конце редкий +888', make: tplToast },
-  { id: 'snowtwo', name: 'Подарили друг другу', desc: 'короткая переписка, снег, два номера: вам и от вас', make: tplSnowTwo },
+  { id: 'snowtwo', name: 'Подарили друг другу', desc: 'снег, два номера: вам и от вас', make: tplSnowTwo },
   { id: 'winter', name: 'Новогодние номера', desc: 'падает снег, пять зимних стран → редкий +888', make: tplWinter },
-  { id: 'love', name: 'Номера с любовью', desc: 'просят весь мир → шесть флагов-сердец быстро под звук', make: tplLove },
+  { id: 'love', name: 'Номера с любовью', desc: 'шесть флагов-сердец быстро под звук', make: tplLove },
   { id: 'repeat', name: 'Номера на повторе', desc: 'девять стран подряд → в конце редкий +888', make: tplRepeat },
   { id: 'party', name: 'Вокруг света за ночь', desc: 'семь стран под звук → в конце редкий +888', make: tplParty },
   { id: 'wrong', name: 'Не так понял', desc: 'шутка: попросил номер, а получил 101', make: tplWrong },
