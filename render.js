@@ -1807,6 +1807,11 @@
     }
     ctx.restore();
 
+    if (P.chat.snow) { // падающий снег: положение зависит только от времени, поэтому запись и превью совпадают
+      const dot = layer('spr', 'glow|1', 64, 64, c => glowDot(c, 32, 32, 32, '#ffffff', 1)), r = rnd(77); ctx.save();
+      for (let i = 0; i < 80; i++) { const d = 0.25 + r() * 0.75, x = S.x + ((r() + t * 0.014 * d) % 1) * S.w + Math.sin(t * 0.8 + i) * 9 * u * d, y = S.y + ((r() + t * 0.07 * d) % 1) * (S.h + 20 * u) - 10 * u, q = (2.4 + d * d * 6.5) * u; ctx.globalAlpha = 0.25 + d * 0.5; ctx.drawImage(dot, x - q / 2, y - q / 2, q, q); }
+      ctx.restore();
+    }
     if (haze && under) veil(ctx, S, T, P, M, u, clipTop + 30 * u);
     if (S.wall && under) { // старая карточка тает у верхней полосы, а не обрезается по линейке
       const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };

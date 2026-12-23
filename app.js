@@ -274,8 +274,8 @@ function tplLines() {
 function beat(name, chat, at, end, cards, first) {
   const s = song(name, Object.assign({ format: 'three', outside: 'wall', caption: '', caption2: '', unread: 24, endPause: 0.05 }, chat));
   const p = s.p; let cur = 0.05; p.chat.startPause = 0.05; p.chat.typeInput = false;
-  if (first) p.items.push(Object.assign({ id: uid(), who: p.people[0].id, gap: 0, act: 0 }, first));
-  cards.forEach((c, i) => { const next = i + 1 < at.length ? at[i + 1] : end - 0.05, gap = i ? 0 : Math.max(0, at[0] - cur); s.add('nft', Object.assign({ art: 'num:strip', design: 'bow', back: ['skyb', 'lilac', 'clay', 'sea', 'amber'][i % 5], num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', gap, hold: next - at[i] }, c)); });
+  [].concat(first || []).forEach(f => p.items.push(Object.assign({ id: uid(), who: f.cove ? p.people[1].id : p.people[0].id, gap: 0, act: 0 }, f)));
+  cards.forEach((c, i) => { const next = i + 1 < at.length ? at[i + 1] : end - 0.05, gap = i ? 0 : Math.max(0, at[0] - cur); s.add('nft', Object.assign({ art: 'num:strip', design: 'bow', back: ['skyb', 'lilac', 'clay', 'sea', 'amber'][i % 5], num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', gap, hold: next - at[i] }, c, c.mine ? { who: p.people[0].id } : {})); });
   return p;
 }
 const RARE = { art: 'phone', design: undefined, phone: '+888 0 777 7777', back: 'black', title: 'Самый редкий номер', nftName: 'Единственный', num: '1/1', attrs: '-', open: '', label: '@covesms отправил вам коллекционный номер' };
@@ -289,7 +289,17 @@ const tplWrong = () => beat('Не так понял', { theme: 'black', pattern:
   [['US', 97], ['DE', 98], ['JP', 99], ['BR', 100], ['FR', 101]].map(([country, n]) => ({ country, line: 'номер ' + n + ' из 101', design: 'gift' })));
 const tplYours = () => beat('Какая страна твоя', { theme: 'black', pattern: 'space' }, [0.1, 3.06, 5.76, 8.88], 11.45,
   [['IT', 'если любишь долго гулять'], ['US', 'если мечтаешь по-крупному'], ['JP', 'если любишь тишину'], ['BR', 'если танцуешь каждый день']].map(([country, line]) => ({ country, line })));
+const tplToast = () => beat('Девять стран для неё', { theme: 'black', pattern: 'space' }, [0.8, 2.44, 4.1, 6.37, 8.1, 9.9, 11.07, 12.64, 14.54, 16.4], 18.5,
+  [...[['US', 'ты с другой планеты'], ['JP', 'тут и спорить нечего'], ['BR', 'все смотрят только на тебя'], ['FR', 'поднимаем бокалы'], ['ES', 'до самого утра'], ['IT', 'громче всех соседей'], ['MX', 'всей большой семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче']].map(([country, line]) => ({ country, line })), Object.assign({}, RARE, { back: 'emerald' })], { kind: 'text', text: 'хочу номер, самый лучший 🍾' });
+const tplSnowTwo = () => beat('Подарили друг другу', { theme: 'black', pattern: 'snow', snow: true }, [1.07, 4.72], 8,
+  [{ country: 'FI', line: 'загадал тебя под первый снег', design: 'line', back: 'skyb' }, { country: 'CA', line: 'вдвоём и зима теплее', design: 'line', back: 'clay', mine: 1, label: 'Вы отправили номер @covesms' }],
+  [{ kind: 'text', cove: 1, text: 'ты уже нарядил ёлку?' }, { kind: 'text', text: 'ещё нет' }, { kind: 'text', cove: 1, text: 'тогда лови' }, { kind: 'text', text: 'что?' }]);
+const tplWinter = () => beat('Новогодние номера', { theme: 'black', pattern: 'snow', snow: true }, [0.17, 2.3, 4.33, 6.85, 9.13, 13.47], 18.3,
+  [...[['FI', 'огни горят для тебя', 'skyb'], ['NO', 'снег идёт не просто так', 'clay'], ['CA', 'загадывай скорей', 'sea'], ['DE', 'к утру всё сбудется', 'lilac'], ['SE', 'этот год был за нас', 'amber']].map(([country, line, back]) => ({ country, line, back, design: 'gift', ribbon: 'подарок' })), Object.assign({}, RARE, { nftName: 'а следующий ещё лучше', num: ' ' })], { kind: 'text', text: 'хочу новогодний вайб..' });
 const TEMPLATES = [
+  { id: 'toast', name: 'Девять стран для неё', desc: 'девять флагов-сердец под звук → в конце редкий +888', make: tplToast },
+  { id: 'snowtwo', name: 'Подарили друг другу', desc: 'короткая переписка, снег, два номера: вам и от вас', make: tplSnowTwo },
+  { id: 'winter', name: 'Новогодние номера', desc: 'падает снег, пять зимних стран → редкий +888', make: tplWinter },
   { id: 'love', name: 'Номера с любовью', desc: 'просят весь мир → шесть флагов-сердец быстро под звук', make: tplLove },
   { id: 'repeat', name: 'Номера на повторе', desc: 'девять стран подряд → в конце редкий +888', make: tplRepeat },
   { id: 'party', name: 'Вокруг света за ночь', desc: 'семь стран под звук → в конце редкий +888', make: tplParty },
@@ -893,6 +903,7 @@ function chatPanel() {
     h += F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"');
   }
   h += F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)]);
+  h += F.chk('Падающий снег', 'chat.snow', !!c.snow);
   if (c.pattern === 'sym') h += F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква');
   h += F.sel('Зелёный фон (хромакей)', 'chat.chroma', c.chroma || '', [['', 'Выключен'], ['green', 'Зелёный'], ['blue', 'Синий']]) + `<p class="hint">Фон чата станет одного цвета — в CapCut его можно убрать («Удалить фон → Хромакей») и наложить переписку на своё видео.</p>`;
   h += `<label class="f">Обои-картинка</label>` + fileBox('chat.wallImage', c.wallImage, 'image/*', 'Не выбраны — градиент темы');
