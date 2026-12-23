@@ -303,7 +303,7 @@ const tplSnowTwo = () => beat('Подарили друг другу', { theme: '
 const tplWinter = () => beat('Last Christmas с номерами', { theme: 'black', pattern: 'snow', snow: true }, [0.05, 2.3, 4.33, 6.85, 9.13, 13.47], 18.3,
   [...[['FI', 'Last Christmas', 'skyb'], ['NO', 'the snow knew your name', 'clay'], ['CA', 'now the lights are on again', 'sea'], ['DE', 'and my phone is ringing', 'lilac'], ['SE', 'this winter is all mine', 'amber']].map(([country, line, back]) => ({ country, line, back, design: 'gift', ribbon: 'подарок' })), { country: 'GB', line: 'the last one is yours', back: 'black' }]);
 const tplIce = () => { const p = beat('Номера во льду', { theme: 'frost', pattern: 'snow' }, [0.05, 2.9, 5.7, 8.5], 11.5,
-  [['JP', 'растопи, если сможешь'], ['FI', 'тут всегда минус тридцать'], ['CA', 'снег до самого утра'], ['US', 'а этот самый холодный']].map(([country, line]) => ({ country, line, design: 'ice' }))); p.chat.instant = true; p.items[0].hold += 0.55; return p; }; // лёд стоит уже на первом кадре
+  [['JP', 'растопи, если сможешь', 'live'], ['FI', 'тут всегда минус тридцать', 'shake'], ['CA', 'снег до самого утра', 'drop'], ['US', 'а этот самый холодный', 'live']].map(([country, line, move]) => ({ country, line, move, design: 'ice' }))); p.chat.instant = true; p.items[0].hold += 0.55; return p; }; // лёд стоит уже на первом кадре
 const tplCash = () => beat('Три дорогих номера', { theme: 'black', pattern: 'space' }, [0.05, 3.9, 8.1], 12.5,
   [{ country: 'US', line: 'сегодня с неба сыплет золото ✨', back: 'lilac' }, { country: 'AE', line: 'и всё это я забираю 💸', back: 'emerald' }, { country: 'JP', line: 'такой только у меня', back: 'black' }]);
 function tplPink() {
@@ -699,7 +699,7 @@ const mTray = () => {
     ['data-add="sticker"', 'sticker', '#cf7a26', 'Стикер'], ['data-add="poll"', 'poll', '#4b6cc6', 'Опрос'], ['data-add="date"', 'date', '#66727f', 'Дата'], ['data-act="beat"', 'tap', '#c93f45', 'В такт']].map(b).join('')}</div>
   <details><summary>Ещё</summary><div class="tg">${[['data-add="lyric"', 'lyric', '#7a5a9e', 'Строчка песни'], ['data-add="flag"', 'flag', '#a5563c', 'Флаг в коробке'], ['data-add="block"', 'block', '#66727f', 'Блокировка'], ['data-swap="1"', 'swap', '#3a7dc0', 'Сменить автора']].map(b).join('')}</div></details></div>`;
 };
-function trayPaint() { const c = document.querySelector('.tnum canvas'); if (c) { c.width = c.width; C.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'th', kind: 'nft', art: 'num:strip', country: 'JP', back: 'auto', num: '-' }, writer(), C.DESIGNS.ice ? 'ice' : 'bow', M); } }
+function trayPaint() { const c = document.querySelector('.tnum canvas'); if (c) { c.width = c.width; C.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'th', kind: 'nft', art: 'num:strip', country: 'JP', back: 'auto', num: '-' }, writer(), 'ice', M); } }
 function renderLeft() {
   [...$('ltabs').children].forEach(b => b.classList.toggle('on', b.dataset.lt === lt));
   const L = $('lbody');
@@ -861,6 +861,7 @@ function renderRight() {
     h += F.sel('Предмет', 'it.art', it.art || 'planet', arts);
     if (isNum) {
       h += `<label class="f">Дизайн</label><div class="designs">${Object.entries(C.DESIGNS).sort((a, b) => (b[0] === 'ice') - (a[0] === 'ice')).map(([k2, n]) => `<button type="button" data-design="${k2}" class="${(it.design || 'strip') === k2 ? 'on' : ''}"><canvas></canvas>${n}</button>`).join('')}</div>`;
+      if (C.MOVES[it.design]) h += F.seg('Анимация льда', 'it.move', it.move || '', [['', 'Нет'], ...C.MOVES[it.design]]);
       const f = window.FLAGS.list.find(x => x.code === (it.country || 'BY')) || {};
       h += F.sel('Страна', 'it.country', it.country || 'BY', window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')]));
       h += F.text('Название', 'it.nftName', it.nftName || '', f.name || '', 'Пусто — название страны.');
@@ -971,7 +972,7 @@ function phoneChat(R, st) {
 }
 /* сообщение на телефоне: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
-  num: ['Дизайн', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
+  num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], flag: ['Страна', 'Год', 'Текст'],
 };
 function phoneItem(R, it, st) {
@@ -1103,7 +1104,7 @@ function renderTl() {
 
 /* ---------- действия ---------- */
 function addItem(kind, extra, stay) {
-  if (kind === 'num') { kind = 'nft'; extra = Object.assign({ art: 'num:strip', country: 'JP', design: C.DESIGNS.ice ? 'ice' : 'bow', back: 'auto', open: '' }, extra || {}); }
+  if (kind === 'num') { kind = 'nft'; extra = Object.assign({ art: 'num:strip', country: 'JP', design: 'ice', move: 'shake', back: 'auto', open: '' }, extra || {}); }
   const idx = P.items.findIndex(i => i.id === sel);
   const prev = idx >= 0 ? P.items[idx] : P.items[P.items.length - 1];
   const others = P.people.filter(p => !p.me);
@@ -1251,9 +1252,9 @@ $('lbody').addEventListener('change', e => {
 });
 $('rbody').addEventListener('click', e => {
   const w = e.target.closest('[data-who]'); if (w) { change(() => cur().who = w.dataset.who); return; }
-  const dz = e.target.closest('[data-design]'); if (dz) { change(() => cur().design = dz.dataset.design); return; }
+  const dz = e.target.closest('[data-design]'); if (dz) { change(() => { const it = cur(); it.design = dz.dataset.design; if (C.MOVES[it.design] && it.move === undefined) it.move = 'shake'; }); return; }
   const th = e.target.closest('[data-theme]'); if (th) { change(() => setTheme(P.chat, th.dataset.theme)); return; }
-  const s = e.target.closest('[data-set]'); if (s) { let v = s.dataset.val; if (/^\d+(\.\d+)?$/.test(v)) v = +v; change(() => setPath(s.dataset.set, v)); return; }
+  const s = e.target.closest('[data-set]'); if (s) { let v = s.dataset.val; if (/^\d+(\.\d+)?$/.test(v)) v = +v; change(() => setPath(s.dataset.set, v)); if (s.dataset.set === 'it.move') showMove(); return; }
   handleAct(e);
 });
 $('rbody').addEventListener('input', handleInput);
@@ -1279,6 +1280,9 @@ function handleChange(e) {
     change(() => setPath(f, v));
   } else if (el.type === 'color') { renderLeft(); }
 }
+// выбрали движение — сразу показываем его на превью
+let mvT = 0;
+function showMove() { const e = PL.list.find(x => x.it.id === sel); if (!e) return; stop(); seek(Math.max(0, e.show - 0.1)); play(); clearTimeout(mvT); mvT = setTimeout(() => { if (playing) stop(); }, 1900); }
 function handleAct(e) {
   const pk = e.target.closest('[data-pick]'); if (pk) { pick(pk.dataset.pick, pk.dataset.accept); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;

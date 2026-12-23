@@ -1968,5 +1968,5 @@
     ctx.restore();
   }
 
-  window.CHAT = { overRect, SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
+  window.CHAT = { overRect, MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
 })();
