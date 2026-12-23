@@ -275,23 +275,23 @@ function beat(name, chat, at, end, cards, first) {
   const s = song(name, Object.assign({ format: 'three', outside: 'wall', caption: '', caption2: '', unread: 24, endPause: 0.05 }, chat));
   const p = s.p; let cur = 0.05; p.chat.startPause = 0.05; p.chat.typeInput = false;
   if (first) p.items.push(Object.assign({ id: uid(), who: p.people[0].id, gap: 0, act: 0 }, first));
-  cards.forEach((c, i) => { const next = i + 1 < at.length ? at[i + 1] : end - 0.05, gap = i ? 0 : Math.max(0, at[0] - cur); s.add('nft', Object.assign({ art: 'num:strip', design: 'bow', back: 'glass', num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', gap, hold: next - at[i] }, c)); });
+  cards.forEach((c, i) => { const next = i + 1 < at.length ? at[i + 1] : end - 0.05, gap = i ? 0 : Math.max(0, at[0] - cur); s.add('nft', Object.assign({ art: 'num:strip', design: 'bow', back: ['skyb', 'lilac', 'clay', 'sea', 'amber'][i % 5], num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', gap, hold: next - at[i] }, c)); });
   return p;
 }
 const RARE = { art: 'phone', design: undefined, phone: '+888 0 777 7777', back: 'black', title: 'Самый редкий номер', nftName: 'Единственный', num: '1/1', attrs: '-', open: '', label: '@covesms отправил вам коллекционный номер' };
-const tplLove = () => beat('Номера с любовью', { theme: 'electric' }, [0.38, 1.94, 3.77, 5.8, 6.9, 7.7], 9.6,
+const tplLove = () => beat('Номера с любовью', { theme: 'black', pattern: 'space' }, [0.38, 1.94, 3.77, 5.8, 6.9, 7.7], 9.6,
   [['FR', 'тебе из Парижа'], ['ES', 'тебе от солнца'], ['JP', 'тебе от сакуры'], ['IT', 'тебе от моря'], ['CA', 'тебе от снега'], ['GE', 'и всё одному тебе']].map(([country, line]) => ({ country, line })), { kind: 'text', text: 'подари мне весь мир 🌍' });
-const tplRepeat = () => beat('Номера на повторе', { theme: 'paper' }, [0.34, 1.64, 3.2, 4.24, 5.7, 8.8, 9.84, 11.27, 12.3, 13.9], 15.9,
+const tplRepeat = () => beat('Номера на повторе', { theme: 'black', pattern: 'space' }, [0.34, 1.64, 3.2, 4.24, 5.7, 8.8, 9.84, 11.27, 12.3, 13.9], 15.9,
   [...[['US', 'ещё один'], ['DE', 'и ещё'], ['BR', 'не останавливай'], ['GB', 'давай заново'], ['SE', 'по кругу'], ['MX', 'ещё один'], ['PT', 'и ещё'], ['KR', 'не останавливай'], ['TR', 'давай заново']].map(([country, line]) => ({ country, line, back: 'auto' })), RARE], { kind: 'text', text: 'кидай номера без остановки!!' });
-const tplParty = () => beat('Вокруг света за ночь', { theme: 'electric' }, [1.17, 2.5, 4.74, 5.77, 7.5, 9.17, 10.87, 13.57], 15,
+const tplParty = () => beat('Вокруг света за ночь', { theme: 'black', pattern: 'space' }, [1.17, 2.5, 4.74, 5.77, 7.5, 9.17, 10.87, 13.57], 15,
   [...[['FR', 'открываем вечер'], ['ES', 'танцуем до утра'], ['IT', 'поём на балконе'], ['MX', 'всей семьёй'], ['CO', 'жара не спадает'], ['NG', 'барабаны громче'], ['GB', 'и чай на рассвете']].map(([country, line]) => ({ country, line, design: 'line', back: 'auto' })), Object.assign({}, RARE, { back: 'emerald' })], { kind: 'text', text: 'гуляем сегодня? 🤙' });
-const tplWrong = () => beat('Не так понял', { theme: 'candy' }, [0.1, 3.55, 7.19, 10.6, 14.4], 17.4,
+const tplWrong = () => beat('Не так понял', { theme: 'black', pattern: 'space' }, [0.1, 3.55, 7.19, 10.6, 14.4], 17.4,
   [['US', 97], ['DE', 98], ['JP', 99], ['BR', 100], ['FR', 101]].map(([country, n]) => ({ country, line: 'номер ' + n + ' из 101', design: 'gift' })));
-const tplYours = () => beat('Какая страна твоя', { theme: 'opal', pattern: 'space' }, [0.1, 3.06, 5.76, 8.88], 11.45,
+const tplYours = () => beat('Какая страна твоя', { theme: 'black', pattern: 'space' }, [0.1, 3.06, 5.76, 8.88], 11.45,
   [['IT', 'если любишь долго гулять'], ['US', 'если мечтаешь по-крупному'], ['JP', 'если любишь тишину'], ['BR', 'если танцуешь каждый день']].map(([country, line]) => ({ country, line })));
 const TEMPLATES = [
   { id: 'love', name: 'Номера с любовью', desc: 'просят весь мир → шесть флагов-сердец быстро под звук', make: tplLove },
-  { id: 'repeat', name: 'Номера на повторе', desc: 'белый фон, девять стран подряд → в конце редкий +888', make: tplRepeat },
+  { id: 'repeat', name: 'Номера на повторе', desc: 'девять стран подряд → в конце редкий +888', make: tplRepeat },
   { id: 'party', name: 'Вокруг света за ночь', desc: 'семь стран под звук → в конце редкий +888', make: tplParty },
   { id: 'wrong', name: 'Не так понял', desc: 'шутка: попросил номер, а получил 101', make: tplWrong },
   { id: 'yours', name: 'Какая страна твоя', desc: 'четыре страны: выбирай, какая про тебя', make: tplYours },
