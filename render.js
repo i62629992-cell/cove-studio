@@ -28,6 +28,16 @@
   THEMES.paper = mk('clouds', { n: 'Белый', wall: ['l', '#ffffff', '#e8ebf2'], glass: 'rgba(255,255,255,0.94)', gLine: 'rgba(0,0,0,0.07)', gInk: '#15171c', gSub: '#80858f', status: '#15171c', pill: 'rgba(96,102,116,0.82)', me: '#3a3e49', meInk: '#ffffff', mTime: '#c3c8d3', tick: '#dfe5f0', inputInk: '#8b909b' });
   THEMES.pink = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' });
 
+  // темы из наших роликов: pat и snow ставятся вместе с темой
+  THEMES.cosmos = mk('black', { n: 'Космос', wall: ['l', '#000', '#000'], pat: 'space' });
+  THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
+  THEMES.frost = mk('ice', { n: 'Лёд', wall: ['m', '#8ccbf0', '#1f6aa8', '#e2f6ff', '#17507f'], pat: 'snow', me: '#d3efff', accent: '#1b7fc4', pill: 'rgba(12,58,98,0.8)' });
+  THEMES.gold = mk('black', { n: 'Золото', wall: ['m', '#2a1d07', '#0b0803', '#6b4a12', '#1c1204'], other: '#2b2110', me: '#b98a2c', meInk: '#1b1202', mTime: '#5b420f', tick: '#3b2a06', link: '#f1c65c', accent: '#dba93a', gSub: '#d8b461', glass: 'rgba(30,22,9,0.86)', gLine: 'rgba(240,200,110,0.2)', pill: 'rgba(66,48,16,0.82)', quote: '#f1c65c', banner: '#2b2110' });
+  const flat = (n, wall, ac, pill, ink) => mk('pink', { n, wall: ['l', wall, wall], me: ink[1], meInk: ink[0], ink: ink[0], gInk: ink[0], status: ink[0], accent: ac, link: ac, tick: ac, quote: ac, gSub: ac, mTime: ink[2], pill });
+  THEMES.sky = flat('Голубой', '#bfe0fa', '#1f7fd0', 'rgba(96,150,196,0.88)', ['#0f1b26', '#e6f4ff', '#6d9cc2']);
+  THEMES.lilac = flat('Сиреневый', '#d3c6f7', '#7a4fe0', 'rgba(136,118,196,0.88)', ['#17122a', '#efe9ff', '#9483c4']);
+  THEMES.lemon = flat('Лимонный', '#fbe9a4', '#b57a00', 'rgba(180,146,58,0.88)', ['#211a06', '#fff7da', '#b39a4c']);
+
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
   const back = k => { k = clamp(k, 0, 1); const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
@@ -111,7 +121,7 @@
       const len = it.kind === 'lyric' ? Math.max(0.8, +it.len || 3) : (it.kind === 'voice' || it.kind === 'circle') ? Math.max(0.5, +it.len || 5) : 0;
       const gift = it.kind === 'flag' || it.kind === 'nft', open = it.open ?? (it.kind === 'nft' ? 'box' : '');
       const opening = gift && open && open !== 'big';
-      const reveal = gift ? show + (opening ? 0.4 + (open === 'box' ? 1.0 : 0.05) : 0) + (FXN.opens[open] ? FXN.opens[open].t - 0.45 : 0) : show;
+      const reveal = gift ? show + (opening ? 0.4 + (open === 'box' ? 1.0 : 0.05) : 0) : show;
       const hold = gift ? (it.hold !== undefined && it.hold !== '' ? +it.hold : (opening ? 2.4 : 1.2)) : it.kind === 'choice' ? 0.6 : 0;
       cur = it.kind === 'notify' ? show + 0.6 : show + len + hold;
       out.push({ it, p, me, sys, act, actKind, actText, start, show, len, time, reveal });
@@ -925,7 +935,7 @@
   };
   // дополнительные дизайны и анимации номеров — в numfx.js
   const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a) };
-  const FXN = Object.assign({ designs: {}, names: {}, opens: {} }, window.NUMFX && window.NUMFX(HX), window.NUMANIM && window.NUMANIM(HX));
+  const FXN = Object.assign({ designs: {}, names: {} }, window.NUMFX && window.NUMFX(HX));
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
     const { u, T, M, t } = env, it = e.it, o = Object.assign(numInfo(e), { line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' ? '' : (it.ribbon || 'подарок') }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
@@ -1096,11 +1106,6 @@
 
   // строчка из песни под номером: у «Со строчкой» и «Сердца» она внутри карточки, у остальных — плашкой снизу
   function nftCard(ctx, e, env) {
-    const O = isStrip(e.it) && FXN.opens[e.it.open];
-    if (O) { // карточка целиком: внутри уже готовая, анимацию рисует numfx
-      const lab = numInfo(e).label, H0 = lab ? 33 * env.u : 0, sub = (x2, o2) => nftCard(ctx, Object.assign({}, e, { show: e.reveal - 0.35 }, x2, { it: Object.assign({}, e.it, { open: '', label: '-' }, o2) }), env), b = sub();
-      return { w: b.w, h: b.h + H0, center: 1, draw(c, x, y) { if (lab) numLabel(c, env.T, env.u, lab, x + b.w / 2, y, Math.min(330 * env.u, env.S.w - 40 * env.u)); O.draw(c, { x, y: y + H0, w: b.w, h: b.h, u: env.u, t: env.t, age: env.t - e.show, rev: env.t - e.reveal, e, env, card: b, sub }); } };
-    }
     const b = nftCard0(ctx, e, env), s = (e.it.line || '').trim(), u = env.u;
     if (!s || !isStrip(e.it) || (NUMD[e.it.design] || {}).line) return b;
     return Object.assign({}, b, { h: b.h + 33 * u, draw(c, x, y) { b.draw(c, x, y); numLabel(c, env.T, u, s, x + b.w / 2, y + b.h + 8 * u, env.S.w - 40 * u); } });
@@ -1959,5 +1964,5 @@
     ctx.restore();
   }
 
-  window.CHAT = { overRect, OPENS: FXN.opens, SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
+  window.CHAT = { overRect, SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
 })();

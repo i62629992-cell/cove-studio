@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { minify } from 'terser';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), out = join(here, 'site');
-const JS = ['flags.js', 'art.js', 'music.js', 'sfx.js', 'numfx.js', 'numanim.js', 'render.js', 'mux.js', 'tour.js', 'app.js']; // порядок как в index.html
+const JS = ['flags.js', 'art.js', 'music.js', 'sfx.js', 'numfx.js', 'render.js', 'mux.js', 'tour.js', 'app.js']; // порядок как в index.html
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 for (const f of ['studio.css', 'covesms.jpg', 'flags.png']) cpSync(join(root, f), join(out, f));
 cpSync(join(here, 'enter.html'), join(out, 'enter.html'));

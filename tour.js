@@ -185,7 +185,7 @@
     const noItems = () => !q('#list li[data-id]') && !!q('#cmp');
     return [
       { id: 'script', find: () => q('#projBtn'), enter: script, dlg: true, pad: 2,
-        title: 'Возьмите готовый сценарий', text: 'В этой папке ролики, где в чате дарят номер. Откройте её и нажмите «Создать» у любого.' },
+        title: 'Возьмите готовый сценарий', text: 'В этой папке ролики, где в чате дарят номер. Откройте её и нажмите на любой.' },
       { id: 'profile', find: () => q('#left [data-act="profile"]') || q('[data-act="profile"]'), enter: script, dlg: true, optional: true, pad: 4,
         title: 'Поставьте свой ник и фото', text: () => /@covesms/i.test((q('[data-act="profile"]') || {}).textContent || '') ? 'Сейчас номер дарит @covesms. Нажмите и впишите здесь себя.' : 'Нажмите, чтобы сменить ник и фото того, кто дарит номер.' },
       { id: 'text', enter: script,

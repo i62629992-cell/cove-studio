@@ -24,15 +24,15 @@
       <button class="ib" id="projBtn" title="Проекты" aria-label="Проекты"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <button class="ib" id="uiBtn" title="Светлая / тёмная тема" aria-label="Сменить тему студии"><svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button class="ib" id="helpBtn" title="Как пользоваться" aria-label="Помощь"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>
-      <button class="go" id="expBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Экспорт</span></button>
+      <button class="go" id="expBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Скачать</span></button>
     </div>
   </header>
 
   <aside id="left" class="panel">
     <div class="tabs" id="ltabs">
-      <button data-lt="script" class="on">Сценарий</button>
-      <button data-lt="people">Персонажи</button>
-      <button data-lt="media">Медиа</button>
+      <button data-lt="script" class="on">Сообщения</button>
+      <button data-lt="people">Люди</button>
+      <button data-lt="media">Файлы</button>
     </div>
     <div id="lbody" class="scroll"></div>
   </aside>
@@ -60,7 +60,7 @@
   <aside id="right" class="panel">
     <div class="tabs" id="rtabs">
       <button data-rt="item" class="on">Сообщение</button>
-      <button data-rt="chat">Настройки чата</button>
+      <button data-rt="chat">Весь чат</button>
     </div>
     <div id="rbody" class="scroll"></div>
   </aside>
@@ -81,10 +81,10 @@
   </section>
 
   <nav id="mnav" aria-label="Разделы">
-    <button data-pane="script"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>Сценарий</button>
+    <button data-pane="script"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>Чат</button>
     <button data-pane="video"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg>Видео</button>
     <button data-pane="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Настройки</button>
-    <button id="mExp" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Экспорт</button>
+    <button id="mExp" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Скачать</button>
   </nav>
 </div>
 
@@ -97,7 +97,6 @@
 <script src="music.js"></script>
 <script src="sfx.js"></script>
 <script src="numfx.js"></script>
-<script src="numanim.js"></script>
 <script src="render.js"></script>
 <script src="mux.js"></script>
 <script src="tour.js"></script>
