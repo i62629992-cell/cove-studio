@@ -32,20 +32,20 @@
     all.forEach(t => { if (!themes.includes(t)) themes.push(t); });
     const auto = themes.slice(0, 7);
 
-    const root = el('div', 'wl-root'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'wl-h');
+    const root = el('div', 'wl-root'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'wl-h'); root.tabIndex = -1;
     const sky = el('canvas', 'wl-sky'); sky.setAttribute('aria-hidden', 'true');
     const stage = el('div', 'wl-stage'), phone = el('div', 'wl-phone'), cv = el('canvas', 'wl-cv');
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Пример ролика: в переписке дарят номер');
     // снег, который лежит на телефоне
-    const cap = svg('svg', { class: 'wl-cap', viewBox: '0 0 240 26', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    cap.append(
-      svg('path', { class: 'wl-cap-b', d: 'M10 24C12 13 24 11 37 9c12-2 20-6 36-5 14 1 20 5 34 4 13-1 22-7 40-6 15 1 21 6 35 6 15 0 25 2 34 5 9 3 12 7 14 11-3 2-7 0-10-2-4-3-8-2-12 0-6 3-10 0-16-2-8-2-14 3-22 2-7-1-11-4-19-3-9 1-13 5-23 4-8-1-12-4-20-3-9 1-14 5-23 4-7-1-11-4-18-3-8 1-12 4-19 3-6-1-9-3-15-1-5 2-8 5-13 4-5-1-8-1-12-3z' }),
-      svg('path', { class: 'wl-cap-a', d: 'M12 21C14 12 25 10 38 8.500c12-2 20-5.500 35-4.500 14 1 20 5 34 4 13-1 22-6.500 40-5.500 15 1 21 5.500 35 5.500 15 0 25 2 33 5 8 2.500 11 5 13 8-4 0-7-2-11-3-6-1-9 2-15 1-7-1-11-4-19-3-8 1-12 3-20 2-7-1-12-4-20-3-8 1-13 4-22 3-8-1-13-4-21-3-9 1-13 4-22 3-7-1-12-3-19-2-8 1-11 3-18 2-7-1-10-2-15 0-6 2-9 3-14 3z' }));
+    const cap = svg('svg', { class: 'wl-cap', viewBox: '0 0 240 24', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    const grad = svg('linearGradient', { id: 'wl-g', x1: 0, y1: 0, x2: 0, y2: 1 }); grad.append(svg('stop', { offset: 0.45, 'stop-color': '#fff' }), svg('stop', { offset: 1, 'stop-color': '#c3d3e2' }));
+    cap.append(grad, svg('path', { fill: 'url(#wl-g)', d: 'M11 18C14 10 27 8 41 7.500 55 2 77 1 95 5c15 3 27 3 42 0 19-4 41-5 57 0 15 1 31 4 35 13 1 4-5 4-10 2.500-10-3-18-3-28-2.500-9 .5-10 5-17 5s-7-4.500-15-5H96c-9 .5-10 6-18 6s-8-5.500-17-6c-14-.5-25-.5-35 2-6 1.500-16 2-15-2z' }));
     phone.append(cv, cap); stage.append(phone);
 
     const drift = el('div', 'wl-drift'); drift.setAttribute('aria-hidden', 'true');
     const edge = svg('svg', { class: 'wl-edge', viewBox: '0 0 400 40', preserveAspectRatio: 'none' });
-    edge.append(svg('path', { d: 'M0 41V17C34 7 62 11 96 20s58 12 98 8 62-20 104-22 74 9 102 13v22z' }));
+    const crest = 'M0 17C34 7 62 11 96 20s58 12 98 8 62-20 104-22 74 9 102 13';
+    edge.append(svg('path', { class: 'wl-hill', d: crest + 'v22H0z' }), svg('path', { class: 'wl-crest', d: crest, 'vector-effect': 'non-scaling-stroke' }));
     drift.append(edge);
 
     const pick = el('div', 'wl-pick'), row = el('div', 'wl-row');
@@ -57,7 +57,7 @@
       b.append(i, el('span', '', name)); b.setAttribute('role', 'radio'); b.dataset.id = id; row.append(b); return b;
     });
 
-    const copy = el('div', 'wl-copy'), h = el('h1', '', 'Ролик с номером за минуту'); h.id = 'wl-h';
+    const copy = el('div', 'wl-copy'), h = el('h1', '', 'Ролик с\u00a0номером за\u00a0минуту'); h.id = 'wl-h';
     const acts = el('div', 'wl-acts');
     const go = btn('wl-btn wl-main', 'Показать, как', () => { close(); start(api); });
     acts.append(go, btn('wl-btn', 'Сразу к сценариям', () => { close(); call(api, 'done'); call(api, 'projects'); }));
@@ -69,9 +69,9 @@
     D.body.append(root);
 
     let theme = themes.length ? themes[0][0] : 'pink', prev = null, wipeAt = 0, changed = performance.now(), hand = false;
-    let script = 0, t = 4.2, total = 0, raf = 0, last = 0, bad = 0, slow = 0, odd = 0, dirty = true;
+    let script = 0, t = 6.4, total = 0, raf = 0, last = 0, bad = 0, slow = 0, odd = 0, dirty = true;
     const buf = D.createElement('canvas'), ctx = cv.getContext('2d'), sctx = sky.getContext('2d');
-    let flakes = [], sw0 = 0, sh0 = 0, sd = 1;
+    let quiet = null, flakes = [], sw0 = 0, sh0 = 0, sd = 1;
 
     function mark(scroll) {
       sw.forEach(b => { const on = b.dataset.id === theme; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && scroll) { const x = b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2; row.scrollTo({ left: x, behavior: still ? 'auto' : 'smooth' }); } });
@@ -100,6 +100,7 @@
       cv.width = buf.width = Math.round(Math.min(iw * k, 760)); cv.height = buf.height = Math.round(cv.width * ih / iw);
       sw0 = root.clientWidth; sh0 = root.clientHeight; sd = Math.min(devicePixelRatio || 1, 2);
       sky.width = sw0 * sd; sky.height = sh0 * sd;
+      const R = root.getBoundingClientRect(), Q = copy.getBoundingClientRect(); quiet = { l: Q.left - R.left - 24, t: h.getBoundingClientRect().top - R.top - 20, r: Q.right - R.left, b: Q.bottom - R.top };
       const n = Math.round(clamp(sw0 * sh0 / 9000, 26, 90));
       while (flakes.length < n) { const z = Math.random(); flakes.push({ x: Math.random(), y: Math.random(), r: 0.7 + z * z * 1.9, v: 12 + z * 26, a: 0.25 + z * 0.5, p: Math.random() * 6.3 }); }
       flakes.length = n; dirty = true;
@@ -113,10 +114,12 @@
     }
     function snow(dt, now) {
       sctx.setTransform(sd, 0, 0, sd, 0, 0); sctx.clearRect(0, 0, sw0, sh0);
-      sctx.fillStyle = D.documentElement.classList.contains('dark') ? '#dfe9f3' : '#9db4ca';
+      const night = D.documentElement.classList.contains('dark'); sctx.fillStyle = night ? '#dfe9f3' : '#fff';
       for (const f of flakes) {
         f.y += f.v * dt / sh0; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
-        sctx.globalAlpha = f.a; sctx.beginPath(); sctx.arc(f.x * sw0 + Math.sin(now / 1900 + f.p) * 7, f.y * sh0, f.r, 0, 6.3); sctx.fill();
+        const x = f.x * sw0 + Math.sin(now / 1900 + f.p) * 7, y = f.y * sh0;
+        const near = quiet ? clamp(Math.max(quiet.l - x, x - quiet.r, quiet.t - y, y - quiet.b) / 40, 0, 1) : 1; if (!near) continue; // за текстом снег не идёт
+        sctx.globalAlpha = Math.min(1, f.a * (night ? 1 : 1.9)) * near; sctx.beginPath(); sctx.arc(x, y, f.r, 0, 6.3); sctx.fill();
       }
       puff = puff.filter(p => (p.l -= dt * 0.8) > 0);
       for (const p of puff) { p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt; sctx.globalAlpha = Math.min(1, p.l * 1.4); sctx.beginPath(); sctx.arc(p.x, p.y, p.r, 0, 6.3); sctx.fill(); }
@@ -167,7 +170,7 @@
     }
     live = close;
     if (still) { t = 11.6; }
-    size(); run(); focus(go);
+    size(); run(); focus(root); // фокус на окне, а не на кнопке: иначе на телефоне вокруг неё рамка
   }
 
   /* ================================================================ инструкция */
@@ -184,7 +187,7 @@
       { id: 'script', find: () => q('#projBtn'), enter: script, dlg: true, pad: 2,
         title: 'Возьмите готовый сценарий', text: 'В этой папке ролики, где в чате дарят номер. Откройте её и нажмите «Создать» у любого.' },
       { id: 'profile', find: () => q('#left [data-act="profile"]') || q('[data-act="profile"]'), enter: script, dlg: true, optional: true, pad: 4,
-        title: 'Поставьте свой ник и фото', text: 'Нажмите и впишите, как вас подписать в чате. Фото можно взять из галереи.' },
+        title: 'Поставьте свой ник и фото', text: () => /@covesms/i.test((q('[data-act="profile"]') || {}).textContent || '') ? 'Сейчас номер дарит @covesms. Нажмите и впишите здесь себя.' : 'Нажмите, чтобы сменить ник и фото того, кто дарит номер.' },
       { id: 'text', enter: script,
         find: s => s.sub ? FIELD.map(q).find(shown) : noItems() ? q('#cmp').closest('.crow') || q('#cmp') : q('#list'),
         also: s => s.sub && mob() ? ['#cv'] : [],
@@ -193,7 +196,7 @@
         tap(s, e) { if (!s.sub && e.target.closest('#list li[data-id]') && !e.target.closest('[data-cyc]')) setTimeout(() => s.swap(true), 60); } },
       { id: 'theme', enter: () => call(api, 'openChatSettings'), find: () => q('#rbody .themes') || q('.themes'), also: () => ['#cv'],
         title: s => s.did ? 'Готово, тема сменилась' : 'Смените тему чата',
-        text: s => s.did ? 'Понравится другая, нажмите на неё.' : 'Нажмите на любую. Список можно листать.',
+        text: s => s.did ? 'Понравится другая, нажмите на неё.' : 'Нажмите на любую, список листается.',
         tap(s, e) { if (e.target.closest('[data-theme]')) { s.did = true; s.write(); s.later(2000); } } },
       { id: 'play', enter: () => call(api, 'pane', 'video'), leave: () => call(api, 'stop'), find: () => q('#tPlay'), also: () => ['#cv'], round: true, pad: 5,
         title: s => s.did ? 'Ролик играет' : 'Посмотрите, что вышло',
@@ -214,14 +217,14 @@
 
     const root = el('div', 'tour-root'), shade = svg('svg', { class: 'tour-shade', 'aria-hidden': 'true' });
     const hole = svg('path', { class: 'tour-dim', 'fill-rule': 'evenodd' }), ring = svg('path', { class: 'tour-ring' }); shade.append(hole, ring);
-    const tip = el('div', 'tour-tip'); tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-labelledby', 'tour-h'); tip.setAttribute('aria-describedby', 'tour-p');
+    const tip = el('div', 'tour-tip'); tip.setAttribute('role', 'dialog'); tip.tabIndex = -1; tip.setAttribute('aria-labelledby', 'tour-h'); tip.setAttribute('aria-describedby', 'tour-p');
     const arrow = el('i', 'tour-arrow'), top = el('div', 'tour-top'), h = el('strong', 'tour-h'), num = el('span', 'tour-n'), p = el('p', 'tour-p'), foot = el('div', 'tour-foot');
     h.id = 'tour-h'; p.id = 'tour-p'; top.append(h, num);
     const bSkip = btn('tour-b tour-skip', 'Пропустить', () => end()), bBack = btn('tour-b tour-back', 'Назад', () => back()), bNext = btn('tour-b tour-next', 'Дальше', () => next());
     foot.append(bSkip, bBack, bNext); tip.append(arrow, top, p, foot);
     const probe = el('div', 'tour-probe'); root.append(shade, tip, probe); D.body.append(root);
 
-    const S = { sub: false, did: false, write, swap, end, later(ms) { clearTimeout(timer); const at = i; timer = setTimeout(() => { if (i === at) next(); }, ms); } };
+    const S = { sub: false, did: false, write, swap, end, later(ms) { clearTimeout(timer); const at = i; timer = setTimeout(() => { timer = 0; if (i === at) next(); }, ms); } };
     let i = 0, dir = 1, timer = 0, raf = 0, inset = [0, 0, 0, 0];
     let from = null, cur = null, tw = 0, lost = 0, dlgSeen = 0, dlgGone = 0, key = '', painted = '', scrolled = 0, clips = null, clipOf = null, place = null, fresh = true;
 
@@ -232,10 +235,10 @@
       bBack.hidden = i === 0; bNext.textContent = i === list.length - 1 ? 'Готово' : 'Дальше'; bSkip.hidden = i === list.length - 1; key = '';
     }
     function arrive() {
-      clearTimeout(timer); lost = 0; dlgSeen = dlgGone = 0; clipOf = null; place = null; fresh = true;
+      clearTimeout(timer); timer = 0; lost = 0; dlgSeen = dlgGone = 0; clipOf = null; place = null; fresh = true;
       from = cur; tw = performance.now(); write();
       tip.classList.remove('tour-in'); reveal();
-      if (!typing()) focus(bNext);
+      if (!typing()) focus(tip);
     }
     function go(n, d) {
       if (n >= list.length) { end(); return; } if (n < 0) return;
@@ -270,7 +273,7 @@
     const area = a => Math.max(1, (a.r - a.l) * (a.b - a.t));
     /* Ищем место для подсказки: не на цели, внутри экрана, по возможности не на превью.
        Высокую цель (список тем) можно укоротить: видна часть, под ней подсказка. */
-    function settle(T, V, extra, w, hh) {
+    function settle(T, V, extra, w, hh, rows) {
       const g = 13, cx = (T.l + T.r) / 2, cy = (T.t + T.b) / 2, x = clamp(cx - w / 2, V.l, V.r - w), y = clamp(cy - hh / 2, V.t, V.b - hh), full = T.b - T.t, c = [];
       const add = (side, X, Y, hit, bias) => {
         const b = { l: X, t: Y, r: X + w, b: Y + hh };
@@ -278,7 +281,8 @@
         c.push({ side, x: X, y: Y, hit, cost: bias + extra.reduce((s, e) => s + lap(b, e) / area(e) * 100, 0) + (1 - (hit.b - hit.t) / full) * 30 });
       };
       add('b', x, T.b + g, T, 1); add('t', x, T.t - g - hh, T, 2); add('r', T.r + g, y, T, 0); add('l', T.l - g - w, y, T, 0);
-      const cutB = V.b - hh - g, cutT = V.t + hh + g;
+      let cutB = V.b - hh - g; const cutT = V.t + hh + g;
+      const line = rows.filter(v => v + 6 <= cutB && v - T.t >= 76).pop(); if (cutB < T.b && line && cutB - line < 40) cutB = line + 6;
       if (cutB < T.b && cutB - T.t >= 76) add('b', x, cutB + g, Object.assign({}, T, { b: cutB }), 1);
       if (cutT > T.t && T.b - cutT >= 76) add('t', x, cutT - g - hh, Object.assign({}, T, { t: cutT }), 14);
       c.sort((a, b) => a.cost - b.cost);
@@ -291,10 +295,10 @@
     function loop(now) {
       raf = requestAnimationFrame(loop);
       // открыт лист студии (сценарии, профиль): не мешаем, ждём закрытия
-      if (q('dialog[open]')) { dlgSeen = 1; dlgGone = 0; clearTimeout(timer); if (!root.hidden) root.hidden = true; return; }
+      if (q('dialog[open]')) { dlgSeen = 1; dlgGone = 0; clearTimeout(timer); timer = 0; if (!root.hidden) root.hidden = true; return; }
       if (dlgSeen) {
         if (!dlgGone) dlgGone = now; if (now - dlgGone < 260) return;
-        const on = list[i].dlg; dlgSeen = dlgGone = 0; root.hidden = false; key = ''; if (on) { next(); return; } focus(bNext);
+        const on = list[i].dlg; dlgSeen = dlgGone = 0; root.hidden = false; key = ''; if (on) { next(); return; } focus(tip);
       }
       const s = list[i], n = s.find(S);
       if (!shown(n)) { if (!lost) lost = now; if (now - lost > 700) { if (S.sub) { S.sub = false; s.enter(); arrive(); } else drop(); } return; }
@@ -304,13 +308,13 @@
       if (T.b - T.t < Math.min(60, n.offsetHeight * 0.6) || T.r - T.l < 8) { if (now - scrolled > 450) { scrolled = now; reveal(); } if (T.b - T.t < 12) return; }
       const pad = s.pad == null ? 6 : s.pad;
       T = cut({ l: T.l - pad, t: T.t - pad, r: T.r + pad, b: T.b + pad }, { l: V0.l + 3, t: V0.t + 3, r: V0.r - 3, b: V0.b - 3 });
-      const extra = (s.also ? s.also(S) : []).map(q).filter(x => shown(x) && x !== n).map(x => cut(box(x), V0)).filter(r => r.b - r.t > 8);
+      const extra = (s.also ? s.also(S) : []).map(q).filter(x => shown(x) && x !== n).map(x => Object.assign(cut(box(x), V0), { k: parseFloat(getComputedStyle(x).borderTopLeftRadius) || 0 })).filter(r => r.b - r.t > 8);
       const k0 = [T, V0, ...extra].map(r => [r.l, r.t, r.r, r.b].map(f1).join()).join('|') + mini + i + S.sub + innerWidth + 'x' + innerHeight;
       if (k0 !== key) {
         key = k0; tip.classList.toggle('tour-mini', mini);
         const V = { l: V0.l + 10 + inset[3], t: V0.t + 10 + inset[0], r: V0.r - 10 - inset[1], b: V0.b - 10 - (mini ? 0 : inset[2]) };
         tip.style.width = Math.min(mini ? 420 : 336, V.r - V.l) + 'px';
-        const w = tip.offsetWidth, hh = tip.offsetHeight; place = settle(T, V, extra, w, hh);
+        const w = tip.offsetWidth, hh = tip.offsetHeight; place = settle(T, V, extra, w, hh, [...n.children].map(x => x.getBoundingClientRect().bottom));
         const P = place, H = P.hit, x = Math.round(P.x), y = Math.round(P.y);
         P.also = extra; P.hit.k = s.round ? 99 : Math.min(16, 8 + pad);
         tip.style.left = x + 'px'; tip.style.top = y + 'px'; arrow.dataset.side = P.side;
@@ -322,13 +326,13 @@
       const kt = still ? 1 : clamp((now - tw) / 340, 0, 1), e = out(kt), W = innerWidth, HH = innerHeight;
       cur = mix(from || { l: 0, t: 0, r: W, b: HH, k: 0 }, place.hit, e);
       const main = rr({ l: f1(cur.l), t: f1(cur.t), r: f1(cur.r), b: f1(cur.b) }, cur.k);
-      const d = `M0 0H${W}V${HH}H0Z` + main + place.also.map(r => { const x = (r.l + r.r) / 2, y = (r.t + r.b) / 2; return rr(mix({ l: x, t: y, r: x, b: y, k: 0 }, Object.assign({}, r, { k: 12 }), e), 12); }).join('');
+      const d = `M0 0H${W}V${HH}H0Z` + main + place.also.map(r => { const x = (r.l + r.r) / 2, y = (r.t + r.b) / 2; return rr(mix({ l: x, t: y, r: x, b: y, k: 0 }, r, e), r.k); }).join('');
       if (d !== painted) { painted = d; hole.setAttribute('d', d); ring.setAttribute('d', main); }
     }
 
     /* --- события --- */
     const onClick = e => { const s = list[i], n = s.find(S); if (n && n.contains(e.target) && s.tap) s.tap(S, e); };
-    const onScroll = () => { scrolled = performance.now(); };
+    const onScroll = () => { scrolled = performance.now(); if (timer) S.later(2000); }; // листает темы — не торопим
     const measure = () => { const c = getComputedStyle(probe); inset = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(v => parseFloat(v) || 0); key = ''; };
     const turned = () => { measure(); setTimeout(() => { if (live === end && !typing()) reveal(); }, 120); };
     const onKey = e => {
@@ -342,7 +346,7 @@
       if (inside) return;
       e.stopPropagation(); // стрелки и Delete не должны трогать проект под инструкцией
       if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') back();
-      else if (!tip.contains(a) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); }
+      else if ((a === tip || !tip.contains(a)) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); }
     };
     const stay = e => e.preventDefault();
     shade.addEventListener('wheel', stay, { passive: false }); shade.addEventListener('touchmove', stay, { passive: false });

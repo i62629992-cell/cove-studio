@@ -751,7 +751,7 @@ function renderList() {
   const rows = PL.list.filter(e => !qq || (C.preview(e.it) || '').toLowerCase().includes(qq) || (e.p.name || '').toLowerCase().includes(qq));
   $('cnt').textContent = 'Сценарий · ' + P.items.length + ' · ' + PL.total.toFixed(1) + ' с';
   if (!P.items.length) { ul.innerHTML = `<li class="empty" style="display:block;cursor:default"><div class="big">${ico('text')}</div><b>Сценарий пуст</b>${mob() ? 'Напишите первое сообщение в поле внизу. Кнопка «+» добавит фото, голосовое или подарок.' : 'Напишите первое сообщение в поле выше или выберите, что добавить в чат.'}</li>`; return; }
-  ul.innerHTML = rows.map(e => `<li data-id="${e.it.id}" class="${e.it.id === sel ? 'on' : ''}"><span class="k" ${e.sys ? '' : `data-cyc="${e.it.id}" title="Нажмите — сменить, кто пишет"`} style="background:${e.sys ? '#7a7a85' : esc(e.p.color)}">${ico(e.it.kind)}</span><span class="tx">${e.sys ? '' : `<b>${esc(e.p.name)}</b>`}${esc(C.preview(e.it)) || '<i>пусто</i>'}</span><span class="tm">${e.show.toFixed(1)}с</span></li>`).join('') || '<li class="empty" style="display:block">Ничего не найдено</li>';
+  ul.innerHTML = rows.map(e => `<li data-id="${e.it.id}" class="${e.it.id === sel ? 'on' : ''}"><span class="k" ${e.sys ? '' : `data-cyc="${e.it.id}" title="Нажмите — сменить, кто пишет"`} style="background:${e.sys ? '#7a7a85' : esc(e.p.color)}">${ico(e.it.kind)}</span><span class="tx">${e.sys ? '' : `<b>${esc(e.p.name)}</b>`}${esc(C.preview(e.it)) || '<i>пусто</i>'}</span><span class="tm">${Math.max(0, e.show).toFixed(1)}с</span></li>`).join('') || '<li class="empty" style="display:block">Ничего не найдено</li>';
 }
 function fileBox(path, id, accept, empty) {
   const m = id && MEDIA.get(id);
@@ -1432,6 +1432,21 @@ function closeDlg() { try { dlg.close(); } catch (e) { dlg.removeAttribute('open
 dlg.addEventListener('click', e => { if (e.target === dlg && !exporting) closeDlg(); });
 dlg.addEventListener('cancel', e => { if (exporting) e.preventDefault(); });
 
+/* вход и инструкция живут в tour.js, здесь — то, что им нужно от студии */
+const tourShots = new Map();
+const tourApi = {
+  themes: Object.entries(C.THEMES).map(([k, v]) => [k, v.n || k]),
+  render(canvas, tid, th, at) {
+    const key = tid + '|' + th; let s = tourShots.get(key);
+    if (!s) { const tp = TEMPLATES.find(x => x.id === tid) || TEMPLATES[0], p = mine(tp.make('nft')); p.chat.format = 'vertical'; fix(p); if (th) { p.chat.theme = th; p.chat.wallImage = null; p.chat.custom = {}; } s = { p, pl: C.plan(p) }; tourShots.set(key, s); }
+    C.render(canvas.getContext('2d'), s.p, Math.min(at, s.pl.total), { media: M, plan: s.pl }); return s.pl.total;
+  },
+  pane: p => { if (mob()) pane(p); }, mob, projects: () => projects(), play: () => { seek(0); play(); }, stop: () => stop(),
+  openChatSettings() { rt = 'chat'; renderRight(); if (mob()) pane('settings'); },
+  openProfile: () => profile(), closeProfile: () => { if (dlg.open) closeDlg(); },
+  useTemplate(id) { const tp = TEMPLATES.find(x => x.id === id); if (tp) openProject(uid('pr'), mine(tp.make('nft'))); },
+  done: () => { LS.set('cs.welcomed', 1); tourShots.clear(); },
+};
 function help(first) {
   const m = mob();
   openDlg(`<h2>${first ? 'Добро пожаловать!' : 'Как сделать ролик'}</h2><p>Редактор переписок для TikTok, Reels и Shorts. Три шага:</p>
@@ -1442,7 +1457,7 @@ function help(first) {
   </div>
   <h3>Подарки</h3><p class="hint"><b>Подарки на выбор</b> — плитки с подарками и текстом. <b>Коллекционный подарок</b> — чёрная карточка с аватаркой или предметом, названием, номером и характеристиками; коробка трясётся и открывается, летит конфетти, звучат колокольчики. <b>Уведомление сверху</b> — баннер «@бот: вам подарили…». Музыку выберите в «Настройки чата → Звук», а кнопка «Зоны TikTok» покажет, что закроют кнопки TikTok.</p>
   ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть / пауза</span><kbd>← →</kbd><span>На секунду назад / вперёд (с Shift — на 5)</span><kbd>↑ ↓</kbd><span>Предыдущее / следующее сообщение</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div><p style="margin-top:12px">Проекты и файлы сохраняются в этом браузере. Чтобы перенести проект на другое устройство, скачайте его файл в «Проектах».</p>`}
-  <div class="row" style="margin-top:16px">${first ? `<button class="btn" data-d="blank">Начать с нуля</button><button class="btn pri" data-d="close">Открыть пример</button>` : `<button class="btn pri" data-d="close">Понятно</button>`}</div>`);
+  <div class="row" style="margin-top:16px">${first ? `<button class="btn" data-d="blank">Начать с нуля</button><button class="btn pri" data-d="close">Открыть пример</button>` : `${window.TOUR ? `<button class="btn pri" data-d="tour">Показать на экране</button>` : ''}<button class="btn${window.TOUR ? '' : ' pri'}" data-d="close">Понятно</button>`}</div>`);
 }
 const isSilent = () => !!(P.silent ?? LS.get('cs.silent'));
 /* Все строчки ролика одним текстом: одна строка — одна карточка или кадр. */
@@ -1477,6 +1492,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), mine(blank())); }
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); toast('Новый проект'); }
   else if (a === 'songSave') { const T = $('songTa').value.split(/\n+/).map(x => x.trim()).filter(Boolean), L = songItems(); change(() => L.forEach((i, n) => { if (T[n]) i[i.kind === 'lyric' ? 'text' : 'line'] = T[n]; })); closeDlg(); toast(T.length > L.length ? 'Лишние строки не вошли: номеров ' + L.length : 'Текст заменён'); }
+  else if (a === 'tour') { closeDlg(); TOUR.start(tourApi); }
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
@@ -1937,13 +1953,13 @@ async function boot(hot) {
   if (hot && hot.P) { pid = hot.pid || uid('pr'); P = hot.P; fix(P); sel = hot.sel; t = hot.t || 0; save(true); all(); }
   else {
     const last = LS.get('cs.last');
-    if (!LS.get('cs.demo6')) { LS.set('cs.demo6', 1); openProject(uid('pr'), mine(tplUsa())); }
+    if (!LS.get('cs.demo7') && !(last && LS.get('cs.p.' + last))) { LS.set('cs.demo7', 1); const p = TEMPLATES[0].make('nft'); p.chat.instant = true; openProject(uid('pr'), mine(p)); }
     else if (last && LS.get('cs.p.' + last)) openProject(last);
     else openProject(uid('pr'), mine(demo()));
   }
   pane($('app').dataset.pane);
   sizeCanvas();
-  if (!LS.get('cs.welcomed') && !(hot && hot.P)) help(true);
+  if (!LS.get('cs.welcomed') && !(hot && hot.P)) window.TOUR ? TOUR.welcome(tourApi) : help(true);
   try { DL = await (window.claude && window.claude.use ? window.claude.use('downloads') : null); } catch (e) { DL = null; }
   // на обычном сайте (не в Claude) — скачивание через ссылку браузера
   if (!DL) DL = { async save({ filename, data }) { const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); } };
