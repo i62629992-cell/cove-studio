@@ -24,6 +24,7 @@ window.NUMFX = h => {
   const feather = (c, R, x, y, a, l, d) => { // морозный узор: веточка с ответвлениями
     c.beginPath(); c.moveTo(x, y); const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l; c.lineTo(ex, ey); c.stroke(); if (d <= 0) return; const n = Math.max(3, Math.floor(l / 4.2)); for (let i = 1; i < n; i++) { const k = i / n, q = l * 0.42 * (1 - k * 0.75) * (0.8 + R() * 0.4); for (const s of [-1, 1]) feather(c, R, x + Math.cos(a) * l * k, y + Math.sin(a) * l * k, a + s * 0.95, q, d - 1); }
   };
+  let liveC = null;
   const ice = {
     w: IC.w, h: IC.h, bare: 1, noShine: 1, line: 1, flag: [126, 98, 158], stars: [[30, 22], [236, 128]],
     fill(c) {
@@ -34,7 +35,13 @@ window.NUMFX = h => {
       for (let i = 0; i < 14; i++) { const x = R() * 254, y = 30 + R() * 130, s = 24 + R() * 50; c.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '12,82,140'},${0.05 + R() * 0.07})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s, y + (R() - 0.5) * s); c.lineTo(x + (R() - 0.3) * s, y + s * (0.5 + R() * 0.6)); c.fill(); }
       c.restore();
     },
-    art(c, o) { // флаг застыл на взмахе; за трещиной картинка преломляется
+    art(c, o, a, t) { // флаг застыл на взмахе; за трещиной картинка преломляется
+      if (o.move === 'live') { // «Живой лёд»: флаг внутри глыбы продолжает развеваться
+        const m = c.getTransform(), k = Math.hypot(m.a, m.b), W = Math.ceil(236 * k), H = Math.ceil(132 * k); liveC = h.fitCanvas(liveC, W, H); const q = liveC.getContext('2d'); q.setTransform(k, 0, 0, k, 118 * k, 66 * k); h.cloth(q, o.cc, 0, 0, 158, t); q.setTransform(1, 0, 0, 1, 0, 0);
+        const cr = () => { c.beginPath(); CRACK.forEach((p, i) => i ? c.lineTo(p[0] - 126, p[1] - 98) : c.moveTo(p[0] - 126, p[1] - 98)); c.lineTo(118, 66); };
+        c.save(); cr(); c.lineTo(-118, 66); c.lineTo(-118, -66); c.lineTo(118, -66); c.lineTo(118, -30); c.closePath(); c.clip(); c.drawImage(liveC, -118, -66, 236, 132); c.restore();
+        c.save(); cr(); c.lineTo(118, -30); c.closePath(); c.clip(); c.drawImage(liveC, -113, -60.5, 236, 132); c.restore(); return;
+      }
       part(c, 'icef', o.cc, -118, -66, 236, 132, k => {
         const cv = document.createElement('canvas'), m = k.getTransform().a; cv.width = Math.ceil(236 * m); cv.height = Math.ceil(132 * m); const q = cv.getContext('2d'); q.scale(m, m); q.translate(118, 66); h.cloth(q, o.cc, 0, 0, 158, 1.15);
         k.drawImage(cv, -118, -66, 236, 132);
@@ -86,7 +93,7 @@ window.NUMFX = h => {
       top(c, a) { const k = 1 - out((a - 0.46) / 0.16); if (k > 0) { c.save(); polyR(c, ALL, 9); c.clip(); c.fillStyle = `rgba(232,248,255,${0.88 * k})`; c.fillRect(0, 0, 254, 286); c.restore(); } gleam(c, (a - 0.52) / 0.5, 0.9); }, post(c, a) { chips(c, 11, 10, a - 0.05, 0.6, edge); chips(c, 12, 26, a - 0.5, 0.55, edge); } },
     drop: { name: 'Падение', len: 0.95, pre(c, a) { const T = 0.3; if (a < T) { const k = clamp((a - 0.13) / (T - 0.13), 0, 1); if (a < 0.13) { c.globalAlpha = 0; return; } c.globalAlpha *= clamp((a - 0.13) / 0.05, 0, 1); c.translate(0, -125 * (1 - k * k)); turn(c, 127, 140, -0.1 * (1 - k)); return; } const b = a - T, hop = b < 0.2 ? Math.sin(b / 0.2 * PI) * 15 : b < 0.31 ? Math.sin((b - 0.2) / 0.11 * PI) * 4 : 0, sq = b < 0.07 ? Math.sin(b / 0.07 * PI) * 0.075 : 0; c.translate(0, -hop); turn(c, 127, 278, Math.sin(clamp(b / 0.2, 0, 1) * PI) * 0.025, 1 + sq * 0.7, 1 - sq); },
       post(c, a) { const b = a - 0.3; if (b < 0) return; const k = clamp(b / 0.6, 0, 1); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) mist(c, 127 + s * (70 + i * 26 + out(k) * 66), 272 - i * 5 - k * 12, 20 + k * 26, 0.5 * (1 - k)); chips(c, 21, 26, b, 0.7, (r, i) => [30 + r() * 194, 272, i % 2 ? -0.7 : -PI + 0.7]); } },
-    live: { name: 'Живой лёд', loop: 1, pre(c, a, t) { const k = a < 0.35 ? h.back(a / 0.35) : 1; turn(c, 127, 160, Math.sin(a * 2.1) * 0.022, 0.86 + 0.14 * k, 0.86 + 0.14 * k); c.translate(0, Math.sin(a * 2.9) * -3); },
+    live: { name: 'Живой лёд', loop: 1, pre(c, a, t) { const k = a < 0.35 ? h.back(a / 0.35) : 1; turn(c, 127, 160, Math.sin(a * 2.4) * 0.036, 0.86 + 0.14 * k, 0.86 + 0.14 * k); c.translate(0, Math.sin(a * 2.9) * -4.5); },
       top(c, a) { gleam(c, ((a + 1.55) % 1.9) / 0.75, 0.85); }, post(c, a) { const r = rnd(51), f = clamp(a / 0.5, 0, 1); for (let i = 0; i < 9; i++) { const v = (r() + a * (0.22 + r() * 0.16)) % 1, x = 14 + r() * 226 + Math.sin(a * 1.3 + i) * 8; mist(c, x, 284 - v * 46, 13 + v * 20, 0.34 * f * Math.sin(v * PI)); } for (let i = 0; i < 12; i++) { const v = (r() + a * (0.3 + r() * 0.2)) % 1, x = 6 + r() * 242 + Math.sin(a * 2 + i) * 5; c.globalAlpha = f * Math.sin(v * PI); c.fillStyle = '#fff'; h.sparkle(c, x, 20 + v * 262, 2.2 + r() * 2.6); } c.globalAlpha = 1; } },
   };
 

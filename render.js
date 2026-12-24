@@ -956,7 +956,7 @@
   const LOGIN = window.PHONEFX({ clamp, rr, FONT, layer: (...a) => layer(...a) }); // сцена «Ввод номера» — в phonefx.js
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
-    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.head = (it.head || '').trim();
+    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
     if (d.grow) { o.rows = o.line ? wrap(ctx, o.line, 176, font(12.6, 500)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : []; o.more = Math.max(0, o.rows.length - 1) * 15.6; d = Object.assign({}, d, { h: d.h + o.more }); }
     const W = d.w * u, H = d.h * u, headH = lab ? (lab.length * 17 + 14) * u : o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);

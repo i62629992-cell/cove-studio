@@ -349,6 +349,8 @@ function timed(name, chat, end, rows) {
 const DAY = [-0.5, 'date', '', { text: 'Сегодня' }], gifts = (L, o) => L.map(([country, line, t]) => [t, 'nft', '', Object.assign({ country, line }, o)]);
 const tplDream = () => timed('Ты приснился мне', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Мне сегодня снился твой номер..' }],
   ...gifts([['US', 'набираю по ночам', 0.2], ['FR', 'а потом не сплю', 2.07], ['JP', 'целый день как в тумане', 3.67], ['BR', 'и смотрю на телефон', 5.3], ['IT', 'да, звонил не вовремя', 7.6], ['CA', 'но ты возьми и ответь!', 9.07]], { back: 'leaf' })]);
+const tplDreamIce = () => timed('Ты приснился мне, лёд', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Мне сегодня снился твой номер..' }],
+  ...gifts([['FI', 'набираю по ночам', 0.2], ['JP', 'а потом не сплю', 2.07], ['CA', 'целый день как в тумане', 3.67], ['SE', 'и смотрю на телефон', 5.3], ['NO', 'да, звонил не вовремя', 7.6], ['US', 'но ты возьми и ответь!', 9.07]], { design: 'ice', move: 'live', label: '@covesms отправил(а) Вам номер за 15 звёзд' })]);
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY, [-0.48, 'text', 'me', { text: 'Ков, видел, вышли новые номера!' }],
   ...gifts([['GB', 'Last Christmas 🤍', -0.12], ['US', 'я ждал твой номер ❄️', 2.33], ['SE', 'а утром снег растаял 💔', 4.05], ['CA', 'и гудки молчали 🕊️', 6.25], ['FR', 'но в эту зиму 🎄', 9.02], ['DE', 'я не буду грустить ☃️', 10.78], ['JP', 'наберу того, кто ждёт ✨', 13.2]], { back: 'mist', head: 'Подарок', label: '@covesms отправил(а) Вам номер за 50 звёзд' })]);
 const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
@@ -361,6 +363,7 @@ const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
   { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
+  { id: 'dreamice', name: 'Ты приснился мне, лёд', desc: 'то же, но номера в живом льду: глыба и флаг двигаются', make: tplDreamIce },
   { id: 'xmas', name: 'Last Christmas', desc: 'семь сердец со снегом на светлом фоне', make: tplXmas },
   { id: 'fresh', name: 'Новый номер вышел', desc: 'просит номер, а прилетает сразу девять', make: tplFresh },
   { id: 'spamwar', name: 'Это спам', desc: 'спам в ответ на спам: номера сыплются, чат очищен', make: tplSpam },
@@ -1641,7 +1644,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['dream', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
