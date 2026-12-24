@@ -43,7 +43,7 @@ I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
-const TOPD = ['bow', 'angelheart', 'angel', 'ice']; // эти дизайны номера в меню первые (с конца)
+const TOPD = ['bow', 'angelheart', 'angel', 'ice', 'heart']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -342,31 +342,32 @@ const bears = (name, chat) => { const p = atOnce(name, chat, [0.05, 3.4, 6.7, 10
   const h = p.people[1]; h.name = 'Мишка-ангел'; h.avatar = 'builtin:bear'; p.chat.title = 'Мишка-ангел'; p.own = true; return p; }; // без чужого ника: свой профиль сюда не подставляется
 /* Сценарии по секундам: rows — [время, вид, кто ('me' или пусто), поля] */
 function timed(name, chat, end, rows) {
-  const s = song(name, Object.assign({ format: 'three', outside: 'wall', caption: '', caption2: '', unread: 24, typeInput: false, instant: true }, chat)), p = s.p; let cur = -0.5;
-  rows.forEach(([t, kind, who, x], i) => { const at = i ? Math.max(t, cur) : -0.5; s.add(kind, Object.assign({ gap: at - cur, act: 0 }, kind === 'nft' ? { art: 'num:strip', design: 'bow', num: '-', ribbon: '-', label: '@covesms отправил вам номер', open: '', hold: 0 } : {}, x, who === 'me' ? { who: p.people[0].id } : {})); cur = at; });
+  const s = song(name, Object.assign({ format: 'three', outside: '#000000', caption: '', caption2: '', unread: '', typeInput: false, instant: true, showTime: true, fontSize: 14.6, giftIcon: false, widePill: true, confetti: 'round', caret: true, status: 'в сети' }, chat)), p = s.p; let cur = -0.5;
+  rows.forEach(([t, kind, who, x], i) => { const at = i ? Math.max(t, cur) : -0.5, act = Math.min((x && x.act) || 0, at - cur); s.add(kind, Object.assign({}, kind === 'nft' ? { art: 'num:strip', design: 'heart', num: '-', label: '@covesms отправил(а) Вам номер стоимостью 15 звёзд', open: '', hold: 0 } : {}, x, { gap: at - cur - act, act }, who === 'me' ? { who: p.people[0].id } : {})); cur = at; });
   p.chat.endPause = end - cur; return p;
 }
-const tplDream = () => timed('Приснился номер', { theme: 'meadow', pattern: 'space' }, 10.9, [[-0.5, 'date', '', { text: 'Сегодня' }], [-0.48, 'text', 'me', { text: 'Мне сегодня снился твой номер..' }],
-  ...[['US', 'набираю по ночам', -0.3], ['FR', 'а потом не сплю', 2.07], ['JP', 'целый день хожу как в тумане', 3.67], ['BR', 'и смотрю на телефон', 5.3], ['IT', 'да, звонил не вовремя', 7.6], ['CA', 'но ты возьми и ответь!', 9.07]].map(([country, line, t]) => [t, 'nft', '', { country, line, back: 'leaf' }])]);
-const tplXmas = () => timed('Зимняя песня', { theme: 'winter', pattern: 'snow', snow: true }, 14.9, [[-0.5, 'date', '', { text: 'Сегодня' }], [-0.48, 'text', 'me', { text: 'Видел, вышли новые номера!' }],
-  ...[['GB', 'Last Christmas 🤍', -0.3], ['US', 'я ждал твой номер ❄️', 2.33], ['SE', 'а утром снег растаял 💔', 4.05], ['CA', 'и гудки молчали 🕊️', 6.25], ['FR', 'но в эту зиму 🎄', 9.02], ['DE', 'я не буду грустить ☃️', 10.78], ['JP', 'наберу того, кто ждёт ✨', 13.2]].map(([country, line, t]) => [t, 'nft', '', { country, line, back: 'mist' }])]);
-const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'space' }, 9.03, [[-0.5, 'date', '', { text: 'Сегодня' }], [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне такой, пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого, реально' }],
-  ...[['KR', 'она хочет', 0.3], ['US', 'Н', 1.2], ['FR', 'Ф', 1.6], ['JP', 'Т', 2], ['BR', 'забирай, он твой', 3.35], ['IT', 'и этот тоже', 4.27], ['DE', 'и вот этот', 4.73], ['CA', 'и ещё один', 5.1], ['MX', 'последний, честно', 5.6]].map(([country, line, t]) => [t, 'nft', '', { country, line, back: 'leaf' }]), [6.75, 'text', '', { text: 'все номера тут @covesms' }]]);
+const DAY = [-0.5, 'date', '', { text: 'Сегодня' }], gifts = (L, o) => L.map(([country, line, t]) => [t, 'nft', '', Object.assign({ country, line }, o)]);
+const tplDream = () => timed('Ты приснился мне', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Мне сегодня снился твой номер..' }],
+  ...gifts([['US', 'набираю по ночам', 0.2], ['FR', 'а потом не сплю', 2.07], ['JP', 'целый день как в тумане', 3.67], ['BR', 'и смотрю на телефон', 5.3], ['IT', 'да, звонил не вовремя', 7.6], ['CA', 'но ты возьми и ответь!', 9.07]], { back: 'leaf' })]);
+const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY, [-0.48, 'text', 'me', { text: 'Ков, видел, вышли новые номера!' }],
+  ...gifts([['GB', 'Last Christmas 🤍', -0.12], ['US', 'я ждал твой номер ❄️', 2.33], ['SE', 'а утром снег растаял 💔', 4.05], ['CA', 'и гудки молчали 🕊️', 6.25], ['FR', 'но в эту зиму 🎄', 9.02], ['DE', 'я не буду грустить ☃️', 10.78], ['JP', 'наберу того, кто ждёт ✨', 13.2]], { back: 'mist', head: 'Подарок', label: '@covesms отправил(а) Вам номер за 50 звёзд' })]);
+const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
+  ...gifts([['KR', 'она любит', 0.2], ['US', 'B', 1.2], ['FR', 'T', 1.6], ['JP', 'S', 2], ...[['BR', 3.37], ['IT', 4.3], ['DE', 4.77], ['ES', 5.13], ['MX', 5.67]].map(([c, t]) => [c, 'Номер уже в вашем профиле. Его можно обменять на 43 звезды.', t])], { back: 'leaf', label: '@covesms отправил(а) Вам номер стоимостью 50 звёзд' }), [6.75, 'text', '', { text: 'дарю всем тут @covesms', time: '22:51' }]]);
 const RAIN = ['US', 'JP', 'FR', 'BR', 'IT', 'CA', 'KR', 'DE', 'MX', 'GB', 'ES', 'SE'];
-const tplSpam = () => timed('Спам номерами', { theme: 'dusk', pattern: '' }, 12.65, [[-0.5, 'date', '', { text: 'Сегодня' }], ...[-0.45, 0.17, 0.4, 0.62, 0.85, 1.1, 1.3, 1.5].map(t => [t, 'text', 'me', { text: 'ЛОВИ СПАМ ХАХА!!!' }]),
-  ...[['и это весь твой спам?', 1.95], ['ну ты сам напросился', 2.4], ['Держись…', 3.2], ['ПОГНАЛИ', 3.7], ['3', 4.3], ['2', 4.6], ['1', 4.9]].map(([text, t]) => [t, 'text', '', { text }]),
-  ...Array.from({ length: 24 }, (_, i) => [5.15 + i * 0.17, 'nft', '', { country: RAIN[i % 12], line: 'это только начало', back: 'berry', confetti: i === 23 }]), [10.95, 'date', '', { text: 'Сегодня', wipe: true }], [11.75, 'text', 'me', { text: 'Эй, за что' }]]);
+const tplSpam = () => timed('Это спам', { theme: 'dusk', pattern: '', wallMove: true, blur: true, msgTime: '12:56', rightIcon: 'mic', unread: 2, status: 'был(а) недавно' }, 12.65, [[-0.5, 'date', '', { text: 'Сегодня', wipe: true }], ...[0.05, 0.27, 0.48, 0.68, 0.86, 1.02, 1.18, 1.34].map((t, i) => [t, 'text', 'me', { text: 'ЭТО СПАМ АХАХ!!!', status: 'в сети', time: i > 6 ? '12:57' : '' }]),
+  ...[['и это ты называешь спамом малыш', 1.95, 0.45], ['Зря ты это начал', 2.4, 0.3], ['Пожалеешь ...', 3.2, 0.7], ['ПОЕХАЛИ', 3.7, 0.35], ['3', 4.3, 0.4], ['2', 4.65, 0], ['1', 4.95, 0]].map(([text, t, act]) => [t, 'text', '', { text, act }]),
+  ...Array.from({ length: 24 }, (_, i) => [5.18 + i * 0.165 + (i > 21 ? (i - 21) * 0.08 : 0), 'nft', '', { country: RAIN[i % 12], head: 'Подарок', line: 'Номер уже в вашем профиле. Его можно обменять на 21 звезду.', label: '@covesms отправил(а) Вам номер стоимостью 25 звёзд', back: 'berry', confetti: i === 23 }]), [11, 'date', '', { text: 'Сегодня', wipe: true, status: 'был(а) очень давно' }], [11.75, 'text', 'me', { text: 'Эээ за что', time: '12:58' }]]);
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
+  { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
+  { id: 'xmas', name: 'Last Christmas', desc: 'семь сердец со снегом на светлом фоне', make: tplXmas },
+  { id: 'fresh', name: 'Новый номер вышел', desc: 'просит номер, а прилетает сразу девять', make: tplFresh },
+  { id: 'spamwar', name: 'Это спам', desc: 'спам в ответ на спам: номера сыплются, чат очищен', make: tplSpam },
   { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
   { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями и звездой, четыре страны, чёрный фон', make: tplBear },
-  { id: 'dream', name: 'Приснился номер', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
-  { id: 'xmas', name: 'Зимняя песня', desc: 'семь сердец со снегом на светлом фоне', make: tplXmas },
-  { id: 'fresh', name: 'Новый номер вышел', desc: 'просит номер, а прилетает сразу девять', make: tplFresh },
-  { id: 'spamwar', name: 'Спам номерами', desc: 'спам в ответ на спам: номера сыплются, чат очищен', make: tplSpam },
   { id: 'bearsun', name: 'Мишки, жёлтый фон', desc: 'те же мишки на жёлтом фоне с сердцами', make: tplBearSun },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
@@ -939,6 +940,7 @@ function renderRight() {
       h += F.sel('Узор на фоне', 'it.pat', it.pat || 'code', Object.entries(C.NUM_PATS));
       h += `<label class="f">Своя картинка на фон</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — цветной фон');
       if (it.design === 'card') h += F.text('Заголовок', 'it.title', it.title || '', 'Подарок от ' + (pp(it.who)?.name || '')) + F.area('Характеристики (каждая с новой строки)', 'it.attrs', it.attrs || '', 'Страна: Беларусь\nКод: +375\nФон: Чёрный') + F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
+      if (it.design === 'heart') h += F.text('Заголовок', 'it.head', it.head || '', 'Подарок от @covesms') + F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку');
       if (it.design === 'gift' || it.design === 'bow') h += F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки');
       h += F.text('Надпись над подарком', 'it.label', it.label || '', (pp(it.who)?.name || '') + ' дарит вам номер', 'Пусто — авто. «-» — скрыть.');
     } else {
@@ -1671,7 +1673,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
-  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), mine(tp.make(end || 'nft'))); toast('Сценарий «' + tp.name + '» создан'); if (P.silent && songItems().length > 1) songText(); } }
+  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), mine(tp.make(end || 'nft'))); toast('Сценарий «' + tp.name + '» создан'); if (tid !== 'spamwar' && tid !== 'fresh' && P.silent && songItems().length > 1) songText(); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
   else if (a === 'rm') {
