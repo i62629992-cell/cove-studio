@@ -29,6 +29,7 @@
   THEMES.pink = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' });
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
+  THEMES.sun = mk('pink', { n: 'Солнечный', wall: ['l', '#ffd54a', '#ffbf1f'], pat: 'rings', me: '#fff4cf', meInk: '#2a1c02', ink: '#2a1c02', gInk: '#2a1c02', status: '#2a1c02', accent: '#b56a00', link: '#b56a00', tick: '#b56a00', quote: '#b56a00', gSub: '#a86400', mTime: '#a9853a', glass: '#fff6da', gLine: 'rgba(120,80,0,0.08)', pill: 'rgba(122,78,8,0.86)', inputInk: '#a08445' });
   THEMES.love = mk('black', { n: 'Сердца', wall: ['l', '#3a3a3d', '#2a2a2c'], pat: 'rings', pill: 'rgba(38,38,40,0.94)' });
   THEMES.cosmos = mk('black', { n: 'Космос', wall: ['l', '#000', '#000'], pat: 'space' });
   THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
@@ -1538,7 +1539,7 @@
   function pattern(ctx, S, T, P) {
     const kind = P.chat.pattern === true ? 'dots' : P.chat.pattern, light = T.ink === '#fff';
     if (kind === 'rings') { // большие сердца одно в другом во весь экран
-      const s0 = Math.hypot(S.w, S.h) * 1.75, n = 17, tint = ['rgba(255,255,255,0.30)', 'rgba(0,0,0,0.62)', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.38)', 'rgba(0,0,0,0.30)']; ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip(); ctx.translate(S.x + S.w / 2, S.y + S.h * 0.46); ctx.scale(0.86, 1);
+      const s0 = Math.hypot(S.w, S.h) * 1.75, n = 17, tint = !light ? ['rgba(255,255,255,0.42)', 'rgba(214,132,0,0.34)', 'rgba(255,255,255,0.16)', 'rgba(255,255,255,0.55)', 'rgba(190,110,0,0.22)'] : ['rgba(255,255,255,0.30)', 'rgba(0,0,0,0.62)', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.38)', 'rgba(0,0,0,0.30)']; ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip(); ctx.translate(S.x + S.w / 2, S.y + S.h * 0.46); ctx.scale(0.86, 1);
       for (let i = 0; i < n; i++) { const p = new Path2D(), ring = s => { const q = new Path2D(); q.moveTo(0, -0.24 * s); q.bezierCurveTo(-0.1 * s, -0.5 * s, -0.56 * s, -0.5 * s, -0.54 * s, -0.08 * s); q.bezierCurveTo(-0.52 * s, 0.2 * s, -0.16 * s, 0.34 * s, 0, 0.52 * s); q.bezierCurveTo(0.16 * s, 0.34 * s, 0.52 * s, 0.2 * s, 0.54 * s, -0.08 * s); q.bezierCurveTo(0.56 * s, -0.5 * s, 0.1 * s, -0.5 * s, 0, -0.24 * s); q.closePath(); p.addPath(q); }; ring(s0 * (1 - i / n)); ring(s0 * Math.max(0.001, 1 - (i + 1) / n)); ctx.fillStyle = tint[i % 5]; ctx.fill(p, 'evenodd'); }
       ctx.restore(); return;
     }
