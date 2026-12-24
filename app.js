@@ -43,6 +43,7 @@ I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
+const TOPD = ['bow', 'angel', 'ice']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -336,10 +337,13 @@ const tplPlease = () => atOnce('Подари номерок', { theme: 'black', 
   [['IT', 'номерок'], ['MX', 'с доставкой'], ['JP', 'номерооок'], ['TR', 'с доставкой'], ['GB', 'номерооок'], ['KR', 'ну номерооок']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
 const tplSms = () => atOnce('Незнакомый номер', { theme: 'black', pattern: 'space' }, [0.05, 2.27, 4.2, 6.3, 7.63], 9.6,
   [['US', 'звонит незнакомый номер 📱'], ['FR', 'а там поют про зиму 🎄'], ['DE', 'не знаю, кто это был 🤔'], ['CA', 'но номер сохраню ✅'], ['BR', '💙']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
+const tplBear = () => atOnce('Мишки-ангелы', { theme: 'love', pattern: 'rings' }, [0.05, 3.4, 6.7, 10], 13.8,
+  [['JP', 'загадай желание'], ['US', 'мишка всё слышал'], ['FR', 'и принёс тебе номер'], ['BR', 'береги его 🤍']].map(([country, line]) => ({ design: 'angel', back: 'coal', country, line, label: '@covesms дарит вам номер' })));
 const TEMPLATES = [
   { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
+  { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями держит сердце-флаг, четыре страны', make: tplBear },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
   { id: 'want', name: 'Хочу номер', desc: 'шесть сердец быстро, короткие строчки', make: tplWant },
@@ -894,7 +898,7 @@ function renderRight() {
     const arts = [['avatar', 'Аватар отправителя (медальон)'], ['num:strip', 'Номер страны с флагом'], ['phone', 'NFT-номер +888 (карточка с номером)'], ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
     h += F.sel('Предмет', 'it.art', it.art || 'planet', arts);
     if (isNum) {
-      h += `<label class="f">Дизайн</label><div class="designs">${Object.entries(C.DESIGNS).sort((a, b) => (b[0] === 'ice') - (a[0] === 'ice')).map(([k2, n]) => `<button type="button" data-design="${k2}" class="${(it.design || 'strip') === k2 ? 'on' : ''}"><canvas></canvas>${n}</button>`).join('')}</div>`;
+      h += `<label class="f">Дизайн</label><div class="designs">${Object.entries(C.DESIGNS).sort((a, b) => TOPD.indexOf(b[0]) - TOPD.indexOf(a[0])).map(([k2, n]) => `<button type="button" data-design="${k2}" class="${(it.design || 'strip') === k2 ? 'on' : ''}"><canvas></canvas>${n}</button>`).join('')}</div>`;
       if (C.MOVES[it.design]) h += F.seg('Анимация льда', 'it.move', it.move || '', [['', 'Нет'], ...C.MOVES[it.design]]);
       const f = window.FLAGS.list.find(x => x.code === (it.country || 'BY')) || {};
       h += F.sel('Страна', 'it.country', it.country || 'BY', window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')]));
@@ -1607,7 +1611,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['bear', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>

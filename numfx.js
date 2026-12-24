@@ -146,5 +146,11 @@ window.NUMFX = h => {
     text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 176, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 206, 232, 14.5, 'rgba(255,255,255,0.94)'); h.giftBtn(c, o, 130, 246, t); },
   };
 
-  return { designs: { ice, pass, box }, names: { ice: 'Лёд', pass: 'Паспорт', box: 'Коробка' } };
+  /* ---------- «Мишка-ангел»: держит сердце-флаг (рисунок в bear.js) ---------- */
+  const angel = {
+    w: 260, h: 318, r: 28, line: 1, frame: 1, flag: [130, 114, 128], art: (c, o, a, t) => window.BEAR.draw(c, { cc: o.cc, a, t }), stars: [], fill(c, o) { h.giftBack(c, o, 260, 318, 110); },
+    text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 216 + e * 7, 230, 18.5 + e, 700, '#fff'); songLine(c, o.line, 130, 243, 232, 14.5, 'rgba(255,255,255,0.94)'); h.giftBtn(c, o, 130, 283 - e * 7, t); },
+  };
+
+  return { designs: { ice, angel, pass, box }, names: { ice: 'Лёд', angel: 'Мишка-ангел', pass: 'Паспорт', box: 'Коробка' } };
 };

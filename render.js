@@ -29,6 +29,7 @@
   THEMES.pink = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' });
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
+  THEMES.love = mk('black', { n: 'Сердца', wall: ['l', '#3a3a3d', '#2a2a2c'], pat: 'rings', pill: 'rgba(38,38,40,0.94)' });
   THEMES.cosmos = mk('black', { n: 'Космос', wall: ['l', '#000', '#000'], pat: 'space' });
   THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
   THEMES.frost = mk('ice', { n: 'Лёд', wall: ['m', '#8ccbf0', '#1f6aa8', '#e2f6ff', '#17507f'], pat: 'snow', me: '#d3efff', accent: '#1b7fc4', pill: 'rgba(12,58,98,0.8)' });
@@ -735,7 +736,7 @@
   const artName = id => id === 'phone' ? 'Номер' : id === 'avatar' ? 'Аватар' : id && id.startsWith('flag:') ? ((window.FLAGS.list.find(f => f.code === id.slice(5)) || {}).name || 'Флаг') : ((window.ART && ART.list.find(a => a.id === id)) || {}).name || 'Подарок';
   const artColor = id => id === 'avatar' || id === 'phone' ? '#e8b64a' : id && id.startsWith('flag:') ? window.FLAGS.main(id.slice(5)) : ((window.ART && ART.list.find(a => a.id === id)) || {}).color || '#6c5cff';
   /* Фоны коллекционных подарков */
-  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
+  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], coal: ['Графит', '#3a3a3d', '#242426'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
   const backOf = (id, cc) => { if (id !== 'auto') return BACKS[id] || BACKS.black; const c = cc ? window.FLAGS.main(cc) : '#4a6fb5'; return ['Цвет флага', tone(c, 0.12), tone(c, -0.6)]; };
   function ribbon(ctx, x, y, w, text, col, u) {
     if (!text) return;
@@ -892,9 +893,10 @@
     ctx.restore();
   }
   // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
+  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)' };
   function giftBack(c, o, w, h, fy) {
-    if (o.bk[0] === 'Стекло' || o.bk[0] === 'Дымка') { // полупрозрачная карточка: цвет берёт у обоев
-      c.fillStyle = o.bk[0] === 'Дымка' ? 'rgba(38,38,42,0.44)' : 'rgba(8,20,92,0.42)'; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
+    if (SHEER[o.bk[0]]) { // полупрозрачная карточка: цвет берёт у обоев
+      c.fillStyle = SHEER[o.bk[0]]; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
     }
     c.fillStyle = '#3c3f47'; c.fillRect(0, 0, w, h); c.save(); rr(c, 4, 4, w - 8, h - 8, 22); c.clip(); const g = c.createRadialGradient(w / 2, fy + 14, 0, w / 2, fy + 30, w * 0.78); g.addColorStop(0, tone(o.bk[1], 0.1)); g.addColorStop(0.5, o.bk[1]); g.addColorStop(1, o.bk[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); o.pic(c);
     c.strokeStyle = tone(o.bk[2], -0.35); c.lineCap = 'round';
@@ -955,7 +957,7 @@
       const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
       sprite(ctx, 'nd|' + key, x, py, W, H, pad, local(c => {
         if (d.bare) { d.fill(c, o); return; }
-        if (o.bk[0] !== 'Стекло' && o.bk[0] !== 'Дымка') { c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore(); }
+        if (!SHEER[o.bk[0]]) { c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore(); }
         c.save(); rr(c, 0, 0, d.w, d.h, d.r); c.clip(); d.fill(c, o); c.restore();
       }));
       const open = it.open ?? 'box', age = open ? t - e.reveal : 9, mv = open ? ease((age - 0.25) / 0.45) : 1;
@@ -1134,7 +1136,7 @@
     const headH = head ? headLines.length * 17 * u + 14 * u : 0;
     const isPh = art === 'phone', phone = (it.phone || '+888 0 777 7777').trim();
     const title = it.title || ('Подарок от ' + from);
-    const num = it.num || ('#' + (1000 + hash(it.id) % 9000).toLocaleString('ru-RU'));
+    const num = it.num === '-' ? '' : it.num || ('#' + (1000 + hash(it.id) % 9000).toLocaleString('ru-RU'));
     const sub = isNum ? ni.name + (ni.num ? ' ' + ni.num : '') : isPh && !it.nftName ? 'Коллекционный номер · ' + num : (it.nftName || (art === 'avatar' ? e.p.name : artName(art))) + ' ' + num;
     let attrs = (it.attrs ?? '').trim() ? it.attrs.split('\n').map(l => { const i = l.indexOf(':'); return i < 0 ? ['', l.trim()] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(a => a[0] || a[1]).slice(0, 4)
       : isNum ? [['Страна', ni.f.name || ni.name], [it.phone ? 'Номер' : 'Код', ni.code], ['Фон', bk[0]]]
@@ -1532,9 +1534,14 @@
   }
   // узор поверх фона: рисуем плитку один раз и кэшируем
   const patCache = new Map();
-  const PATS = { space: 'Космос', dots: 'Точки', stars: 'Звёзды', snow: 'Снежинки', hearts: 'Сердечки', gifts: 'Подарки', sym: 'Свой символ' };
+  const PATS = { space: 'Космос', rings: 'Полосатые сердца', dots: 'Точки', stars: 'Звёзды', snow: 'Снежинки', hearts: 'Сердечки', gifts: 'Подарки', sym: 'Свой символ' };
   function pattern(ctx, S, T, P) {
     const kind = P.chat.pattern === true ? 'dots' : P.chat.pattern, light = T.ink === '#fff';
+    if (kind === 'rings') { // большие сердца одно в другом во весь экран
+      const s0 = Math.hypot(S.w, S.h) * 1.75, n = 17, tint = ['rgba(255,255,255,0.30)', 'rgba(0,0,0,0.62)', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.38)', 'rgba(0,0,0,0.30)']; ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip(); ctx.translate(S.x + S.w / 2, S.y + S.h * 0.46); ctx.scale(0.86, 1);
+      for (let i = 0; i < n; i++) { const p = new Path2D(), ring = s => { const q = new Path2D(); q.moveTo(0, -0.24 * s); q.bezierCurveTo(-0.1 * s, -0.5 * s, -0.56 * s, -0.5 * s, -0.54 * s, -0.08 * s); q.bezierCurveTo(-0.52 * s, 0.2 * s, -0.16 * s, 0.34 * s, 0, 0.52 * s); q.bezierCurveTo(0.16 * s, 0.34 * s, 0.52 * s, 0.2 * s, 0.54 * s, -0.08 * s); q.bezierCurveTo(0.56 * s, -0.5 * s, 0.1 * s, -0.5 * s, 0, -0.24 * s); q.closePath(); p.addPath(q); }; ring(s0 * (1 - i / n)); ring(s0 * Math.max(0.001, 1 - (i + 1) / n)); ctx.fillStyle = tint[i % 5]; ctx.fill(p, 'evenodd'); }
+      ctx.restore(); return;
+    }
     const sym = kind === 'sym' ? ([...(P.chat.patSym || '✦')].slice(0, 2).join('')) : '';
     const st = Math.round(S.w / (kind === 'dots' ? 9 : 6.5)), key = [kind, sym, st, light].join('|');
     let tile = patCache.get(key);
