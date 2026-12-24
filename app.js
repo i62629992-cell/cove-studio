@@ -321,10 +321,25 @@ function codeScene(name, chat, scene, gift) {
 }
 const tplCode = () => codeScene('Код от номера', { theme: 'black', pattern: 'space' }, { style: 'black', country: 'JP', phone: '90 0000 2013', hook: 'номер мечты' }, { design: 'ice', move: 'live', line: 'теперь он твой' });
 const tplCodeIce = () => codeScene('Код от номера, лёд', { theme: 'snowfall', pattern: 'snow', snow: true }, { style: 'ice', country: 'FI', phone: '40 000 2013', from: 'FR', bad: '11111', hook: 'угадай код с первого раза' }, { design: 'bow', back: 'skyb', line: 'угадывать больше не нужно' });
+/* Сердца с флагом на чёрном: карточки приходят в такт, первая стоит уже в первом кадре */
+const atOnce = (...a) => { const p = beat(...a); p.chat.instant = true; p.items[0].hold += 0.55; return p; };
+const tplPass = () => atOnce('Шесть сердец', { theme: 'black', pattern: 'space' }, [0.05, 2.47, 3.97, 5.73, 7.63, 9.45], 11.2,
+  [['JP', 'clay'], ['US', 'skyb'], ['KR', 'lilac'], ['AE', 'sea'], ['FR', 'amber'], ['BR', 'skyb']].map(([country, back], i) => ({ country, back, ribbon: 'подарок', line: 'NFT-номер #' + ['4 962', '180 891', '343 554', '3 348', '12 493', '6 951'][i], label: '@covesms передал вам номер' })));
+const tplBox = () => atOnce('Двенадцать сердец', { theme: 'black', pattern: 'snow' }, [0.05, 1.67, 3.43, 5.07, 6.7, 8.43, 10.13, 11.87, 13.7, 15.33, 17.07, 18.73], 21.2,
+  [['FR', 'снова зима и снова снег'], ['SE', 'за окном метель до крыш'], ['IT', 'тебя нет, и город стал пустым'], ['GB', 'я звоню, а ты меня не слышишь'], ['ES', 'где-то там, наверное, тепло'], ['CA', 'а у нас замёрзли даже реки'], ['DE', 'это мой уже десятый номер'], ['NO', 'только твой запомнил я навеки'], ['BR', 'говорят, что всё пройдёт'], ['KR', 'но когда, никто не знает точно'], ['US', 'этот номер я берёг для нас'], ['JP', 'забирай, он твой, и это точка']]
+    .map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
+const tplWant = () => atOnce('Хочу номер', { theme: 'black', pattern: 'space' }, [0.05, 1.1, 2.5, 3.33, 6.67, 7.57], 9.4,
+  [['US', 'я хочу'], ['DE', 'номер'], ['GB', 'можно мне'], ['CA', 'номер'], ['MX', 'номер'], ['BR', 'и ещё один, пожалуйста']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
+const tplGlass = () => atOnce('Четыре сердца', { theme: 'snowfall', pattern: 'snow', snow: true }, [0.05, 3.83, 7.6, 11.2], 15.6,
+  [['ES', 'кто снежинки уважает ❄️🙏'], ['SE', 'тех зима не обижает ❄️👀'], ['CO', 'кто друзей не забывает 🎄😌'], ['BR', 'тому номер прилетает 🎁✨']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
 const TEMPLATES = [
   { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
+  { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран с номером подарка, чёрный чат', make: tplPass },
+  { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
+  { id: 'want', name: 'Хочу номер', desc: 'шесть сердец быстро, короткие строчки', make: tplWant },
+  { id: 'glass', name: 'Четыре сердца', desc: 'падает снег, спокойный ритм, под каждым строчка', make: tplGlass },
   { id: 'ice', name: 'Номера во льду', desc: 'Япония +81 и ещё три номера в глыбах льда', make: tplIce },
   { id: 'cash', name: 'Три дорогих номера', desc: 'США, ОАЭ и Япония, спокойный ритм', make: tplCash },
   { id: 'toast', name: 'Десять стран для неё', desc: 'десять флагов-сердец под звук', make: tplToast },
@@ -1586,7 +1601,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['code', 'codeice', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['code', 'codeice', 'pass', 'box', 'want', 'glass', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>

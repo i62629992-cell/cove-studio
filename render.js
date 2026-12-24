@@ -36,6 +36,8 @@
   const flat = (n, wall, ac, pill, ink) => mk('pink', { n, wall: ['l', wall, wall], me: ink[1], meInk: ink[0], ink: ink[0], gInk: ink[0], status: ink[0], accent: ac, link: ac, tick: ac, quote: ac, gSub: ac, mTime: ink[2], pill });
   THEMES.sky = flat('Голубой', '#bfe0fa', '#1f7fd0', 'rgba(96,150,196,0.88)', ['#0f1b26', '#e6f4ff', '#6d9cc2']);
   THEMES.lilac = flat('Сиреневый', '#d3c6f7', '#7a4fe0', 'rgba(136,118,196,0.88)', ['#17122a', '#efe9ff', '#9483c4']);
+  THEMES.orange = mk('mandarin', { n: 'Апельсин', wall: ['l', '#efa662', '#dc8f49'], glass: '#fdebcd', pill: 'rgba(140,84,40,0.8)' });
+  THEMES.silver = mk('pink', { n: 'Серебро', wall: ['m', '#b4b4b7', '#8f8f93', '#d2d2d5', '#7f7f84'], me: '#26262a', meInk: '#fff', mTime: '#b6b6bb', tick: '#e2e2e6', accent: '#3a3a3f', link: '#3a3a3f', quote: '#3a3a3f', gSub: '#7a7a80', glass: 'rgba(236,236,239,0.92)', gLine: 'rgba(255,255,255,0.5)', pill: 'rgba(98,98,103,0.85)', inputInk: '#6d6d73' });
   THEMES.lemon = flat('Лимонный', '#fbe9a4', '#b57a00', 'rgba(180,146,58,0.88)', ['#211a06', '#fff7da', '#b39a4c']);
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -733,7 +735,7 @@
   const artName = id => id === 'phone' ? 'Номер' : id === 'avatar' ? 'Аватар' : id && id.startsWith('flag:') ? ((window.FLAGS.list.find(f => f.code === id.slice(5)) || {}).name || 'Флаг') : ((window.ART && ART.list.find(a => a.id === id)) || {}).name || 'Подарок';
   const artColor = id => id === 'avatar' || id === 'phone' ? '#e8b64a' : id && id.startsWith('flag:') ? window.FLAGS.main(id.slice(5)) : ((window.ART && ART.list.find(a => a.id === id)) || {}).color || '#6c5cff';
   /* Фоны коллекционных подарков */
-  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
+  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
   const backOf = (id, cc) => { if (id !== 'auto') return BACKS[id] || BACKS.black; const c = cc ? window.FLAGS.main(cc) : '#4a6fb5'; return ['Цвет флага', tone(c, 0.12), tone(c, -0.6)]; };
   function ribbon(ctx, x, y, w, text, col, u) {
     if (!text) return;
@@ -891,8 +893,8 @@
   }
   // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
   function giftBack(c, o, w, h, fy) {
-    if (o.bk[0] === 'Стекло') { // полупрозрачная карточка: цвет берёт у обоев
-      c.fillStyle = 'rgba(8,20,92,0.42)'; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
+    if (o.bk[0] === 'Стекло' || o.bk[0] === 'Дымка') { // полупрозрачная карточка: цвет берёт у обоев
+      c.fillStyle = o.bk[0] === 'Дымка' ? 'rgba(38,38,42,0.44)' : 'rgba(8,20,92,0.42)'; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
     }
     c.fillStyle = '#3c3f47'; c.fillRect(0, 0, w, h); c.save(); rr(c, 4, 4, w - 8, h - 8, 22); c.clip(); const g = c.createRadialGradient(w / 2, fy + 14, 0, w / 2, fy + 30, w * 0.78); g.addColorStop(0, tone(o.bk[1], 0.1)); g.addColorStop(0.5, o.bk[1]); g.addColorStop(1, o.bk[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); o.pic(c);
     c.strokeStyle = tone(o.bk[2], -0.35); c.lineCap = 'round';
@@ -934,12 +936,12 @@
       text(c, o) { txt(c, o.code + ' · ' + o.name, 98, 193.5, 118, 14, 800, '#3a2205'); if (o.num) txt(c, o.num, 98, 163, 80, 12, 800, 'rgba(40,60,95,0.75)'); }, stars: [] },
   };
   // дополнительные дизайны и анимации номеров — в numfx.js
-  const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a) };
+  const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, giftBack, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a) };
   const FXN = Object.assign({ designs: {}, names: {} }, window.NUMFX && window.NUMFX(HX));
   const LOGIN = window.PHONEFX({ clamp, rr, FONT, layer: (...a) => layer(...a) }); // сцена «Ввод номера» — в phonefx.js
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
-    const { u, T, M, t } = env, it = e.it, o = Object.assign(numInfo(e), { line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' ? '' : (it.ribbon || 'подарок') }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
+    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' ? '' : (it.ribbon || 'подарок') }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
     o.pic = c => { if (bgM) { cover(c, bgM.el, bgM.w, bgM.h, 0, 0, d.w, d.h); c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(0, 0, d.w, d.h); } };
     const maxW = Math.min(330 * u, env.S.w - 40 * u);
@@ -952,7 +954,7 @@
       const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
       sprite(ctx, 'nd|' + key, x, py, W, H, pad, local(c => {
         if (d.bare) { d.fill(c, o); return; }
-        if (o.bk[0] !== 'Стекло') { c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore(); }
+        if (o.bk[0] !== 'Стекло' && o.bk[0] !== 'Дымка') { c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore(); }
         c.save(); rr(c, 0, 0, d.w, d.h, d.r); c.clip(); d.fill(c, o); c.restore();
       }));
       const open = it.open ?? 'box', age = open ? t - e.reveal : 9, mv = open ? ease((age - 0.25) / 0.45) : 1;

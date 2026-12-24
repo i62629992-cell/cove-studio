@@ -90,5 +90,61 @@ window.NUMFX = h => {
       top(c, a) { gleam(c, ((a + 1.55) % 1.9) / 0.75, 0.85); }, post(c, a) { const r = rnd(51), f = clamp(a / 0.5, 0, 1); for (let i = 0; i < 9; i++) { const v = (r() + a * (0.22 + r() * 0.16)) % 1, x = 14 + r() * 226 + Math.sin(a * 1.3 + i) * 8; mist(c, x, 284 - v * 46, 13 + v * 20, 0.34 * f * Math.sin(v * PI)); } for (let i = 0; i < 12; i++) { const v = (r() + a * (0.3 + r() * 0.2)) % 1, x = 6 + r() * 242 + Math.sin(a * 2 + i) * 5; c.globalAlpha = f * Math.sin(v * PI); c.fillStyle = '#fff'; h.sparkle(c, x, 20 + v * 262, 2.2 + r() * 2.6); } c.globalAlpha = 1; } },
   };
 
-  return { designs: { ice }, names: { ice: 'Лёд' } };
+  /* ---------- «Паспорт»: SIM-карта в цветах флага и характеристики номера ---------- */
+  const goldG = (c, y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff0a8'); g.addColorStop(0.45, '#ffc93a'); g.addColorStop(1, '#cf8409'); return g; };
+  function simPath(c, w, hh, r, cut) { const x = w / 2, y = hh / 2; c.beginPath(); c.moveTo(-x + r, -y); c.lineTo(x - cut, -y); c.lineTo(x, -y + cut); c.lineTo(x, y - r); c.quadraticCurveTo(x, y, x - r, y); c.lineTo(-x + r, y); c.quadraticCurveTo(-x, y, -x, y - r); c.lineTo(-x, -y + r); c.quadraticCurveTo(-x, -y, -x + r, -y); c.closePath(); }
+  function sim(c, o, a, t) {
+    const w = 96, hh = 124, k = h.back(clamp(a / 0.45, 0, 1)), turnY = Math.sin(t * 1.7) * 0.34 + (1 - out(a / 0.7)) * 2.6, sx = Math.cos(turnY), side = Math.sin(turnY) * 7;
+    c.save(); c.translate(0, Math.sin(t * 2.1) * 2.5); c.rotate(Math.sin(t * 1.3) * 0.05 - 0.05); c.scale(k, k);
+    c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(0, hh / 2 + 9, 44 * Math.abs(sx) + 6, 6, 0, 0, 7); c.fill();
+    const face = Math.max(0.08, Math.abs(sx)); // толщина карты видна с торца
+    for (let i = 4; i >= 1; i--) { c.save(); c.translate(-side * i / 4, 0); c.scale(face, 1); simPath(c, w, hh, 13, 27); c.fillStyle = i === 4 ? '#8a929e' : '#c9ced6'; c.fill(); c.restore(); }
+    c.scale(face, 1); c.save(); simPath(c, w, hh, 13, 27); c.clip(); window.FLAGS.draw(c, o.cc, -hh * 0.75, -hh / 2, hh * 1.5, hh);
+    let g = c.createLinearGradient(-w / 2, -hh / 2, w / 2, hh / 2); g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(0.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); c.fillStyle = g; c.fillRect(-w, -hh, w * 2, hh * 2);
+    c.fillStyle = 'rgba(10,12,18,0.72)'; c.fillRect(-w / 2, hh / 2 - 33, w, 33); txt(c, o.code, 0, hh / 2 - 16, w - 14, 21, 800, '#fff');
+    const cy = -9; c.fillStyle = 'rgba(0,0,0,0.3)'; rr(c, -26, cy - 20 + 2, 52, 42, 9); c.fill(); c.fillStyle = goldG(c, cy - 21, cy + 21); rr(c, -26, cy - 21, 52, 42, 9); c.fill();
+    c.strokeStyle = 'rgba(120,72,0,0.75)'; c.lineWidth = 1.5; rr(c, -9, cy - 10, 18, 20, 5); c.stroke(); c.beginPath(); for (const d of [-1, 1]) { c.moveTo(d * 9, cy - 5); c.lineTo(d * 26, cy - 5); c.moveTo(d * 9, cy + 6); c.lineTo(d * 26, cy + 6); } c.moveTo(0, cy - 21); c.lineTo(0, cy - 10); c.moveTo(0, cy + 10); c.lineTo(0, cy + 21); c.stroke();
+    const q = ((t + 0.6) % 2.4) / 0.8; if (q < 1) { const x = -110 + q * 220; c.transform(1, 0, -0.35, 1, 0, 0); g = c.createLinearGradient(x - 20, 0, x + 20, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - 20, -hh, 40, hh * 2); }
+    c.restore(); simPath(c, w - 2, hh - 2, 12, 27); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1.6; c.stroke(); c.restore();
+  }
+  const pass = {
+    w: 246, h: 344, r: 26, line: 1, frame: 1, flag: [123, 88, 120], art: sim, stars: [], fill(c, o) { h.giftBack(c, o, 246, 344, 88); },
+    text(c, o, t) {
+      txt(c, 'Номер от ' + o.from, 123, 181, 218, 16.5, 700, '#fff'); txt(c, o.name + (o.num ? ' ' + o.num : ''), 123, 202, 218, 13.5, 500, 'rgba(255,255,255,0.82)');
+      if (o.line) { rr(c, 27, 221, 192, 52, 17); c.fillStyle = 'rgba(255,255,255,0.2)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 1; c.stroke(); songLine(c, o.line, 123, 247.5, 172, 15, '#fff'); } // подпись облачком вместо характеристик
+      else [['Страна', o.name], ['Код', o.code], ['Фон', o.bk[0]]].forEach(([a, b], i) => { const y = 229 + i * 22.5; txt(c, a, 104, y, 84, 13, 500, 'rgba(255,255,255,0.72)', 'right'); txt(c, b, 113, y, 116, 13, 700, '#fff', 'left'); });
+      h.giftBtn(c, o, 123, 307, t);
+    },
+  };
+
+  /* ---------- «Коробка»: подарок, обёрнутый во флаг, подпрыгивает и приоткрывается ---------- */
+  function parcel(c, o, a, t) {
+    const inn = h.back(clamp(a / 0.4, 0, 1)), b = (Math.max(0, a - 0.35) % 1.9) / 0.75, hop = b < 1 ? Math.sin(b * PI) : 0, land = b >= 1 && b < 1.25 ? Math.sin((b - 1) * 4 * PI) : 0, lift = hop * 9;
+    c.save(); c.fillStyle = `rgba(0,0,0,${0.3 - hop * 0.12})`; c.beginPath(); c.ellipse(0, 62, 60 - hop * 10, 9, 0, 0, 7); c.fill();
+    c.translate(0, 58 - hop * 13); c.scale(inn * (1 + land * 0.05), inn * (1 - land * 0.07)); c.rotate(Math.sin(b * PI * 2) * (b < 1 ? 0.07 : 0)); c.translate(0, -58);
+    // грань: база (x,y), вдоль (ax,ay), вниз на d; рисуем флаг, затем тень и ленту
+    const side = (x, y, ax, ay, d, part, dark, rb) => { c.save(); c.transform(ax / 100, ay / 100, 0, 1, x, y); c.beginPath(); c.rect(0, 0, 100, d); c.clip(); window.FLAGS.draw(c, o.cc, part ? -38 : -4, part ? -4 : -12, part ? 142 : 142, 84); if (dark) { c.fillStyle = `rgba(0,0,20,${dark})`; c.fillRect(0, 0, 100, d); } c.fillStyle = goldG(c, 0, d); c.fillRect(rb - 9, 0, 18 * (part ? 1.35 : 1), d); c.fillStyle = 'rgba(120,70,0,0.35)'; c.fillRect(rb - 9, 0, 1.6, d); c.restore(); };
+    side(-54, -14, 66, 14, 62, 0, 0.02, 50); side(12, 0, 42, -17, 62, 1, 0.26, 46);
+    c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.moveTo(-54, -10); c.lineTo(12, 4); c.lineTo(54, -13); c.lineTo(54, -5); c.lineTo(12, 13); c.lineTo(-54, -1); c.fill();
+    c.translate(0, -lift); c.rotate(hop * -0.07); // крышка
+    if (hop > 0.05) { c.save(); c.globalAlpha *= hop * 0.9; const g = c.createRadialGradient(0, 2, 0, 0, 2, 62); g.addColorStop(0, 'rgba(255,240,170,0.9)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.fillRect(-62, -24, 124, 50); c.restore(); }
+    const A = [-60, -30], B = [13, -14], D = [60, -33], E = [-13, -47], mid = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], quad = (...q) => { c.beginPath(); q.forEach((v, i) => i ? c.lineTo(...v) : c.moveTo(...v)); c.closePath(); };
+    quad(A, B, D, E); c.save(); c.clip(); window.FLAGS.draw(c, o.cc, -64, -62, 128, 62); c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(-70, -60, 140, 60); c.restore();
+    c.fillStyle = goldG(c, -47, -14); quad(mid(A, B, 0.41), mid(A, B, 0.59), mid(E, D, 0.59), mid(E, D, 0.41)); c.fill(); quad(mid(B, D, 0.38), mid(B, D, 0.62), mid(A, E, 0.62), mid(A, E, 0.38)); c.fill();
+    side(A[0], A[1], 73, 16, 17, 0, 0, 50); side(B[0], B[1], 47, -19, 17, 1, 0.24, 46);
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.lineTo(...D); c.stroke();
+    // бант
+    c.translate(0, -33); c.scale(1 + hop * 0.06, 1 + hop * 0.12); c.lineJoin = 'round'; c.strokeStyle = 'rgba(130,76,0,0.6)'; c.lineWidth = 1.3;
+    for (const d of [-1, 1]) { c.save(); c.scale(d, 1);
+      c.fillStyle = goldG(c, 0, 20); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(16, 2, 27, 17); c.lineTo(31, 8); c.lineTo(39, 7); c.quadraticCurveTo(24, -6, 2, -4); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = goldG(c, -34, 2); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(4, -30, 30, -42, 38, -26); c.bezierCurveTo(44, -10, 20, 2, 0, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(150,88,0,0.55)'; c.beginPath(); c.moveTo(7, -4); c.bezierCurveTo(12, -20, 26, -28, 31, -21); c.bezierCurveTo(34, -11, 18, -4, 7, -4); c.fill(); c.restore(); }
+    c.fillStyle = goldG(c, -9, 7); rr(c, -8, -9, 16, 15, 5); c.fill(); c.stroke(); c.restore();
+  }
+  const box = {
+    w: 260, h: 282, r: 26, line: 1, frame: 1, flag: [130, 94, 120], art: parcel, stars: [], fill(c, o) { h.giftBack(c, o, 260, 282, 90); },
+    text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 176, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 206, 232, 14.5, 'rgba(255,255,255,0.94)'); h.giftBtn(c, o, 130, 246, t); },
+  };
+
+  return { designs: { ice, pass, box }, names: { ice: 'Лёд', pass: 'Паспорт', box: 'Коробка' } };
 };
