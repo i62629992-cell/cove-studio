@@ -30,6 +30,9 @@
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
   THEMES.sun = mk('pink', { n: 'Солнечный', wall: ['l', '#ffd54a', '#ffbf1f'], pat: 'rings', me: '#fff4cf', meInk: '#2a1c02', ink: '#2a1c02', gInk: '#2a1c02', status: '#2a1c02', accent: '#b56a00', link: '#b56a00', tick: '#b56a00', quote: '#b56a00', gSub: '#a86400', mTime: '#a9853a', glass: '#fff6da', gLine: 'rgba(120,80,0,0.08)', pill: 'rgba(122,78,8,0.86)', inputInk: '#a08445' });
+  THEMES.meadow = mk('classic', { n: 'Зелёный чат', soft: 1, gloss: 0, wall: ['m', '#cdd28a', '#6fa888', '#dbdd96', '#86b684'], pat: 'space', me: '#e4ffcd', glass: 'rgba(226,243,198,0.94)', gLine: 'rgba(255,255,255,0.4)', gInk: '#15200d', status: '#15200d', gSub: '#3f8a3a', pill: 'rgba(84,124,58,0.86)', inputInk: '#7d9a6a', accent: '#3f9a3c' });
+  THEMES.winter = mk('classic', { n: 'Зимний чат', soft: 1, gloss: 0, wall: ['m', '#c3d2dd', '#dfe3dc', '#b4c6d6', '#e9e8dd'], pat: 'snow', snow: 1, me: '#e6f6f6', glass: 'rgba(244,248,250,0.94)', gLine: 'rgba(255,255,255,0.5)', gInk: '#17212b', status: '#17212b', gSub: '#3b7db0', pill: 'rgba(98,112,124,0.86)', inputInk: '#8b99a5' });
+  THEMES.dusk = mk('sunset', { n: 'Розовый закат', wall: ['m', '#ffb07c', '#a03cc4', '#f0609e', '#5b50cf'], me: '#e4ffcd', meInk: '#0f1a0a', glass: 'rgba(255,226,240,0.94)', pill: 'rgba(140,38,120,0.8)', inputInk: '#a77fa0' });
   THEMES.love = mk('black', { n: 'Сердца', wall: ['l', '#3a3a3d', '#2a2a2c'], pat: 'rings', pill: 'rgba(38,38,40,0.94)' });
   THEMES.cosmos = mk('black', { n: 'Космос', wall: ['l', '#000', '#000'], pat: 'space' });
   THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
@@ -737,7 +740,7 @@
   const artName = id => id === 'phone' ? 'Номер' : id === 'avatar' ? 'Аватар' : id && id.startsWith('flag:') ? ((window.FLAGS.list.find(f => f.code === id.slice(5)) || {}).name || 'Флаг') : ((window.ART && ART.list.find(a => a.id === id)) || {}).name || 'Подарок';
   const artColor = id => id === 'avatar' || id === 'phone' ? '#e8b64a' : id && id.startsWith('flag:') ? window.FLAGS.main(id.slice(5)) : ((window.ART && ART.list.find(a => a.id === id)) || {}).color || '#6c5cff';
   /* Фоны коллекционных подарков */
-  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], coal: ['Графит', '#3a3a3d', '#242426'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
+  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], coal: ['Графит', '#3a3a3d', '#242426'], leaf: ['Зелёное стекло', '#6f9a48', '#4d7532'], mist: ['Зимнее стекло', '#8894a0', '#69757f'], berry: ['Ягодное стекло', '#b23fa6', '#7f2482'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
   const backOf = (id, cc) => { if (id !== 'auto') return BACKS[id] || BACKS.black; const c = cc ? window.FLAGS.main(cc) : '#4a6fb5'; return ['Цвет флага', tone(c, 0.12), tone(c, -0.6)]; };
   function ribbon(ctx, x, y, w, text, col, u) {
     if (!text) return;
@@ -894,7 +897,7 @@
     ctx.restore();
   }
   // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
-  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)' };
+  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)', 'Зелёное стекло': 'rgba(74,116,40,0.8)', 'Зимнее стекло': 'rgba(92,106,118,0.8)', 'Ягодное стекло': 'rgba(138,28,126,0.62)' };
   function giftBack(c, o, w, h, fy) {
     if (SHEER[o.bk[0]]) { // полупрозрачная карточка: цвет берёт у обоев
       c.fillStyle = SHEER[o.bk[0]]; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
@@ -1749,6 +1752,11 @@
     for (let i = 0; i < 80; i++) { const d = 0.25 + r() * 0.75, x = S.x + ((r() + t * 0.014 * d) % 1) * S.w + Math.sin(t * 0.8 + i) * 9 * u * d, y = S.y + ((r() + t * 0.07 * d) % 1) * (S.h + 20 * u) - 10 * u, q = (2.4 + d * d * 6.5) * u; ctx.globalAlpha = 0.25 + d * 0.5; ctx.drawImage(dot, x - q / 2, y - q / 2, q, q); }
     ctx.restore();
   }
+  // пустой чат после очистки
+  function emptyChat(ctx, S, T, u, a, cy) {
+    const k = ease(a / 0.25), w = 236 * u, h = 176 * u, x = S.x + S.w / 2; ctx.save(); ctx.globalAlpha = k; ctx.translate(x, cy); ctx.scale(0.94 + 0.06 * k, 0.94 + 0.06 * k); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 24 * u); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(17 * u, 700); ctx.fillText('Сообщений пока нет…', 0, -60 * u); ctx.globalAlpha = k * 0.85; ctx.font = font(14 * u, 500); ctx.fillText('напиши первым', 0, -36 * u); ctx.globalAlpha = k; ctx.font = font(64 * u, 400); ctx.translate(0, 28 * u); ctx.rotate(Math.sin(a * 5) * 0.06); ctx.fillText('🥺', 0, 0); ctx.restore();
+  }
   // «Ввод номера»: закрывает чат целиком, а в конце вспышкой открывает его
   function login(ctx, S, P, pl, t, M) {
     for (let i = pl.list.length - 1; i >= 0; i--) { const e = pl.list[i]; if (e.it.kind !== 'login' || e.show > t) continue;
@@ -1801,7 +1809,9 @@
     // сообщения
     const env = { u, T, P, M, t, S, group, byId };
     const goneAt = e => +e.it.del > 0 && !e.sys ? t - e.show - +e.it.del : -1; // сообщение удалено: сколько секунд назад
-    const vis = pl.list.filter(e => e.show <= t && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && e.it.kind !== 'login' && goneAt(e) < DUST);
+    let wipe = null; for (const e of pl.list) if (e.it.wipe && e.it.kind === 'date' && e.show <= t) wipe = e;
+    const bare = wipe && !pl.list.some(e => e.show > wipe.show && e.show <= t && !e.sys);
+    const vis = pl.list.filter(e => e.show <= t && (!wipe || (!bare && pl.list.indexOf(e) >= pl.list.indexOf(wipe))) && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && e.it.kind !== 'login' && goneAt(e) < DUST);
     const blocked = pl.list.find(e => e.it.kind === 'block' && e.show <= t);
     const blocks = [];
     for (let i = 0; i < vis.length; i++) {
@@ -1819,12 +1829,13 @@
         for (let i = 0; i < 3; i++) { const a = 0.35 + 0.65 * Math.max(0, Math.sin((t - act.start) * 7 - i * 0.9)); ctx.fillStyle = T.oTime; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x + 19 * u + i * 14 * u, y + 20 * u, 4 * u, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       } }, gapTop: 9 * u });
     }
+    if (bare) emptyChat(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u);
     const avatarCol = group ? 40 * u : 0;
     let bottom = inputTop - 10 * u;
     const last = blocks[blocks.length - 1];
     if (last) {
-      const age = t - last.e.show, k = P.chat.appear === 'instant' ? 1 : ease(age / 0.42);
-      if (k < 1) bottom += (1 - k) * (blk(last).h + last.gapTop);
+      // сообщения подряд складываются: быстрая очередь едет плавно, без скачков
+      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = ease((t - blocks[i].e.show) / 0.42); if (k >= 1) break; bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
     }
     ctx.save();
     const clipTop = hideUi ? S.y : topY + 6 * u * UK + 52 * u * UK + 6 * u;
