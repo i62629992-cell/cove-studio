@@ -911,8 +911,9 @@
       text(c, o) { txt(c, o.name + '  ' + o.code, 128, 143, 224, 20, 800, '#fff'); songLine(c, o.line, 128, 179, 224, 14.5, 'rgba(255,255,255,0.9)'); if (o.num) txt(c, o.num, 18, 24, 70, 12.5, 700, 'rgba(255,255,255,0.85)', 'left'); }, stars: [[36, 60], [222, 34], [214, 116]] },
     gift: { w: 260, h: 234, r: 26, line: 1, frame: 1, flag: [130, 64, 114], flat: 1, fill(c, o) { giftBack(c, o, 260, 234, 64); },
       text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 128, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 155, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 196, t); }, stars: [] },
+    // без строчки название и кнопка сдвигаются к центру
     bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290, 90); },
-      text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 184, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252, t); }, stars: [] },
+      text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 - e * 9, t); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name, 92, 149, 160, 19, 800, '#fff'); txt(c, o.code + (o.num ? '  ·  ' + o.num : ''), 92, 173, 160, 13.5, 600, 'rgba(255,255,255,0.75)'); }, stars: [[26, 28], [158, 122], [160, 26]] },
     full: { w: 236, h: 160, r: 26, rim: 'gold', flag: [118, 78, 268], fill(c, o) { glow2(c, o.bk, 236, 160, 76, 170); },
