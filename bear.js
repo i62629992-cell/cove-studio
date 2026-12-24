@@ -96,7 +96,7 @@
     const row = (n, k0, k1, a0, a1, l0, l1, w, tone) => { for (let i = 0; i < n; i++) { const f = i / (n - 1), [x, y] = at(k0 + (k1 - k0) * f); quill(c, x, y, a0 + (a1 - a0) * f, l0 + (l1 - l0) * f, w, tone); } };
     row(6, 0.1, 0.92, 0.86, -0.5, 33, 27, 17, 0); row(5, 0.08, 0.84, 0.72, -0.45, 23, 19, 14, 1); row(4, 0.05, 0.66, 0.55, -0.4, 13, 12, 11, 1);
     // верхний край крыла: сужается и загибается наружу острым кончиком
-    const horn = () => { c.beginPath(); c.moveTo(-6, 8); c.bezierCurveTo(8, -3, 24, -8, 32, -30); c.bezierCurveTo(36, -43, 37, -55, 49, -64); c.bezierCurveTo(47, -56, 49, -50, 47, -41); c.bezierCurveTo(43, -23, 32, -9, 15, -1); c.bezierCurveTo(6, 4, 0, 8, -6, 10); c.closePath(); };
+    const horn = () => { c.beginPath(); c.moveTo(-6, 8); c.bezierCurveTo(8, -3, 24, -8, 32, -30); c.bezierCurveTo(36, -44, 37, -58, 45, -60); c.bezierCurveTo(52, -61, 51, -50, 48, -41); c.bezierCurveTo(43, -23, 32, -9, 15, -1); c.bezierCurveTo(6, 4, 0, 8, -6, 10); c.closePath(); };
     horn(); c.fillStyle = gold(c, 2, 10, 50, -60); c.fill(); c.lineWidth = 1.2; c.strokeStyle = GOLDL; c.stroke();
     c.lineCap = 'round'; c.beginPath(); c.moveTo(44.5, -55); c.bezierCurveTo(39, -44, 38, -20, 14, -3); c.lineWidth = 1.8; c.strokeStyle = 'rgba(255,252,225,0.8)'; c.stroke(); c.restore();
   }
@@ -120,7 +120,7 @@
     c.restore();
   }
   function headP(c, open, t, sway, blink, smile) {
-    c.save(); c.translate(sway * 3.4 * (1 - open * 0.5), -23 + (1 - open) * 7); c.rotate(sway * (0.09 - open * 0.045));
+    c.save(); c.translate(sway * 3.4 * (1 - open * 0.5), -23 + (1 - open) * 7); c.rotate(sway * (0.09 - open * 0.045) + 0.06 * open);
     for (const d of [-1, 1]) { form(c, () => ell(c, d * 27, -26, 13, 13), plush(c, d * 27, -26, 13)); ell(c, d * 26, -24.5, 8, 8.2); c.fillStyle = stops(c.createRadialGradient(d * 26, -20, 1, d * 26, -24, 9), 0, '#ffd3bd', 1, '#df8f75'); c.fill(); }
     form(c, () => { c.beginPath(); c.moveTo(0, -35); c.bezierCurveTo(24, -35, 37.5, -17, 37.5, 3); c.bezierCurveTo(37.5, 23, 22, 31, 0, 31); c.bezierCurveTo(-22, 31, -37.5, 23, -37.5, 3); c.bezierCurveTo(-37.5, -17, -24, -35, 0, -35); c.closePath(); }, plush(c, 0, -2, 38), LINE, 1.2);
     const lx = sway * 6 * (1 - open * 0.65), ey = 7.5 + (1 - open) * 2; c.fillStyle = stops(c.createRadialGradient(-10, -21, 1, -10, -21, 17), 0, 'rgba(255,240,205,0.45)', 1, 'rgba(255,240,205,0)'); ell(c, -10, -21, 17, 11, -0.35); c.fill();

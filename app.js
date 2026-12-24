@@ -337,8 +337,9 @@ const tplPlease = () => atOnce('Подари номерок', { theme: 'black', 
   [['IT', 'номерок'], ['MX', 'с доставкой'], ['JP', 'номерооок'], ['TR', 'с доставкой'], ['GB', 'номерооок'], ['KR', 'ну номерооок']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
 const tplSms = () => atOnce('Незнакомый номер', { theme: 'black', pattern: 'space' }, [0.05, 2.27, 4.2, 6.3, 7.63], 9.6,
   [['US', 'звонит незнакомый номер 📱'], ['FR', 'а там поют про зиму 🎄'], ['DE', 'не знаю, кто это был 🤔'], ['CA', 'но номер сохраню ✅'], ['BR', '💙']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
-const bears = (name, chat) => atOnce(name, chat, [0.05, 3.4, 6.7, 10], 13.4,
-  [['JP', 'загадай желание'], ['US', 'мишка всё слышал'], ['FR', 'и принёс тебе номер'], ['BR', 'береги его 🤍']].map(([country, line]) => ({ design: 'angel', back: 'coal', country, line, label: '@covesms дарит вам номер' })));
+const bears = (name, chat) => { const p = atOnce(name, chat, [0.05, 3.4, 6.7, 10], 13.4,
+  [['JP', 'загадай желание'], ['US', 'мишка всё слышал'], ['FR', 'и принёс тебе номер'], ['BR', 'береги его 🤍']].map(([country, line]) => ({ design: 'angel', back: 'coal', country, line, label: 'Вам подарили номер' })));
+  const h = p.people[1]; h.name = 'Мишка-ангел'; h.avatar = 'builtin:bear'; p.chat.title = 'Мишка-ангел'; p.own = true; return p; }; // без чужого ника: свой профиль сюда не подставляется
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
@@ -491,6 +492,10 @@ function mediaFromUrl(id, name, type, url) {
 }
 window.FLAGS.onready(() => { if (P) { draw(); queueDesigns(); } });
 mediaFromUrl('builtin:covesms', 'covesms.jpg', 'image/jpeg', 'covesms.jpg');
+{ // аватар-мишка рисуется прямо здесь, отдельной картинки нет
+  const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#3a3a40'); g.addColorStop(1, '#17171a'); x.fillStyle = g; x.fillRect(0, 0, 240, 240);
+  x.translate(120, 166); x.scale(2.05, 2.05); window.BEAR.star(x, { a: 1.6, t: 0 }); mediaFromUrl('builtin:bear', 'Мишка', 'image/png', c.toDataURL('image/png'));
+}
 const M = id => { const m = id && MEDIA.get(id); return m && m.ready ? m : null; };
 
 /* ---------- звук ---------- */
@@ -1480,7 +1485,7 @@ function renick(p, to) {
 }
 // запомненный профиль ставим в каждый новый сценарий
 function mine(p) {
-  const m = LS.get('cs.me'); if (!m) return p;
+  const m = LS.get('cs.me'); if (!m || p.own) return p;
   const h = heroOf(p), av = id => !id || String(id).startsWith('builtin:') || MEDIA.has(id) ? id : null; renick(p, m.nick);
   if (m.avatar !== undefined) h.avatar = av(m.avatar); if (m.status && p.chat.head === h.id) p.chat.status = m.status;
   const me = p.people.find(x => x.me); if (me && m.myAvatar !== undefined) me.avatar = av(m.myAvatar); if (me && m.myName) me.name = m.myName;
