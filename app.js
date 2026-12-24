@@ -43,7 +43,7 @@ I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
-const TOPD = ['bow', 'angel', 'ice']; // эти дизайны номера в меню первые (с конца)
+const TOPD = ['bow', 'angelheart', 'angel', 'ice']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -343,7 +343,7 @@ const TEMPLATES = [
   { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
-  { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями держит сердце-флаг, четыре страны', make: tplBear },
+  { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями и звездой, лента из флага, четыре страны', make: tplBear },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
   { id: 'want', name: 'Хочу номер', desc: 'шесть сердец быстро, короткие строчки', make: tplWant },
