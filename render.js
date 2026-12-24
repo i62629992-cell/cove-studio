@@ -32,7 +32,7 @@
   THEMES.sun = mk('pink', { n: 'Солнечный', wall: ['l', '#ffd54a', '#ffbf1f'], pat: 'rings', me: '#fff4cf', meInk: '#2a1c02', ink: '#2a1c02', gInk: '#2a1c02', status: '#2a1c02', accent: '#b56a00', link: '#b56a00', tick: '#b56a00', quote: '#b56a00', gSub: '#a86400', mTime: '#a9853a', glass: '#fff6da', gLine: 'rgba(120,80,0,0.08)', pill: 'rgba(122,78,8,0.86)', inputInk: '#a08445' });
   THEMES.meadow = mk('classic', { n: 'Зелёный чат', soft: 1, gloss: 0, wall: ['g', '#cfd08a', '#84b488', '#b4cc8c', '#a4d0a2'], pat: 'doodle', me: '#e4ffcd', glass: 'rgba(224,240,196,0.8)', gLine: 'rgba(255,255,255,0.4)', gInk: '#15200d', status: '#15200d', gSub: '#3f8a3a', pill: 'rgba(84,126,50,0.74)', inputInk: '#7d9a6a', accent: '#3f9a3c' });
   THEMES.winter = mk('classic', { n: 'Зимний чат', soft: 1, gloss: 0, wall: ['g', '#d3dce3', '#c9d5dd', '#c6d2da', '#e4e6dc'], pat: 'lace', snow: 1, me: '#e2f0f3', glass: 'rgba(244,247,248,0.86)', gLine: 'rgba(255,255,255,0.5)', gInk: '#17212b', status: '#17212b', gSub: '#3b7db0', pill: 'rgba(100,112,117,0.8)', inputInk: '#8b99a5' });
-  THEMES.dusk = mk('sunset', { n: 'Розовый закат', wall: ['g', '#ffae84', '#e052b4', '#7a5fd0', '#9c2fb8'], me: '#e4ffcd', meInk: '#0f1a0a', gSub: '#2f7fd6', accent: '#2f7fd6', glass: 'rgba(255,226,244,0.74)', pill: 'rgba(140,40,116,0.62)', inputInk: '#a77fa0' });
+  THEMES.dusk = mk('sunset', { n: 'Розовый закат', wall: ['g', '#ffae84', '#e052b4', '#7a5fd0', '#9c2fb8'], me: '#e4ffcd', meInk: '#0f1a0a', mTime: '#5fae57', tick: '#4fae4e', gSub: '#2f7fd6', accent: '#2f7fd6', glass: 'rgba(255,226,244,0.74)', pill: 'rgba(140,40,116,0.62)', inputInk: '#a77fa0' });
   THEMES.love = mk('black', { n: 'Сердца', wall: ['l', '#3a3a3d', '#2a2a2c'], pat: 'rings', pill: 'rgba(38,38,40,0.94)' });
   THEMES.cosmos = mk('black', { n: 'Космос', wall: ['l', '#000', '#000'], pat: 'space' });
   THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
@@ -926,8 +926,8 @@
     // без строчки название и кнопка сдвигаются к центру
     bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290, 90); },
       text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 - e * 9, t); }, stars: [] },
-    heart: { w: 210, h: 236, r: 25, line: 1, frame: 1, grow: 1, flag: [105, 72, 90], art: 1, fill(c, o) { giftBack(c, o, 210, 236 + o.more, 72); },
-      text(c, o, t) { txt(c, (o.head || 'Подарок от ' + o.from).replace(/^-$/, ''), 105, 150, 188, 14.4, 600, '#fff'); c.font = font(12.6, 500); c.fillStyle = 'rgba(255,255,255,0.94)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 105, 168 + i * 15.6)); if (o.btn) { const y = 201 + o.more; c.fillStyle = 'rgba(0,0,0,0.15)'; rr(c, 44, y - 15, 122, 30, 15); c.fill(); txt(c, o.btn, 105, y + 0.5, 110, 13.6, 500, '#fff'); } }, stars: [] },
+    heart: { w: 226, h: 266, r: 28, line: 1, frame: 1, grow: 1, flag: [113, 84, 116], art: 1, fill(c, o) { const H = 266 + o.more; giftBack(c, o, 226, H, 84); const g = c.createRadialGradient(113, 84, 10, 113, 84, 104); g.addColorStop(0, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 226, 200); c.strokeStyle = 'rgba(255,255,255,0.2)'; c.lineWidth = 1.4; rr(c, 0.7, 0.7, 224.6, H - 1.4, 27.3); c.stroke(); },
+      text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 113, 169, 202, 18, 700, '#fff'); c.font = font(14, 500); c.fillStyle = 'rgba(255,255,255,0.95)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 113, 191.5 + i * 17)); giftBtn(c, o, 113, 232 + o.more, t); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name, 92, 149, 160, 19, 800, '#fff'); txt(c, o.code + (o.num ? '  ·  ' + o.num : ''), 92, 173, 160, 13.5, 600, 'rgba(255,255,255,0.75)'); }, stars: [[26, 28], [158, 122], [160, 26]] },
     full: { w: 236, h: 160, r: 26, rim: 'gold', flag: [118, 78, 268], fill(c, o) { glow2(c, o.bk, 236, 160, 76, 170); },
@@ -957,7 +957,7 @@
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
     const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
-    if (d.grow) { o.rows = o.line ? wrap(ctx, o.line, 176, font(12.6, 500)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : []; o.more = Math.max(0, o.rows.length - 1) * 15.6; d = Object.assign({}, d, { h: d.h + o.more }); }
+    if (d.grow) { o.rows = o.line ? wrap(ctx, o.line, 198, font(14, 500)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : []; o.more = o.rows.length ? (o.rows.length - 1) * 17 : -20; d = Object.assign({}, d, { h: d.h + o.more }); }
     const W = d.w * u, H = d.h * u, headH = lab ? (lab.length * 17 + 14) * u : o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
     o.pic = c => { if (bgM) { cover(c, bgM.el, bgM.w, bgM.h, 0, 0, d.w, d.h); c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(0, 0, d.w, d.h); } };
@@ -1237,7 +1237,7 @@
   const JET = ['#169dff', '#ff8b16', '#51d469', '#ff5aa5', '#ffd23f'];
   function jetsRound(ctx, S, a, seed, u) { // кружочки и хлопья: вылетают с двух сторон вверх, потом сыплются
     if (a < 0 || a > 3) return; const r = rnd(seed), C = ['#1484ff', '#ff7a35', '#3fc46c', '#c072da']; ctx.save(); ctx.globalAlpha = a > 2.6 ? (3 - a) / 0.4 : 1;
-    for (let i = 0; i < 92; i++) { const side = i % 2 ? 1 : -1, reach = 0.04 + r() * 0.5, up = 0.1 + r() * 0.4, y0 = 0.62 + r() * 0.16, sz = (1.5 + r() * 2.7) * u, sp = 0.8 + r() * 0.5, w = r() * 6, fl = r() < 0.45, k = 1 - Math.exp(-3.4 * a * sp), f = Math.max(0, a - 0.55);
+    for (let i = 0; i < 64; i++) { const side = i % 2 ? 1 : -1, reach = 0.015 + r() * r() * 0.3, up = 0.1 + r() * 0.4, y0 = 0.62 + r() * 0.16, sz = (1.5 + r() * 2.7) * u, sp = 0.8 + r() * 0.5, w = r() * 6, fl = r() < 0.45, k = 1 - Math.exp(-3.4 * a * sp), f = Math.max(0, a - 0.55);
       const x = S.x + S.w * (side < 0 ? reach * k * 1.02 - 0.02 : 1.02 - reach * k * 1.02) + Math.sin(a * 2.4 + w) * 7 * u * Math.min(1, a), y = S.y + S.h * (y0 - up * k + (0.2 + sp * 0.12) * Math.pow(f, 1.35)); if (y > S.y + S.h + 8 * u) continue; ctx.fillStyle = C[i % 4];
       if (fl) { const l = (1.6 + 3 * Math.abs(Math.sin(a * 7 + i))) * u, q = a * 5 + i; ctx.save(); ctx.translate(x, y); ctx.rotate(q); rr(ctx, -0.9 * u, -l / 2, 1.8 * u, l, 0.8 * u); ctx.fill(); ctx.restore(); } else { ctx.beginPath(); ctx.arc(x, y, sz, 0, 7); ctx.fill(); } }
     ctx.restore();
@@ -1818,11 +1818,11 @@
     ctx.restore();
   }
   // пустой чат после очистки
-  function emptyChat(ctx, S, T, u, a, cy, who) {
+  function emptyChat(ctx, S, T, u, a, cy) {
     const k = ease(a / 0.25), w = 246 * u, h = 200 * u, x = S.x + S.w / 2; ctx.save(); ctx.globalAlpha = k; ctx.translate(x, cy - 14 * u); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 22 * u); ctx.fill();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText('Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u);
     ctx.save(); ctx.translate(0, 34 * u); ctx.scale(u, u); kitten(ctx, a); ctx.restore();
-    labelDraw(ctx, T, u, [who + ' оставил(а) это', 'приветствие для новых чатов'], 0, h / 2 + 9 * u); ctx.restore();
+    ctx.restore();
   }
   // свой рисованный котёнок в рамке: моргает и смотрит в кадр
   function kitten(c, a) {
@@ -1900,7 +1900,7 @@
       const same = (a, b) => a && b && !a.sys && !b.sys && a.p.id === b.p.id;
       const ee = Object.assign({}, e, { first: !same(prev, e), tail: !same(e, next) && !['circle', 'sticker'].includes(e.it.kind) });
       // сам блок (замеры текста) строим лениво — только для тех, что попадут на экран
-      blocks.push({ e: ee, b: null, gapTop: same(prev, e) ? 3 * u : 9 * u });
+      blocks.push({ e: ee, b: null, gapTop: e.it.design === 'heart' && e.it.label === '-' ? 16 * u : same(prev, e) ? 3 * u : 9 * u });
     }
     const blk = r => r.b || (r.b = block(ctx, r.e, env));
     if (act && (act.actKind === 'typing') && P.chat.dots === true) {
@@ -1910,7 +1910,7 @@
         for (let i = 0; i < 3; i++) { const a = 0.35 + 0.65 * Math.max(0, Math.sin((t - act.start) * 7 - i * 0.9)); ctx.fillStyle = T.oTime; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x + 19 * u + i * 14 * u, y + 20 * u, 4 * u, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       } }, gapTop: 9 * u });
     }
-    if (bare) emptyChat(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, (P.chat.title || '').trim() || headPerson.name);
+    if (bare) emptyChat(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u);
     const avatarCol = group ? 40 * u : 0;
     let bottom = inputTop - 10 * u;
     const last = blocks[blocks.length - 1];
