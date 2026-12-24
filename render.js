@@ -30,13 +30,14 @@
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
   THEMES.sun = mk('pink', { n: 'Солнечный', wall: ['l', '#ffd54a', '#ffbf1f'], pat: 'rings', me: '#fff4cf', meInk: '#2a1c02', ink: '#2a1c02', gInk: '#2a1c02', status: '#2a1c02', accent: '#b56a00', link: '#b56a00', tick: '#b56a00', quote: '#b56a00', gSub: '#a86400', mTime: '#a9853a', glass: '#fff6da', gLine: 'rgba(120,80,0,0.08)', pill: 'rgba(122,78,8,0.86)', inputInk: '#a08445' });
-  THEMES.meadow = mk('classic', { n: 'Зелёный чат', soft: 1, gloss: 0, wall: ['g', '#cfd08a', '#84b488', '#b4cc8c', '#a4d0a2'], pat: 'doodle', me: '#e4ffcd', glass: 'rgba(224,240,196,0.8)', gLine: 'rgba(255,255,255,0.4)', gInk: '#15200d', status: '#15200d', gSub: '#3f8a3a', pill: 'rgba(84,126,50,0.74)', inputInk: '#7d9a6a', accent: '#3f9a3c' });
-  THEMES.winter = mk('classic', { n: 'Зимний чат', soft: 1, gloss: 0, wall: ['g', '#d3dce3', '#c9d5dd', '#c6d2da', '#e4e6dc'], pat: 'lace', snow: 1, me: '#e2f0f3', glass: 'rgba(244,247,248,0.86)', gLine: 'rgba(255,255,255,0.5)', gInk: '#17212b', status: '#17212b', gSub: '#3b7db0', pill: 'rgba(100,112,117,0.8)', inputInk: '#8b99a5' });
-  THEMES.dusk = mk('sunset', { n: 'Розовый закат', wall: ['g', '#ffae84', '#e052b4', '#7a5fd0', '#9c2fb8'], me: '#e4ffcd', meInk: '#0f1a0a', mTime: '#5fae57', tick: '#4fae4e', gSub: '#2f7fd6', accent: '#2f7fd6', glass: 'rgba(255,226,244,0.74)', pill: 'rgba(140,40,116,0.62)', inputInk: '#a77fa0' });
+  THEMES.meadow = mk('classic', { n: 'Зелёный чат', soft: 1, gloss: 0, wall: ['g', '#cfd08a', '#84b488', '#b4cc8c', '#a4d0a2'], pat: 'doodle', me: '#e4ffcd', glass: 'rgba(224,240,196,0.8)', gLine: 'rgba(255,255,255,0.4)', gInk: '#15200d', status: '#15200d', gSub: '#1c6a94', pill: 'rgba(84,126,50,0.74)', inputInk: '#54745a', accent: '#3f9a3c' });
+  THEMES.winter = mk('classic', { n: 'Зимний чат', soft: 1, gloss: 0, wall: ['g', '#e8eaed', '#d6dfe3', '#dfe5e0', '#cbd2d8'], pat: 'lace', snow: 1, me: '#e2f0f3', glass: 'rgba(244,247,248,0.86)', gLine: 'rgba(255,255,255,0.5)', gInk: '#17212b', status: '#17212b', gSub: '#456a75', pill: 'rgba(100,112,117,0.8)', inputInk: '#6d767c' });
+  THEMES.dusk = mk('sunset', { n: 'Розовый закат', wall: ['g', '#ffae84', '#e052b4', '#7a5fd0', '#9c2fb8'], me: '#e4ffcd', meInk: '#0f1a0a', mTime: '#5fae57', tick: '#4fae4e', gSub: '#2f7fd6', accent: '#2f7fd6', glass: 'rgba(255,226,244,0.74)', pill: 'rgba(140,40,116,0.62)', inputInk: '#7d6292' });
   THEMES.love = mk('black', { n: 'Сердца', wall: ['l', '#3a3a3d', '#2a2a2c'], pat: 'rings', pill: 'rgba(38,38,40,0.94)' });
   THEMES.cosmos = mk('black', { n: 'Космос', wall: ['l', '#000', '#000'], pat: 'space' });
   THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
   THEMES.frost = mk('ice', { n: 'Лёд', wall: ['m', '#8ccbf0', '#1f6aa8', '#e2f6ff', '#17507f'], pat: 'snow', me: '#d3efff', accent: '#1b7fc4', pill: 'rgba(12,58,98,0.8)' });
+  THEMES.iceberg = mk('ice', { n: 'Ледяной', wall: ['i', '#8fd4ea', '#4fa9d4', '#2c80b6', '#17598f'], me: '#d6efff', ink: '#0a2238', gInk: '#0a2238', status: '#0a2238', oTime: '#5f778b', mTime: '#3f6c90', gSub: '#155f9b', link: '#1261a8', tick: '#1261a8', accent: '#1163ad', quote: '#1261a8', glass: 'rgba(232,247,255,0.88)', gLine: 'rgba(255,255,255,0.7)', pill: 'rgba(12,64,108,0.8)', inputInk: '#44657d' });
   THEMES.gold = mk('black', { n: 'Золото', wall: ['m', '#2a1d07', '#0b0803', '#6b4a12', '#1c1204'], other: '#2b2110', me: '#b98a2c', meInk: '#1b1202', mTime: '#5b420f', tick: '#3b2a06', link: '#f1c65c', accent: '#dba93a', gSub: '#d8b461', glass: 'rgba(30,22,9,0.86)', gLine: 'rgba(240,200,110,0.2)', pill: 'rgba(66,48,16,0.82)', quote: '#f1c65c', banner: '#2b2110' });
   const flat = (n, wall, ac, pill, ink) => mk('pink', { n, wall: ['l', wall, wall], me: ink[1], meInk: ink[0], ink: ink[0], gInk: ink[0], status: ink[0], accent: ac, link: ac, tick: ac, quote: ac, gSub: ac, mTime: ink[2], pill });
   THEMES.sky = flat('Голубой', '#bfe0fa', '#1f7fd0', 'rgba(96,150,196,0.88)', ['#0f1b26', '#e6f4ff', '#6d9cc2']);
@@ -270,6 +271,11 @@
     ctx.stroke();
   }
 
+  function clockMark(ctx, cx, cy, u, color, t) { // «ещё отправляется»: кружок с двумя стрелками (поле it.clock — сколько секунд его показывать)
+    ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = color; ctx.lineWidth = 1.1 * u; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 4.7 * u, 0, 7); ctx.stroke();
+    ctx.beginPath(); for (const [v, l] of [[1.1, 2.9], [0.28, 2.1]]) { const a = t * v * 6.28 - 1.57; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * l * u, Math.sin(a) * l * u); } ctx.stroke(); ctx.restore();
+  }
+
   /* ---------- блоки сообщений ---------- */
   // Возвращает {w,h,draw(ctx,x,y)} ; x — левый край блока
   function block(ctx, e, env) {
@@ -277,7 +283,7 @@
     const it = e.it, me = e.me;
     const fs = (+P.chat.fontSize || 18) * u, lh = fs * 1.28;
     const fText = font(fs, 500), fTime = font(fs * 0.68, 500), fBold = font(fs * 0.9, 600);
-    const maxW = S.w * (it.kind === 'text' ? 0.78 : 0.72);
+    const maxW = S.w * (it.kind === 'text' ? +P.chat.textW || 0.78 : 0.72); // chat.textW — предел ширины текстового пузыря в долях экрана
     const padX = 13 * u, padY = 7 * u;
     const bColor = (e.p.bubble) || (me ? T.me : T.other);
     const ink = (me && T.meInk) || T.ink, timeInk = me ? T.mTime : T.oTime;
@@ -297,7 +303,8 @@
         rx -= 2 * u;
       }
       const col = onMedia ? '#fff' : timeInk;
-      if (me) { ticks(ctx, rx - 14 * u, y - 2 * u, u, onMedia ? '#fff' : (it.read === false ? timeInk : T.tick), it.read !== false); rx -= 18 * u; }
+      if (me && +it.clock > 0 && t - e.show < +it.clock) { clockMark(ctx, rx - 7.5 * u, y - 6 * u, u, col, t); rx -= 18 * u; }
+      else if (me) { ticks(ctx, rx - 14 * u, y - 2 * u, u, onMedia ? '#fff' : (it.read === false ? timeInk : T.tick), it.read !== false); rx -= 18 * u; }
       ctx.fillStyle = col; ctx.fillText(timeStr, rx, y - 2 * u);
     };
     const nameAt = (x, y) => { if (!nameH) return; ctx.font = fBold; ctx.fillStyle = e.p.color; ctx.textAlign = 'left'; ctx.fillText(e.p.name, x, y + fs * 0.85); };
@@ -334,12 +341,14 @@
       if (quote) { ctx.font = fBold; w = Math.max(w, Math.min(maxW - padX * 2, ctx.measureText(quote.p.name).width + 14 * u, 180 * u)); }
       if (react) w = Math.max(w, 60 * u);
       const W = w + padX * 2, H = h + padY * 2 + nameH + qH + react;
-      return { w: W, h: H, draw(ctx, x, y) {
-        bubble(ctx, x, y, W, H, 18 * u, me, e.tail, u, bColor);
+      return { w: W, h: H, padX, fs, draw(ctx, x, y, f) { // f — пузырь в полёте: dx сдвиг левого края, al непрозрачность подложки, xa — текста, ta — времени, q масштаб текста
+        const W1 = f ? W - f.dx : W; if (f) { x += f.dx; ctx.globalAlpha = f.al; }
+        if (!f || f.al > 0) bubble(ctx, x, y, W1, H, 18 * u, me, e.tail, u, bColor);
+        if (f) ctx.globalAlpha = 1;
         nameAt(x + padX, y + padY);
         let ty = y + padY + nameH;
         if (quote) {
-          const qx = x + padX, qw = W - padX * 2, qh = qH - 6 * u, qc = quote.p.color || T.quote;
+          const qx = x + padX, qw = W1 - padX * 2, qh = qH - 6 * u, qc = quote.p.color || T.quote;
           ctx.save(); rr(ctx, qx, ty + 2 * u, qw, qh, 6 * u); ctx.clip();
           ctx.fillStyle = qc; ctx.globalAlpha = 0.14; ctx.fillRect(qx, ty, qw, qh + 4 * u); ctx.globalAlpha = 1; ctx.fillRect(qx, ty, 3 * u, qh + 4 * u);
           ctx.font = font(fs * 0.78, 600); ctx.fillStyle = qc; ctx.textAlign = 'left'; ctx.fillText(quote.p.name, qx + 9 * u, ty + fs * 0.95);
@@ -347,9 +356,12 @@
           ctx.restore();
           ty += qH;
         }
+        if (f) ctx.globalAlpha = f.xa; if (f && f.q !== 1) { ctx.save(); ctx.translate(x + padX, ty + h / 2); ctx.scale(f.q, f.q); ctx.translate(-x - padX, -ty - h / 2); }
         drawLines(ctx, lines, x + padX, ty, lh, ink, e.me ? meLink(T, ink) : T.link, fText);
+        if (f && f.q !== 1) ctx.restore();
+        if (f) ctx.globalAlpha = f.ta;
         if (react) reactAt(x + padX, ty + h + 4 * u);
-        timeAt(x + W - padX + 4 * u, y + H - padY);
+        timeAt(x + W1 - padX + 4 * u, y + H - padY); if (f) ctx.globalAlpha = 1;
       } };
     }
 
@@ -550,9 +562,9 @@
     ctx.beginPath();
     if (name === 'search') { ctx.arc(-s * 0.08, -s * 0.08, s * 0.3, 0, 7); ctx.moveTo(s * 0.14, s * 0.14); ctx.lineTo(s * 0.4, s * 0.4); ctx.lineWidth = s * 0.11; ctx.stroke(); }
     else if (name === 'back') { ctx.moveTo(s * 0.12, -s * 0.32); ctx.lineTo(-s * 0.2, 0); ctx.lineTo(s * 0.12, s * 0.32); ctx.stroke(); }
-    else if (name === 'clip') { ctx.rotate(-0.75); ctx.moveTo(-s * 0.08, s * 0.28); ctx.lineTo(-s * 0.08, -s * 0.2); ctx.arc(s * 0.04, -s * 0.2, s * 0.12, Math.PI, 0); ctx.lineTo(s * 0.16, s * 0.3); ctx.arc(-s * 0.02, s * 0.3, s * 0.18, 0, Math.PI); ctx.lineTo(-s * 0.2, -s * 0.24); ctx.stroke(); }
+    else if (name === 'clip') { ctx.rotate(0.75); ctx.moveTo(-s * 0.08, s * 0.28); ctx.lineTo(-s * 0.08, -s * 0.2); ctx.arc(s * 0.04, -s * 0.2, s * 0.12, Math.PI, 0); ctx.lineTo(s * 0.16, s * 0.3); ctx.arc(-s * 0.02, s * 0.3, s * 0.18, 0, Math.PI); ctx.lineTo(-s * 0.2, -s * 0.24); ctx.stroke(); }
     else if (name === 'cam') { rr(ctx, -s * 0.3, -s * 0.3, s * 0.6, s * 0.6, s * 0.16); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.14, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(s * 0.17, -s * 0.17, s * 0.025, 0, 7); ctx.fill(); }
-    else if (name === 'mic') { rr(ctx, -s * 0.1, -s * 0.32, s * 0.2, s * 0.4, s * 0.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -s * 0.02, s * 0.2, 0.15, Math.PI - 0.15); ctx.moveTo(0, s * 0.18); ctx.lineTo(0, s * 0.3); ctx.stroke(); }
+    else if (name === 'mic') { ctx.scale(1.25, 1.25); ctx.lineWidth = s * 0.062; rr(ctx, -s * 0.1, -s * 0.32, s * 0.2, s * 0.4, s * 0.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -s * 0.02, s * 0.2, 0.15, Math.PI - 0.15); ctx.moveTo(0, s * 0.18); ctx.lineTo(0, s * 0.3); ctx.stroke(); }
     else if (name === 'stick') { ctx.arc(0, 0, s * 0.3, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.15, 0.25, Math.PI - 0.25); ctx.stroke(); ctx.beginPath(); ctx.arc(-s * 0.1, -s * 0.08, s * 0.04, 0, 7); ctx.arc(s * 0.1, -s * 0.08, s * 0.04, 0, 7); ctx.fill(); }
     else if (name === 'gift') { rr(ctx, -s * 0.31, -s * 0.15, s * 0.62, s * 0.15, s * 0.04); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * 0.25, 0); ctx.lineTo(-s * 0.25, s * 0.26); ctx.arcTo(-s * 0.25, s * 0.31, -s * 0.2, s * 0.31, s * 0.05); ctx.lineTo(s * 0.2, s * 0.31); ctx.arcTo(s * 0.25, s * 0.31, s * 0.25, s * 0.26, s * 0.05); ctx.lineTo(s * 0.25, 0); ctx.moveTo(0, -s * 0.15); ctx.lineTo(0, s * 0.31); ctx.moveTo(0, -s * 0.15); ctx.bezierCurveTo(-s * 0.05, -s * 0.36, -s * 0.26, -s * 0.34, -s * 0.2, -s * 0.2); ctx.bezierCurveTo(-s * 0.18, -s * 0.15, -s * 0.08, -s * 0.15, 0, -s * 0.15); ctx.bezierCurveTo(s * 0.05, -s * 0.36, s * 0.26, -s * 0.34, s * 0.2, -s * 0.2); ctx.bezierCurveTo(s * 0.18, -s * 0.15, s * 0.08, -s * 0.15, 0, -s * 0.15); ctx.stroke(); }
     else if (name === 'send') { ctx.moveTo(0, s * 0.26); ctx.lineTo(0, -s * 0.24); ctx.moveTo(-s * 0.2, -s * 0.04); ctx.lineTo(0, -s * 0.26); ctx.lineTo(s * 0.2, -s * 0.04); ctx.stroke(); }
@@ -904,7 +916,7 @@
     ctx.restore();
   }
   // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
-  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)', 'Зелёное стекло': 'rgba(82,128,42,0.66)', 'Зимнее стекло': 'rgba(108,118,122,0.72)', 'Ягодное стекло': 'rgba(138,28,122,0.5)' };
+  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)', 'Зелёное стекло': 'rgba(102,137,66,0.88)', 'Зимнее стекло': 'rgba(130,141,146,0.88)', 'Ягодное стекло': 'rgba(118,12,98,0.4)' };
   function giftBack(c, o, w, h, fy) {
     if (SHEER[o.bk[0]]) { // полупрозрачная карточка: цвет берёт у обоев
       c.fillStyle = SHEER[o.bk[0]]; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
@@ -915,9 +927,9 @@
     if (o.ribbon) ribbon(c, 4, 4, w - 8, o.ribbon, tone(o.bk[2], -0.28), 1.2);
     c.restore();
   }
-  function giftBtn(c, o, cx, cy, t) {
-    if (!o.btn) return; c.fillStyle = 'rgba(0,0,0,0.17)'; rr(c, cx - 68, cy - 18, 136, 36, 18); c.fill(); txt(c, o.btn, cx, cy + 0.5, 120, 16, 700, '#fff'); c.fillStyle = '#fff';
-    const al = c.globalAlpha; for (let i = 0; i < 12; i++) { const p = (t * 0.45 + i * 0.381) % 1, x = cx + ((i * 0.618) % 1 - 0.5) * 128, y = cy + ((i * 0.37) % 1 - 0.5) * 32 - p * 5; c.globalAlpha = al * Math.sin(p * Math.PI) * 0.9; sparkle(c, x, y, 1.4 + (i % 3) * 0.6); } c.globalAlpha = al;
+  function giftBtn(c, o, cx, cy, t, sm) {
+    if (!o.btn) return; const bw = sm ? 124 : 136, bh = sm ? 32 : 36; c.fillStyle = 'rgba(0,0,0,0.17)'; rr(c, cx - bw / 2, cy - bh / 2, bw, bh, bh / 2); c.fill(); txt(c, o.btn, cx, cy + 0.5, bw - 16, sm ? 14.2 : 16, 700, '#fff'); c.fillStyle = '#fff';
+    const al = c.globalAlpha; for (let i = 0; i < (sm ? 4 : 12); i++) { const p = (t * 0.45 + i * 0.381) % 1, x = cx + ((i * 0.618) % 1 - 0.5) * (bw - 8), y = cy + ((i * 0.37) % 1 - 0.5) * 32 - p * 5; c.globalAlpha = al * Math.sin(p * Math.PI) * 0.9; sparkle(c, x, y, 1.4 + (i % 3) * 0.6); } c.globalAlpha = al;
   }
   const NUMD = {
     line: { w: 256, h: 216, r: 28, line: 1, flag: [128, 72, 122], fill(c, o) { glow2(c, o.bk, 256, 216, 70, 190); o.pic(c); o.pattern(c); },
@@ -927,8 +939,8 @@
     // без строчки название и кнопка сдвигаются к центру
     bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290, 90); },
       text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 - e * 9, t); }, stars: [] },
-    heart: { w: 226, h: 266, r: 28, line: 1, frame: 1, grow: 1, flag: [113, 84, 116], art: 1, fill(c, o) { const H = 266 + o.more; giftBack(c, o, 226, H, 84); const g = c.createRadialGradient(113, 84, 10, 113, 84, 104); g.addColorStop(0, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 226, 200); c.strokeStyle = 'rgba(255,255,255,0.2)'; c.lineWidth = 1.4; rr(c, 0.7, 0.7, 224.6, H - 1.4, 27.3); c.stroke(); },
-      text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 113, 169, 202, 18, 700, '#fff'); c.font = font(14, 500); c.fillStyle = 'rgba(255,255,255,0.95)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 113, 191.5 + i * 17)); giftBtn(c, o, 113, 232 + o.more, t); }, stars: [] },
+    heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more; if (SHEER[o.bk[0]]) { c.fillStyle = SHEER[o.bk[0]]; c.fillRect(0, 0, 212, H); } else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
+      text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 106, 149.5, 190, 16.5, 700, '#fff'); c.font = font(12.6, 500); c.fillStyle = 'rgba(255,255,255,0.96)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 106, 168.5 + i * 15.5)); giftBtn(c, o, 106, 204 + o.more, t, 1); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name, 92, 149, 160, 19, 800, '#fff'); txt(c, o.code + (o.num ? '  ·  ' + o.num : ''), 92, 173, 160, 13.5, 600, 'rgba(255,255,255,0.75)'); }, stars: [[26, 28], [158, 122], [160, 26]] },
     full: { w: 236, h: 160, r: 26, rim: 'gold', flag: [118, 78, 268], fill(c, o) { glow2(c, o.bk, 236, 160, 76, 170); },
@@ -958,7 +970,7 @@
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
     const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
-    if (d.grow) { o.rows = o.line ? wrap(ctx, o.line, 198, font(14, 500)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : []; o.more = o.rows.length ? (o.rows.length - 1) * 17 : -20; d = Object.assign({}, d, { h: d.h + o.more }); }
+    if (d.grow) { o.rows = o.line ? wrap(ctx, o.line, 186, font(12.6, 500)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : []; o.more = o.rows.length ? (o.rows.length - 1) * 15.5 : -18; d = Object.assign({}, d, { h: d.h + o.more }); }
     const W = d.w * u, H = d.h * u, headH = lab ? (lab.length * 17 + 14) * u : o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
     o.pic = c => { if (bgM) { cover(c, bgM.el, bgM.w, bgM.h, 0, 0, d.w, d.h); c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(0, 0, d.w, d.h); } };
@@ -1237,8 +1249,8 @@
   // Конфетти струями с боков экрана
   const JET = ['#169dff', '#ff8b16', '#51d469', '#ff5aa5', '#ffd23f'];
   function jetsRound(ctx, S, a, seed, u) { // кружочки и хлопья: вылетают с двух сторон вверх, потом сыплются
-    if (a < 0 || a > 3) return; const r = rnd(seed), C = ['#1484ff', '#ff7a35', '#3fc46c', '#c072da']; ctx.save(); ctx.globalAlpha = a > 2.6 ? (3 - a) / 0.4 : 1;
-    for (let i = 0; i < 64; i++) { const side = i % 2 ? 1 : -1, reach = 0.015 + r() * r() * 0.3, up = 0.1 + r() * 0.4, y0 = 0.62 + r() * 0.16, sz = (1.5 + r() * 2.7) * u, sp = 0.8 + r() * 0.5, w = r() * 6, fl = r() < 0.45, k = 1 - Math.exp(-3.4 * a * sp), f = Math.max(0, a - 0.55);
+    a -= 0.12; if (a < 0 || a > 2.5) return; const r = rnd(seed), C = ['#1484ff', '#ff7a35', '#3fc46c', '#c072da']; ctx.save(); ctx.globalAlpha = a > 2.1 ? (2.5 - a) / 0.4 : 1;
+    for (let i = 0; i < 72; i++) { const side = i % 2 ? 1 : -1, reach = 0.04 + Math.pow(r(), 1.35) * 0.62, up = 0.1 + r() * 0.4, y0 = 0.62 + r() * 0.16, sz = (2.2 + r() * 3) * u, sp = 0.8 + r() * 0.5, w = r() * 6, fl = r() < 0.3, k = 1 - Math.exp(-3.4 * a * sp), f = Math.max(0, a - 0.55);
       const x = S.x + S.w * (side < 0 ? reach * k * 1.02 - 0.02 : 1.02 - reach * k * 1.02) + Math.sin(a * 2.4 + w) * 7 * u * Math.min(1, a), y = S.y + S.h * (y0 - up * k + (0.2 + sp * 0.12) * Math.pow(f, 1.35)); if (y > S.y + S.h + 8 * u) continue; ctx.fillStyle = C[i % 4];
       if (fl) { const l = (1.6 + 3 * Math.abs(Math.sin(a * 7 + i))) * u, q = a * 5 + i; ctx.save(); ctx.translate(x, y); ctx.rotate(q); rr(ctx, -0.9 * u, -l / 2, 1.8 * u, l, 0.8 * u); ctx.fill(); ctx.restore(); } else { ctx.beginPath(); ctx.arc(x, y, sz, 0, 7); ctx.fill(); } }
     ctx.restore();
@@ -1490,18 +1502,86 @@
     let bx0 = tx + ctx.measureText(title).width / 2;
     if (P.chat.verified) { ctx.fillStyle = T.accent; window.FLAGS.star(ctx, bx0 + fT * 0.72, y + h * 0.45 - fT * 0.35, fT * 0.55); bx0 += fT * 1.2; }
     if (emo) { ctx.textAlign = 'left'; ctx.fillText(emo, bx0 + fT * 0.25, y + h * 0.45); ctx.textAlign = 'center'; }
-    ctx.font = font(fS, 500); ctx.fillStyle = actText ? T.accent : T.gSub; ctx.fillText(status.replace(/…$/, ''), S.x + S.w / 2 + (/…$/.test(status) ? 9 * u : 0), y + h * 0.8);
+    if (!env.live) { ctx.font = font(fS, 500); ctx.fillStyle = actText ? T.accent : T.gSub; ctx.fillText(status.replace(/…$/, ''), S.x + S.w / 2 + (/…$/.test(status) ? 9 * u : 0), y + h * 0.8); }
     ctx.restore();
     return y + h;
   }
 
   // part: 'bg' — только подложки и иконки (кэшируются), 'text' — только набираемый текст; без part — всё
   // живые точки перед «печатает» — рисуются поверх кэша шапки
-  function typingDots(ctx, P, S, u, T, status, y, h, t) {
+  function typingDots(ctx, P, S, u, T, status, y, h, t, al = 1) {
     const fS = (uiK(P) === 1 ? 14 : 11.5) * u; ctx.save(); ctx.font = font(fS, 500);
     const x = S.x + S.w / 2 + 9 * u - ctx.measureText(status.replace(/…$/, '')).width / 2 - 17 * u; ctx.fillStyle = T.accent;
-    for (let i = 0; i < 3; i++) { const k = 0.5 + 0.5 * Math.sin(t * 7 - i * 1.1); ctx.globalAlpha = 0.45 + 0.55 * k; ctx.beginPath(); ctx.arc(x + i * 5.2 * u, y + h * 0.8 - fS * 0.28, (1.35 + 0.55 * k) * u, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 3; i++) { const k = 0.5 + 0.5 * Math.sin(t * 7 - i * 1.1); ctx.globalAlpha = al * (0.45 + 0.55 * k); ctx.beginPath(); ctx.arc(x + i * 5.2 * u, y + h * 0.8 - fS * 0.28, (1.35 + 0.55 * k) * u, 0, 7); ctx.fill(); }
     ctx.restore();
+  }
+
+  /* Живой статус (chat.statusFx): новая подпись приходит чуть сверху, старая тает вниз. Цветом темы — только «в сети» и «печатает»,
+     остальное цветом chat.statusMute. Смену задают поля сообщений: it.status и it.statusLag (секунды от появления сообщения). */
+  function statusLive(ctx, P, S, u, T, pl, y, h, t) {
+    const at = x => { let s = P.chat.status || '', a = ''; for (const e of pl.list) { if (e.it.status && e.show + (+e.it.statusLag || 0) <= x) s = e.it.status; if (e.act > 0 && e.start <= x && x < e.show) a = e.me ? '' : e.actText; } return a ? [a, 1] : [s, 0]; };
+    const cut = []; for (const e of pl.list) { if (e.it.status) cut.push([e.show + (+e.it.statusLag || 0), e.it.wipe ? WIPE : 0.05]); if (e.act > 0) cut.push([e.start, 0.04], [e.show, 0.1]); } // [момент, длительность смены]
+    // отрезки времени с одной подписью; у каждого свой вход и выход, поэтому частые смены («в сети» на миг между «печатает») не дают скачка
+    const seg = [{ v: at(-99), a: -99, z: 1e9, i: 1, o: 1 }]; for (const [c, d] of cut.sort((p, q) => p[0] - q[0])) { const v = at(c), l = seg[seg.length - 1]; if (v[0] === l.v[0]) continue; if (c - l.a < 1e-6) l.v = v; else { l.z = c; l.o = d; seg.push({ v, a: c, z: 1e9, i: d, o: 1 }); } }
+    const fS = (uiK(P) === 1 ? 14 : 11.5) * u;
+    for (const g of seg) {
+      if (t < g.a || t - g.z >= g.o) continue; const kin = clamp((Math.min(t, g.z) - g.a) / g.i, 0, 1), out = clamp((t - g.z) / g.o, 0, 1), al = kin * (1 - out), [s, act] = g.v, y1 = y + (out - (1 - kin)) * 5 * u;
+      if (al <= 0 || !s) continue; ctx.save(); ctx.globalAlpha = al; ctx.font = font(fS, 500); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = act ? T.accent : s === 'в сети' ? T.gSub : P.chat.statusMute || T.gSub;
+      const dots = act && /…$/.test(s); ctx.fillText(dots ? s.slice(0, -1) : s, S.x + S.w / 2 + (dots ? 9 * u : 0), y1 + h * 0.8); ctx.restore(); if (dots) typingDots(ctx, P, S, u, T, s, y1, h, t, al);
+    }
+  }
+
+  /* Отправка из поля (chat.sendFly): текст стоит в поле, справа синяя кнопка, затем пузырь летит из поля на своё место.
+     Всё считается от e.show — момента отрыва. y, x — длительность подъёма и сдвига вбок, lead — на сколько раньше трогается текст,
+     pre — сколько текст виден в поле (своё у сообщения: it.pre), back — возврат поля, end — когда пузырь становится обычным. */
+  const FLY = { y: 0.33, x: 0.3, lead: 0.035, pre: 0.05, back: 0.24, end: 0.34, blue: '#1c8cf6' };
+  const flyOn = (P, e) => !!P.chat.sendFly && !P.chat.hideUi && !!e.me && !e.sys && !!e.it && e.it.kind === 'text';
+  const flyPre = e => e.actKind === 'input' && e.act > 0 ? e.act : +e.it.pre || FLY.pre;
+  function flyState(list, t) { // что происходит в поле ввода: open — поле раскрыто под кнопку, text — набранное, hint — видна ли подсказка
+    let q = null;
+    for (const e of list) {
+      const a = t - e.show, pre = flyPre(e); if (a < -pre || a >= FLY.back) continue; q = q || { open: 0, text: null, hint: 1 };
+      q.open = Math.max(q.open, a < 0 ? ease((a + pre) / 0.035) : 1 - ease(a / FLY.back));
+      if (a < -FLY.lead) { const s = [...(e.it.text || '')]; q.text = s.slice(0, Math.max(1, Math.ceil(s.length * clamp((a + pre) / Math.max(0.001, pre - 0.07), 0, 1)))).join(''); }
+      else q.hint = Math.min(q.hint, clamp((a + FLY.lead) / 0.05, 0, 1));
+    }
+    return q;
+  }
+  function flyField(P, S, u) { // те же размеры, что в inputBar
+    const K = uiK(P), h = 50 * u * K, m = (K === 1 ? 14 : 12) * u, y = S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * K - h, ix = S.x + m + h + 8 * u;
+    return { K, h, m, y, ix, r0: S.x + S.w - m - h - 10 * u, r1: S.x + S.w - m, tx: ix + 16 * u, fI: (K === 1 ? 18 : 15.5) * u };
+  }
+  function flyInput(ctx, P, S, u, T, q) {
+    const { K, h, m, y, ix, r0, r1, tx, fI } = flyField(P, S, u), is = 30 * u * K, R = r0 + (r1 - r0) * q.open, cy = y + h / 2;
+    glass(ctx, S.x + m, y, h, h, h / 2, T, u); icon(ctx, 'clip', S.x + m + h / 2, cy, is, T.gInk);
+    glass(ctx, R + 10 * u, y, h, h, h / 2, T, u); icon(ctx, P.chat.rightIcon === 'mic' ? 'mic' : 'cam', R + 10 * u + h / 2, cy, is, T.gInk); // кнопка справа уезжает за край вместе с полем
+    glass(ctx, ix, y, R - ix, h, h / 2, T, u);
+    icon(ctx, 'stick', r0 - 22 * u * K, cy, is, T.inputInk);
+    if (P.chat.giftIcon !== false && q.open < 1) { ctx.save(); ctx.globalAlpha = 1 - q.open; icon(ctx, 'gift', r0 - 54 * u * K, cy, is, T.inputInk); ctx.restore(); }
+    if (q.open > 0.02) { const bh = h - 7 * u, bw = bh * 1.12; ctx.save(); ctx.globalAlpha = Math.min(1, q.open * 1.4); ctx.translate(R - 3.5 * u - bw / 2 * q.open, cy); ctx.scale(q.open, q.open); ctx.fillStyle = FLY.blue; rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill(); icon(ctx, 'send', 0, 0, is * 0.86, '#fff'); ctx.restore(); }
+    ctx.save(); ctx.beginPath(); ctx.rect(ix + 8 * u, y, r0 - 38 * u * K - ix - 8 * u, h); ctx.clip(); ctx.font = font(fI, 400); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    if (q.text !== null) { const w = ctx.measureText(q.text).width, x = tx - Math.max(0, w - (r0 - 46 * u * K - tx)); ctx.fillStyle = T.gInk; ctx.fillText(q.text, x, cy); ctx.fillStyle = '#2f8cf2'; ctx.fillRect(x + w + 2 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
+    else { ctx.globalAlpha = q.hint; ctx.fillStyle = T.inputInk; ctx.fillText('Сообщение', tx, cy); }
+    ctx.restore(); ctx.textBaseline = 'alphabetic';
+  }
+  const flyC = [];
+  function flyBubble(ctx, P, S, u, make, x, y, a, v) { // a — секунды от отрыва; v — скорость, с которой его толкают следующие сообщения; x, y — место, где пузырь остановится; make(холст) — сам блок: время и галочки рисуются на том холсте, для которого он построен
+    const b = make(ctx), F = flyField(P, S, u), kx = a => 1 - Math.pow(1 - clamp((a + FLY.lead) / FLY.x, 0, 1), 5), x0 = F.tx, x1 = x + b.padX, y0 = F.y + F.h / 2 - b.h / 2;
+    const tall = b.h > F.h * 1.2; // в несколько строк или с цитатой: в поле не помещается, поэтому проявляется вместе с пузырём
+    const paint = (b, c, a, dy = 0) => { const k = kx(a), kq = F.fI / b.fs, al = clamp((a + 0.012) / 0.05, 0, 1); if (tall && al <= 0) return; b.draw(c, x, y0 + (y - y0) * ease(a / FLY.y) - dy * v, k >= 1 && a >= FLY.y ? undefined : { dx: (x0 - x1) * (1 - k), al, xa: tall ? al : 1, ta: clamp((a - 0.05) / 0.11, 0, 1), q: kq + (1 - kq) * k }); };
+    const sh = 1 / 45, a0 = a - sh / 2, a1 = a + sh / 2, way = (kx(a1) - kx(a0)) * Math.abs(x1 - x0) + (ease(a1 / FLY.y) - ease(a0 / FLY.y)) * Math.abs(y - y0) + v * sh, n = way < 1.2 * u ? 1 : way < 5 * u ? 4 : way < 12 * u ? 8 : 16;
+    if (n < 2) { paint(b, ctx, a); return; }
+    // лёгкое размытие по ходу движения: среднее из n положений за 1/45 секунды вокруг этого момента
+    const at = a => y0 + (y - y0) * ease(a / FLY.y), pad = 10 * u, W = Math.ceil(S.w), h = Math.ceil(b.h + 90 * u); // холсты одного размера на весь полёт, а трогаем только место, где сейчас пузырь
+    const ox = Math.floor(S.x), oy = Math.floor(Math.min(at(a0) - (a0 - a) * v, at(a1) - (a1 - a) * v) - pad), sx = Math.max(0, Math.floor(x + Math.min((x0 - x1) * (1 - kx(a0)), (x0 - x1) * (1 - kx(a1))) - pad - ox)), sw = Math.min(W, Math.ceil(x + b.w + pad - ox)) - sx, sh1 = Math.min(h, Math.ceil(b.h + Math.abs(at(a1) - at(a0)) + v * sh + pad * 2));
+    let b2 = null; // складываем попарно (0,5 + 0,5): так цвет пузыря не уходит от округления, как было бы при n слоях по 1/n
+    const mix = (d, i, k) => {
+      const cv = flyC[d] = fitCanvas(flyC[d], W, h), c = cv.getContext('2d');
+      if (k === 1) { const o = sh * ((i + 0.5) / n - 0.5); b2 = b2 || make(c); c.translate(-ox, -oy); paint(b2, c, a + o, o); return cv; }
+      for (const j of [i, i + k / 2]) { const q = mix(d + 1, j, k / 2); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5; c.drawImage(q, sx, 0, sw, sh1, sx, 0, sw, sh1); }
+      return cv;
+    };
+    ctx.drawImage(mix(0, 0, n), sx, 0, sw, sh1, ox + sx, oy, sw, sh1);
   }
 
   function inputBar(ctx, P, S, u, T, typed, part) {
@@ -1544,12 +1624,118 @@
     for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { let q = 0, r = 0, gg = 0, b = 0; for (let i = 0; i < 4; i++) { const dx = x / (n - 1) - pt[i][0], dy = y / (m - 1) - pt[i][1], k = 1 / Math.pow(0.03 + dx * dx + dy * dy, 1.7); q += k; r += rgb[i][0] * k; gg += rgb[i][1] * k; b += rgb[i][2] * k; } const o = (y * n + x) * 4; im.data[o] = r / q; im.data[o + 1] = gg / q; im.data[o + 2] = b / q; im.data[o + 3] = 255; }
     g.putImageData(im, 0, 0); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(softC, 0.5, 0.5, n - 1, m - 1, S.x, S.y, S.w, S.h); ctx.restore();
   }
+  /* ---------- лёд: замёрзшее озеро ----------
+     Цвета: светлая вода у края, середина, глубина, самая тёмная толща. Всё статичное рисуется один раз в слой 'wall';
+     каждый кадр сверху идут только медленный отсвет и блики (iceLife). Единица длины — 1/390 ширины кадра 3:4. */
+  let iceA = null, iceB = null, iceF = null; const ICE_SEED = 1888;
+  const icePt = { a: [[1.03, 0.085], [0.81, 0.315], [0.135, 0.655], [-0.03, 0.775]], b: [[-0.03, 0.245], [0.135, 0.655], [0.285, 1.03]], c: [[0.6, -0.03], [0.81, 0.315], [0.9, 0.66], [1.03, 0.9]] };
+  // ломаная через опорные точки: каждый пролёт делим пополам со сдвигом, поэтому линия длинная и чуть рваная
+  function iceLine(R, pts, rough, lev) {
+    for (let l = 0; l < lev; l++) { const o = [pts[0]]; for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], k = 0.36 + R() * 0.28, s = (R() - 0.5) * rough * (l ? 1 : 0.7); o.push([p[0] + dx * k - dy * s, p[1] + dy * k + dx * s], q); } pts = o; }
+    return pts;
+  }
+  const iceMemo = new Map();
+  function iceCracks(W, H) {
+    const key = W.toFixed(1) + 'x' + H.toFixed(1); if (iceMemo.has(key)) return iceMemo.get(key); if (iceMemo.size > 7) iceMemo.clear();
+    const R = rnd(ICE_SEED), out = [], node = [icePt.a[1], icePt.a[2]].map(p => [p[0] * W, p[1] * H]), grow = (p, a, len, d, w) => {
+      const l = iceLine(R, [p, [p[0] + Math.cos(a) * len, p[1] + Math.sin(a) * len]], 0.2, 3); out.push({ p: l, w, d, tip: 1 });
+      if (d > 0) for (let i = 0, sd = R() < 0.5 ? -1 : 1; i < d; i++, sd = -sd) { const k = 2 + i * 3 + (R() * 2 | 0); if (k < l.length - 1) grow(l[k], a + sd * (0.5 + R() * 0.4), len * (0.62 - k / l.length * 0.45) * (0.7 + R() * 0.4), d - 1, w * 0.6); }
+    };
+    for (const [k, w, nb] of [['a', 1.6, 6], ['b', 1.15, 4], ['c', 1.35, 5]]) {
+      const l = iceLine(R, icePt[k].map(p => [p[0] * W, p[1] * H]), 0.24, 4); out.push({ p: l, w, d: 3, k });
+      for (let i = 0; i < nb; i++) { const j = 3 + Math.floor((i + 0.15 + R() * 0.7) / nb * (l.length - 6)), q = l[j], b = l[j - 3]; if (node.some(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < 26)) continue; grow(q, Math.atan2(q[1] - b[1], q[0] - b[0]) + (R() < 0.4 ? Math.PI : 0) + (i % 2 ? 1 : -1) * (0.45 + R() * 0.45), 44 + R() * 74, i % 3 ? 1 : 2, w * 0.55); }
+    }
+    // места бликов: оба узла, изломы длинных трещин и начала ветвей — [x, y, размер, ритм, фаза]
+    out.gl = []; for (const v of node) out.gl.push([v[0], v[1], 46, 0.8 + R() * 0.3, R() * 6.28]);
+    for (const l of out) if (l.k) for (let i = 4; i < l.p.length - 3; i += 7 + (R() * 5 | 0)) out.gl.push([l.p[i][0], l.p[i][1], 20 + R() * 14, 0.7 + R() * 0.5, R() * 6.28]); else if (l.d === 2) out.gl.push([l.p[l.p.length - 2][0], l.p[l.p.length - 2][1], 13 + R() * 9, 0.7 + R() * 0.6, R() * 6.28]);
+    iceMemo.set(key, out); return out;
+  }
+  function iceWall(ctx, S, cols) {
+    const q = Math.sqrt(S.w * S.h / 202800), W = S.w / q, H = S.h / q, R = rnd(77), rgb = cols.map(h => { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; });
+    const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+    // толща: плавный цвет, молочные облака, иней от краёв — считаем мелко и растягиваем, поэтому всё мягкое
+    const g0 = new Float32Array(4096); for (let i = 0; i < 4096; i++) g0[i] = R();
+    const ns = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), v = (i, j) => g0[((j & 63) << 6) | (i & 63)]; return (v(xi, yi) * (1 - a) + v(xi + 1, yi) * a) * (1 - b) + (v(xi, yi + 1) * (1 - a) + v(xi + 1, yi + 1) * a) * b; };
+    const fb = (x, y) => ns(x, y) * 0.53 + ns(x * 2.1 + 7, y * 2.1 + 3) * 0.29 + ns(x * 4.3 + 1, y * 4.3 + 9) * 0.18;
+    const n = Math.round(W / 2.2), m = Math.round(H / 2.2); iceA = fitCanvas(iceA, n, m); const a = iceA.getContext('2d'), im = a.createImageData(n, m);
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const x = i / (n - 1) * W, y = j / (m - 1) * H, fx = x / W, fy = y / H, wx = fb(x / 90 + 3, y / 90) - 0.5, wy = fb(x / 90 + 30, y / 90 + 11) - 0.5;
+      let d = fy * 0.84 + (1 - fx) * 0.1 + wx * 0.26; const seg = clamp(d, 0, 0.9999) * 3, s = seg | 0, k = seg - s, e = k * k * (3 - 2 * k) * 0.5 + k * 0.5;
+      const cl = fb((x * 0.8 - y * 0.6) / 150 + wx * 0.9, (y * 0.8 + x * 0.6) / 70 + wy * 0.9), milk = sm(0.5, 0.9, cl) * 0.2, dark = sm(0.48, 0.14, cl) * 0.36;
+      const ed = Math.min(x, W - x, y * 0.9 + 6, (H - y) * 0.9 + 6) + (fb(x / 60 + 50, y / 60) - 0.5) * 60, fr = sm(44, -26, ed) * 0.5, o = (j * n + i) * 4;
+      for (let c = 0; c < 3; c++) { let v = rgb[s][c] + (rgb[s + 1][c] - rgb[s][c]) * e; v += (rgb[3][c] - v) * dark; v += ([226, 246, 253][c] - v) * milk; v += ([236, 249, 254][c] - v) * fr; im.data[o + c] = v; } im.data[o + 3] = 255;
+    }
+    a.putImageData(im, 0, 0);
+    const cr = iceCracks(W, H), path = (c, p, dx, dy) => { c.beginPath(); p.forEach((v, i) => i ? c.lineTo(v[0] + (dx || 0), v[1] + (dy || 0)) : c.moveTo(v[0] + (dx || 0), v[1] + (dy || 0))); };
+    const lin = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([k, v]) => g.addColorStop(k, v)); return g; }, wh = v => `rgba(240,251,255,${v})`, dp = v => `rgba(6,78,140,${v})`, aq = v => `rgba(188,236,252,${v})`;
+    ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(iceA, 0.5, 0.5, n - 1, m - 1, S.x, S.y, S.w, S.h); ctx.translate(S.x, S.y); ctx.scale(q, q);
+    // в глубине: размытые грани и дальние трещины — рисуем втрое мельче и растягиваем
+    { const z = 1 / 3.2, w = Math.ceil(W * z) + 2, h = Math.ceil(H * z) + 2; iceB = fitCanvas(iceB, w, h); const c = iceB.getContext('2d'); c.setTransform(z, 0, 0, z, 1, 1); c.lineCap = 'round';
+      for (let i = 0; i < 15; i++) { const x = R() * W, y = R() * H, t = R() * 6.283, l = 60 + R() * 120, e = 60 + R() * 110, dx = Math.cos(t), dy = Math.sin(t), f = i % 3 ? aq : dp, v = i % 3 ? 0.12 + R() * 0.14 : 0.1 + R() * 0.1; c.fillStyle = lin(c, x, y, x - dy * e, y + dx * e, [[0, f(v)], [1, f(0)]]); c.beginPath(); c.moveTo(x - dx * l / 2, y - dy * l / 2); c.lineTo(x + dx * l / 2, y + dy * l / 2); const h = (R() - 0.5) * 1.8, h2 = h + 0.12 + R() * 0.3; c.lineTo(x + dx * l * h2 - dy * e, y + dy * l * h2 + dx * e); c.lineTo(x + dx * l * h - dy * e, y + dy * l * h + dx * e); c.fill(); }
+      for (const p of [[[-0.05, 0.12], [0.34, 0.33], [0.62, 0.72], [0.8, 1.05]], [[0.34, 0.33], [0.6, 0.2], [1.05, 0.02]], [[0.62, 0.72], [0.3, 0.8], [-0.05, 0.98]]]) { path(c, iceLine(R, p.map(v => [v[0] * W, v[1] * H]), 0.22, 3)); c.lineJoin = 'round'; for (const [w, al] of [[9, 0.05], [6.4, 0.06], [4.2, 0.09], [2.2, 0.12]]) { c.strokeStyle = wh(al); c.lineWidth = w; c.stroke(); } }
+      ctx.drawImage(iceB, 1, 1, w - 2, h - 2, 0, 0, (w - 2) / z, (h - 2) / z); }
+    // большие грани: по одну сторону длинной трещины лёд светлее, по другую глубже
+    for (const [k, sd, len, al] of [['a', 1, 170, 0.2], ['a', -1, 120, -0.2], ['b', 1, 90, 0.2], ['c', -1, 110, 0.17], ['c', 1, 90, -0.16]]) {
+      const p = cr.find(v => v.k === k).p, A = p[0], B = p[p.length - 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), nx = -(B[1] - A[1]) / L * sd, ny = (B[0] - A[0]) / L * sd, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+      path(ctx, p); ctx.lineTo(B[0] + nx * 900, B[1] + ny * 900); ctx.lineTo(A[0] + nx * 900, A[1] + ny * 900); ctx.closePath(); const f = al > 0 ? aq : dp, z = Math.abs(al); ctx.fillStyle = lin(ctx, mx - nx * 30, my - ny * 30, mx + nx * len, my + ny * len, [[0, f(z)], [0.4, f(z * 0.42)], [1, f(0)]]); ctx.fill();
+    }
+    // плоскости скола уходят в глубину: у каждой грани свой отсвет
+    const D = { a: [0.42, 0.9, 78], b: [0.95, 0.16, 46], c: [-0.9, 0.42, 58] };
+    for (const l of cr) {
+      const v = l.k ? D[l.k] : [Math.cos(l.p.length + l.p[0][0]), 0.5 + 0.5 * Math.abs(Math.sin(l.p[0][1])), 5 + l.d * 7]; let w1 = v[2] * (0.6 + R() * 0.5);
+      for (let i = 1; i < l.p.length; i++) { const p = l.p[i - 1], r = l.p[i], w0 = w1, t = i / (l.p.length - 1); w1 = (w1 * 0.55 + v[2] * (0.35 + R() * 1.1) * 0.45) * (l.tip ? 1 - t * 0.5 : 1); const an = Math.atan2(r[1] - p[1], r[0] - p[0]), lt = 0.35 + 0.65 * Math.abs(Math.sin(an * 2.3 + 0.7)), al = (l.k ? 0.62 : 0.26) * lt, mx = (p[0] + r[0]) / 2, my = (p[1] + r[1]) / 2, z = (w0 + w1) / 2;
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(r[0], r[1]); ctx.lineTo(r[0] + v[0] * w1, r[1] + v[1] * w1); ctx.lineTo(p[0] + v[0] * w0, p[1] + v[1] * w0); ctx.closePath(); ctx.fillStyle = lin(ctx, mx, my, mx + v[0] * z, my + v[1] * z, [[0, aq(al)], [0.35, aq(al * 0.42)], [1, aq(0)]]); ctx.fill(); }
+    }
+    // волосяные царапины на поверхности: длинные, почти прямые
+    ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = R() * W, y = R() * H, t = (i % 3 ? -0.55 : 0.95) + (R() - 0.5) * 0.7, l = 70 + R() * 150, dx = Math.cos(t) * l, dy = Math.sin(t) * l, b = (R() - 0.5) * 0.12, al = 0.2 + R() * 0.2; ctx.strokeStyle = lin(ctx, x - dx, y - dy, x + dx, y + dy, [[0, wh(0)], [0.3, wh(al)], [0.6, wh(al * 0.7)], [1, wh(0)]]); ctx.lineWidth = 0.4 + R() * 0.35; ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.quadraticCurveTo(x - dy * b, y + dx * b, x + dx, y + dy); ctx.stroke(); }
+    // сами трещины: тень в глубине, мягкое свечение, белая кромка переменной толщины; у длинных — сколы и волосяная параллель
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const l of cr) l.r = l.p.map((p, i) => { const N = l.p.length, o = l.p[Math.max(0, i - 1)], z = l.p[Math.min(N - 1, i + 1)], L = Math.hypot(z[0] - o[0], z[1] - o[1]) || 1, w = l.w * 0.5 * (l.tip ? 0.65 + R() * 0.7 : 0.5 + R() * 0.95) * (l.tip ? 1 - i / (N - 1) * 0.94 : 1); return [-(z[1] - o[1]) / L * w, (z[0] - o[0]) / L * w]; });
+    const strip = (l, k, dx, dy, st) => { const up = l.p.map((p, i) => [p[0] + l.r[i][0] * k + dx, p[1] + l.r[i][1] * k + dy]), dn = l.p.map((p, i) => [p[0] - l.r[i][0] * k + dx, p[1] - l.r[i][1] * k + dy]).reverse(); path(ctx, up.concat(dn)); ctx.closePath(); ctx.fillStyle = st; ctx.fill(); };
+    for (const l of cr) { strip(l, 1.3, 0.9 * Math.min(1, l.w), 1.3 * Math.min(1, l.w), dp(0.42)); if (l.k) { strip(l, 7, 0, 0, wh(0.1)); strip(l, 3.4, 0, 0, wh(0.2)); } }
+    for (const l of cr) {
+      if (l.k) for (let i = 1; i < l.p.length - 1; i++) { const p = l.p[i], o = l.p[i - 1], s = R() < 0.5 ? 1 : -1, z = 0.9 + R() * 1.9, e = 0.5 + R() * 0.4, m = e * (0.3 + R() * 0.4), rl = Math.hypot(l.r[i][0], l.r[i][1]) || 1, at = (k, h) => [p[0] + (o[0] - p[0]) * k + l.r[i][0] / rl * h, p[1] + (o[1] - p[1]) * k + l.r[i][1] / rl * h]; if (R() < 0.4) { path(ctx, [p, at(m * 0.7, z * s), at(m * 1.2, z * 0.8 * s), at(e, 0)]); ctx.fillStyle = wh(0.35 + R() * 0.3); ctx.fill(); } }
+      if (l.k) { const N = l.p.length, i0 = 2 + (R() * N * 0.2 | 0), i1 = Math.min(N - 2, i0 + (N * 0.55 | 0)), s = l.k === 'b' ? -1 : 1; ctx.strokeStyle = wh(0.6); ctx.lineWidth = 0.45; path(ctx, l.p.slice(i0, i1).map((p, i, A) => { const e = Math.sin(i / (A.length - 1) * Math.PI) * (3 + R() * 2.4) * s, r = l.r[i + i0], L = Math.hypot(r[0], r[1]) || 1; return [p[0] + r[0] / L * e, p[1] + r[1] / L * e]; })); ctx.stroke(); }
+      strip(l, 1, 0, 0, `rgba(255,255,255,${l.d === 3 ? 0.96 : l.d === 2 ? 0.88 : l.d ? 0.78 : 0.62})`);
+    }
+    // пузырьки воздуха, застывшие столбиками
+    for (const [fx, fy, k] of [[0.075, 0.43, 9], [0.93, 0.53, 10], [0.2, 0.86, 7], [0.72, 0.8, 6], [0.3, 0.27, 7], [0.945, 0.25, 6], [0.05, 0.9, 5], [0.56, 0.63, 5]]) { let x = fx * W, y = fy * H; for (let i = 0; i < k; i++) { const s = 0.7 + R() * R() * 3.2; y -= s + 2 + R() * 7; x += (R() - 0.5) * 5; iceBubble(ctx, x, y, s); if (R() < 0.35) iceBubble(ctx, x + (R() - 0.5) * 12, y + (R() - 0.5) * 6, 0.5 + R() * 0.8); } }
+    // морозные перья в углах: кристаллы растут под 60°, к концу редеют
+    const P9 = Array.from({ length: 12 }, () => new Path2D()), far = (x, y) => Math.hypot(Math.min(x, W - x), Math.min(y, H - y)), fern = (x, y, a, l, d, bend) => {
+      const n = Math.max(3, Math.round(l / (d === 2 ? 2.7 : 2.1))), st = l / n;
+      for (let i = 1; i <= n; i++) { const c = P9[d * 4 + clamp((far(x, y) - 34) / 19 | 0, 0, 3)]; c.moveTo(x, y); a += bend / n; x += Math.cos(a) * st; y += Math.sin(a) * st; c.lineTo(x, y); if (d && i < n) { const k = i / n, w = l * (d === 2 ? 0.36 : 0.3) * Math.pow(1 - k, 0.6) * (0.35 + R() * 0.95) * Math.min(1, 0.3 + k * 4); if (w > 1.3) for (const s of [-1, 1]) if (R() < 0.88) fern(x, y, a + s * 1.047, w * (0.7 + R() * 0.6), d - 1, 0); } }
+    };
+    for (const [fx, fy, a, l, b] of [[0, 0, 0.98, 104, 0.3], [0, 0, 0.5, 92, -0.25], [0, 0.03, 1.32, 78, 0.2], [0.08, 0, 0.12, 70, 0.25], [1, 1, -2.2, 112, 0.3], [1, 1, -2.72, 92, -0.25], [1, 0.95, -1.78, 86, -0.2], [0, 1, -0.9, 84, 0.3], [0, 0.97, -1.36, 70, -0.2], [0.03, 1, -0.4, 66, 0.2], [1, 0, 2.2, 76, 0.3], [1, 0.03, 1.75, 64, -0.2]]) fern(fx * W, fy * H, a, l, 2, b);
+    P9.forEach((p, i) => { const d = i >> 2; ctx.strokeStyle = wh([0.34, 0.44, 0.56][d] * [1, 0.7, 0.42, 0.2][i & 3]); ctx.lineWidth = [0.34, 0.46, 0.66][d]; ctx.stroke(p); });
+    ctx.restore();
+  }
+  function iceBubble(c, x, y, s) { c.fillStyle = 'rgba(5,54,98,0.2)'; c.beginPath(); c.ellipse(x + s * 0.18, y + s * 0.3, s * 1.05, s * 0.8, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(232,249,255,0.5)'; c.beginPath(); c.ellipse(x, y, s, s * 0.74, 0, 0, 7); c.fill(); c.lineWidth = Math.max(0.3, s * 0.13); c.strokeStyle = 'rgba(255,255,255,0.55)'; c.stroke(); c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(x - s * 0.34, y - s * 0.3, s * 0.24, 0, 7); c.fill(); }
+  // живой слой: косой отсвет проходит за 6 секунд, зажигая по пути кромки трещин и блики; в паузе лёд спокоен
+  function iceLife(ctx, S, t) {
+    const q = Math.sqrt(S.w * S.h / 202800), W = S.w / q, H = S.h / q, cr = iceCracks(W, H), K = 0.42, k = (((t + 1.1) % 8.4) + 8.4) % 8.4 / 6.2, x = -100 + k * (W + K * H + 200), on = k < 1;
+    ctx.save(); ctx.translate(S.x, S.y); ctx.scale(q, q);
+    if (on) {
+      // широкая полоса и тонкая спутница — одним градиентом: заливка на кадр только одна
+      const g0 = ctx.createLinearGradient(x - 78, 0, x + 86, 0), wv = (v, c, w) => { const d = (v - c) / w; return d > -1 && d < 1 ? Math.pow(Math.cos(d * Math.PI / 2), 2) : 0; };
+      for (let i = 0; i <= 41; i++) { const v = -78 + i * 4; g0.addColorStop(i / 41, `rgba(178,235,253,${(0.34 * wv(v, 0, 78) + 0.19 * wv(v, 68, 16)).toFixed(3)})`); }
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ctx.transform(1, 0, -K, 1, 0, 0); ctx.fillStyle = g0; ctx.fillRect(x - 78, 0, 164, H); ctx.restore();
+      // кромки трещин под отсветом: градиент лежит поперёк полосы, красим только попавшие куски
+      const n = 1 / (1 + K * K), g = ctx.createLinearGradient(x * n - 70 * n, (x * n - 70 * n) * K, x * n + 70 * n, (x * n + 70 * n) * K); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.strokeStyle = g; ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.beginPath();
+      for (const l of cr) if (l.k) for (let i = 1; i < l.p.length; i++) { const a = l.p[i - 1], b = l.p[i], d = (a[0] + b[0]) / 2 + (a[1] + b[1]) / 2 * K - x; if (d > -84 && d < 84) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } }
+      ctx.stroke();
+    }
+    // блики на изломах: свой медленный ритм и вспышка, когда проходит отсвет
+    const sp = layer('spr', 'iceGlint', 128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 40); g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(0.25, 'rgba(235,250,255,0.28)'); g.addColorStop(1, 'rgba(225,246,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); c.translate(64, 64); c.rotate(0.2); c.fillStyle = '#fff'; for (const [a, b] of [[60, 3.2], [3.2, 60], [22, 6], [6, 22]]) { c.beginPath(); c.moveTo(-a, 0); c.quadraticCurveTo(0, 0, 0, -b); c.quadraticCurveTo(0, 0, a, 0); c.quadraticCurveTo(0, 0, 0, b); c.quadraticCurveTo(0, 0, -a, 0); c.fill(); } c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill(); });
+    for (let i = 0; i < cr.gl.length; i++) { const [gx, gy, s, w, ph] = cr.gl[i], d = (gx + gy * K - x) / 34, v = Math.max(0, Math.sin(t * w + ph)), a = Math.min(1, (on ? Math.exp(-d * d) * 0.9 : 0) + v * v * v * v * 0.7); if (a < 0.02) continue; const z = s * (0.6 + a * 0.4); ctx.globalAlpha = a; ctx.drawImage(sp, gx - z / 2, gy - z / 2, z, z); }
+    ctx.restore();
+  }
   function wallpaper(ctx, S, T, P, M) {
     const w = T.wall;
     if (P.chat.chroma) { ctx.fillStyle = P.chat.chroma === 'blue' ? '#0047bb' : '#00b140'; ctx.fillRect(S.x, S.y, S.w, S.h); return; }
     const m = P.chat.wallImage && M(P.chat.wallImage);
     if (m && cover(ctx, m.el, m.w, m.h, S.x, S.y, S.w, S.h)) return;
     if (w[0] === 'g') { softWall(ctx, S, w.slice(1), P.chat.wallMove ? wallPhase : 0); if (P.chat.pattern) pattern(ctx, S, T, P); return; }
+    if (w[0] === 'i') { iceWall(ctx, S, w.slice(1)); if (P.chat.pattern) pattern(ctx, S, T, P); return; }
     let g;
     if (w[0] === 'r') { g = ctx.createRadialGradient(S.x + S.w * 0.55, S.y + S.h * 0.32, 0, S.x + S.w * 0.5, S.y + S.h * 0.45, S.h * 0.75); g.addColorStop(0, w[1]); g.addColorStop(0.45, w[2]); g.addColorStop(1, w[3]); }
     else { g = ctx.createLinearGradient(S.x, S.y, S.x + S.w * 0.3, S.y + S.h); g.addColorStop(0, w[1]); g.addColorStop(1, w[2]); }
@@ -1810,7 +1996,7 @@
   /* ---------- главный рендер ---------- */
   function snowDark(ctx, S, t, u) { // мелкие тёмные снежинки и точки
     const fl = layer('spr', 'flakeD', 48, 48, c => { c.translate(24, 24); c.strokeStyle = '#3d464c'; c.lineWidth = 3; c.lineCap = 'round'; for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 20); c.moveTo(0, 11); c.lineTo(6, 16); c.moveTo(0, 11); c.lineTo(-6, 16); c.stroke(); } }), r = rnd(78); ctx.save(); ctx.fillStyle = '#3d464c';
-    for (let i = 0; i < 150; i++) { const d = 0.3 + r() * 0.7, x = S.x + ((r() + t * 0.02 * d) % 1) * S.w + Math.sin(t * 0.9 + i) * 7 * u * d, y = S.y + ((r() + t * 0.085 * d) % 1) * (S.h + 20 * u) - 10 * u; if (i % 5 < 2) { const q = (4 + d * 7) * u; ctx.globalAlpha = 0.45 + d * 0.35; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.5 + i); ctx.drawImage(fl, -q / 2, -q / 2, q, q); ctx.restore(); } else { ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(x, y, (0.5 + d * 0.6) * u, 0, 7); ctx.fill(); } }
+    for (let i = 0; i < 220; i++) { const d = 0.3 + r() * 0.7, x = S.x + ((r() + t * 0.012 * d) % 1) * S.w + Math.sin(t * 0.6 + i) * 7 * u * d, y = S.y + ((r() + t * 0.045 * d) % 1) * (S.h + 20 * u) - 10 * u; if (i % 5 < 2) { const q = (4 + d * 7) * u; ctx.globalAlpha = 0.45 + d * 0.35; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.5 + i); ctx.drawImage(fl, -q / 2, -q / 2, q, q); ctx.restore(); } else { ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(x, y, (0.5 + d * 0.6) * u, 0, 7); ctx.fill(); } }
     ctx.restore();
   }
   function snowfall(ctx, S, t, u) { // падающий снег: положение зависит только от времени, поэтому запись и превью совпадают
@@ -1819,8 +2005,13 @@
     ctx.restore();
   }
   // пустой чат после очистки
+  const WIPE = 0.22, WIPE_OUT = 0.11; // старые сообщения перетекают в пустой чат; карточка пустого чата тает с первым сообщением
+  function emptyFade(ctx, S, T, u, a, cy, k) { // целой картинкой: иначе сквозь полупрозрачную карточку видны слои рисунка
+    if (k >= 1) { emptyChat(ctx, S, T, u, a, cy); return; } if (k <= 0) return;
+    blurC = fitCanvas(blurC, ctx.canvas.width, ctx.canvas.height); emptyChat(blurC.getContext('2d'), S, T, u, a, cy); ctx.save(); ctx.globalAlpha = k; ctx.drawImage(blurC, 0, 0); ctx.restore();
+  }
   function emptyChat(ctx, S, T, u, a, cy) {
-    const k = ease(a / 0.25), w = 246 * u, h = 200 * u, x = S.x + S.w / 2; ctx.save(); ctx.globalAlpha = k; ctx.translate(x, cy - 14 * u); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 22 * u); ctx.fill();
+    const w = 246 * u, h = 200 * u, x = S.x + S.w / 2; ctx.save(); ctx.translate(x, cy - 14 * u); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 22 * u); ctx.fill();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText('Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u);
     ctx.save(); ctx.translate(0, 34 * u); ctx.scale(u, u); kitten(ctx, a); ctx.restore();
     ctx.restore();
@@ -1867,11 +2058,13 @@
     }
     // заливка вокруг экрана не видна, если непрозрачные обои закрывают весь кадр — не тратим на неё время
     const covered = !L.r && !sx && !sy && S.x === 0 && S.y === 0 && S.w === W && S.h === H && (P.chat.chroma || (!P.chat.wallImage && T.wall.slice(1).every(c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))));
-    if (S.wall) wallCached(ctx, S.wall, T, P, M);
+    const icy = T.wall[0] === 'i' && !P.chat.chroma && !P.chat.wallImage; // живой слой льда поверх обоев из кэша
+    if (S.wall) { wallCached(ctx, S.wall, T, P, M); if (icy) iceLife(ctx, S.wall, t); }
     else if (!L.phone && !covered) { ctx.fillStyle = P.chat.outside || '#000'; ctx.fillRect(0, 0, W, H); }
     ctx.save(); ctx.beginPath(); if (L.r) rr(ctx, S.x, S.y, S.w, S.h, L.r); else ctx.rect(S.x, S.y, S.w, S.h); ctx.clip();
     ctx.translate(sx, sy);
     wallCached(ctx, S.wall || S, T, P, M);
+    if (icy) iceLife(ctx, S.wall || S, t);
 
     const others = P.people.filter(p => !p.me);
     const group = P.chat.type === 'group';
@@ -1891,9 +2084,10 @@
     // сообщения
     const env = { u, T, P, M, t, S, group, byId };
     const goneAt = e => +e.it.del > 0 && !e.sys ? t - e.show - +e.it.del : -1; // сообщение удалено: сколько секунд назад
-    let wipe = null; for (const e of pl.list) if (e.it.wipe && e.it.kind === 'date' && e.show <= t) wipe = e;
-    const bare = wipe && !pl.list.some(e => e.show > wipe.show && e.show <= t && !e.sys);
-    const vis = pl.list.filter(e => e.show <= t && (!wipe || (!bare && pl.list.indexOf(e) >= pl.list.indexOf(wipe))) && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && e.it.kind !== 'login' && goneAt(e) < DUST);
+    let wipe = null, wipe0 = null; for (const e of pl.list) if (e.it.wipe && e.it.kind === 'date' && e.show <= t) { wipe0 = wipe; wipe = e; }
+    const first = wipe && pl.list.find(e => e.show > wipe.show && e.show <= t && !e.sys), bare = wipe && !first, melt = bare ? clamp((t - wipe.show) / WIPE, 0, 1) : 1; // melt < 1: старые сообщения ещё тают
+    const wi = wipe ? pl.list.indexOf(wipe) : 0, wi0 = wipe0 ? pl.list.indexOf(wipe0) : 0;
+    const vis = pl.list.filter((e, i) => e.show <= t && (!wipe || (melt < 1 ? i >= wi0 && i < wi : !bare && i >= wi)) && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && e.it.kind !== 'login' && goneAt(e) < DUST);
     const blocked = pl.list.find(e => e.it.kind === 'block' && e.show <= t);
     const blocks = [];
     for (let i = 0; i < vis.length; i++) {
@@ -1901,7 +2095,7 @@
       const same = (a, b) => a && b && !a.sys && !b.sys && a.p.id === b.p.id;
       const ee = Object.assign({}, e, { first: !same(prev, e), tail: !same(e, next) && !['circle', 'sticker'].includes(e.it.kind) });
       // сам блок (замеры текста) строим лениво — только для тех, что попадут на экран
-      blocks.push({ e: ee, b: null, gapTop: e.it.design === 'heart' && e.it.label === '-' ? 16 * u : same(prev, e) ? 3 * u : 9 * u });
+      blocks.push({ e: ee, b: null, gapTop: e.it.design === 'heart' && e.it.label === '-' ? 16 * u : prev && prev.it && prev.it.design === 'heart' ? 8 * u : same(prev, e) ? 3 * u : 9 * u });
     }
     const blk = r => r.b || (r.b = block(ctx, r.e, env));
     if (act && (act.actKind === 'typing') && P.chat.dots === true) {
@@ -1911,21 +2105,22 @@
         for (let i = 0; i < 3; i++) { const a = 0.35 + 0.65 * Math.max(0, Math.sin((t - act.start) * 7 - i * 0.9)); ctx.fillStyle = T.oTime; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x + 19 * u + i * 14 * u, y + 20 * u, 4 * u, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       } }, gapTop: 9 * u });
     }
-    if (bare) emptyChat(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u);
+    if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
+    const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : SL; // свои сообщения из поля встают быстрее карточек
     const avatarCol = group ? 40 * u : 0;
-    let bottom = inputTop - 10 * u;
+    const SL = +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
     const last = blocks[blocks.length - 1];
     if (last) {
       // сообщения подряд складываются: быстрая очередь едет плавно, без скачков
-      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = ease((t - blocks[i].e.show) / 0.42); if (k >= 1) break; bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
+      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = ease((t - blocks[i].e.show) / inT(blocks[i].e)); if (k >= 1) { if (flyOn(P, blocks[i].e)) continue; break; } bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
     }
     let spd = 0, main = null; // насколько уехал чат за кадр
-    if (P.chat.blur && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= 0.45) break; spd += (ease(a / 0.42) - ease((a - 1 / 30) / 0.42)) * (blk(blocks[i]).h + blocks[i].gapTop); }
-    if (spd > 7 * u) { main = ctx; blurC = fitCanvas(blurC, W, H); ctx = blurC.getContext('2d'); blocks.forEach(r => { if (!r.e.dots) r.b = null; }); }
+    if (P.chat.blur && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= SL + 0.03) break; const d = inT(blocks[i].e); if (first && blocks[i].e.it === first.it && flyOn(P, first)) continue; spd += (ease(a / d) - ease((a - 1 / 30) / d)) * (blk(blocks[i]).h + blocks[i].gapTop); }
+    if (spd > 7 * u || melt < 1) { main = ctx; blurC = fitCanvas(blurC, W, H); ctx = blurC.getContext('2d'); blocks.forEach(r => { if (!r.e.dots) r.b = null; }); }
     ctx.save();
     const clipTop = hideUi ? S.y : topY + 6 * u * UK + 52 * u * UK + 6 * u;
-    const haze = !hideUi && P.chat.topBlur !== false && !P.chat.chroma, clip0 = haze ? S.y : clipTop; let under = false;
-    if (!hideUi) { ctx.beginPath(); ctx.rect(S.x, clip0, S.w, inputTop - clip0 + 4 * u); ctx.clip(); }
+    const haze = !hideUi && P.chat.topBlur !== false && !P.chat.chroma, clip0 = haze ? S.y : clipTop; let under = false, push = 0;
+    if (!hideUi) { ctx.beginPath(); ctx.rect(S.x, clip0, S.w, P.chat.slide ? S.y + S.h - clip0 : inputTop - clip0 + 4 * u); ctx.clip(); }
     for (let i = blocks.length - 1; i >= 0; i--) {
       const e = blocks[i].e, b = blk(blocks[i]);
       const gone = e.it ? goneAt(e) : -1, keep = gone > 0 ? 1 - ease((gone - DUST * 0.45) / (DUST * 0.55)) : 1;
@@ -1936,6 +2131,10 @@
       if (b.center) x = S.x + S.w / 2 - b.w / 2;
       else if (e.me) x = S.x + S.w - 14 * u - b.w;
       else x = S.x + 14 * u + avatarCol;
+      if (flyOn(P, e) && gone <= 0 && t - e.show < FLY.end) { // летит из поля: рисуется позже, поверх поля ввода
+        const y1 = y - (1 - ease((t - e.show) / FLY.y)) * (b.h + blocks[i].gapTop); blocks[i].at = [x, y1, push]; push += (ease((t - e.show) / FLY.y) - ease((t - e.show - 1 / 60) / FLY.y)) * 60 * (b.h + blocks[i].gapTop);
+        bottom = (first && e.it === first.it ? y1 : y) - blocks[i].gapTop; continue; // первое сообщение не толкает плашку с датой
+      }
       const age = t - e.show, k = e.dots ? ease((t - e.show) / 0.2) : ease(age / 0.3);
       ctx.save();
       if (k < 1 && P.chat.appear === 'pop') {
@@ -1944,7 +2143,8 @@
         ctx.globalAlpha = clamp(k * 1.4, 0, 1);
         ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.translate(-ox, -oy);
       } else if (k < 1 && P.chat.appear === 'fade') ctx.globalAlpha = k;
-      else if (age < 0.42 && !e.dots) { const pr = clamp(age / 0.42, 0, 1); ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); }
+      else if (age < SL && !e.dots && !flyOn(P, e)) { const pr = clamp(age / SL, 0, 1); ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); }
+      if (first && e.it === wipe.it) ctx.globalAlpha *= clamp((t - first.show - 0.04) / 0.07, 0, 1);
       if (!hideUi && !haze) { const vis = (y + b.h - clipTop) / b.h, fm = b.h > 140 * u ? clamp((y + b.h - clipTop - 40 * u) / (50 * u), 0, 1) : clamp((vis - 0.62) / 0.33, 0, 1); if (fm < 1) ctx.globalAlpha *= fm * fm; if (fm <= 0) { ctx.restore(); bottom = y - blocks[i].gapTop * keep; continue; } }
       if (opt.sel && e.it && e.it.id === opt.sel && opt.showSel) { ctx.save(); ctx.strokeStyle = 'rgba(255,90,54,0.95)'; ctx.lineWidth = 3 * u; ctx.setLineDash([8 * u, 6 * u]); rr(ctx, x - 5 * u, y - 5 * u, b.w + 10 * u, b.h + 10 * u, 20 * u); ctx.stroke(); ctx.restore(); }
       if (gone > 0) dust(ctx, b, x, y, gone / DUST, u, hash(e.it.id), e.me ? T.me : T.other); else b.draw(ctx, x, y);
@@ -1953,39 +2153,50 @@
       bottom = y - blocks[i].gapTop * keep;
     }
     ctx.restore();
+    if (main && melt < 1) { ctx = main; main = null; ctx.save(); ctx.globalAlpha = 1 - melt; ctx.drawImage(blurC, 0, 0); ctx.restore(); }
     if (main) { // размытие вдоль движения: каждый проход складывает две копии со сдвигом, пять проходов дают 32 копии
       const w = W >> 1, h = H >> 1; let len = Math.min(spd, 70 * u) * 0.45, a = blurD = fitCanvas(blurD, w, h), b = blurE = fitCanvas(blurE, w, h); a.getContext('2d').drawImage(blurC, 0, 0, w, h);
       for (let i = 0; i < 5; i++) { len /= 2; const g = b.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.globalAlpha = 0.5; g.globalCompositeOperation = 'lighter'; g.drawImage(a, 0, -len / 2); g.drawImage(a, 0, len / 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; [a, b] = [b, a]; }
-      ctx = main; ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, inputTop - S.y + 4 * u); ctx.clip(); ctx.drawImage(a, 0, 0, W, H); ctx.restore();
+      ctx = main; ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, P.chat.slide ? S.h : inputTop - S.y + 4 * u); ctx.clip(); ctx.drawImage(a, 0, 0, W, H); ctx.restore();
     }
 
     if (P.chat.snow && P.chat.snow !== 'dark') snowfall(ctx, S, t, u);
     if (haze && under) veil(ctx, S, T, P, M, u, clipTop + 30 * u);
     if (S.wall && under) { // старая карточка тает у верхней полосы, а не обрезается по линейке
-      const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };
-      if (wk !== null) ctx.drawImage(layer('fadeTop', [wk, fw, fh, S.y].join('|'), fw, fh, paintF), S.x, S.y);
+      const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); if (icy) iceLife(c, S.wall, t); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };
+      if (icy) { iceF = fitCanvas(iceF, fw, fh); paintF(iceF.getContext('2d')); ctx.drawImage(iceF, S.x, S.y); } // отсвет идёт и по этой полоске, поэтому без кэша
+      else if (wk !== null) ctx.drawImage(layer('fadeTop', [wk, fw, fh, S.y].join('|'), fw, fh, paintF), S.x, S.y);
     }
 
     // шапка, ввод
     if (!hideUi) {
       // статус-бар + шапка и поле ввода — из кэша; перерисовываются, только когда меняется их содержимое
       const actText = act && act.actText && !act.me ? act.actText : '';
-      const statuses = statusList(pl, group), av = headPerson && headPerson.avatar && M(headPerson.avatar);
-      let hs = null; for (const e of pl.list) if (e.it.status && e.show <= t) hs = e.it.status; const HP = hs ? Object.assign({}, P, { chat: Object.assign({}, P.chat, { status: hs }) }) : P;
+      const live = !!P.chat.statusFx && !group, statuses = live ? [...statusList(pl, group), ...new Set(pl.list.map(e => e.it.status).filter(Boolean))] : statusList(pl, group), av = headPerson && headPerson.avatar && M(headPerson.avatar);
+      let hs = null; if (!live) for (const e of pl.list) if (e.it.status && e.show <= t) hs = e.it.status; const HP = hs ? Object.assign({}, P, { chat: Object.assign({}, P.chat, { status: hs }) }) : P;
       const base = [W, H, S.x, S.y, S.w, S.h, u, JSON.stringify(P.chat), hs, JSON.stringify(P.people)].join('|');
       const x0 = Math.floor(S.x), x1 = Math.ceil(S.x + S.w);
       const ty0 = Math.floor(S.y), ty1 = Math.ceil(Math.min(S.y + S.h, topY + 58 * u * UK + 40 * u));
-      ctx.drawImage(layer('top', base + '|' + actText + '|' + (act ? act.p.id : '') + '|' + (av ? 1 : 0) + '|' + statuses.join('\n'), x1 - x0, ty1 - ty0, c => {
+      ctx.drawImage(layer('top', base + '|' + (live ? 'live' : actText) + '|' + (act && !live ? act.p.id : '') + '|' + (av ? 1 : 0) + '|' + statuses.join('\n'), x1 - x0, ty1 - ty0, c => {
         c.translate(-x0, -ty0);
         if (P.chat.statusBar !== false) statusBar(c, P, S, u, T);
-        header(c, HP, S, u, T, { headPerson, group, actor: act && act.p, M, statuses }, topY, actText);
+        header(c, HP, S, u, T, { headPerson, group, actor: act && act.p, M, statuses, live }, topY, live ? '' : actText);
       }), x0, ty0);
-      if (/…$/.test(actText)) { const K = uiK(P); typingDots(ctx, P, S, u, T, group && act.p ? act.p.name + ' ' + actText : actText, topY + 6 * u * K, 52 * u * K, t); }
+      if (live) { const K = uiK(P); statusLive(ctx, P, S, u, T, pl, topY + 6 * u * K, 52 * u * K, t); }
+      else if (/…$/.test(actText)) { const K = uiK(P); typingDots(ctx, P, S, u, T, group && act.p ? act.p.name + ' ' + actText : actText, topY + 6 * u * K, 52 * u * K, t); }
       const iy0 = Math.floor(inputTop - 30 * u), iy1 = Math.ceil(S.y + S.h);
+      const fly = blocked ? null : flyState(flies, t);
       if (blocked) blockBar(ctx, P, S, u, T, ease((t - blocked.show) / 0.35), blocked.it.text || 'Разблокировать');
+      else if (fly) flyInput(ctx, P, S, u, T, fly);
       else ctx.drawImage(layer('input', base + '|' + (typed !== null), x1 - x0, iy1 - iy0, c => { c.translate(-x0, -iy0); inputBar(c, P, S, u, T, typed, 'bg'); }), x0, iy0);
-      if (typed !== null && !blocked) inputBar(ctx, P, S, u, T, typed, 'text');
-      if (P.chat.caret && typed === null && !blocked && t % 1.06 < 0.6) { const h = 50 * u * UK, cy = S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * UK - h / 2; ctx.fillStyle = '#2f8cf2'; ctx.fillRect(S.x + 12 * u + h + 21.5 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
+      if (typed !== null && !blocked && !fly) inputBar(ctx, P, S, u, T, typed, 'text');
+      if (P.chat.caret && (typed === null || fly) && !(fly && fly.text !== null) && !blocked && (t % 1.06 < 0.6 || flies.some(e => t >= e.show && t < e.show + 0.7))) { const h = 50 * u * UK, cy = S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * UK - h / 2; ctx.fillStyle = '#2f8cf2'; ctx.fillRect(S.x + 12 * u + h + 21.5 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
+      if (!blocked) for (const e of flies) { // пузыри в полёте; до отрыва по полю едет только текст
+        const a = t - e.show; if (a < -FLY.lead || a >= FLY.end || (wipe && e.show <= wipe.show)) continue;
+        const r = blocks.find(r => r.at && r.e.it === e.it); if (!r && a >= 0) continue;
+        const ee = r ? r.e : Object.assign({}, e, { first: false, tail: true }), make = c => block(c, ee, env), b = r ? null : make(ctx);
+        flyBubble(ctx, P, S, u, make, r ? r.at[0] : S.x + S.w - 14 * u - b.w, r ? r.at[1] : inputTop - 10 * u - b.h, a, r ? r.at[2] : 0);
+      }
       const mark = (P.chat.staged || '').trim();
       if (mark) {
         ctx.font = font(9.5 * u, 600); const mw = ctx.measureText(mark).width + 14 * u, mx = S.x + 12 * u, my = clipTop + 1 * u;
@@ -1998,7 +2209,11 @@
     for (const e of pl.list) {
       const a = t - e.show, fx = e.it.fx;
       if (e.actKind === 'box') giftReveal(ctx, S, e, t, u);
-      if ((e.it.kind === 'flag' || e.it.kind === 'nft') && e.it.confetti !== false) (P.chat.confetti === 'round' ? jetsRound : jets)(ctx, S, t - e.reveal, hash(e.it.id), u);
+      if ((e.it.kind === 'flag' || e.it.kind === 'nft') && e.it.confetti !== false) {
+        const draw = c => (P.chat.confetti === 'round' ? jetsRound : jets)(c, S, t - e.reveal, hash(e.it.id), u), wipeAt = pl.list.reduce((m, w) => w.it.wipe && w.it.kind === 'date' && w.show > e.show ? Math.min(m, w.show) : m, 1e9);
+        const left = Math.min(+e.it.confLen > 0 ? e.reveal + +e.it.confLen : 1e9, wipeAt) - t; // к очистке чата конфетти уже нет; it.confLen — сколько секунд оно идёт
+        if (left >= 0.1) draw(ctx); else if (left > 0 && t >= e.reveal) { blurC = fitCanvas(blurC, W, H); draw(blurC.getContext('2d')); ctx.save(); ctx.globalAlpha = left / 0.1; ctx.drawImage(blurC, 0, 0); ctx.restore(); }
+      }
       if (fx === 'confetti' && a >= 0) jets(ctx, S, a, hash(e.it.id) + 5, u);
       if (fx === 'hearts' && a >= 0) hearts(ctx, S, a, hash(e.it.id), u);
       if (fx === 'gifts' && a >= 0) giftRain(ctx, S, a, hash(e.it.id), u);

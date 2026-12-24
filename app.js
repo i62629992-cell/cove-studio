@@ -305,7 +305,7 @@ const tplSnowTwo = () => beat('Подарили друг другу', { theme: '
   [{ country: 'FI', line: 'загадал тебя под первый снег', design: 'line', back: 'skyb' }, { country: 'CA', line: 'вдвоём и зима теплее', design: 'line', back: 'clay', mine: 1, label: 'Вы отправили номер @covesms' }]);
 const tplWinter = () => beat('Last Christmas с номерами', { theme: 'black', pattern: 'snow', snow: true }, [0.05, 2.3, 4.33, 6.85, 9.13, 13.47], 18.3,
   [...[['FI', 'Last Christmas', 'skyb'], ['NO', 'the snow knew your name', 'clay'], ['CA', 'now the lights are on again', 'sea'], ['DE', 'and my phone is ringing', 'lilac'], ['SE', 'this winter is all mine', 'amber']].map(([country, line, back]) => ({ country, line, back, design: 'gift', ribbon: 'подарок' })), { country: 'GB', line: 'the last one is yours', back: 'black' }]);
-const tplIce = () => { const p = beat('Номера во льду', { theme: 'frost', pattern: 'snow' }, [0.05, 2.9, 5.7, 8.5], 11.5,
+const tplIce = () => { const p = beat('Номера во льду', { theme: 'iceberg', pattern: '' }, [0.05, 2.9, 5.7, 8.5], 11.5,
   [['JP', 'растопи, если сможешь', 'live'], ['FI', 'тут всегда минус тридцать', 'shake'], ['CA', 'снег до самого утра', 'drop'], ['US', 'а этот самый холодный', 'live']].map(([country, line, move]) => ({ country, line, move, design: 'ice' }))); p.chat.instant = true; p.items[0].hold += 0.55; return p; }; // лёд стоит уже на первом кадре
 const tplCash = () => beat('Три дорогих номера', { theme: 'black', pattern: 'space' }, [0.05, 3.9, 8.1], 12.5,
   [{ country: 'US', line: 'сегодня с неба сыплет золото ✨', back: 'lilac' }, { country: 'AE', line: 'и всё это я забираю 💸', back: 'emerald' }, { country: 'JP', line: 'такой только у меня', back: 'black' }]);
@@ -342,23 +342,27 @@ const bears = (name, chat) => { const p = atOnce(name, chat, [0.05, 3.4, 6.7, 10
   const h = p.people[1]; h.name = 'Мишка-ангел'; h.avatar = 'builtin:bear'; p.chat.title = 'Мишка-ангел'; p.own = true; return p; }; // без чужого ника: свой профиль сюда не подставляется
 /* Сценарии по секундам: rows — [время, вид, кто ('me' или пусто), поля] */
 function timed(name, chat, end, rows) {
-  const s = song(name, Object.assign({ format: 'three', outside: '#000000', caption: '', caption2: '', unread: '', typeInput: false, instant: true, showTime: true, fontSize: 14.6, giftIcon: false, widePill: true, confetti: 'round', caret: true, status: 'в сети' }, chat)), p = s.p; let cur = -0.5;
+  const s = song(name, Object.assign({ format: 'three', outside: '#000000', caption: '', caption2: '', unread: '', typeInput: false, instant: true, showTime: true, fontSize: 14.6, giftIcon: false, widePill: true, slide: 0.22, padB: 15, confetti: 'round', caret: true, status: 'в сети' }, chat)), p = s.p; let cur = -0.5;
   rows.forEach(([t, kind, who, x], i) => { const at = i ? Math.max(t, cur) : -0.5, act = Math.min((x && x.act) || 0, at - cur); s.add(kind, Object.assign({}, kind === 'nft' ? { art: 'num:strip', design: 'heart', num: '-', label: '-', open: '', hold: 0 } : {}, x, { gap: at - cur - act, act }, who === 'me' ? { who: p.people[0].id } : {})); cur = at; });
   p.chat.endPause = end - cur; return p;
 }
 const DAY = [-0.5, 'date', '', { text: 'Сегодня' }], gifts = (L, o) => L.map(([country, line, t]) => [t, 'nft', '', Object.assign({ country, line }, o)]);
 const tplDream = () => timed('Ты приснился мне', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Ты приснился мне..', sing: true }],
   ...gifts([['US', '', 0.2], ['FR', '', 2.07], ['JP', '', 3.67], ['BR', '', 5.3], ['IT', '', 7.6], ['CA', '', 9.07]], { back: 'leaf', sing: true })]);
-const tplDreamIce = () => timed('Ты приснился мне, лёд', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Ты приснился мне..', sing: true }],
+const tplDreamIce = () => timed('Ты приснился мне, лёд', { theme: 'iceberg', pattern: '', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Ты приснился мне..', sing: true }],
   ...gifts([['FI', '', 0.2], ['JP', '', 2.07], ['CA', '', 3.67], ['SE', '', 5.3], ['NO', '', 7.6], ['US', '', 9.07]], { design: 'ice', move: 'live', sing: true })]);
-const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
-  ...gifts([['GB', 'Last Christmas 🤍', -0.12], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
-const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
-  ...gifts([['KR', 'она любит', 0.2], ['US', 'B', 1.2], ['FR', 'T', 1.6], ['JP', 'S', 2], ...[['BR', 3.37], ['IT', 4.3], ['DE', 4.77], ['ES', 5.13], ['MX', 5.67]].map(([c, t]) => [c, '', t])], { back: 'leaf' }).map((r, i) => (r[3].confetti = i % 3 === 0 || i === 8, r)), [6.75, 'text', '', { text: 'дарю всем тут @covesms', time: '22:51' }]]);
+const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', padB: 19, msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
+  ...gifts([['GB', 'Last Christmas 🤍', -0.06], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
+const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam', sendFly: true }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
+  ...gifts([['KR', 'она любит', 0.24], ['US', 'B', 1.2], ['FR', 'T', 1.6], ['JP', 'S', 2], ...[['BR', 3.37], ['IT', 4.3], ['DE', 4.77], ['ES', 5.13], ['MX', 5.67]].map(([c, t]) => [c, '', t])], { back: 'leaf' }).map((r, i) => (r[3].confetti = i < 4, r)), [6.75, 'text', '', { text: 'дарю всем тут @covesms', time: '22:51', act: 0.35 }]]);
 const RAIN = ['US', 'JP', 'FR', 'BR', 'IT', 'CA', 'KR', 'DE', 'MX', 'GB', 'ES', 'SE'];
-const tplSpam = () => timed('Это спам', { theme: 'dusk', pattern: '', wallMove: true, blur: true, msgTime: '12:56', rightIcon: 'mic', unread: 2, status: 'был(а) недавно' }, 12.65, [[-0.5, 'date', '', { text: 'Сегодня', wipe: true }], ...[0.05, 0.27, 0.48, 0.68, 0.86, 1.02, 1.18, 1.34].map((t, i) => [t, 'text', 'me', { text: 'ЭТО СПАМ АХАХ!!!', status: 'в сети', time: i > 6 ? '12:57' : '' }]),
-  ...[['и это ты называешь спамом малыш', 1.95, 0.45], ['Зря ты это начал', 2.4, 0.3], ['Пожалеешь ...', 3.2, 0.7], ['ПОЕХАЛИ', 3.7, 0.35], ['3', 4.3, 0.4], ['2', 4.65, 0], ['1', 4.95, 0]].map(([text, t, act]) => [t, 'text', '', { text, act }]),
-  ...Array.from({ length: 24 }, (_, i) => [5.18 + i * 0.165 + (i > 21 ? (i - 21) * 0.08 : 0), 'nft', '', { country: RAIN[i % 12], line: '', back: 'berry', confetti: i === 23 }]), [11, 'date', '', { text: 'Сегодня', wipe: true, status: 'был(а) очень давно' }], [11.75, 'text', 'me', { text: 'Эээ за что', time: '12:58' }]]);
+/* Времена сняты с образца. Свои сообщения: время — отрыв пузыря от поля ввода (sendFly), clock — сколько секунд вместо галочек часы, pre — сколько текст виден в поле */
+const SPAM = [0.05, 0.29, 0.44, 0.62, 0.805, 0.955, 1.205, 1.405], SPAMST = { 0: ['в сети', 0.19], 2: ['обновление…', 0], 3: ['в сети', -0.045] };
+const tplSpam = () => timed('Это спам', { theme: 'dusk', pattern: '', wallMove: true, blur: true, msgTime: '12:56', rightIcon: 'mic', unread: 2, status: 'был(а) недавно', fontSize: 16.9, textW: 0.88, sendFly: true, statusFx: true, statusMute: '#80587c' }, 12.65, [[-0.5, 'date', '', { text: 'Сегодня', wipe: true }],
+  ...SPAM.map((t, i) => [t, 'text', 'me', Object.assign({ text: 'ЭТО СПАМ АХАХ!!!', time: i > 6 ? '12:57' : '', clock: i > 6 ? 0.245 : +(SPAM[i + 1] - t - 0.04).toFixed(2) }, i ? {} : { pre: 0.1 }, SPAMST[i] ? { status: SPAMST[i][0], statusLag: SPAMST[i][1] } : {})]),
+  ...[['и это ты называешь спамом малыш', 1.9, 0.23], ['Зря ты это начал', 2.36, 0.33], ['Пожалеешь ...', 3.24, 0.81], ['ПОЕХАЛИ', 3.73, 0.16], ['3', 4.4, 0.27], ['2', 4.7, 0.13], ['1', 5.01, 0.18]].map(([text, t, act]) => [t, 'text', '', { text, act }]),
+  ...Array.from({ length: 26 }, (_, i) => [i ? 5.42 + (i - 1) * 0.157 : 5.22, 'nft', '', Object.assign({ country: RAIN[i % 12], line: '', back: 'berry', confetti: i === 25 }, i === 25 ? { confLen: 1.35 } : {})]),
+  [10.96, 'date', '', { text: 'Сегодня', wipe: true, status: 'был(а) очень давно' }], [11.745, 'text', 'me', { text: 'Эээ за что', time: '12:58', pre: 0.115, clock: 0.525, read: false }]]);
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
@@ -441,6 +445,15 @@ function setTheme(c, id) {
   const was = C.THEMES[c.theme] || {}, T = C.THEMES[id] || {};
   if (T.pat) { c.pattern = T.pat; c.snow = !!T.snow; } else if (was.pat && c.pattern === was.pat) { c.pattern = ''; c.snow = false; }
   c.theme = id;
+}
+/* Фон под номер: у этих дизайнов есть свой похожий фон. Работает, когда все номера в ролике одного дизайна; свой фон, выбранный руками, не трогаем. */
+const MATCH = { ice: 'iceberg', globe: 'winter', holo: 'opal', bow: 'love', angel: 'sun', angelheart: 'sun' };
+const nums = (p = P) => p.items.filter(i => i.kind === 'nft' && /^num:/.test(i.art || ''));
+function matchBg() {
+  const c = P.chat; if (c.matchBg === false || c.wallImage) return;
+  const D = new Set(nums().map(i => i.design || 'strip')), want = D.size === 1 ? MATCH[[...D][0]] : '';
+  if (want && C.THEMES[want]) { if (c.theme === want) return; if (!c.bgWas || c.theme !== c.bgAuto) c.bgWas = { theme: c.theme, pattern: c.pattern, snow: c.snow }; setTheme(c, want); c.bgAuto = want; }
+  else if (c.bgWas) { if (c.theme === c.bgAuto) Object.assign(c, c.bgWas); delete c.bgWas; delete c.bgAuto; }
 }
 function fix(p) {
   const d = demo();
@@ -931,6 +944,8 @@ function renderRight() {
     h += F.sel('Предмет', 'it.art', it.art || 'planet', arts);
     if (isNum) {
       h += `<label class="f">Дизайн</label><div class="designs">${Object.entries(C.DESIGNS).sort((a, b) => TOPD.indexOf(b[0]) - TOPD.indexOf(a[0])).map(([k2, n]) => `<button type="button" data-design="${k2}" class="${(it.design || 'strip') === k2 ? 'on' : ''}"><canvas></canvas>${n}</button>`).join('')}</div>`;
+      if (nums().length > 1) h += `<button class="btn" data-act="sameDesign" style="width:100%;margin-top:8px">Такой дизайн всем номерам</button>`;
+      h += F.chk('Фон чата под номер', 'chat.matchBg', P.chat.matchBg !== false, MATCH[it.design] ? 'Фон чата станет похож на этот номер.' : '');
       if (C.MOVES[it.design]) h += F.seg('Анимация льда', 'it.move', it.move || '', [['', 'Нет'], ...C.MOVES[it.design]]);
       const f = window.FLAGS.list.find(x => x.code === (it.country || 'BY')) || {};
       h += F.sel('Страна', 'it.country', it.country || 'BY', window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')]));
@@ -1073,7 +1088,7 @@ function phoneItem(R, it, st) {
 }
 $('rbody').addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
 MOB.addEventListener?.('change', () => { if (P) { renderLeft(); renderRight(); } });
-const NEWT = ['lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost']; // эти темы первыми
+const NEWT = ['dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
 function chatPanel() {
   const c = P.chat, others = P.people.filter(p => !p.me), Tm = C.THEMES;
   let h = `<div class="pad">${profCard()}<h3>Тема чата</h3><div class="themes">${Object.entries(Tm).sort((a, b) => NEWT.indexOf(b[0]) - NEWT.indexOf(a[0])).map(([k, v]) => `<button data-theme="${k}" class="${c.theme === k ? 'on' : ''}"><i style="background:${v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}
@@ -1212,7 +1227,7 @@ function addItem(kind, extra, stay) {
     question: kind === 'poll' ? 'Ваш вопрос?' : undefined, options: kind === 'poll' ? [{ t: 'Да', v: 60 }, { t: 'Нет', v: 40 }] : undefined,
   }, extra || {});
   Object.keys(it).forEach(k => it[k] === undefined && delete it[k]);
-  change(() => P.items.splice(idx < 0 ? P.items.length : idx + 1, 0, it));
+  change(() => { const first = !nums().length; P.items.splice(idx < 0 ? P.items.length : idx + 1, 0, it); if (first && nums().length) matchBg(); }); // первый номер приводит с собой фон
   select(it.id, true);
   rt = 'item'; renderRight();
   if (mob() && !stay) pane('settings');
@@ -1231,6 +1246,7 @@ function setPath(path, v) {
   const parts = path.split('.');
   let obj;
   if (parts[0] === 'it' && /^pick\d$/.test(parts[1])) { const it = cur(), a = String(it.picks || 'stocking,lamp,crystal').split(','); a[+parts[1][4]] = v; it.picks = a.slice(0, 3).filter(Boolean).join(','); return; }
+  if (path === 'chat.matchBg') { const c = P.chat; c.matchBg = v; if (v) matchBg(); else if (c.bgWas) { if (c.theme === c.bgAuto) Object.assign(c, c.bgWas); delete c.bgWas; delete c.bgAuto; } return; }
   if (path === 'chat.fmt') { if (v === 'tiktok') { P.chat.format = 'vertical'; P.chat.frame = 'tiktok'; } else { P.chat.format = v; P.chat.frame = 'full'; } return; }
   if (parts[0] === 'it') obj = cur();
   else if (parts[0] === 'chat') { obj = P.chat; if (parts[1] === 'outro') P.chat.outro = P.chat.outro || {}; }
@@ -1339,8 +1355,8 @@ $('lbody').addEventListener('change', e => {
 });
 $('rbody').addEventListener('click', e => {
   const w = e.target.closest('[data-who]'); if (w) { change(() => cur().who = w.dataset.who); return; }
-  const dz = e.target.closest('[data-design]'); if (dz) { change(() => { const it = cur(); it.design = dz.dataset.design; if (C.MOVES[it.design] && it.move === undefined) it.move = 'shake'; }); return; }
-  const th = e.target.closest('[data-theme]'); if (th) { change(() => setTheme(P.chat, th.dataset.theme)); return; }
+  const dz = e.target.closest('[data-design]'); if (dz) { change(() => { const it = cur(); it.design = dz.dataset.design; if (C.MOVES[it.design] && it.move === undefined) it.move = 'shake'; matchBg(); }); return; }
+  const th = e.target.closest('[data-theme]'); if (th) { change(() => { setTheme(P.chat, th.dataset.theme); P.chat.matchBg = false; delete P.chat.bgWas; delete P.chat.bgAuto; }); return; }
   const s = e.target.closest('[data-set]'); if (s) { let v = s.dataset.val; if (/^\d+(\.\d+)?$/.test(v)) v = +v; change(() => setPath(s.dataset.set, v)); if (s.dataset.set === 'it.move') showMove(); return; }
   handleAct(e);
 });
@@ -1381,6 +1397,7 @@ function handleAct(e) {
   else if (a === 'dup') { const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); }
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (a === 'songText') songText();
+  else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
   else if (a === 'beat') beatOpen();
   else if (a === 'ny') { NY.set(!NY.on); renderRight(); }
