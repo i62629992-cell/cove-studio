@@ -123,6 +123,7 @@
       }
       if (it.act !== undefined && it.act !== null && it.act !== '') act = Math.max(0, +it.act);
       if (it.time) time = it.time;
+      if (it.late) lead = false; // первая карточка со своим временем: не прижимать к первому кадру
       if (lead) act = 0;
       const start = cur + (lead ? 0 : +it.gap || 0), show = start + act; if (it.kind !== 'date' || it.wipe) lead = false; // «сразу»: первое сообщение уже стоит на первом кадре
       const len = it.kind === 'login' ? LOGIN.len(it) : it.kind === 'lyric' ? Math.max(0.8, +it.len || 3) : (it.kind === 'voice' || it.kind === 'circle') ? Math.max(0.5, +it.len || 5) : 0;
