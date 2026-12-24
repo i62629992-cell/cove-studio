@@ -80,7 +80,7 @@
   /* ---------- со звездой: объёмный рисунок — мех, рубашка со складками, браслеты, лента через плечо ---------- */
   const LINE = '#8b5523', GOLDL = '#a3610c';
   const stops = (g, ...q) => { for (let i = 0; i < q.length; i += 2) g.addColorStop(q[i], q[i + 1]); return g; };
-  const plush = (c, x, y, r) => stops(c.createRadialGradient(x - r * 0.28, y - r * 0.42, r * 0.08, x, y, r * 1.22), 0, '#fff6e2', 0.35, '#fde3b9', 0.68, '#f0c188', 0.9, '#d2965a', 1, '#b87a40');
+  const plush = (c, x, y, r) => stops(c.createRadialGradient(x - r * 0.28, y - r * 0.42, r * 0.08, x, y, r * 1.22), 0, '#fbe2b4', 0.35, '#f5cf98', 0.68, '#e5ae70', 0.9, '#c58447', 1, '#a86a32');
   const gold = (c, x0, y0, x1, y1) => stops(c.createLinearGradient(x0, y0, x1, y1), 0, '#b96f0e', 0.28, '#f7ae26', 0.55, '#ffe27a', 0.78, '#ffc53a', 1, '#fff0b2');
   // форма: заливка, мягкая тень по внутреннему краю, контур
   function form(c, path, fill, line = LINE, lw = 1.5, sh = 'rgba(140,72,24,') { path(); c.fillStyle = fill; c.fill(); c.save(); path(); c.clip(); for (const [w, a] of [[11, 0.07], [7, 0.09], [3.6, 0.13]]) { path(); c.lineWidth = w; c.strokeStyle = sh + a + ')'; c.stroke(); } c.restore(); path(); c.lineWidth = lw; c.strokeStyle = line; c.stroke(); }
@@ -102,7 +102,7 @@
   }
   function footP(c, d, t) {
     c.save(); c.translate(d * 50, 56); form(c, () => ell(c, -d * 7, 3, 17, 13.5, -d * 0.2), plush(c, -d * 7, 0, 18)); c.rotate(d * (0.27 + Math.sin(t * 2.2 + d) * 0.03));
-    form(c, () => ell(c, 0, 0, 18, 19.5), plush(c, 0, 0, 20)); ell(c, d * 0.6, 0.6, 13.6, 15); c.fillStyle = stops(c.createLinearGradient(0, -14, 0, 15), 0, '#ffefd3', 1, '#f4d2a2'); c.fill();
+    form(c, () => ell(c, 0, 0, 18, 19.5), plush(c, 0, 0, 20)); ell(c, d * 0.6, 0.6, 13.6, 15); c.fillStyle = stops(c.createLinearGradient(0, -14, 0, 15), 0, '#fbdfb3', 1, '#eabf88'); c.fill();
     const pad = f => { f(); c.fillStyle = stops(c.createLinearGradient(0, -12, 0, 13), 0, '#6d3c22', 1, '#35190d'); c.fill(); }; c.save(); c.translate(d * 0.6, 6); pad(() => heart(c, 15)); c.restore(); for (const [x, y, r] of [[-8.6, -3, 0.35], [0, -8, 0], [8.6, -3, -0.35]]) pad(() => ell(c, x + d * 0.6, y, 3.2, 4.2, r));
     c.fillStyle = 'rgba(255,225,200,0.5)'; ell(c, d * 0.6 - 3, 3, 2.2, 1.1, -0.5); c.fill(); for (const [x, y] of [[-9.4, -4.8], [-0.8, -9.8], [7.8, -4.8]]) { ell(c, x + d * 0.6, y, 1, 1.3); c.fill(); } c.restore();
   }
@@ -111,7 +111,7 @@
     // предплечье и лапа
     const fore = () => { c.beginPath(); c.moveTo(31, 27); c.bezierCurveTo(24, 26, hx + 6, 25, hx - 1, 26.5); c.bezierCurveTo(hx - 13, 28, hx - 14, 45, hx - 3, 48); c.bezierCurveTo(hx + 6, 50, 25, 50, 32, 49); c.closePath(); };
     const sleeve = () => { c.beginPath(); c.moveTo(13, 5); c.bezierCurveTo(27, 0, 42, 10, 45, 28); c.bezierCurveTo(47, 42, 43, 52, 35, 54); c.quadraticCurveTo(30, 54.5, 28, 51); c.bezierCurveTo(25, 43, 25, 33, 28, 25); c.bezierCurveTo(22, 21, 15, 16, 13, 5); c.closePath(); };
-    form(c, sleeve, stops(c.createLinearGradient(14, 8, 46, 48), 0, '#ffffff', 0.7, '#fdfaf6', 1, '#dccfc8'), '#94806d', 1.3, 'rgba(130,100,110,');
+    form(c, sleeve, stops(c.createLinearGradient(14, 8, 46, 48), 0, '#fdf5e8', 0.6, '#f3e6d3', 1, '#cdb8a2'), '#8d7358', 1.3, 'rgba(130,100,110,');
     c.save(); sleeve(); c.clip(); c.lineWidth = 2; c.strokeStyle = 'rgba(140,112,112,0.17)'; for (const [a, b, e, f, g, h] of [[20, 9, 32, 16, 34, 34], [27, 6, 40, 18, 40, 44], [16, 13, 25, 19, 30, 26]]) { c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(e, f, g, h); c.stroke(); } c.restore();
     form(c, fore, plush(c, hx + 4, 36, 15), LINE, 1.4);
     c.lineWidth = 1.3; c.strokeStyle = 'rgba(139,85,35,0.55)'; for (const y of [33.5, 39.5]) { c.beginPath(); c.moveTo(hx - 9.4, y); c.quadraticCurveTo(hx - 6, y + 1.4, hx - 3.6, y + 0.6); c.stroke(); }
@@ -123,9 +123,9 @@
     c.save(); c.translate(sway * 3.4 * (1 - open * 0.5), -23 + (1 - open) * 7); c.rotate(sway * (0.09 - open * 0.045));
     for (const d of [-1, 1]) { form(c, () => ell(c, d * 27, -26, 13, 13), plush(c, d * 27, -26, 13)); ell(c, d * 26, -24.5, 8, 8.2); c.fillStyle = stops(c.createRadialGradient(d * 26, -20, 1, d * 26, -24, 9), 0, '#ffd3bd', 1, '#df8f75'); c.fill(); }
     form(c, () => { c.beginPath(); c.moveTo(0, -35); c.bezierCurveTo(24, -35, 37.5, -17, 37.5, 3); c.bezierCurveTo(37.5, 23, 22, 31, 0, 31); c.bezierCurveTo(-22, 31, -37.5, 23, -37.5, 3); c.bezierCurveTo(-37.5, -17, -24, -35, 0, -35); c.closePath(); }, plush(c, 0, -2, 37), LINE, 1.6);
-    const lx = sway * 6 * (1 - open * 0.65), ey = 6 + (1 - open) * 2.5; c.fillStyle = stops(c.createRadialGradient(-10, -21, 1, -10, -21, 17), 0, 'rgba(255,255,255,0.6)', 1, 'rgba(255,255,255,0)'); ell(c, -10, -21, 17, 11, -0.35); c.fill();
+    const lx = sway * 6 * (1 - open * 0.65), ey = 6 + (1 - open) * 2.5; c.fillStyle = stops(c.createRadialGradient(-10, -21, 1, -10, -21, 17), 0, 'rgba(255,240,205,0.45)', 1, 'rgba(255,240,205,0)'); ell(c, -10, -21, 17, 11, -0.35); c.fill();
     for (const d of [-1, 1]) { const x = lx * 0.7 + d * 22; c.fillStyle = stops(c.createRadialGradient(x, ey + 9, 0, x, ey + 9, 8), 0, 'rgba(240,120,90,0.42)', 1, 'rgba(240,120,90,0)'); ell(c, x, ey + 9, 8, 6); c.fill(); }
-    ell(c, lx, 18.5, 15.5, 11.5); c.fillStyle = stops(c.createRadialGradient(lx - 3, 13, 1, lx, 18, 16), 0, '#fffaf0', 0.6, '#ffedcd', 1, '#eec894'); c.fill();
+    ell(c, lx, 18.5, 15.5, 11.5); c.fillStyle = stops(c.createRadialGradient(lx - 3, 13, 1, lx, 18, 16), 0, '#ffeecb', 0.6, '#fbdcab', 1, '#e3b579'); c.fill();
     const see = open > 0.45 && !blink; c.lineCap = 'round';
     for (const d of [-1, 1]) { const x = lx * 0.85 + d * 13; if (see) { ell(c, x, ey, 4.7, 5.3); c.fillStyle = stops(c.createLinearGradient(0, ey - 5, 0, ey + 5), 0, '#0f0805', 0.6, '#24130b', 1, '#6b3d22'); c.fill(); c.fillStyle = '#fff'; ell(c, x - 1.5, ey - 2, 1.7, 1.9); c.fill(); c.globalAlpha *= 0.7; ell(c, x + 1.7, ey + 2, 0.8, 0.8); c.fill(); c.globalAlpha /= 0.7; c.strokeStyle = 'rgba(139,85,35,0.5)'; c.lineWidth = 1.2; c.beginPath(); c.arc(x, ey - 5.5, 6, -2.2, -0.95); c.stroke(); }
       else { c.strokeStyle = '#2a160c'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x - 5.4, ey); c.quadraticCurveTo(x, ey + 4, x + 5.4, ey); c.stroke(); c.lineWidth = 1.3; c.beginPath(); c.moveTo(x + d * 4.4, ey + 1); c.lineTo(x + d * 7, ey + 2.8); c.stroke(); } }
@@ -139,9 +139,9 @@
   }
   function starP(c, r, k, t) { // гранёная звезда: у каждого луча светлая и тёмная сторона
     const R = i => i % 2 ? r * 0.4 : i % 4 ? r * 0.66 : i % 8 ? r * 0.84 : r * 1.16, P = i => { const w = i * Math.PI / 8 - Math.PI / 2; return [Math.cos(w) * R(i % 16), Math.sin(w) * R(i % 16)]; }, all = () => { c.beginPath(); for (let i = 0; i < 16; i++) c[i ? 'lineTo' : 'moveTo'](...P(i)); c.closePath(); };
-    all(); c.lineWidth = 3; c.strokeStyle = '#c67c0c'; c.stroke(); for (let i = 0; i < 16; i += 2) for (const e of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(...P(i)); c.lineTo(...P((i + e + 16) % 16)); c.closePath(); c.fillStyle = e < 0 ? '#fff0a0' : '#ffbf2a'; c.fill(); }
-    c.save(); all(); c.clip(); c.fillStyle = stops(c.createRadialGradient(0, 0, 0, 0, 0, r * 0.95), 0, '#ffffff', 0.25 + k * 0.1, 'rgba(255,255,240,0.95)', 0.65, 'rgba(255,245,180,0.35)', 1, 'rgba(255,240,150,0)'); c.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4); c.restore();
-    c.save(); c.globalAlpha *= 0.55 + k * 0.45; c.fillStyle = '#fff'; spark(c, 0, 0, r * (0.75 + 0.12 * Math.sin(t * 6))); c.rotate(Math.PI / 4); spark(c, 0, 0, r * 0.45); c.restore();
+    all(); c.lineWidth = 3; c.strokeStyle = '#c67c0c'; c.stroke(); for (let i = 0; i < 16; i += 2) for (const e of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(...P(i)); c.lineTo(...P((i + e + 16) % 16)); c.closePath(); c.fillStyle = e < 0 ? '#ffdf66' : '#f5a51c'; c.fill(); }
+    c.save(); all(); c.clip(); c.fillStyle = stops(c.createRadialGradient(0, 0, 0, 0, 0, r * 0.95), 0, '#fffdf0', 0.14 + k * 0.06, 'rgba(255,248,205,0.9)', 0.5, 'rgba(255,228,120,0.35)', 1, 'rgba(255,220,100,0)'); c.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4); c.restore();
+    c.save(); c.globalAlpha *= 0.45 + k * 0.35; c.fillStyle = '#fffbe6'; spark(c, 0, 0, r * (0.62 + 0.12 * Math.sin(t * 6))); c.rotate(Math.PI / 4); spark(c, 0, 0, r * 0.45); c.restore();
   }
   function drawStar(c, o) {
     const t = o.t, a = Math.max(0, o.a), k = 0.6 + 0.4 * back(a / 0.4), q = (a + 2.6) % 3.1, // круг 3,1 с: вспышка и улыбка, моргнул, спокойно держит звезду, обнимает и качается
@@ -151,7 +151,7 @@
     c.save(); const br = 1 + Math.sin(t * 2.4) * 0.008; c.translate(0, 74); c.scale(2 - br, br); c.translate(0, -74 - open * 1.5 - hop);
     wingP(c, -1, open, t); wingP(c, 1, open, t);
     const robe = () => { c.beginPath(); c.moveTo(-17, 0); c.bezierCurveTo(-34, 14, -38, 42, -43, 65); c.bezierCurveTo(-28, 77, 28, 77, 43, 65); c.bezierCurveTo(38, 42, 34, 14, 17, 0); c.closePath(); };
-    form(c, robe, stops(c.createLinearGradient(-43, 0, 43, 0), 0, '#cdbdb4', 0.25, '#fbf7f1', 0.5, '#ffffff', 0.78, '#f6efe7', 1, '#c4b2a8'), '#94806d', 1.4, 'rgba(110,80,90,');
+    form(c, robe, stops(c.createLinearGradient(-43, 0, 43, 0), 0, '#bfa88f', 0.25, '#f1e3cd', 0.5, '#fbf1de', 0.78, '#ecdcc4', 1, '#b79f86'), '#94806d', 1.4, 'rgba(110,80,90,');
     c.save(); robe(); c.clip(); c.lineCap = 'round'; for (const [x, w, al] of [[-31, 5, 0.2], [-20, 3.4, 0.26], [-9, 4, 0.16], [27, 4.4, 0.2]]) { c.beginPath(); c.moveTo(x * 0.62, 38); c.quadraticCurveTo(x * 0.86, 54, x, 76); c.lineWidth = w; c.strokeStyle = `rgba(140,112,112,${al})`; c.stroke(); } c.restore();
     const hem = () => { c.beginPath(); c.moveTo(-43, 64); c.bezierCurveTo(-26, 76, 26, 76, 43, 64); }; c.lineCap = 'round'; hem(); c.lineWidth = 8; c.strokeStyle = '#94560b'; c.stroke(); hem(); c.lineWidth = 6; c.strokeStyle = stops(c.createLinearGradient(-43, 0, 43, 0), 0, '#d98c14', 0.22, '#fff0ae', 0.42, '#ffbd2d', 0.7, '#ffe788', 1, '#d08410'); c.stroke();
     // лента через плечо с волнистым концом: голубая, а у номера — из флага страны
@@ -159,9 +159,9 @@
     c.save(); sash(); c.clip(); if (o.cc) { c.save(); c.transform(1, 0, -0.2, 1, 0, 0); window.FLAGS.draw(c, o.cc, 9, -4, 29, 88); c.restore(); } else { c.fillStyle = stops(c.createLinearGradient(-6, 60, 36, 0), 0, '#3b86d6', 0.3, '#8fd0ff', 0.5, '#4d9fe9', 0.72, '#a9defe', 1, '#3f8bd8'); c.fillRect(-14, -8, 60, 96); }
     c.lineCap = 'round'; for (const [x, w, col] of [[0, 4, 'rgba(10,30,90,0.20)'], [4.5, 2.2, 'rgba(255,255,255,0.42)'], [10, 4, 'rgba(10,30,90,0.18)'], [14.5, 1.8, 'rgba(255,255,255,0.38)']]) { c.beginPath(); c.moveTo(15 + x, -4); c.bezierCurveTo(20 + x, 18, 5 + x, 38, 0 + x, 52); c.quadraticCurveTo(-2 + x, 66, -3 + x * 1.15, 84); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } c.restore(); sash(); c.lineWidth = 1.3; c.strokeStyle = o.cc ? 'rgba(50,40,50,0.6)' : '#2a62a8'; c.stroke();
     footP(c, -1, t); footP(c, 1, t);
-    c.save(); robe(); c.clip(); c.fillStyle = stops(c.createRadialGradient(0, 34, 4, 0, 34, 40), 0, `rgba(255,228,120,${0.25 + 0.4 * open})`, 1, 'rgba(255,220,100,0)'); c.fillRect(-44, -8, 88, 84); c.restore();
+    c.save(); robe(); c.clip(); c.fillStyle = stops(c.createRadialGradient(0, 34, 4, 0, 34, 40), 0, `rgba(255,206,90,${0.2 + 0.3 * open})`, 1, 'rgba(255,220,100,0)'); c.fillRect(-44, -8, 88, 84); c.restore();
     headP(c, open, t, sway, q > 0.88 && q < 1.02, smile); haloP(c, t, sway, open);
-    const s = 20 + open * 6 + Math.sin(t * 5) * (0.4 + burst * 1.2); c.save(); c.translate(0, 36 - open * 2); const R = 26 + open * 18, A = 0.3 + open * 0.6; c.fillStyle = stops(c.createRadialGradient(0, 0, 2, 0, 0, R), 0, `rgba(255,252,220,${A})`, 0.45, `rgba(255,226,100,${A * 0.55})`, 1, 'rgba(255,210,70,0)'); c.fillRect(-R, -R, R * 2, R * 2); c.rotate(Math.sin(t * 1.6) * 0.06); starP(c, s, open, t); c.restore();
+    const s = 20 + open * 6 + Math.sin(t * 5) * (0.4 + burst * 1.2); c.save(); c.translate(0, 36 - open * 2); const R = 26 + open * 18, A = 0.3 + open * 0.6; c.fillStyle = stops(c.createRadialGradient(0, 0, 2, 0, 0, R), 0, `rgba(255,236,150,${A * 0.8})`, 0.45, `rgba(255,212,80,${A * 0.45})`, 1, 'rgba(255,210,70,0)'); c.fillRect(-R, -R, R * 2, R * 2); c.rotate(Math.sin(t * 1.6) * 0.06); starP(c, s, open, t); c.restore();
     armP(c, -1, open); armP(c, 1, open); c.restore();
     if (q > 0.05 && q < 1.35) { const al = c.globalAlpha, v = (q - 0.05) / 1.3; c.fillStyle = '#fff0a0'; for (let i = 0; i < 20; i++) { const w = i * 2.39996, r = 58 + (1 - Math.pow(1 - v, 2.4)) * (16 + (i * 7) % 26); c.globalAlpha = al * cl((1 - v) * 1.8) * (0.55 + 0.45 * Math.sin(t * 9 + i * 1.7)); spark(c, Math.cos(w) * r, Math.sin(w) * r * 0.86 - 2 + v * v * 10, 2 + (i % 4) * 1.1); } c.globalAlpha = al; }
     c.restore();
