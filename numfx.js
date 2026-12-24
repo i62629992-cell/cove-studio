@@ -154,5 +154,9 @@ window.NUMFX = h => {
 
   const angelheart = Object.assign({}, angel, { art: (c, o, a, t) => window.BEAR.draw(c, { cc: o.cc, a, t }) });
 
-  return { designs: { ice, angel, angelheart, pass, box }, names: { ice: 'Лёд', angel: 'Мишка-ангел', angelheart: 'Мишка с сердцем', pass: 'Паспорт', box: 'Коробка' } };
+  /* ---------- новогодние (рисунки в nynum.js) ---------- */
+  const NY = { nyball: ['ball', 'Ёлочный шар'], nysock: ['sock', 'Носок с подарками'], nysnow: ['snowman', 'Снеговик'], nytree: ['tree', 'Ёлка'], nyclock: ['clock', 'Полночь'] }, nyD = {}, nyN = {};
+  for (const [k, [fn, n]] of Object.entries(NY)) { nyN[k] = n; nyD[k] = Object.assign({}, angel, { flag: [130, 112, 128], art: (c, o, a, t) => { c.scale(1.08, 1.08); window.NYNUM[fn](c, { cc: o.cc, a, t }, (...q) => h.cloth(...q)); } }); }
+
+  return { designs: { ...nyD, ice, angel, angelheart, pass, box }, names: { ...nyN,  ice: 'Лёд', angel: 'Мишка-ангел', angelheart: 'Мишка с сердцем', pass: 'Паспорт', box: 'Коробка' } };
 };

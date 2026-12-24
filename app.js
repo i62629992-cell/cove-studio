@@ -43,7 +43,7 @@ I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
-const TOPD = ['bow', 'angelheart', 'angel', 'ice']; // эти дизайны номера в меню первые (с конца)
+const TOPD = ['angelheart', 'angel', 'ice', 'bow', 'nyclock', 'nytree', 'nysnow', 'nysock', 'nyball']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -340,6 +340,10 @@ const tplSms = () => atOnce('Незнакомый номер', { theme: 'black',
 const bears = (name, chat) => { const p = atOnce(name, chat, [0.05, 3.4, 6.7, 10], 13.4,
   [['JP', 'загадай желание'], ['US', 'мишка всё слышал'], ['FR', 'и принёс тебе номер'], ['BR', 'береги его 🤍']].map(([country, line]) => ({ design: 'angel', back: 'coal', country, line, label: 'Вам подарили номер' })));
   const h = p.people[1]; h.name = 'Мишка-ангел'; h.avatar = 'builtin:bear'; p.chat.title = 'Мишка-ангел'; p.own = true; return p; }; // без чужого ника: свой профиль сюда не подставляется
+/* Новогодняя серия: пять живых дизайнов, в конце часы бьют полночь */
+const tplNyFive = () => { const p = atOnce('Новогодние номера', { theme: 'black', pattern: 'snow' }, [0.05, 2.7, 5.4, 8.1, 11], 15.6,
+  [['nyball', 'CA', 'первый шар на ёлке твой'], ['nysock', 'US', 'загляни, там кое-что есть'], ['nysnow', 'FI', 'он сторожил его всю ночь'], ['nytree', 'IT', 'загадывай, пока горят огни'], ['nyclock', 'JP', 'с Новым годом! 🎄']].map(([design, country, line]) => ({ design, back: 'coal', country, line, label: 'Вам подарили номер' })));
+  const h = p.people[1]; h.name = 'Новый год'; h.avatar = 'builtin:snowman'; p.chat.title = 'Новый год'; p.own = true; return p; };
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
@@ -347,6 +351,7 @@ const TEMPLATES = [
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
   { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями и звездой, четыре страны, чёрный фон', make: tplBear },
+  { id: 'nyfive', name: 'Новогодние номера', desc: 'шар, носок, снеговик, ёлка и часы, которые бьют полночь', make: tplNyFive },
   { id: 'bearsun', name: 'Мишки, жёлтый фон', desc: 'те же мишки на жёлтом фоне с сердцами', make: tplBearSun },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
@@ -492,10 +497,10 @@ function mediaFromUrl(id, name, type, url) {
 }
 window.FLAGS.onready(() => { if (P) { draw(); queueDesigns(); } });
 mediaFromUrl('builtin:covesms', 'covesms.jpg', 'image/jpeg', 'covesms.jpg');
-{ // аватар-мишка рисуется прямо здесь, отдельной картинки нет
-  const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#3a3a40'); g.addColorStop(1, '#17171a'); x.fillStyle = g; x.fillRect(0, 0, 240, 240);
-  x.translate(120, 166); x.scale(2.05, 2.05); window.BEAR.star(x, { a: 1.6, t: 0 }); mediaFromUrl('builtin:bear', 'Мишка', 'image/png', c.toDataURL('image/png'));
-}
+// аватары-рисунки делаем прямо здесь, отдельных картинок нет
+const drawnAva = (id, name, top, low, paint) => { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, top); g.addColorStop(1, low); x.fillStyle = g; x.fillRect(0, 0, 240, 240); paint(x); mediaFromUrl(id, name, 'image/png', c.toDataURL('image/png')); };
+drawnAva('builtin:bear', 'Мишка', '#3a3a40', '#17171a', x => { x.translate(120, 166); x.scale(2.05, 2.05); window.BEAR.star(x, { a: 1.6, t: 0 }); });
+drawnAva('builtin:snowman', 'Снеговик', '#3f7fd0', '#12305f', x => { x.translate(186, 172); x.scale(2.7, 2.7); window.NYNUM.snowman(x, { cc: 'CA', a: 3, t: 0.5 }, () => {}); });
 const M = id => { const m = id && MEDIA.get(id); return m && m.ready ? m : null; };
 
 /* ---------- звук ---------- */
@@ -1619,7 +1624,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['nyfive', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
