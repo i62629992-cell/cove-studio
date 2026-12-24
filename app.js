@@ -43,7 +43,7 @@ I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
-const TOPD = ['angelheart', 'angel', 'ice', 'bow', 'nyclock', 'nytree', 'nysnow', 'nysock', 'nyball']; // эти дизайны номера в меню первые (с конца)
+const TOPD = ['angelheart', 'angel', 'ice', 'bow', 'd3year', 'd3flake', 'd3dome', 'd3gift', 'd3pop']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -340,9 +340,9 @@ const tplSms = () => atOnce('Незнакомый номер', { theme: 'black',
 const bears = (name, chat) => { const p = atOnce(name, chat, [0.05, 3.4, 6.7, 10], 13.4,
   [['JP', 'загадай желание'], ['US', 'мишка всё слышал'], ['FR', 'и принёс тебе номер'], ['BR', 'береги его 🤍']].map(([country, line]) => ({ design: 'angel', back: 'coal', country, line, label: 'Вам подарили номер' })));
   const h = p.people[1]; h.name = 'Мишка-ангел'; h.avatar = 'builtin:bear'; p.chat.title = 'Мишка-ангел'; p.own = true; return p; }; // без чужого ника: свой профиль сюда не подставляется
-/* Новогодняя серия: пять живых дизайнов, в конце часы бьют полночь */
-const tplNyFive = () => { const p = atOnce('Новогодние номера', { theme: 'black', pattern: 'snow' }, [0.05, 2.7, 5.4, 8.1, 11], 15.6,
-  [['nyball', 'CA', 'первый шар на ёлке твой'], ['nysock', 'US', 'загляни, там кое-что есть'], ['nysnow', 'FI', 'он сторожил его всю ночь'], ['nytree', 'IT', 'загадывай, пока горят огни'], ['nyclock', 'JP', 'с Новым годом! 🎄']].map(([design, country, line]) => ({ design, back: 'coal', country, line, label: 'Вам подарили номер' })));
+/* Новогодняя серия: пять объёмных номеров */
+const tplNyFive = () => { const p = atOnce('Новогодние 3D-номера', { theme: 'black', pattern: 'snow' }, [0.05, 3, 6, 9, 12], 15.6,
+  [['d3pop', 'JP', 'праздник уже начался'], ['d3gift', 'US', 'открывай, это тебе'], ['d3dome', 'CA', 'встряхни и загадай'], ['d3flake', 'FI', 'второй такой не бывает'], ['d3year', 'FR', 'с новым 2027-м! 🎄']].map(([design, country, line]) => ({ design, back: 'coal', country, line, label: 'Вам подарили номер' })));
   const h = p.people[1]; h.name = 'Новый год'; h.avatar = 'builtin:snowman'; p.chat.title = 'Новый год'; p.own = true; return p; };
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
@@ -351,7 +351,7 @@ const TEMPLATES = [
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
   { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями и звездой, четыре страны, чёрный фон', make: tplBear },
-  { id: 'nyfive', name: 'Новогодние номера', desc: 'шар, носок, снеговик, ёлка и часы, которые бьют полночь', make: tplNyFive },
+  { id: 'nyfive', name: 'Новогодние 3D-номера', desc: 'хлопушка, подарок, стеклянный шар, снежинка и шары 2027', make: tplNyFive },
   { id: 'bearsun', name: 'Мишки, жёлтый фон', desc: 'те же мишки на жёлтом фоне с сердцами', make: tplBearSun },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },

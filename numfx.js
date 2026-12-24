@@ -154,9 +154,11 @@ window.NUMFX = h => {
 
   const angelheart = Object.assign({}, angel, { art: (c, o, a, t) => window.BEAR.draw(c, { cc: o.cc, a, t }) });
 
-  /* ---------- новогодние (рисунки в nynum.js) ---------- */
-  const NY = { nyball: ['ball', 'Ёлочный шар'], nysock: ['sock', 'Носок с подарками'], nysnow: ['snowman', 'Снеговик'], nytree: ['tree', 'Ёлка'], nyclock: ['clock', 'Полночь'] }, nyD = {}, nyN = {};
-  for (const [k, [fn, n]] of Object.entries(NY)) { nyN[k] = n; nyD[k] = Object.assign({}, angel, { flag: [130, 112, 128], art: (c, o, a, t) => { c.scale(1.08, 1.08); window.NYNUM[fn](c, { cc: o.cc, a, t }, (...q) => h.cloth(...q)); } }); }
+  /* ---------- новогодние объёмные (сцены в 3d/num3d.src.js) ---------- */
+  const NY = { d3pop: ['popper', 'Хлопушка 3D'], d3gift: ['gift', 'Подарок 3D'], d3dome: ['dome', 'Стеклянный шар 3D'], d3flake: ['flake', 'Снежинка 3D'], d3year: ['year', 'Шары 2027 3D'] }, nyD = {}, nyN = {};
+  // без WebGL рисуем плоский ёлочный шар: номер всё равно остаётся с картинкой
+  const solid = (c, kind, o) => { c.save(); c.fillStyle = 'rgba(0,0,0,0.1)'; for (const q of [1, 0.84, 0.66]) { c.beginPath(); c.ellipse(0, 84, 56 * q, 5 * q, 0, 0, TAU); c.fill(); } const ok = window.NUM3D && window.NUM3D.draw(c, kind, o); c.restore(); if (!ok) window.NYNUM.ball(c, o); };
+  for (const [k, [kind, n]] of Object.entries(NY)) { nyN[k] = n; nyD[k] = Object.assign({}, angel, { flag: [130, 109, 128], art: (c, o, a, t) => { c.scale(1.08, 1.08); solid(c, kind, { cc: o.cc, a, t }); } }); }
 
   return { designs: { ...nyD, ice, angel, angelheart, pass, box }, names: { ...nyN,  ice: 'Лёд', angel: 'Мишка-ангел', angelheart: 'Мишка с сердцем', pass: 'Паспорт', box: 'Коробка' } };
 };
