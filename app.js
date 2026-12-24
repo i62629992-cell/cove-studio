@@ -352,7 +352,7 @@ const tplDream = () => timed('Ты приснился мне', { theme: 'meadow'
 const tplDreamIce = () => timed('Ты приснился мне, лёд', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Мне сегодня снился твой номер..' }],
   ...gifts([['FI', 'набираю по ночам', 0.2], ['JP', 'а потом не сплю', 2.07], ['CA', 'целый день как в тумане', 3.67], ['SE', 'и смотрю на телефон', 5.3], ['NO', 'да, звонил не вовремя', 7.6], ['US', 'но ты возьми и ответь!', 9.07]], { design: 'ice', move: 'live' })]);
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY, [-0.48, 'text', 'me', { text: 'Ков, видел, вышли новые номера!' }],
-  ...gifts([['GB', 'Last Christmas 🤍', -0.12], ['US', 'я ждал твой номер ❄️', 2.33], ['SE', 'а утром снег растаял 💔', 4.05], ['CA', 'и гудки молчали 🕊️', 6.25], ['FR', 'но в эту зиму 🎄', 9.02], ['DE', 'я не буду грустить ☃️', 10.78], ['JP', 'наберу того, кто ждёт ✨', 13.2]], { back: 'mist' })]);
+  ...gifts([['GB', 'Last Christmas 🤍', -0.12], ['US', 'you asked for my number 📱', 2.33], ['SE', 'then left me on read 💔', 4.05], ['CA', 'no call, not a word 🕊️', 6.25], ['FR', 'this winter ❄️', 9.02], ['DE', 'I picked up a new one ✨', 10.78], ['JP', 'new code, new me 🌍', 13.2]], { back: 'mist' })]);
 const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam' }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
   ...gifts([['KR', 'она любит', 0.2], ['US', 'B', 1.2], ['FR', 'T', 1.6], ['JP', 'S', 2], ...[['BR', 3.37], ['IT', 4.3], ['DE', 4.77], ['ES', 5.13], ['MX', 5.67]].map(([c, t]) => [c, '', t])], { back: 'leaf' }).map((r, i) => (r[3].confetti = i % 3 === 0 || i === 8, r)), [6.75, 'text', '', { text: 'дарю всем тут @covesms', time: '22:51' }]]);
 const RAIN = ['US', 'JP', 'FR', 'BR', 'IT', 'CA', 'KR', 'DE', 'MX', 'GB', 'ES', 'SE'];
@@ -1625,12 +1625,36 @@ function help(first) {
 const isSilent = () => !!(P.silent ?? LS.get('cs.silent'));
 /* Все строчки ролика одним текстом: одна строка — одна карточка или кадр. */
 const songItems = () => P.items.filter(i => i.kind === 'lyric' || (i.kind === 'nft' && i.line));
+/* Текст → не больше n строк. Строк уже хватает — берём как есть. Мало — делим самую длинную: сначала по знакам препинания, потом по пробелу у середины. Слова целы и по порядку. */
+const HASW = /[\p{L}\p{N}]/u, MARK = /(?:\s*[,;](?!-?\)))+\s*(?:[—–-]+\s+)?|\s+[–-]+\s+|\s*—+\s*|\s+\/+\s+|([.!?…]+["»”')\]]*(?:\s*(?:\p{Extended_Pictographic}|\p{RI}|\p{EMod}|\uFE0F|\u200D))*)\s+(?:[—–-]+\s+)?/gu;
+function fitLines(text, n) {
+  const T = String(text ?? '').split(/[\r\n]+/).map(x => x.trim()).filter(Boolean); if (T.length >= n) return T.slice(0, Math.max(0, n));
+  const cuts = (s, re, ok) => [...s.matchAll(re)].map(m => [s.slice(0, m.index) + (m[1] || ''), s.slice(m.index + m[0].length), m[0]]).filter(c => ok(...c));
+  /* не место для разреза: 3,5 · 10 — 20 · номер строки «1.» · смайлик без слов */
+  const byMark = s => cuts(s, MARK, (l, r, sep) => HASW.test(l) && HASW.test(r) && !/^\d+\.$/.test(l) && !(/\d$/.test(l) && /^\d/.test(r) && (/[—–-]/.test(sep) || !/\s/.test(sep))));
+  const bySpace = s => cuts(s, /\s+/g, (l, r) => !HASW.test(s) || (HASW.test(l) && HASW.test(r.split(/\s/, 1)[0])));
+  const longest = f => T.reduce((b, s, i) => { if (b && s.length <= T[b.i].length) return b; const c = f(s); return c.length ? { i, c } : b; }, null);
+  const off = ([l, r]) => Math.abs(l.length - r.length), clean = s => s.trim().replace(/[\s,;]+$/, '');
+  while (T.length < n) { const b = longest(byMark) || longest(bySpace); if (!b) break; const [l, r] = b.c.reduce((x, y) => (off(y) < off(x) ? y : x)); T.splice(b.i, 1, clean(l), clean(r)); }
+  return T;
+}
+const lineOf = i => (i.kind === 'lyric' ? i.text : i.line) || '';
+/* T — что ляжет в карточки, extra — сколько строк не поместилось; same — поле не трогали, менять нечего */
+function songPlan() {
+  const ta = $('songTa'), L = songItems(), same = ta.value === ta.defaultValue, T = same ? L.map(lineOf) : fitLines(ta.value, L.length);
+  return { L, T, same, extra: same ? 0 : Math.max(0, ta.value.split('\n').filter(x => x.trim()).length - L.length) };
+}
+function songPv() {
+  const { L, T, extra } = songPlan();
+  $('songPv').innerHTML = L.map((i, n) => `<div${T[n] ? '' : ' class="old"'}><b>${n + 1} ·</b><span>${esc(T[n] || lineOf(i))}${T[n] ? '' : ' <i>— как было</i>'}</span></div>`).join('') + (extra ? `<p>Не ${plural(extra, 'войдёт', 'войдут', 'войдут')}: ${extra} ${plural(extra, 'строка', 'строки', 'строк')} в конце</p>` : '');
+}
 function songText() {
   const L = songItems(); if (!L.length) return;
-  openDlg(`<h2>Текст песни</h2><p>Вставьте свой текст. Одна строка — один номер, всего ${L.length} ${plural(L.length, 'строка', 'строки', 'строк')}.</p>
-  <textarea id="songTa" rows="${Math.min(10, L.length + 3)}" aria-label="Текст песни" style="width:100%">${esc(L.map(i => (i.kind === 'lyric' ? i.text : i.line) || '').join('\n'))}</textarea>
+  openDlg(`<h2>Текст песни</h2><p>Вставьте текст как есть — он сам разделится на ${L.length} ${plural(L.length, 'карточку', 'карточки', 'карточек')}, ниже видно, что куда попадёт.</p>
+  <textarea id="songTa" rows="${Math.min(5, L.length + 2)}" aria-label="Текст песни" style="width:100%">${esc(L.map(lineOf).join('\n'))}</textarea>
+  <div id="songPv" class="songpv" role="region" aria-label="Что попадёт на карточки" tabindex="0"></div>
   <div class="row" style="margin-top:14px"><button class="btn pri" data-d="songSave">Готово</button><button class="btn" data-d="close">Отмена</button></div>`);
-  $('songTa').select();
+  songPv(); $('songTa').oninput = songPv; $('songTa').select();
 }
 /* картинка сценария — настоящий кадр: его номер крупно */
 const tplPics = new Map();
@@ -1669,7 +1693,7 @@ $('dlgBody').addEventListener('click', async e => {
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), mine(blank())); }
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); toast('Новый проект'); }
-  else if (a === 'songSave') { const T = $('songTa').value.split(/\n+/).map(x => x.trim()).filter(Boolean), L = songItems(); change(() => L.forEach((i, n) => { if (T[n]) i[i.kind === 'lyric' ? 'text' : 'line'] = T[n]; })); closeDlg(); toast(T.length > L.length ? 'Лишние строки не вошли: номеров ' + L.length : 'Текст заменён'); }
+  else if (a === 'songSave') { const { L, T, same, extra } = songPlan(); closeDlg(); if (same || !T.length) return; change(() => L.forEach((i, n) => { if (T[n]) i[i.kind === 'lyric' ? 'text' : 'line'] = T[n]; })); toast(extra ? 'Лишние строки не вошли: карточек ' + L.length : 'Текст заменён'); }
   else if (a === 'ptab') { projects(arg); $('dlgBody').scrollTop = 0; }
   else if (a === 'ny') { NY.set(!NY.on); const b = $('nyOn'); if (b) b.checked = NY.on; }
   else if (a === 'tour') { closeDlg(); TOUR.start(tourApi); }
