@@ -332,6 +332,10 @@ const tplWant = () => atOnce('Хочу номер', { theme: 'black', pattern: '
   [['US', 'я хочу'], ['DE', 'номер'], ['GB', 'можно мне'], ['CA', 'номер'], ['MX', 'номер'], ['BR', 'и ещё один, пожалуйста']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
 const tplGlass = () => atOnce('Четыре сердца', { theme: 'snowfall', pattern: 'snow', snow: true }, [0.05, 3.83, 7.6, 11.2], 15.6,
   [['ES', 'кто снежинки уважает ❄️🙏'], ['SE', 'тех зима не обижает ❄️👀'], ['CO', 'кто друзей не забывает 🎄😌'], ['BR', 'тому номер прилетает 🎁✨']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
+const tplPlease = () => atOnce('Подари номерок', { theme: 'black', pattern: 'space' }, [0.05, 1, 2.17, 2.93, 4.1, 6.17], 8.6,
+  [['IT', 'номерок'], ['MX', 'с доставкой'], ['JP', 'номерооок'], ['TR', 'с доставкой'], ['GB', 'номерооок'], ['KR', 'ну номерооок']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
+const tplSms = () => atOnce('Незнакомый номер', { theme: 'black', pattern: 'space' }, [0.05, 2.27, 4.2, 6.3, 7.63], 9.6,
+  [['US', 'звонит незнакомый номер 📱'], ['FR', 'а там поют про зиму 🎄'], ['DE', 'не знаю, кто это был 🤔'], ['CA', 'но номер сохраню ✅'], ['BR', '💙']].map(([country, line]) => ({ country, line, ribbon: 'подарок' })));
 const TEMPLATES = [
   { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
@@ -340,6 +344,8 @@ const TEMPLATES = [
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
   { id: 'want', name: 'Хочу номер', desc: 'шесть сердец быстро, короткие строчки', make: tplWant },
   { id: 'glass', name: 'Четыре сердца', desc: 'падает снег, спокойный ритм, под каждым строчка', make: tplGlass },
+  { id: 'please', name: 'Подари номерок', desc: 'шесть сердец очень быстро, короткие строчки', make: tplPlease },
+  { id: 'sms', name: 'Незнакомый номер', desc: 'пять сердец, строчки с эмодзи', make: tplSms },
   { id: 'ice', name: 'Номера во льду', desc: 'Япония +81 и ещё три номера в глыбах льда', make: tplIce },
   { id: 'cash', name: 'Три дорогих номера', desc: 'США, ОАЭ и Япония, спокойный ритм', make: tplCash },
   { id: 'toast', name: 'Десять стран для неё', desc: 'десять флагов-сердец под звук', make: tplToast },
@@ -1601,7 +1607,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['code', 'codeice', 'pass', 'box', 'want', 'glass', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
