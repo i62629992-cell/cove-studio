@@ -99,11 +99,11 @@
   function plan(P) {
     const ppl = {}; P.people.forEach(p => ppl[p.id] = p);
     const me0 = P.people.find(p => p.me) || P.people[0];
-    const inst = !!P.chat.instant; let lead = inst, cur = P.items[0] && P.items[0].kind === 'lyric' ? 0 : inst ? -0.5 : +(P.chat.startPause ?? 0.4) || 0, time = P.chat.msgTime || '12:00';
+    const inst = !!P.chat.instant; let lead = inst, cur = P.items[0] && (P.items[0].kind === 'lyric' || P.items[0].kind === 'login') ? 0 : inst ? -0.5 : +(P.chat.startPause ?? 0.4) || 0, time = P.chat.msgTime || '12:00';
     const out = [];
     for (const it of P.items) {
       const p = ppl[it.who] || P.people.find(p => !p.me) || me0;
-      const me = !!p.me, sys = it.kind === 'date' || it.kind === 'notify' || it.kind === 'block' || it.kind === 'lyric';
+      const me = !!p.me, sys = it.kind === 'date' || it.kind === 'notify' || it.kind === 'block' || it.kind === 'lyric' || it.kind === 'login';
       let act = 0, actKind = null, actText = '';
       if (!sys) {
         if (it.kind === 'text') {
@@ -118,7 +118,7 @@
       if (it.time) time = it.time;
       if (lead) act = 0;
       const start = cur + (lead ? 0 : +it.gap || 0), show = start + act; if (it.kind !== 'date') lead = false; // «сразу»: первое сообщение уже стоит на первом кадре
-      const len = it.kind === 'lyric' ? Math.max(0.8, +it.len || 3) : (it.kind === 'voice' || it.kind === 'circle') ? Math.max(0.5, +it.len || 5) : 0;
+      const len = it.kind === 'login' ? LOGIN.len(it) : it.kind === 'lyric' ? Math.max(0.8, +it.len || 3) : (it.kind === 'voice' || it.kind === 'circle') ? Math.max(0.5, +it.len || 5) : 0;
       const gift = it.kind === 'flag' || it.kind === 'nft', open = it.open ?? (it.kind === 'nft' ? 'box' : '');
       const opening = gift && open && open !== 'big';
       const reveal = gift ? show + (opening ? 0.4 + (open === 'box' ? 1.0 : 0.05) : 0) : show;
@@ -533,7 +533,7 @@
   function fmtDur(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function preview(it) {
     const fl = window.FLAGS.list.find(f => f.code === it.country);
-    return ({ lyric: 'Футаж: ' + String(it.text || '').replace(/\n/g, ' '), block: 'Блокировка чата', text: it.text, photo: it.caption || 'Фото', video: it.caption || 'Видео', voice: 'Голосовое ' + fmtDur(+it.len || 5), circle: 'Видеосообщение', sticker: (it.emoji || '') + ' Стикер', flag: it.countryName || (fl ? fl.name : it.country || ''), notify: (it.title ? it.title + ': ' : '') + (it.text || ''), nft: isStrip(it) ? 'Номер: ' + (it.nftName || (fl || {}).name || '') + ' ' + (it.phone || (fl && fl.dial ? '+' + fl.dial : '')) : 'Подарок: ' + (it.nftName || artName(it.art || 'planet')), choice: it.text || 'Подарки на выбор', poll: it.question || 'Опрос', date: it.text })[it.kind] || '';
+    return ({ login: 'Ввод номера: ' + (fl ? fl.name + ' +' + fl.dial : ''), lyric: 'Футаж: ' + String(it.text || '').replace(/\n/g, ' '), block: 'Блокировка чата', text: it.text, photo: it.caption || 'Фото', video: it.caption || 'Видео', voice: 'Голосовое ' + fmtDur(+it.len || 5), circle: 'Видеосообщение', sticker: (it.emoji || '') + ' Стикер', flag: it.countryName || (fl ? fl.name : it.country || ''), notify: (it.title ? it.title + ': ' : '') + (it.text || ''), nft: isStrip(it) ? 'Номер: ' + (it.nftName || (fl || {}).name || '') + ' ' + (it.phone || (fl && fl.dial ? '+' + fl.dial : '')) : 'Подарок: ' + (it.nftName || artName(it.art || 'planet')), choice: it.text || 'Подарки на выбор', poll: it.question || 'Опрос', date: it.text })[it.kind] || '';
   }
 
   /* ---------- иконки ---------- */
@@ -936,6 +936,7 @@
   // дополнительные дизайны и анимации номеров — в numfx.js
   const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a) };
   const FXN = Object.assign({ designs: {}, names: {} }, window.NUMFX && window.NUMFX(HX));
+  const LOGIN = window.PHONEFX({ clamp, rr, FONT, layer: (...a) => layer(...a) }); // сцена «Ввод номера» — в phonefx.js
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
     const { u, T, M, t } = env, it = e.it, o = Object.assign(numInfo(e), { line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' ? '' : (it.ribbon || 'подарок') }), W = d.w * u, H = d.h * u, headH = o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
@@ -1732,6 +1733,19 @@
   }
 
   /* ---------- главный рендер ---------- */
+  function snowfall(ctx, S, t, u) { // падающий снег: положение зависит только от времени, поэтому запись и превью совпадают
+    const dot = layer('spr', 'glow|1', 64, 64, c => glowDot(c, 32, 32, 32, '#ffffff', 1)), r = rnd(77); ctx.save();
+    for (let i = 0; i < 80; i++) { const d = 0.25 + r() * 0.75, x = S.x + ((r() + t * 0.014 * d) % 1) * S.w + Math.sin(t * 0.8 + i) * 9 * u * d, y = S.y + ((r() + t * 0.07 * d) % 1) * (S.h + 20 * u) - 10 * u, q = (2.4 + d * d * 6.5) * u; ctx.globalAlpha = 0.25 + d * 0.5; ctx.drawImage(dot, x - q / 2, y - q / 2, q, q); }
+    ctx.restore();
+  }
+  // «Ввод номера»: закрывает чат целиком, а в конце вспышкой открывает его
+  function login(ctx, S, P, pl, t, M) {
+    for (let i = pl.list.length - 1; i >= 0; i--) { const e = pl.list[i]; if (e.it.kind !== 'login' || e.show > t) continue;
+      const last = i === pl.list.length - 1, d = t - e.show - e.len, h = P.people.find(p => p.id === P.chat.head), tt = (P.chat.title || '').trim(), nick = h === e.p && tt ? tt : e.p.nick || e.p.name;
+      if (d < 0 || last) LOGIN.draw(ctx, S, e.it, t - e.show, { nick, hold: last, ava: (c, x, y, r) => avatar(c, e.p, x, y, r, M), snow: (c, w, h2) => snowfall(c, { x: 0, y: 0, w, h: h2 }, t, w / 390) });
+      if (!last) { const a = d < 0 ? clamp(1 + d / 0.25, 0, 1) : clamp(1 - d / 0.45, 0, 1); if (a > 0) { ctx.fillStyle = `rgba(228,247,255,${a})`; ctx.fillRect(S.x, S.y, S.w, S.h); } }
+      return; }
+  }
   function render(ctx, P, t, opt) {
     const W = ctx.canvas.width, H = ctx.canvas.height;
     const M = opt.media, pl = opt.plan || plan(P), T = theme(P);
@@ -1776,7 +1790,7 @@
     // сообщения
     const env = { u, T, P, M, t, S, group, byId };
     const goneAt = e => +e.it.del > 0 && !e.sys ? t - e.show - +e.it.del : -1; // сообщение удалено: сколько секунд назад
-    const vis = pl.list.filter(e => e.show <= t && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && goneAt(e) < DUST);
+    const vis = pl.list.filter(e => e.show <= t && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && e.it.kind !== 'login' && goneAt(e) < DUST);
     const blocked = pl.list.find(e => e.it.kind === 'block' && e.show <= t);
     const blocks = [];
     for (let i = 0; i < vis.length; i++) {
@@ -1833,11 +1847,7 @@
     }
     ctx.restore();
 
-    if (P.chat.snow) { // падающий снег: положение зависит только от времени, поэтому запись и превью совпадают
-      const dot = layer('spr', 'glow|1', 64, 64, c => glowDot(c, 32, 32, 32, '#ffffff', 1)), r = rnd(77); ctx.save();
-      for (let i = 0; i < 80; i++) { const d = 0.25 + r() * 0.75, x = S.x + ((r() + t * 0.014 * d) % 1) * S.w + Math.sin(t * 0.8 + i) * 9 * u * d, y = S.y + ((r() + t * 0.07 * d) % 1) * (S.h + 20 * u) - 10 * u, q = (2.4 + d * d * 6.5) * u; ctx.globalAlpha = 0.25 + d * 0.5; ctx.drawImage(dot, x - q / 2, y - q / 2, q, q); }
-      ctx.restore();
-    }
+    if (P.chat.snow) snowfall(ctx, S, t, u);
     if (haze && under) veil(ctx, S, T, P, M, u, clipTop + 30 * u);
     if (S.wall && under) { // старая карточка тает у верхней полосы, а не обрезается по линейке
       const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };
@@ -1888,6 +1898,8 @@
 
     // футаж со строчкой: закрывает чат целиком; последний держится до конца ролика
     for (let i = pl.list.length - 1; i >= 0; i--) { const e = pl.list[i]; if (e.it.kind !== 'lyric' || e.show > t) continue; if (t < e.show + e.len || i === pl.list.length - 1) lyric(ctx, S, e, t, M, i); break; }
+
+    login(ctx, S, P, pl, t, M);
 
     // текст поверх и затемнение в конце
     if (P.chat.caption && !L.bands && !L.side) {
@@ -1968,5 +1980,5 @@
     ctx.restore();
   }
 
-  window.CHAT = { overRect, MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
+  window.CHAT = { LOGIN, overRect, MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
 })();

@@ -39,9 +39,10 @@ I.next = '<path d="m9.500 6 6 6-6 6"/>'; I.back = '<path d="m14.500 6-6 6 6 6"/>
 I.bolt = '<path d="M13 3 5 13.5h6L10 21l9-11h-6z"/>';
 I.tap = '<path d="M9 11V5.5a1.75 1.75 0 0 1 3.5 0V10l4.6 1.1A2.5 2.5 0 0 1 19 13.6l-.7 4A4 4 0 0 1 14.4 21h-2.6a4 4 0 0 1-3.2-1.6L5 14.6a1.6 1.6 0 0 1 2.4-2.1L9 14"/><path d="M6.2 7.5a4.8 4.8 0 0 1 9.1 0"/>';
 I.lyric = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10.5h10M9.5 14h5"/>';
+I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M9.5 11.5h.01M12 11.5h.01M14.5 11.5h.01M9.5 14.5h.01M12 14.5h.01M14.5 14.5h.01M12 17.5h.01"/>';
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
-const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой' };
+const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -313,8 +314,17 @@ function tplPink() {
   s.gift('JP', '-', { design: 'bow', back: 'lilac', ribbon: '-', line: 'держи, заслужил', gap: 0.5, hold: 3 });
   return s.p;
 }
+/* «Ввод номера»: код не подходит, @covesms присылает верный → чат и номер */
+function codeScene(name, chat, scene, gift) {
+  const p = beat(name, chat, [0.05], 3.8, [Object.assign({ country: scene.country, label: '@covesms дарит вам номер' }, gift)]);
+  p.items.unshift(Object.assign({ id: uid(), kind: 'login', who: p.people[1].id, gap: 0, from: 'DE', code: '20138', bad: '12345, 00000' }, scene)); p.items[1].gap = 0; return p;
+}
+const tplCode = () => codeScene('Код от номера', { theme: 'black', pattern: 'space' }, { style: 'black', country: 'JP', phone: '90 0000 2013', hook: 'номер мечты' }, { design: 'ice', move: 'live', line: 'теперь он твой' });
+const tplCodeIce = () => codeScene('Код от номера, лёд', { theme: 'snowfall', pattern: 'snow', snow: true }, { style: 'ice', country: 'FI', phone: '40 000 2013', from: 'FR', bad: '11111', hook: 'угадай код с первого раза' }, { design: 'bow', back: 'skyb', line: 'угадывать больше не нужно' });
 const TEMPLATES = [
   { id: 'pink', name: 'Розовый чат', desc: 'просит номер, ему отказывают, а потом дарят', make: tplPink },
+  { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
+  { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
   { id: 'ice', name: 'Номера во льду', desc: 'Япония +81 и ещё три номера в глыбах льда', make: tplIce },
   { id: 'cash', name: 'Три дорогих номера', desc: 'США, ОАЭ и Япония, спокойный ритм', make: tplCash },
   { id: 'toast', name: 'Десять стран для неё', desc: 'десять флагов-сердец под звук', make: tplToast },
@@ -495,6 +505,7 @@ function blip(kind, at = 0, k = 1, pan = 0) {
 /* что и когда звучит: [время, звук, сила, панорама] */
 function cues(e) {
   const it = e.it, o = [];
+  if (it.kind === 'login') return it.sound === false ? o : C.LOGIN.cues(it, e.show);
   if (it.kind === 'notify') { const s = it.sound ?? 'notify'; if (s) o.push([e.show, s]); return o; }
   if (it.kind === 'flag' || it.kind === 'nft') {
     if (it.sound === false) return o;
@@ -695,10 +706,10 @@ const mTray = () => {
   const b = ([at, ic, col, n]) => `<button type="button" class="tb" ${at}>${sq(ic, col)}${n}</button>`;
   return `<div class="tray"><div class="th"><b>Добавить в чат</b><button type="button" class="lnk" data-trayx="1">Закрыть</button></div>
   <button type="button" class="tnum" data-add="num"><canvas width="168" height="168"></canvas><span><b>Номер страны</b><small>Лёд, сердце, шар и другие. Страну выберете потом</small></span>${ico('next')}</button>
-  <div class="tg">${[['data-add="nft"', 'nft', '#b8862b', 'Подарок'], ['data-add="choice"', 'choice', '#a5563c', 'На выбор'], ['data-add="notify"', 'notify', '#c2487a', 'Уведомление'], ['data-act="over"', 'video', '#6d5bc4', 'Видео поверх'],
+  <div class="tg">${[['data-add="nft"', 'nft', '#b8862b', 'Подарок'], ['data-add="choice"', 'choice', '#a5563c', 'На выбор'], ['data-add="notify"', 'notify', '#c2487a', 'Уведомление'], ['data-add="login"', 'login', '#2f7f8f', 'Ввод номера'],
     ['data-add="photo"', 'photo', '#3a7dc0', 'Фото'], ['data-add="video"', 'video', '#3f6fd0', 'Видео'], ['data-add="voice"', 'voice', '#2f9560', 'Голосовое'], ['data-add="circle"', 'circle', '#218a9a', 'Кружок'],
     ['data-add="sticker"', 'sticker', '#cf7a26', 'Стикер'], ['data-add="poll"', 'poll', '#4b6cc6', 'Опрос'], ['data-add="date"', 'date', '#66727f', 'Дата'], ['data-act="beat"', 'tap', '#c93f45', 'В такт']].map(b).join('')}</div>
-  <details><summary>Ещё</summary><div class="tg">${[['data-add="lyric"', 'lyric', '#7a5a9e', 'Строчка песни'], ['data-add="flag"', 'flag', '#a5563c', 'Флаг в коробке'], ['data-add="block"', 'block', '#66727f', 'Блокировка'], ['data-swap="1"', 'swap', '#3a7dc0', 'Сменить автора']].map(b).join('')}</div></details></div>`;
+  <details><summary>Ещё</summary><div class="tg">${[['data-act="over"', 'video', '#6d5bc4', 'Видео поверх'], ['data-add="lyric"', 'lyric', '#7a5a9e', 'Строчка песни'], ['data-add="flag"', 'flag', '#a5563c', 'Флаг в коробке'], ['data-add="block"', 'block', '#66727f', 'Блокировка'], ['data-swap="1"', 'swap', '#3a7dc0', 'Сменить автора']].map(b).join('')}</div></details></div>`;
 };
 function trayPaint() { const c = document.querySelector('.tnum canvas'); if (c) { c.width = c.width; C.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'th', kind: 'nft', art: 'num:strip', country: 'JP', back: 'auto', num: '-' }, writer(), 'ice', M); } }
 function renderLeft() {
@@ -712,6 +723,7 @@ function renderLeft() {
       <button class="add wide" data-add="choice" title="Сообщение с плитками подарков: выбирай один">${ico('choice')}Подарки на выбор</button>
       <button class="add wide" data-add="flag" title="Карточка с флагом страны и анимацией коробки">${ico('flag')}Выдача физов</button>
       <button class="add wide" data-add="notify" title="Баннер-уведомление выезжает сверху экрана">${ico('notify')}Уведомление сверху</button>
+      <button class="add wide" data-add="login" title="Полный экран: набирают номер, код не подходит, вы присылаете верный">${ico('login')}Ввод номера и кода</button>
       <button class="add wide" data-act="over" title="Окошко с вашим видео поверх переписки">${ico('video')}Видео поверх чата</button>
       <button class="add wide" data-act="beat" title="Тапайте под видео или музыку — сообщения встанут в эти моменты">${ico('tap')}Сообщения в такт</button>
       <button class="add wide" data-add="lyric" title="Полный экран: слова песни по одному на зимнем фоне и номер страны">${ico('lyric')}Футаж со строчкой</button>
@@ -926,6 +938,20 @@ function renderRight() {
     h += F.range('Сколько на экране', 'it.len', it.len || 3, 0.8, 10, 0.1, ' с');
     h += `<p class="hint">Слова появляются по одному. Подгоните длительность под свою музыку.</p>`;
   }
+  if (k === 'login') {
+    const FL = window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')]);
+    h += F.seg('Стиль экрана', 'it.style', it.style || 'black', Object.entries(C.LOGIN.STYLES));
+    h += F.sel('Страна номера', 'it.country', it.country || 'US', FL);
+    h += F.text('Номер без кода страны', 'it.phone', it.phone || '', C.LOGIN.SAMPLE, 'Придумайте номер, например с нулями. Чужой настоящий не пишите.');
+    h += F.text('Надпись над клавишами', 'it.hook', it.hook || '', 'Пусто — без надписи');
+    h += F.text('Верный код', 'it.code', it.code || '', '20138', 'До 6 цифр. Его присылает автор канала.');
+    h += F.text('Неверные коды', 'it.bad', it.bad || '', 'Пусто — подходит сразу', 'Через запятую, до четырёх.');
+    h += F.text('Сообщение с кодом', 'it.text', it.text || '', 'лови свой код:');
+    h += F.sel('Сначала стереть страну', 'it.from', it.from || '', [['', 'Ничего не стирать'], ...FL]);
+    h += F.range('Скорость', 'it.speed', it.speed || 1, 0.6, 1.8, 0.1, '×');
+    h += F.chk('Звуки клавиш', 'it.sound', it.sound !== false);
+    h += `<p class="hint">После сцены откроется чат. Поставьте следом подарок-номер той же страны.</p>`;
+  }
   if (k === 'block') h += F.text('Текст на кнопке', 'it.text', it.text || '', 'Разблокировать', 'С этого момента поле ввода исчезает. Обычно ставят последним.');
   if (k === 'date') h += F.text('Текст плашки', 'it.text', it.text, 'Например: Сегодня', 'Плашка по центру, как смена дня в чате.');
   if (k === 'poll') {
@@ -936,9 +962,9 @@ function renderRight() {
   }
   h += `<h3>Тайминг</h3>`;
   h += F.range('Пауза перед появлением', 'it.gap', it.gap || 0, 0, 6, 0.1, ' с');
-  if (k !== 'date' && k !== 'lyric' && P.chat.showTime) h += F.text('Время у сообщения', 'it.time', it.time || '', prevTime, 'Пусто — как у предыдущего (' + esc(prevTime) + ')');
-  if (k !== 'date' && k !== 'notify' && k !== 'block' && k !== 'lyric') h += F.sel('Удалить сообщение', 'it.del', it.del || '', [['', 'Не удалять'], ...[0.6, 1, 1.5, 2, 3, 5].map(x => [x, 'Через ' + String(x).replace('.', ',') + ' с — рассыплется в пыль'])]);
-  if (k !== 'date' && k !== 'block') {
+  if (k !== 'date' && k !== 'lyric' && k !== 'login' && P.chat.showTime) h += F.text('Время у сообщения', 'it.time', it.time || '', prevTime, 'Пусто — как у предыдущего (' + esc(prevTime) + ')');
+  if (k !== 'date' && k !== 'notify' && k !== 'block' && k !== 'lyric' && k !== 'login') h += F.sel('Удалить сообщение', 'it.del', it.del || '', [['', 'Не удалять'], ...[0.6, 1, 1.5, 2, 3, 5].map(x => [x, 'Через ' + String(x).replace('.', ',') + ' с — рассыплется в пыль'])]);
+  if (k !== 'date' && k !== 'block' && k !== 'login') {
     h += `<h3>Оформление</h3>` + F.sel('Эффект при появлении', 'it.fx', it.fx || '', FX);
     h += F.text('Реакция под сообщением', 'it.react', it.react || '', 'например ❤️', 'Пусто — без реакции');
     h += `<details><summary>Дополнительно</summary>
@@ -975,7 +1001,7 @@ function phoneChat(R, st) {
 /* сообщение на телефоне: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
   num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
-  choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], flag: ['Страна', 'Год', 'Текст'],
+  choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
 function phoneItem(R, it, st) {
   const pad = R.firstElementChild, kids = [...pad.children], tail = kids.filter(n => n.matches('.row') && n.querySelector('[data-act=up],[data-act=del]')), secs = [[]]; let f = null;
@@ -1072,7 +1098,7 @@ let IW = innerWidth; addEventListener('resize', () => { IW = innerWidth; });
 const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
-  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block' || i.kind === 'lyric')) L.push({ id: '_date', label: 'Даты, баннеры, футажи' });
+  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block' || i.kind === 'lyric' || i.kind === 'login')) L.push({ id: '_date', label: 'Даты, баннеры, футажи' });
   if (P.over && MEDIA.get(P.over.id)) L.push({ id: '_ov', label: 'Видео поверх' });
   L.push({ id: '_mus', label: 'Музыка' });
   return L;
@@ -1112,10 +1138,11 @@ function addItem(kind, extra, stay) {
   const others = P.people.filter(p => !p.me);
   let who = prev ? prev.who : (others[0] || P.people[0]).id;
   if (kind === 'text' && prev && prev.kind !== 'date') { const pPrev = pp(prev.who); who = pPrev && pPrev.me ? (others[0] || P.people[0]).id : meP().id; }
-  if (kind === 'flag' || kind === 'nft' || kind === 'choice' || kind === 'poll' || kind === 'notify' || kind === 'lyric') who = (others[0] || P.people[0]).id;
+  if (kind === 'flag' || kind === 'nft' || kind === 'choice' || kind === 'poll' || kind === 'notify' || kind === 'lyric' || kind === 'login') who = (others[0] || P.people[0]).id;
   if (kind === 'choice') extra = Object.assign({ text: 'выбирай, но не ошибись с выбором' }, extra || {});
   if (kind === 'notify') extra = Object.assign({ text: 'Вам подарили аккаунт +1 🎁' }, extra || {});
   if (kind === 'lyric') extra = Object.assign({ text: 'ваша строчка', scene: 'tree', country: 'US', len: 3, gap: 0 }, extra || {});
+  if (kind === 'login') extra = Object.assign({ style: 'black', country: 'JP', phone: '90 0000 2013', from: 'DE', code: '20138', bad: '12345, 00000', hook: 'номер мечты', gap: 0 }, extra || {});
   if (extra?.art === 'num:strip' && !extra.label && who === heroOf(P).id) extra.label = nickOf(P) + ' дарит вам номер';
   const it = Object.assign({ id: uid(), kind, who, gap: 0.6 }, {
     text: kind === 'text' ? '' : kind === 'block' ? 'Разблокировать' : kind === 'date' ? today() : undefined,
@@ -1559,7 +1586,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['code', 'codeice', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
@@ -1591,7 +1618,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
-  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), mine(tp.make(end || 'nft'))); toast('Сценарий «' + tp.name + '» создан'); if (P.silent) songText(); } }
+  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); openProject(uid('pr'), mine(tp.make(end || 'nft'))); toast('Сценарий «' + tp.name + '» создан'); if (P.silent && songItems().length > 1) songText(); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
   else if (a === 'rm') {
