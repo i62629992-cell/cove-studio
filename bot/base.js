@@ -34,7 +34,7 @@ export async function tg(env, method, params, files) { // files: { поле: { d
   let body = JSON.stringify(params || {}), headers = { 'content-type': 'application/json' };
   if (files) { body = new FormData(); headers = {}; for (const [k, v] of Object.entries(params || {})) body.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v)); for (const [k, f] of Object.entries(files)) body.set(k, new Blob([f.data], { type: f.type }), f.name); }
   const r = await fetch(apiBase(env) + method, { method: 'POST', headers, body, signal: AbortSignal.timeout(files ? 60000 : 20000) }), j = await r.json().catch(() => null);
-  if (!j || !j.ok) throw Object.assign(new Error(method + ': ' + (j ? j.description : 'ответ ' + r.status)), { code: j ? j.error_code : 0, after: (j && j.parameters && j.parameters.retry_after) || 0 }); // code и after нужны рассылке
+  if (!j || !j.ok) throw Object.assign(new Error(method + ': ' + (j ? j.description : 'ответ ' + r.status)), { text: (j && j.description) || '', code: j ? j.error_code : 0, after: (j && j.parameters && j.parameters.retry_after) || 0 }); // code и after нужны рассылке
   return j.result;
 }
 export const say = (env, chat_id, text, kb) => tg(env, 'sendMessage', { chat_id, text, link_preview_options: { is_disabled: true }, ...(kb ? { reply_markup: { inline_keyboard: kb } } : {}) });
@@ -56,6 +56,7 @@ export async function tgFile(env, file_id, max) {
 // склад файлов: на своём сервере это диск, на Cloudflare его нет и всё работает без запаса
 export const read = async (env, key, none = null) => { try { const b = env.STORE && await env.STORE.get(key); return b ? JSON.parse(new TextDecoder().decode(b)) : none; } catch (e) { oops(env, 'склад ' + key, e); return none; } };
 export const save = (env, key, o) => env.STORE ? env.STORE.put(key, enc.encode(JSON.stringify(o))).catch(e => oops(env, 'склад ' + key, e)) : undefined;
+let myName = ''; export const botName = async env => myName ||= (await tg(env, 'getMe')).username;
 export const getUser = (env, id) => env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
 export const addUser = (env, id, name) => env.DB.prepare('INSERT INTO users (id, name, created) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET name = COALESCE(?2, name)').bind(id, name || null, now());
 export async function plan(env) {

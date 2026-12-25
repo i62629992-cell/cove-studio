@@ -1,5 +1,5 @@
 // Собирает папку site: файлы студии + вход + мостик к боту
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -9,8 +9,8 @@ const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), o
 const JS = ['flags.js', 'art.js', 'bear.js', 'music.js', 'sfx.js', 'numfx.js', 'phonefx.js', 'gifts.js', 'render.js', 'mux.js', 'ny.js', 'catalog.js', 'tour.js', 'app.js']; // порядок как в index.html
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 for (const f of ['studio.css', 'catalog.css', 'covesms.jpg', 'flags.png', 'lot.js']) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f));
-// картинки бота: какие есть рядом, те и берём; отпечаток нужен, чтобы Telegram увидел замену
-const pics = {}; for (const f of ['hello.jpg', 'hello.mp4', 'how1.jpg', 'how2.jpg', 'how3.jpg', 'how4.jpg']) if (existsSync(join(here, f))) { const b = readFileSync(join(here, f)); pics[f] = createHash('sha1').update(b).digest('hex').slice(0, 10); writeFileSync(join(out, f), b); }
+// картинки бота: обычная лежит рядом, остальное (видео, шаги) — в gifts/_bot, в git этого нет. Отпечаток нужен, чтобы Telegram увидел замену
+const pics = {}; for (const d of [here, join(root, 'gifts', '_bot')]) for (const f of existsSync(d) ? readdirSync(d) : []) if (/^(hello|how\d)\.(jpg|mp4)$/.test(f)) { const b = readFileSync(join(d, f)); pics[f] = createHash('sha1').update(b).digest('hex').slice(0, 10); writeFileSync(join(out, f), b); }
 writeFileSync(join(out, 'pics.json'), JSON.stringify(pics));
 // подарки: в git их нет, поэтому берём, только если папка лежит рядом; анимации сразу сжимаем
 const G = join(root, 'gifts'), D = join(out, 'gifts'); let list = [];
