@@ -11,7 +11,7 @@
     back: '<path d="m14.5 5-7 7 7 7"/>', next: '<path d="m9.5 5 7 7-7 7"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', help: '<path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.2-1.5 2.4"/><path d="M12 17.6v.1"/><circle cx="12" cy="12" r="9"/>',
     film: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', face: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/>',
     snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>', moon: '<path d="M20 14.3A8.3 8.3 0 1 1 9.7 4 6.6 6.6 0 0 0 20 14.3z"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
-    play: '<path d="M8 5.5v13l10.5-6.5z"/>', dots: '<path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', win: '<rect x="4" y="9.5" width="16" height="11" rx="3"/><path d="M8 5.5h8M10 2.5h4"/>', star: '<path d="M12 2.8l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 16.9 6.4 20l1.3-6.3L3 9.4l6.3-.8z" fill="#ffc23c" stroke="none"/>'
+    cam: '<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13" r="3.4"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', dots: '<path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', win: '<rect x="4" y="9.5" width="16" height="11" rx="3"/><path d="M8 5.5h8M10 2.5h4"/>', star: '<path d="M12 2.8l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 16.9 6.4 20l1.3-6.3L3 9.4l6.3-.8z" fill="#ffc23c" stroke="none"/>'
   };
 
   /* ---------- «коллекционный фон»: круглый градиент и бледные значки кругами ---------- */
@@ -118,7 +118,7 @@
     H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('canvas[data-bare]').forEach(bare);
     if (p === 'shop') shop(H.querySelector('.c-shop'), arg);
     if (p === 'home') { if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); shelf(H.querySelector('.hm-show')); }
-    window.COVE_BOT?.back?.(p === 'home' && !window.APP.P?.items.length ? null : up);
+    window.COVE_BOT?.back?.(p === 'home' ? null : up); // на главной «назад» закрывает студию сам Телеграм
   }
   function close() { if (!page) return; sleep(H); jobs = jobs.filter(j => !H.contains(j.el)); page = ''; back = []; H.hidden = true; H.innerHTML = ''; document.documentElement.classList.remove('menu'); window.COVE_BOT?.back?.(() => CAT.home()); }
   const up = () => { if ($('dlg').open) return app().closeDlg(); const p = back.pop(); p ? go(p, undefined, true) : page === 'home' ? close() : go('home', undefined, true); };
@@ -199,7 +199,13 @@
     fill(DD); const n = $('pmName'); if (n) n.onchange = () => { const v = n.value.trim(); if (!v || v === x.name) return; rename(id, v); if (page === 'mine') go('mine', undefined, true); };
   }
 
-  function rename(id, v) { const A = app(), L = A.LS; if (id === A.pid) return A.change(() => { A.P.name = v; }); const d = L.get('cs.p.' + id); if (!d) return; d.name = v; L.set('cs.p.' + id, d); L.set('cs.index', L.get('cs.index').map(x => x.id === id ? Object.assign(x, { name: v }) : x)); }
+  let faceTo = null;
+  function face(done, o = {}) { // done(ид картинки | null | 'file')
+    faceTo = done; const L = (G()?.list || []), N = [...L.filter(g => g.kind === 'nft'), ...L.filter(g => g.kind === 'star')], own = o.own || [];
+    sheet(`<div class="c-gs c-fc"><div class="c-hd"><b>${esc(o.title || 'Фото')}</b>${X}</div><div class="c-fg"><button type="button" class="c-fb" data-c="face:file">${svg(I.cam)}<span>Своё фото</span></button><button type="button" class="c-fb" data-c="face:none">${svg(I.face)}<span>Без фото</span></button></div>
+    <div class="c-ag">${own.map(id => `<button type="button" data-c="face:${esc(id)}" aria-label="Готовое фото" class="${o.cur === id ? 'on' : ''}">${app().avatar(id, '')}</button>`).join('')}${N.map(g => `<button type="button" data-c="face:gift:${esc(g.id)}" aria-label="${esc(g.name)}" class="${g.kind === 'star' ? 'c-st' : ''}${o.cur === 'gift:' + g.id ? ' on' : ''}"><img src="${esc(G().url(g.id))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>`);
+  }
+  function rename(id, v) { const A = app(), L = A.LS; if (id === A.pid) A.change(() => { A.P.name = v; }); else { const d = L.get('cs.p.' + id); if (!d) return; d.name = v; L.set('cs.p.' + id, d); } L.set('cs.index', L.get('cs.index').map(x => x.id === id ? Object.assign(x, { name: v }) : x)); }
 
   /* ---------- подарок или номер уходит в ролик ---------- */
   const fields = id => id[0] === '+' ? { art: 'num:strip', country: id.slice(1), design: S.des, back: 'auto', num: '-', open: '', move: S.des === 'ice' ? 'live' : undefined } : Object.assign({ open: '' }, G().item(id, S.win ? { win: 1 } : {}));
@@ -226,6 +232,7 @@
     tab: (k, el) => { const b = el.closest('.c-shop, #gbody'); S.tab = k; shop(b); b.scrollTop = 0; if (H.contains(b)) H.scrollTop = 0; }, wipe: (_, el) => { S.q = ''; shop(el.closest('.c-shop, #gbody')); }, des: (d, el) => { S.des = d; list(el.closest('.c-shop, #gbody')); },
     gift: id => { const g = one(id); if (g) giftSheet(g); }, num: numSheet, look: a => { const [c, d] = a.split(':'), y = DD.querySelector('.c-des').scrollLeft; S.des = d; DD.querySelectorAll('.c-des button').forEach(b => b.classList.toggle('on', b.dataset.c.endsWith(':' + d))); thumb(DD.querySelector('.c-big'), c, d); DD.querySelector('.c-des').scrollLeft = y; },
     who: k => { S.me = k === '1'; DD.querySelectorAll('.c-who button').forEach(b => { const on = b.dataset.c === 'who:' + k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
+    face: k => { const f = faceTo; faceTo = null; f?.(k === 'none' ? null : k); },
     put, solo, link: async (_, el) => { if (el.disabled) return; el.disabled = true; el.querySelector('span').textContent = 'Ищу…'; try { const g = await G().byLink(S.q.trim()); giftSheet(g); } catch (e) { app().toast(e.message || 'Такой NFT не нашёлся'); } el.disabled = false; el.querySelector('span').textContent = 'Найти этот NFT'; }
   };
   const PAGE = (p, arg) => { const y = H.querySelector('.c-chips')?.scrollLeft || 0; go(p, arg, true); H.scrollTop = 0; const c = H.querySelector('.c-chips'); if (c) c.scrollLeft = y; };
@@ -239,7 +246,8 @@
   const CAT = window.CATALOG = {
     backdrop, get page() { return page; }, close, home: () => { back = []; go('home', undefined, true); rw = H.clientWidth; }, songs: k => { go('songs', k); }, mine: () => go('mine'),
     gifts(el) { if (el) { el.classList.add('c-shop'); shop(el); } else go('shop'); },
-    sleep: el => sleep(el), // вкладка с витриной ушла с экрана
+    face, sleep: el => sleep(el),
+    start() { CAT.open(window.COVE_BOT?.go); G()?.ready?.then?.(() => { if (page === 'home' && !H.querySelector('.hm-show')) go('home', undefined, true); }); }, // студия загрузилась // вкладка с витриной ушла с экрана
     // с чем открыли студию из бота: home gifts nft nums songs mine new tpl:<id> gift:<id> num:<код>
     open(w) { const [a, arg] = String(w || 'home').split(/:(.*)/s); CAT.home(); if (a === 'gifts') go('shop', 'all'); else if (a === 'nft') go('shop', 'nft'); else if (a === 'nums') go('shop', 'num'); else if (a === 'songs') go('songs'); else if (a === 'mine') go('mine'); else if (a === 'new') ACT.blank(); else if (a === 'tpl') { go('songs'); songSheet(arg); } else if (a === 'num') { go('shop', 'num'); numSheet(arg); } else if (a === 'gift') { const f = one(arg) ? Promise.resolve(one(arg)) : G()?.byLink?.(arg); f?.then(g => { go('shop', g.kind === 'nft' ? 'nft' : 'star'); giftSheet(g); }).catch(() => { }); } }
   };
