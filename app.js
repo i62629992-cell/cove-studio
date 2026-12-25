@@ -1289,6 +1289,11 @@ function setPath(path, v) {
   }
 }
 let pickPath = null;
+// фото человека: подарок, NFT или свой файл (окно выбора живёт в catalog.js)
+async function facePick(cur, own, file, set) {
+  if (!window.CATALOG?.face || !window.GIFTS?.list.length) return file();
+  CATALOG.face(async id => { if (id === 'file') return file(); if (/^gift:/.test(id || '')) await GIFTS.media(id.slice(5))?.p; set(id); }, { cur, own });
+}
 function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload' || path === '_gifts'; f.value = ''; f.click(); }
 $('file').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return;
@@ -1413,7 +1418,7 @@ function handleChange(e) {
 let mvT = 0;
 function showMove() { const e = PL.list.find(x => x.it.id === sel); if (!e) return; stop(); seek(Math.max(0, e.show - 0.1)); play(); clearTimeout(mvT); mvT = setTimeout(() => { if (playing) stop(); }, 1900); }
 function handleAct(e) {
-  const pk = e.target.closest('[data-pick]'); if (pk) { pick(pk.dataset.pick, pk.dataset.accept); return; }
+  const pk = e.target.closest('[data-pick]'); if (pk) { const w = /^person\.(.+)\.avatar$/.exec(pk.dataset.pick), file = () => pick(pk.dataset.pick, pk.dataset.accept); if (!w) return file(); const who = P.people.find(x => x.id === w[1]); facePick(who?.avatar, ['builtin:covesms'], () => { closeDlg(); file(); }, id => { closeDlg(); change(() => { const x = P.people.find(x => x.id === w[1]); if (x) x.avatar = id; }); }); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const [a, arg] = b.dataset.act.split(/:(.*)/s);
   const it = cur(), i = P.items.indexOf(it);
@@ -1556,7 +1561,7 @@ function renick(p, to) {
 // запомненный профиль ставим в каждый новый сценарий
 function mine(p) {
   const m = LS.get('cs.me'); if (!m || p.own) return p;
-  const h = heroOf(p), av = id => !id || String(id).startsWith('builtin:') || MEDIA.has(id) ? id : null; renick(p, m.nick);
+  const h = heroOf(p), av = id => !id || /^(builtin|gift):/.test(id) || MEDIA.has(id) ? id : null; renick(p, m.nick);
   if (m.avatar !== undefined) h.avatar = av(m.avatar); if (m.status && p.chat.head === h.id) p.chat.status = m.status;
   const me = p.people.find(x => x.me); if (me && m.myAvatar !== undefined) me.avatar = av(m.myAvatar); if (me && m.myName) me.name = m.myName;
   return p;
@@ -1634,7 +1639,7 @@ function beatClick(e) { const b = e.target.closest('[data-b]'); if (!b || !BEAT)
 
 /* ---------- диалоги ---------- */
 const dlg = $('dlg');
-function openDlg(html) { $('dlgBody').innerHTML = html; if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } } }
+function openDlg(html) { dlg.classList.remove('cat'); $('dlgBody').innerHTML = html; if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } } }
 function closeDlg() { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } }
 dlg.addEventListener('click', e => { if (e.target === dlg && !exporting) closeDlg(); });
 dlg.addEventListener('cancel', e => { if (exporting) e.preventDefault(); });
@@ -1648,7 +1653,7 @@ const tourApi = {
     if (!s) { const tp = TEMPLATES.find(x => x.id === tid) || TEMPLATES[0], p = mine(tp.make('nft')); p.chat.format = 'vertical'; fix(p); if (th) { setTheme(p.chat, th); p.chat.wallImage = null; p.chat.custom = {}; } s = { p, pl: C.plan(p) }; tourShots.set(key, s); }
     C.render(canvas.getContext('2d'), s.p, Math.min(at, s.pl.total), { media: M, plan: s.pl }); return s.pl.total;
   },
-  pane: p => { if (mob()) pane(p); }, mob, projects: () => projects(), play: () => { seek(0); play(); }, stop: () => stop(),
+  pane: p => { if (mob()) pane(p); }, mob, projects: () => window.CATALOG ? CATALOG.songs() : projects(), play: () => { seek(0); play(); }, stop: () => stop(),
   openChatSettings() { rt = 'chat'; csec = ''; renderRight(); if (mob()) pane('settings'); },
   openProfile: () => profile(), closeProfile: () => { if (dlg.open) closeDlg(); },
   useTemplate(id) { const tp = TEMPLATES.find(x => x.id === id); if (tp) openProject(uid('pr'), mine(tp.make('nft'))); },
@@ -1757,9 +1762,9 @@ function projCopy(id) { const d = LS.get('cs.p.' + id); if (!d) return; d.name =
 function projDel(id) { LS.del('cs.p.' + id); LS.set('cs.index', index().filter(x => x.id !== id)); if (id === pid) { const nx = index()[0]; nx ? openProject(nx.id) : openProject(uid('pr'), mine(demo())); } }
 $('dlgBody').addEventListener('scroll', () => requestAnimationFrame(tplPaint)); dlg.addEventListener('scroll', () => requestAnimationFrame(tplPaint));
 $('helpBtn').onclick = () => help(false);
-$('projBtn').onclick = () => projects();
+$('projBtn').onclick = () => window.CATALOG ? CATALOG.home() : projects();
 $('dlgBody').addEventListener('click', async e => {
-  const pf = e.target.closest('[data-pf]'); if (pf) { pfRead(); pick('_pf.' + pf.dataset.pf, 'image/*'); return; }
+  const pf = e.target.closest('[data-pf]'); if (pf) { pfRead(); const k = pf.dataset.pf, f = PF; facePick(f[k], k === 'avatar' ? ['builtin:covesms'] : [], () => { PF = f; profile(true); pick('_pf.' + k, 'image/*'); }, id => { PF = f; f[k] = id; profile(true); }); return; }
   const b = e.target.closest('[data-d]'); if (!b) return;
   const [a, arg] = b.dataset.d.split(/:(.*)/s);
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
@@ -2249,6 +2254,7 @@ async function boot(hot) {
   }
   pane($('app').dataset.pane);
   sizeCanvas();
+  if (window.CATALOG && !(hot && hot.P)) { await Promise.race([window.GIFTS?.ready, new Promise(r => setTimeout(r, 900))]); CATALOG.start(); }
   if (!LS.get('cs.welcomed') && !(hot && hot.P)) window.TOUR ? TOUR.welcome(tourApi) : help(true);
   try { DL = await (window.claude && window.claude.use ? window.claude.use('downloads') : null); } catch (e) { DL = null; }
   // на обычном сайте (не в Claude) — скачивание через ссылку браузера
