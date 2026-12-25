@@ -1448,7 +1448,7 @@ function handleAct(e) {
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (a === 'songText') songText();
   else if (a === 'giftPics') giftDlg();
-  else if (a === 'giftSwap') { window.APP.swap = sel; $('gbody') ? pane('gifts') : window.CATALOG?.gifts?.(); } // витрина заменит подарок у этого сообщения
+  else if (a === 'giftSwap') { window.APP.swap = sel; typeof giftsTab === 'function' ? pane('gifts') : window.CATALOG?.gifts?.(); } // витрина заменит подарок у этого сообщения
   else if (a === 'plainAll') { const it = cur(), n = ownGifts().length; change(() => ownGifts().forEach(i => { i.plain = it.plain; i.stars = it.stars; i.label = it.label; })); toast('Готово, карточек: ' + n); }
   else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
