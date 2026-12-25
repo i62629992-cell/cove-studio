@@ -923,6 +923,19 @@ function paintDesigns() {
 }
 let dzT = 0;
 function queueDesigns() { cancelAnimationFrame(dzT); dzT = requestAnimationFrame(paintDesigns); }
+/* настройки подарка с родной анимацией (it.gift): сверху сам подарок и окошко, дальше подписи */
+function giftPane(it) {
+  const g = it.g || window.GIFTS?.get(it.gift) || {}, nft = g.kind === 'nft', from = pp(it.who), n = parseInt(it.stars, 10) || 0;
+  let h = `<label class="f">Подарок</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="${esc('gifts/' + it.gift + '.webp')}" alt="" width="64" height="64" style="flex:none;border-radius:16px;background:var(--fill)"><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(g.name || 'Подарок')}</b><small style="color:var(--mut)">${nft ? 'NFT' + (g.num ? ' #' + esc(g.num) : '') : n ? n + ' ' + plural(n, 'звезда', 'звезды', 'звёзд') : 'Обычный подарок'}</small></span></div><button type="button" class="btn" data-act="giftSwap" style="width:100%;margin-bottom:12px">Другой подарок</button>`;
+  h += F.chk('Открыть окошко', 'it.win', !!it.win) + (it.win ? F.range('Сколько держать окошко', 'it.winLen', it.winLen || 3.5, 1, 8, 0.5, ' с') : '');
+  if (nft) h += F.text('Название', 'it.nftName', it.nftName || '', g.name) + F.text('Модель', 'it.model', it.model || '', g.model) + F.text('Фон', 'it.backdrop', it.backdrop || '', g.backdrop) + F.text('Узор', 'it.symbol', it.symbol || '', g.symbol, 'Меняется только подпись. «-» — скрыть строку.');
+  else h += F.text('Цена в звёздах', 'it.stars', it.stars || '', 'Например: 50', 'Обмен посчитается сам. Пусто — без звёзд.') + F.area('Текст на карточке', 'it.note', it.note || '', 'Авто: про профиль и обмен. «-» — скрыть');
+  h += F.text('Надпись над карточкой', 'it.label', it.label || '', 'Авто: кто отправил подарок', 'Пусто — авто. «-» — скрыть.') + F.text('Заголовок', 'it.title', it.title || '', nft ? 'Подарок от ' + (from?.me ? 'Вас' : from?.name || '') : from?.me ? 'Подарок для ' + ((P.people.find(q => !q.me) || {}).name || '') : 'Подарок от ' + (from?.name || ''));
+  if (it.win) h += F.range('Когда открыть окошко', 'it.winAt', it.winAt || 0.9, 0.5, 6, 0.1, ' с') + (nft ? '' : F.text('Дата в окошке', 'it.winDate', it.winDate || '', '24.12.26 в 23:15', 'Пусто — сегодня.'));
+  h += F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку');
+  if (nft) h += F.text('Номер NFT', 'it.num', it.num === '-' ? '' : it.num || '', g.num ? '#' + g.num : '', 'Пусто — без номера.') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
+  return h + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
+}
 function renderRight() {
   queueDesigns();
   [...$('rtabs').children].forEach(b => b.classList.toggle('on', b.dataset.rt === rt));
@@ -974,8 +987,8 @@ function renderRight() {
   if (k === 'nft') {
     const isNum = /^num:/.test(it.art || '');
     const arts = [['avatar', 'Аватар отправителя (медальон)'], ['num:strip', 'Номер страны с флагом'], ['phone', 'NFT-номер +888 (карточка с номером)'], ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
-    h += F.sel('Предмет', 'it.art', it.art || 'planet', arts);
-    if (isNum) {
+    h += it.gift ? giftPane(it) : F.sel('Предмет', 'it.art', it.art || 'planet', arts);
+    if (it.gift) { /* всё уже в giftPane */ } else if (isNum) {
       h += `<label class="f">Дизайн</label><div class="designs">${Object.entries(C.DESIGNS).sort((a, b) => TOPD.indexOf(b[0]) - TOPD.indexOf(a[0])).map(([k2, n]) => `<button type="button" data-design="${k2}" class="${(it.design || 'strip') === k2 ? 'on' : ''}"><canvas></canvas>${n}</button>`).join('')}</div>`;
       if (nums().length > 1) h += `<button class="btn" data-act="sameDesign" style="width:100%;margin-top:8px">Такой дизайн всем номерам</button>`;
       h += F.chk('Фон чата под номер', 'chat.matchBg', P.chat.matchBg !== false, MATCH[it.design] ? 'Фон чата станет похож на этот номер.' : '');
@@ -1108,12 +1121,13 @@ function phoneChat(R, st) {
 /* сообщение на телефоне: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
   num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
+  gift: ['Подарок', 'Открыть окошко', 'Сколько держать окошко', 'Цена в звёздах', 'Текст на карточке', 'Название', 'Модель', 'Фон', 'Узор'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
 function phoneItem(R, it, st) {
   const pad = R.firstElementChild, kids = [...pad.children], tail = kids.filter(n => n.matches('.row') && n.querySelector('[data-act=up],[data-act=del]')), secs = [[]]; let f = null;
   kids.forEach(n => { if (tail.includes(n)) return; if (n.tagName === 'H3') { secs.push([]); secs[secs.length - 1].name = n.firstChild.textContent; f = null; if (secs.length === 2) secs[1].head = n; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
-  const main = secs[1] || [], M2 = MAIN[it.kind === 'nft' && /^num:/.test(it.art || '') ? 'num' : it.kind], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x));
+  const main = secs[1] || [], M2 = MAIN[it.gift ? 'gift' : it.kind === 'nft' && /^num:/.test(it.art || '') ? 'num' : it.kind], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x));
   const box = document.createElement('div'); box.className = 'pad mset'; box.append(main.head); top.forEach(x => box.append(...x.n));
   const g = document.createElement('div'); g.className = 'mg'; const fold = (n, ic, col, L) => { if (!L.length) return; const d = document.createElement('details'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary class="mrow">${sq(ic, col)}<span>${n}</span>${ico('next')}</summary>`; const b = document.createElement('div'); b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
   fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', '#66727f', rest); fold('Пауза и время', 'clock', '#3a7dc0', secs.find(x => x.name === 'Тайминг') || []); fold('Эффект и реакция', 'star', '#cf7a26', secs.find(x => x.name === 'Оформление') || []);
@@ -1434,6 +1448,7 @@ function handleAct(e) {
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (a === 'songText') songText();
   else if (a === 'giftPics') giftDlg();
+  else if (a === 'giftSwap') { window.APP.swap = sel; $('gbody') ? pane('gifts') : window.CATALOG?.gifts?.(); } // витрина заменит подарок у этого сообщения
   else if (a === 'plainAll') { const it = cur(), n = ownGifts().length; change(() => ownGifts().forEach(i => { i.plain = it.plain; i.stars = it.stars; i.label = it.label; })); toast('Готово, карточек: ' + n); }
   else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
@@ -2238,6 +2253,7 @@ const ro2 = new ResizeObserver(() => P && renderTl()); ro2.observe($('tscroll'))
 
 /* ---------- чем пользуются другие файлы студии (catalog.js) ---------- */
 window.APP = {
+  swap: null, // id сообщения, у которого витрина меняет подарок
   $, esc, uid, ico, plural, fmt, mob, LS, C, M, toast, tap: () => window.COVE_BOT?.tap?.(),
   get P() { return P; }, get PL() { return PL || (PL = C.plan(P)); }, get pid() { return pid; }, get t() { return t; }, get playing() { return playing; },
   change, draw, cur, select, seek, play, stop, pane, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
