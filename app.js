@@ -600,7 +600,7 @@ function blip(kind, at = 0, k = 1, pan = 0) {
 }
 /* что и когда звучит: [время, звук, сила, панорама] */
 function cues(e) {
-  const it = e.it, o = e.win && it.sound !== false ? [...(it.btn && it.btn !== '-' && !P.chat.noBtn ? [[e.win.tap, 'tick', 0.45]] : []), [e.win.open, 'whoosh', 0.4], [e.win.ok, 'tick', 0.45]] : [];
+  const it = e.it, o = e.win && it.sound !== false ? [...(it.btn && it.btn !== '-' && !P.chat.noBtn ? [[e.win.tap, 'tick', 0.45]] : []), [e.win.open, 'whoosh', 0.4]] : [];
   if (it.kind === 'login') return it.sound === false ? o : C.LOGIN.cues(it, e.show);
   if (it.kind === 'notify') { const s = it.sound ?? 'notify'; if (s) o.push([e.show, s]); return o; }
   if (it.kind === 'flag' || it.kind === 'nft') {

@@ -105,7 +105,7 @@
   /* ---------- тайминг ---------- */
   const ACT = { choice: 'выбирает подарки', nft: 'отправляет подарок', photo: 'отправляет фото', video: 'отправляет видео', voice: 'записывает голосовое', circle: 'записывает видео', sticker: 'выбирает стикер', poll: 'создаёт опрос', flag: 'печатает…', text: 'печатает…' };
 
-  // Окошко подарка: лист выезжает сам, а если на карточке есть кнопка — по нажатию на неё, держится и уходит по «ОК». Всё это — часть длины сообщения
+  // Окошко подарка: лист выезжает сам, а если на карточке есть кнопка — по нажатию на неё, держится и уходит сам. Всё это — часть длины сообщения
   function winPlan(it, reveal) { if (!it.win || !it.gift) return null; const tap = reveal + (+it.winAt || 0.9), open = tap + 0.14, ok = open + 0.6 + Math.max(0.5, +(it.winLen ?? 3.5) || 3.5), close = ok + 0.14; return { tap, open, ok, close, end: close + 0.36 }; }
   function plan(P) {
     const ppl = {}; P.people.forEach(p => ppl[p.id] = p);
@@ -1372,8 +1372,8 @@
       // крестик и «ОК»
       const qx = x + 38 * v, qy = y + 38 * v; ctx.beginPath(); ctx.arc(qx, qy, 21.5 * v, 0, 7); ctx.fillStyle = nft ? 'rgba(255,255,255,0.2)' : dark ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.055)'; ctx.fill(); ctx.lineWidth = v; ctx.strokeStyle = nft || dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.05)'; ctx.stroke();
       ctx.strokeStyle = nft || dark ? '#fff' : ink; ctx.lineWidth = 2 * v; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(qx - 7.6 * v, qy - 7.6 * v); ctx.lineTo(qx + 7.6 * v, qy + 7.6 * v); ctx.moveTo(qx + 7.6 * v, qy - 7.6 * v); ctx.lineTo(qx - 7.6 * v, qy + 7.6 * v); ctx.stroke();
-      const down = t >= w.ok && t < w.ok + 0.22, by = y + (but + 26) * v, bw = w0 - 60 * v; ctx.save(); ctx.translate(cx, by); if (down) ctx.scale(0.975, 0.975); ctx.fillStyle = dark ? (down ? '#9d9d9d' : '#b2b2b2') : T.accent || '#3b8df0'; rr(ctx, -bw / 2, -26 * v, bw, 52 * v, 26 * v); ctx.fill(); ctx.lineWidth = v; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(17 * v, 750); ctx.fillText('ОК', 0, v * 0.8); ctx.restore();
-      ctx.restore(); touch(ctx, cx + bw * 0.16, by + 5 * v, t - w.ok, pt);
+      const by = y + (but + 26) * v, bw = w0 - 60 * v; ctx.save(); ctx.translate(cx, by); ctx.fillStyle = dark ? '#b2b2b2' : T.accent || '#3b8df0'; rr(ctx, -bw / 2, -26 * v, bw, 52 * v, 26 * v); ctx.fill(); ctx.lineWidth = v; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(17 * v, 750); ctx.fillText('ОК', 0, v * 0.8); ctx.restore();
+      ctx.restore();
     }
     if (w.at && t < w.open + 0.4) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); touch(ctx, w.at[0], w.at[1], t - w.tap, pt); ctx.restore(); }
   }
