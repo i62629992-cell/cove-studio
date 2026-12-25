@@ -105,7 +105,7 @@
   /* ---------- тайминг ---------- */
   const ACT = { choice: 'выбирает подарки', nft: 'отправляет подарок', photo: 'отправляет фото', video: 'отправляет видео', voice: 'записывает голосовое', circle: 'записывает видео', sticker: 'выбирает стикер', poll: 'создаёт опрос', flag: 'печатает…', text: 'печатает…' };
 
-  // Окошко подарка: палец нажимает «Посмотреть», выезжает лист, держится и уходит по «ОК». Всё это — часть длины сообщения
+  // Окошко подарка: палец нажимает на подарок (или на кнопку), выезжает лист, держится и уходит по «ОК». Всё это — часть длины сообщения
   function winPlan(it, reveal) { if (!it.win || !it.gift) return null; const tap = reveal + (+it.winAt || 0.9), open = tap + 0.14, ok = open + 0.6 + Math.max(0.5, +(it.winLen ?? 3.5) || 3.5), close = ok + 0.14; return { tap, open, ok, close, end: close + 0.36 }; }
   function plan(P) {
     const ppl = {}; P.people.forEach(p => ppl[p.id] = p);
@@ -939,12 +939,12 @@
   const NUMD = {
     line: { w: 256, h: 216, r: 28, line: 1, flag: [128, 72, 122], fill(c, o) { glow2(c, o.bk, 256, 216, 70, 190); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name + '  ' + o.code, 128, 143, 224, 20, 800, '#fff'); songLine(c, o.line, 128, 179, 224, 14.5, 'rgba(255,255,255,0.9)'); if (o.num) txt(c, o.num, 18, 24, 70, 12.5, 700, 'rgba(255,255,255,0.85)', 'left'); }, stars: [[36, 60], [222, 34], [214, 116]] },
-    gift: { w: 260, h: 234, r: 26, line: 1, frame: 1, flag: [130, 64, 114], flat: 1, fill(c, o) { giftBack(c, o, 260, 234, 64); },
+    gift: { w: 260, h: 234, r: 26, line: 1, frame: 1, flag: [130, 64, 114], flat: 1, fill(c, o) { giftBack(c, o, 260, 234 - o.cut, 64); },
       text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 128, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 155, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 196, t); }, stars: [] },
     // без строчки название и кнопка сдвигаются к центру
-    bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290, 90); },
+    bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290 - o.cut, 90); },
       text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 - e * 9, t); }, stars: [] },
-    heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more; if (SHEER[o.bk[0]]) sheer(c, o, 212, H); else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
+    heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more - o.cut; if (SHEER[o.bk[0]]) sheer(c, o, 212, H); else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
       text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 106, 149.5, 190, 16.5, 700, '#fff'); c.font = font(12.6, 500); c.fillStyle = 'rgba(255,255,255,0.96)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 106, 168.5 + i * 15.5)); giftBtn(c, o, 106, 204 + o.more, t, 1); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name, 92, 149, 160, 19, 800, '#fff'); txt(c, o.code + (o.num ? '  ·  ' + o.num : ''), 92, 173, 160, 13.5, 600, 'rgba(255,255,255,0.75)'); }, stars: [[26, 28], [158, 122], [160, 26]] },
@@ -974,9 +974,10 @@
   const LOGIN = window.PHONEFX({ clamp, rr, FONT, layer: (...a) => layer(...a) }); // сцена «Ввод номера» — в phonefx.js
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
-    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
+    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: btnOf(it, env.P), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
     if (d.grow) { const cut = w => wrap(ctx, o.line, w, font(12.6, 500)).slice(0, 6).map(l => l.segs.map(g => g.s).join('').trim()); o.rows = o.line ? cut(186) : []; for (let w = 180, n = o.rows.length; n > 1 && [...o.rows[n - 1]].length < 4 && w > 110; w -= 6) { const q = cut(w); if (q.length > n) break; o.rows = q; } // смайлик не остаётся один на строке
       o.more = o.rows.length ? (o.rows.length - 1) * 15.5 : -18; d = Object.assign({}, d, { h: d.h + o.more }); }
+    o.cut = o.btn ? 0 : { gift: o.line ? 38 : 62, bow: o.line ? 46 : 56, heart: 40 }[it.design] || 0; if (o.cut) d = Object.assign({}, d, { h: d.h - o.cut }); // без кнопки карточка ниже
     const W = d.w * u, H = d.h * u, headH = lab ? (lab.length * 17 + 14) * u : o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
     o.pic = c => { if (bgM) { cover(c, bgM.el, bgM.w, bgM.h, 0, 0, d.w, d.h); c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(0, 0, d.w, d.h); } };
@@ -987,7 +988,7 @@
       const local = f => c => { c.save(); c.translate(x, py); c.scale(u, u); f(c); c.restore(); };
       const mo = d.moves && d.moves[it.move], ag = t - e.show, live = mo && (mo.loop || ag < mo.len); // короткое движение всей карточки
       ctx.save(); if (live) { ctx.translate(x, py); ctx.scale(u, u); mo.pre(ctx, ag, t, o); ctx.scale(1 / u, 1 / u); ctx.translate(-x, -py); }
-      const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, o.more, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
+      const key = [it.design, o.ribbon, u, o.bk[1], o.bk[2], pat, o.code, o.cc, o.more, o.cut, bgM ? mediaId(bgM) : ''].join('|'), pad = Math.ceil(24 * u);
       sprite(ctx, 'nd|' + key, x, py, W, H, pad, local(c => {
         if (d.bare) { d.fill(c, o); return; }
         if (!SHEER[o.bk[0]]) { c.save(); c.shadowColor = 'rgba(0,0,0,0.36)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 7 * u; c.fillStyle = o.bk[2]; rr(c, 0, 0, d.w, d.h, d.r); c.fill(); c.restore(); }
@@ -1210,13 +1211,15 @@
     const n = parseInt(it.stars, 10) || 0, g = giftOf(it), back = g && g.back && +g.stars === n ? g.back : BACKSTARS[n] || Math.round(n * 0.85), st = '**' + starWord(back, 'звезду', 'звезды', 'звёзд') + '**.';
     return it.note === '-' || (!it.note && !n) ? '' : it.note || (e.me ? toWho(P) + ' может добавить этот подарок в профиль или обменять на ' + st : 'Вы добавили подарок в свой профиль. Вы также можете обменять его на ' + st);
   }
+  // кнопка под карточкой. У подарков и NFT её нет, пока не вписали текст; у остальных «Посмотреть». chat.noBtn убирает её у всех карточек ролика
+  const btnOf = (it, P) => P.chat.noBtn || it.btn === '-' ? '' : it.btn || (it.gift ? '' : 'Посмотреть');
   const pressed = (e, t) => !!e.win && t >= e.win.tap && t < e.win.tap + 0.22;
   function plainGift(ctx, e, env, own) {
     const { u, P, M, t } = env, it = e.it, n = parseInt(it.stars, 10) || 0, me = e.me, to = toWho(P), live = !!giftOf(it), col = 'rgba(38,38,38,0.96)', W = Math.min(284 * u, env.S.w - 26 * u);
     const auto = me ? 'Вы отправили подарок' + (n ? ' за **' + starWord(n, 'звезду', 'звезды', 'звёзд') + '**' : '') : e.p.name + ' отправил(а) Вам подарок' + (n ? ' стоимостью **' + starWord(n, 'звезда', 'звезды', 'звёзд') + '**' : '');
     const head = it.label === '-' ? '' : it.label || auto, title = it.title || (me ? 'Подарок для ' + to : 'Подарок от ' + e.p.name);
     const note = giftNote(it, e, P);
-    const HL = head ? boldLines(ctx, head, Math.min(env.S.w - 70 * u, W + 44 * u), 16 * u, 540) : [], hl = 20.5 * u, headH = head ? HL.length * hl + 20 * u : 0, NL = note ? boldLines(ctx, note, W - 40 * u, 16 * u, 480) : [], nl = 20.5 * u, btn = it.btn === '-' ? '' : it.btn || 'Посмотреть', artS = 158 * u;
+    const HL = head ? boldLines(ctx, head, Math.min(env.S.w - 70 * u, W + 44 * u), 16 * u, 540) : [], hl = 20.5 * u, headH = head ? HL.length * hl + 20 * u : 0, NL = note ? boldLines(ctx, note, W - 40 * u, 16 * u, 480) : [], nl = 20.5 * u, btn = btnOf(it, P), artS = 158 * u;
     const ch = 26 * u + artS + 34 * u + (NL.length ? NL.length * nl + 5 * u : 0) + (btn ? 60 * u : 0) + 24 * u, H = headH + ch;
     return { w: W, h: H, center: 1, draw(ctx, x, y) {
       const cx = x + W / 2, py = y + headH, acy = py + 26 * u + artS / 2, art = it.art || 'avatar', av = art === 'avatar' && !it.media, m = av ? M(e.p.avatar) : own;
@@ -1225,6 +1228,7 @@
       openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x, y: py, w: W, h: ch, noHalo: true }, (sc, al) => {
         ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, acy); ctx.scale(sc, sc); if (live) giftPic(ctx, it, 0, 0, artS, t - e.reveal); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av); ctx.restore();
       });
+      if (e.win) e.win.at = spot(ctx, cx + artS * 0.1, acy + artS * 0.12); // кнопки нет — палец нажимает на сам подарок
       let ty = py + 26 * u + artS + 26 * u; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = font(19 * u, 700); ctx.fillText(fit(ctx, title, W - 28 * u), cx, ty); ty += 8 * u;
       if (NL.length) { ctx.fillStyle = 'rgba(255,255,255,0.96)'; boldDraw(ctx, NL, cx, ty + 15 * u, nl); ty += NL.length * nl + 5 * u; }
       if (btn) {
@@ -1262,7 +1266,7 @@
       : [['Модель', art === 'avatar' ? e.p.name : artName(art)], ['Фон', bk[0]], ['Узор', window.ART && ART.sym && ART.sym[art] ? 'Свой значок' : 'Звёзды']];
     if (it.attrs === '-') attrs = [];
     const song = coll && (it.line || '').trim() ? wrap(ctx, it.line.trim(), W - 34 * u, font(14.5 * u, 600)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : null; if (song) attrs = []; // строчка песни вместо характеристик
-    const btn = it.btn === '-' ? '' : (it.btn || 'Посмотреть');
+    const btn = btnOf(it, P);
     const artS = 150 * u;
     const ch = 14 * u + artS + 8 * u + 24 * u + 20 * u + (song ? 8 * u + song.length * 19 * u : 0) + (attrs.length ? 10 * u + attrs.length * 25 * u : 0) + (btn ? 14 * u + 38 * u : 0) + 16 * u;
     const H = headH + ch + 8 * u;
@@ -1302,6 +1306,7 @@
         if (coll) { ctx.scale(u, u); bowHeart(ctx, ni.cc, 118, t - e.reveal, t, true); } else if (gf) giftPic(ctx, it, 0, 0, artS, t - e.reveal); else if (isPh) phoneArt(ctx, phone, artS, t - e.reveal, u); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av);
         ctx.restore();
       });
+      if (e.win) e.win.at = spot(ctx, cx + artS * 0.1, acy + artS * 0.12);
       let ty = iy + 14 * u + artS + 8 * u + 18 * u;
       ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(18 * u, 700); ctx.fillText(fit(ctx, title, iw - 24 * u), cx, ty);
       ty += 21 * u; ctx.font = font(13.5 * u, 400); ctx.fillStyle = dim; ctx.fillText(fit(ctx, sub, iw - 24 * u), cx, ty);
