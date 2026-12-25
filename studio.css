@@ -531,6 +531,7 @@ dialog #toast{position:fixed;bottom:calc(var(--B) + 14px)}
   #left{grid-area:l;border-right:1px solid var(--line)}
   #right{grid-area:r;border-left:1px solid var(--line)}
   .panel{position:relative;z-index:1;padding-top:12px}
+  .swatches{flex-wrap:wrap;overflow:visible}
   .ny .panel{padding-top:30px}
   .grab{display:none}
   .pad{padding:4px 16px 20px}
@@ -685,10 +686,10 @@ dialog #toast{position:fixed;bottom:calc(var(--B) + 14px)}
 .tour-skip{margin:0 auto 0 -12px;color:var(--tour-mut)}
 .tour-skip[hidden]+.tour-back{margin-left:auto}
 .tour-skip[hidden]+.tour-back[hidden]+.tour-next{margin-left:auto}
-.tour-next{min-height:40px;padding:0 18px;background:#d8363c;color:#fff}
-.tour-next:active{background:#b92a30}
+.tour-next{min-height:44px;padding:0 18px;border-radius:13px;background:var(--red);color:#fff}
+.tour-next:active{filter:brightness(.9)}
 .tour-back:active,.tour-skip:active{background:#e3e8ee}
-@media (hover:hover){.tour-next:hover{background:#c02c32}.tour-back:hover,.tour-skip:hover{background:#e6ebf0}}
+@media (hover:hover){.tour-next:hover{filter:brightness(1.08)}.tour-back:hover,.tour-skip:hover{background:#e6ebf0}}
 /* открыта клавиатура: одна строка */
 .tour-mini{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px}
 .tour-mini .tour-top{flex:1}

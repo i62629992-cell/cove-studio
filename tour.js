@@ -186,7 +186,7 @@
     return [
       { id: 'script', find: () => q('#projBtn'), enter: tab('video'), dlg: true, pad: 2,
         title: 'Возьмите готовый сценарий', text: 'Здесь главное меню: сценарии, подарки и NFT. Откройте и нажмите на любой.' },
-      { id: 'profile', find: () => q('#left [data-act="profile"]'), enter: tab('people'), dlg: true, optional: true, pad: 4,
+      { id: 'profile', find: () => q('#left [data-act="profile"]'), enter: tab('people'), dlg: true, pad: 4,
         title: 'Поставьте свой ник и фото', text: () => /@covesms/i.test((q('[data-act="profile"]') || {}).textContent || '') ? 'Сейчас номер дарит @covesms. Нажмите и впишите здесь себя.' : 'Нажмите, чтобы сменить ник и фото того, кто дарит номер.' },
       { id: 'text', enter: script,
         find: s => s.sub ? FIELD.map(q).find(shown) : noItems() ? q('#cmp').closest('.crow') || q('#cmp') : q('#list'),
@@ -199,7 +199,7 @@
         text: s => s.did ? 'Понравится другая, нажмите на неё.' : 'Нажмите на любую, список листается.',
         tap(s, e) { if (e.target.closest('[data-theme]')) { s.did = true; s.write(); s.later(2000); } } },
       { id: 'save', enter: tab('video'), leave: () => call(api, 'stop'), find: () => q('#expBtn'), also: () => ['#cv', '#tPlay'], pad: 2,
-        title: 'Посмотрите и скачайте', text: 'Белая кнопка запускает ролик. Всё нравится — нажмите красную, получится видео для TikTok, Reels и Shorts.',
+        title: 'Посмотрите и скачайте', text: 'Круглая кнопка запускает ролик. Всё нравится — нажмите красную, получится видео для TikTok, Reels и Shorts.',
         tap(s) { setTimeout(() => s.end(), 0); } }
     ];
   }
