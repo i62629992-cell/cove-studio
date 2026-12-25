@@ -922,17 +922,17 @@ function paintDesigns() {
 let dzT = 0;
 function queueDesigns() { cancelAnimationFrame(dzT); dzT = requestAnimationFrame(paintDesigns); }
 function renderRight() {
+  const R = $('rbody'), it = cur(), y = R.scrollTop;
+  if (mob() && !sheet || sheet === 'item' && !it) { R.dataset.it = R.innerHTML = ''; return; } // лист закрыт — не тратим время
+  if (sheet === 'look') { $('rttl').textContent = LOOKS[look][0]; $('rsub').textContent = ''; R.innerHTML = `<div class="pad">${LOOKS[look][1]()}</div>`; const same = R.dataset.it === look; R.dataset.it = look; R.scrollTop = same ? y : 0; return; }
   queueDesigns();
-  [...$('rtabs').children].forEach(b => b.classList.toggle('on', b.dataset.rt === rt));
-  const R = $('rbody');
-  if (rt === 'chat') { const st = R.querySelector('.themes.strip')?.scrollLeft; R.innerHTML = chatPanel(); if (mob()) phoneChat(R, st); return; }
-  const it = cur();
-  if (!it) { R.innerHTML = `<div class="empty"><div class="big">${ico('text')}</div><b>Ничего не выбрано</b>Выберите сообщение в сценарии, на таймлайне или нажмите на него в телефоне.</div>`; return; }
+  $('rttl').textContent = it ? KINDS[kindOf(it)] : 'Настройки'; $('rsub').textContent = it ? P.items.indexOf(it) + 1 + ' из ' + P.items.length : '';
+  if (!it) { R.dataset.it = ''; R.innerHTML = '<div class="empty"><b>Ничего не выбрано</b>Нажмите на сообщение в чате, на дорожке или прямо в ролике.</div>'; return; }
   const e = PL.list.find(x => x.it.id === it.id);
   const idx = P.items.indexOf(it);
   const prevTime = (() => { let tm = P.chat.msgTime; for (let i = 0; i < idx; i++) if (P.items[i].time) tm = P.items[i].time; return tm; })();
-  let h = `<div class="pad"><h3 style="display:flex;justify-content:space-between"><span>${KINDS[it.kind]}</span><span>${idx + 1} из ${P.items.length}</span></h3>`;
-  if (it.kind !== 'date' && it.kind !== 'block') h += `<label class="f">Кто отправляет</label><div class="seg">${P.people.map(p => `<button data-who="${p.id}" class="${it.who === p.id ? 'on' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('')}</div>`;
+  let h = '<div class="pad">';
+  if (it.kind !== 'date' && it.kind !== 'block') h += `<label class="f">Кто отправляет</label><div class="who">${P.people.map(p => `<button type="button" data-who="${p.id}" class="${it.who === p.id ? 'on' : ''}" aria-pressed="${it.who === p.id}">${avOf(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
   const k = it.kind;
   if (k === 'text') {
     h += F.area('Текст сообщения', 'it.text', it.text, 'Напишите сообщение… Эмодзи и @ссылки работают');
@@ -966,7 +966,6 @@ function renderRight() {
     h += F.chk('Конфетти на весь экран', 'it.confetti', it.confetti !== false);
     h += F.chk('Звук сообщения', 'it.sound', it.sound !== false) + (it.sound !== false ? F.chk('Доп. эффекты: вжух, тряска, хлопок, колокольчики', 'it.giftFx', !!it.giftFx) : '');
     h += F.range('Сколько держать до следующего', 'it.hold', it.hold ?? (it.open && it.open !== 'big' ? 2.4 : 1.2), 0, 8, 0.1, ' с');
-    h += `<p class="hint">Карточка подарка появляется по центру чата, как служебное сообщение. Коробка трясётся, открывается, вылетает флаг, с боков летит конфетти.</p>`;
     h += `<label class="f">Своя картинка вместо флага</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — рисуем флаг');
   }
   if (k === 'nft') {
@@ -1030,7 +1029,7 @@ function renderRight() {
     h += F.range('Сколько висит на экране', 'it.len', it.len || 3.5, 1, 10, 0.5, ' с');
     h += F.sel('Звук уведомления', 'it.sound', it.sound ?? 'notify', [['notify', 'Уведомление'], ['in', 'Как входящее сообщение'], ['', 'Без звука']]);
     h += `<label class="f">Своя иконка (необязательно)</label>` + fileBox('it.media', it.media, 'image/*', 'Аватар отправителя');
-    h += `<p class="hint">Баннер выезжает сверху поверх чата и не попадает в переписку. Следующее сообщение идёт сразу, не дожидаясь, пока баннер уедет.</p>`;
+    h += `<p class="hint">Выезжает сверху и не мешает переписке: следующее сообщение идёт сразу.</p>`;
   }
   if (k === 'lyric') {
     h += F.area('Строчка', 'it.text', it.text || '', 'Слова из вашей песни') + SONGBTN;
@@ -1062,7 +1061,7 @@ function renderRight() {
   if (k === 'poll') {
     h += F.area('Вопрос', 'it.question', it.question || '', 'Ваш вопрос');
     h += `<label class="f">Варианты и голоса</label>${(it.options || []).map((o, i) => `<div class="opt"><input type="text" data-f="it.options.${i}.t" value="${esc(o.t)}" aria-label="Вариант ${i + 1}"><input type="number" min="0" data-f="it.options.${i}.v" value="${esc(o.v)}" aria-label="Голосов за вариант ${i + 1}"><button data-act="delOpt:${i}" aria-label="Удалить вариант">${ico('trash')}</button></div>`).join('')}
-    <button class="btn" data-act="addOpt" style="width:100%">${ico('plus')}Добавить вариант</button><p class="hint">Проценты считаются сами и плавно растут при появлении.</p>`;
+    <button type="button" class="btn w" data-act="addOpt">${ico('plus')}Добавить вариант</button><p class="hint">Проценты считаются сами и плавно растут при появлении.</p>`;
     h += F.chk('Анонимный опрос', 'it.anon', it.anon !== false);
   }
   h += `<h3>Тайминг</h3>`;
@@ -1078,162 +1077,207 @@ function renderRight() {
       ${pp(it.who)?.me && P.chat.showTime ? F.chk('Прочитано (две галочки)', 'it.read', it.read !== false) : ''}
     </details>`;
   }
-  h += `<div class="row" style="margin-top:18px"><button class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>${ico('up')}Выше</button><button class="btn" data-act="down" ${idx === P.items.length - 1 ? 'disabled' : ''}>${ico('down')}Ниже</button></div>
-  <div class="row" style="margin-top:8px"><button class="btn" data-act="dup">${ico('copy')}Дублировать</button><button class="btn del" data-act="del">${ico('trash')}Удалить</button></div></div>`;
-  const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; if (mob()) phoneItem(R, it, same ? dl : undefined);
+  h += `<div class="acts2"><button type="button" data-act="up" ${idx === 0 ? 'disabled' : ''}>${ico('up')}Выше</button><button type="button" data-act="down" ${idx === P.items.length - 1 ? 'disabled' : ''}>${ico('down')}Ниже</button><button type="button" data-act="dup">${ico('copy')}Копия</button><button type="button" class="del" data-act="del">${ico('trash')}Удалить</button></div></div>`;
+  const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; foldItem(R, it, same ? dl : undefined); R.scrollTop = same ? y : 0;
 }
-/* ---------- телефон: настройки списком разделов, как в мессенджере ---------- */
-let csec = '';
-const shown = v => esc(String(v || '').slice(0, 26));
-const CROWS = () => { const c = P.chat, mp = P.music, F2 = { vertical: 'Телефон', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', three: '3:4', portrait: '4:5', square: '1:1' }; return [
-  [['Формат видео', 'frame', '#3a7dc0', 'Формат видео', F2[fmtKey()]], ['Тема чата', 'brush', '#c2487a', 'Фон, узор, снег', c.wallImage ? 'Своё фото' : c.snow ? 'Снег' : c.pattern ? C.PATS[c.pattern === true ? 'dots' : c.pattern] : ''], ['Шапка чата', 'user', '#4b6cc6', 'Шапка чата', c.type === 'group' ? 'Группа' : 'Личный чат']],
-  [['Звук', 'music', '#cf7a26', 'Музыка и звуки', mp ? (mp.preset ? (window.MUSIC ? MUSIC.presets.find(x => x.id === mp.preset)?.name : '') : MEDIA.get(mp.id)?.name || 'Свой файл') : 'Без музыки'], ['Видео поверх чата', 'video', '#6d5bc4', 'Видео поверх чата', P.over ? 'Есть' : 'Нет'], '_instant', ['Ролик', 'clock', '#66727f', 'Начало и конец', '']],
-  [['Сообщения', 'text', '#2f9560', 'Сообщения', { slide: 'Выезжают', fade: 'Плавно', pop: 'С зумом' }[c.appear || 'slide']], ['Телефон', 'phone', '#218a9a', 'Экран телефона', '']],
-]; };
-function phoneChat(R, st) {
-  const pad = R.firstElementChild, secs = new Map(); let k = '';
-  [...pad.children].forEach(n => { if (n.tagName === 'H3') secs.set(k = n.textContent, []); else if (k) secs.get(k).push(n); });
-  const box = document.createElement('div'); box.className = 'pad mset'; const add = h => box.insertAdjacentHTML('beforeend', h);
-  if (csec && secs.has(csec)) {
-    const row = CROWS().flat().find(x => x[0] === csec); add(`<div class="mhead"><button type="button" class="lnk" data-act="sec:">${ico('back')}Назад</button><b>${row ? row[3] : csec}</b></div>`); box.append(...secs.get(csec)); R.replaceChildren(box); return;
-  }
-  csec = ''; const th = secs.get('Тема чата').find(n => n.classList.contains('themes')); th.classList.add('strip');
-  box.append(pad.querySelector('.prof')); add('<h3 class="mh">Тема чата<button type="button" class="lnk" data-act="sec:Тема чата">Все</button></h3>'); box.append(th);
-  CROWS().forEach(g => add(`<div class="mg">${g.map(x => x === '_instant' ? F.chk('Начать сразу', 'chat.instant', !!P.chat.instant).replace('class="chk">', 'class="chk mrow">' + sq('bolt', '#b8862b') + '<span>').replace('<input', '</span><input') : `<button type="button" class="mrow" data-act="sec:${x[0]}">${sq(x[1], x[2])}<span>${x[3]}</span><small>${shown(x[4])}</small>${ico('next')}</button>`).join('')}</div>`));
-  add(`<div class="mg"><button type="button" class="mrow" data-act="ny">${sq('snow', '#2c8a62')}<span>Новогоднее оформление</span><small>${NY.on ? 'Включено' : 'Выключено'}</small></button></div>`);
-  R.replaceChildren(box); const on = th.querySelector('.on'); th.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0;
+/* ---------- «Вид»: разделы настроек чата ---------- */
+const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+function themeBtns(cls) {
+  const c = P.chat, wall = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`, b = (k, bg, o, m, n) => `<button type="button" data-theme="${k}" class="${c.theme === k ? 'on' : ''}" aria-pressed="${c.theme === k}"><i style="background:${bg};--o:${o};--m:${m}"></i>${n}</button>`;
+  return `<div class="themes ${cls || ''}">${Object.entries(C.THEMES).sort((x, y) => NEWT.indexOf(y[0]) - NEWT.indexOf(x[0])).map(([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n)).join('')}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
 }
-/* сообщение на телефоне: сначала главное, остальное свёрнуто */
+const zoomSeg = () => F.seg('Масштаб чата', 'chat.zoom', +P.chat.zoom || 1, C.ZOOMS);
+const LOOKS = {
+  theme: ['Тема чата', () => { const c = P.chat;
+    return themeBtns() + (c.theme !== 'custom' ? '' : `<label class="f">Свои цвета</label><div class="cols">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}">${l}</label>`).join('')}</div>` + F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"')); }],
+  back: ['Фон и узор', () => { const c = P.chat;
+    return F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)])
+      + (c.pattern === 'sym' ? F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква') : '') + F.chk('Падающий снег', 'chat.snow', !!c.snow)
+      + `<label class="f">Своё фото на фон</label>` + fileBox('chat.wallImage', c.wallImage, 'image/*', 'Не выбрано')
+      + F.sel('Зелёный фон (хромакей)', 'chat.chroma', c.chroma || '', [['', 'Выключен'], ['green', 'Зелёный'], ['blue', 'Синий']]) + '<p class="hint">Одноцветный фон убирается в CapCut: «Удалить фон → Хромакей». Так чат ложится на ваше видео.</p>'; }],
+  frame: ['Формат кадра', () => { const c = P.chat, k = fmtKey();
+    return `<div class="frames">${Object.entries(FR).map(([f, [a, b, n, sub]]) => { const q = 54 / Math.max(a, b); return `<button type="button" data-set="chat.fmt" data-val="${f}" class="${f === k ? 'on' : ''}" aria-pressed="${f === k}"><i><u class="${f === 'tiktok' ? 'tt' : ''}" style="width:${a * q}px;height:${b * q}px"></u></i>${n}<small>${sub}</small></button>`; }).join('')}</div>` + zoomSeg()
+      + (k !== 'tiktok' ? '' : F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись') + F.seg('Цвет полос', 'chat.outside', c.outside === 'wall' ? 'wall' : '#000', [['#000', 'Чёрные'], ['wall', 'Как фон чата']]) + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound))
+      + (k === 'wide' ? F.chk('Рамка телефона', 'chat.device', c.device !== false) + F.text('Текст сбоку', 'chat.caption', c.caption || '', 'Например: @covesms дарит номера', 'Крупная надпись слева от телефона.') : '')
+      + (['square', 'portrait', 'three'].includes(k) ? F.chk('Показать телефон в центре', 'chat.device', !!c.device) : '')
+      + (k !== 'tiktok' && k !== 'wide' ? F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше') : '')
+      + (aspect()[0] === 9 ? `<label class="chk">Показать, где кнопки TikTok<input type="checkbox" data-act="safe" ${safe ? 'checked' : ''}></label><p class="hint">Видно только здесь, в готовом ролике этого нет.</p>` : ''); }],
+  size: ['Размер карточек', () => { const c = P.chat;
+    return F.seg('Подарки и номера', 'chat.nftK', c.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.seg('Текст сообщений', 'chat.fontSize', c.fontSize, [[13, 'Мелкий'], [14.5, 'Средний'], [16, 'Крупный'], [18, 'Очень крупный']]) + F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]) + zoomSeg(); }],
+  head: ['Шапка чата', () => { const c = P.chat, others = P.people.filter(p => !p.me);
+    return F.seg('', 'chat.type', c.type || 'personal', [['personal', 'Личный чат'], ['group', 'Группа']]) + (c.type === 'group' ? F.text('Название группы', 'chat.groupName', c.groupName || '') + F.text('Подпись под названием', 'chat.groupStatus', c.groupStatus || '', P.people.length + ' участников', 'Пусто — число участников')
+      : F.sel('Собеседник в шапке', 'chat.head', c.head || others[0]?.id, P.people.map(p => [p.id, p.name])) + F.text('Имя в шапке', 'chat.title', c.title || '', pp(c.head)?.name || '', 'Пусто — имя собеседника') + F.text('Статус', 'chat.status', c.status || '', 'в сети') + F.chk('Значок-звезда у имени', 'chat.verified', c.verified) + F.text('Эмодзи после имени', 'chat.badge', c.badge || '', 'Например: 👑 🔥 🎄')) + F.range('Непрочитанные у стрелки «назад»', 'chat.unread', c.unread || 0, 0, 99, 1, ''); }],
+  phone: ['Экран телефона', () => { const c = P.chat;
+    return F.chk('Время и батарея сверху', 'chat.statusBar', c.statusBar !== false) + (c.statusBar === false ? '' : `<div class="row"><div>${F.text('Время', 'chat.clock', c.clock)}</div><div>${F.text('Сеть', 'chat.net', c.net)}</div></div>` + F.range('Заряд батареи', 'chat.battery', c.battery, 1, 100, 1, '%'))
+      + F.seg('Кнопка справа от поля ввода', 'chat.rightIcon', c.rightIcon || 'cam', [['cam', 'Камера'], ['mic', 'Микрофон']]) + F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false) + F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false)
+      + F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Видно, что переписка постановочная. Пусто — без метки.') + F.chk('Только сообщения, без шапки и поля ввода', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый подарок встаёт на место прошлого.'); }],
+  msgs: ['Сообщения', () => { const c = P.chat;
+    return F.seg('Появление', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]) + F.chk('Время и галочки', 'chat.showTime', c.showTime) + (c.showTime ? F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Дальше время меняется там, где вы его зададите.') : '')
+      + F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true) + F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false) + (c.typeInput !== false ? F.range('Скорость набора', 'chat.cps', c.cps || 16, 4, 40, 1, ' симв/с') : ''); }],
+  over: ['Видео поверх чата', () => { const o = P.over;
+    return fileBox('over.id', o?.id, 'video/*,image/*', 'Не выбрано') + (!o ? '<p class="hint">Окошко с вашим видео стоит поверх переписки, а сообщения можно расставить ему в такт.</p>' : F.seg('Форма окошка', 'over.shape', o.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', o.w || 0.42, 0.15, 1, 0.05, '') + (o.dur ? F.chk('Звук этого видео', 'over.sound', o.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', o.fit !== false) : '') + '<p class="hint">Окошко двигается пальцем прямо в ролике, белый уголок меняет размер.</p>')
+      + `<button type="button" class="btn w" data-act="beat">${ico('tap')}Сообщения в такт</button>`; }],
+  snd: ['Музыка и звуки', () => { const c = P.chat, m = P.music, mp = m ? (m.preset || '_file') : '';
+    return F.sel('Фоновая музыка', 'music.preset', mp, [['', 'Без музыки'], ...(window.MUSIC ? MUSIC.presets.map(x => [x.id, x.name + ' — ' + x.desc]) : []), ['_file', 'Свой файл (mp3 / mp4)…']]) + (mp === '_file' ? `<div style="margin-top:8px">${fileBox('music.id', m?.id, 'audio/*,video/*', 'Файл не выбран')}</div>` : '')
+      + (m && (m.preset || m.id) ? F.range('Громкость музыки', 'music.vol', m.vol ?? 70, 0, 100, 1, '%') + F.range('Начать трек с', 'music.off', m.off || 0, 0, m.preset ? 60 : Math.max(1, Math.floor(MEDIA.get(m.id)?.dur || 60)), 0.5, ' с') : '') + (m?.preset ? '<p class="hint">Эту музыку собирает сама студия, авторских прав на неё ни у кого нет.</p>' : '')
+      + F.chk('Звуки сообщений', 'chat.sfx', c.sfx !== false) + (c.sfx === false ? '' : (window.SFX ? F.sel('Звук входящего сообщения', 'chat.sndIn', c.sndIn || 'msg', SFX.kinds.filter(k => k.id !== 'sent').map(k => [k.id, k.name])) : '') + F.range('Громкость звуков', 'chat.sfxVol', c.sfxVol ?? 60, 0, 100, 1, '%')); }],
+  time: ['Начало и конец', () => { const c = P.chat, o = c.outro || {};
+    return F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с') + F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false)
+      + F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!o.on) + (o.on ? F.text('Ник в поиске', 'chat.outro.text', o.text || '', c.title || '@covesms') + F.text('Надпись', 'chat.outro.title', o.title || '', 'Найди в поиске', '«-» — без надписи') + F.range('Длительность концовки', 'chat.outro.len', o.len || 3, 1.5, 8, 0.5, ' с') : ''); }],
+};
+/* плитки «Вида»: на каждой кусочек этого же ролика */
+const barsSvg = on => `<svg viewBox="0 0 120 40" class="wv" aria-hidden="true">${[8, 15, 24, 12, 30, 20, 34, 16, 26, 10, 22, 32, 14, 24, 9].map((h, i) => `<path d="M${8 + i * 7.4} ${20 - h / 2}v${h}" ${on ? '' : 'opacity=".35"'}/>`).join('')}</svg>`;
+function lookLeft(L, x) {
+  const c = P.chat, m = P.music, T = C.theme(P), song = songItems().length, z = +c.zoom || 1, o = P.over && MEDIA.get(P.over.id);
+  const name = m ? (m.preset ? presetName(m.preset) : MEDIA.get(m.id)?.name || 'Свой файл') : 'Без музыки', tile = (act, v, n, sub, cls) => `<button type="button" class="wt ${cls || ''}" data-act="${act}"><span class="v">${v}</span><span class="n"><b>${n}</b><small>${esc(sub || '')}</small></span></button>`, cvs = k => `<canvas data-v="${k}"></canvas>`;
+  L.innerHTML = `<div class="pad"><div class="wg"><div class="wt w2"><div class="top"><b>Тема</b><button type="button" class="lnk" data-act="look:theme">Все</button></div>${themeBtns('strip')}</div>
+  ${tile('look:back', cvs('wall'), 'Фон и узор', c.chroma ? 'Хромакей' : c.wallImage ? 'Своё фото' : c.snow ? 'Снег' : c.pattern ? C.PATS[c.pattern === true ? 'dots' : c.pattern] : 'Без узора')}
+  ${tile('look:frame', cvs('frame'), 'Формат', FR[fmtKey()][2] + (z > 1 ? ', ' + (C.ZOOMS.find(q => q[0] === z)?.[1] || '').toLowerCase() : ''))}
+  ${tile('look:size', cvs('size'), 'Размер карточек', { 1: 'Большие', 0.8: 'Как в чате', 0.66: 'Маленькие' }[c.nftK || 1])}
+  ${tile('look:head', cvs('head'), 'Шапка чата', c.type === 'group' ? 'Группа' : c.title || 'Личный чат')}
+  ${tile('look:snd', barsSvg(m), 'Музыка и звуки', name)}
+  ${tile('beat', ico('tap'), 'Сообщения в такт', 'Нажимайте под музыку')}
+  ${song ? tile('songText', ico('lyric'), 'Текст песни', song + ' ' + plural(song, 'строчка', 'строчки', 'строчек')) : ''}
+  ${tile('look:msgs', `<span class="bub" style="--o:${T.other};--m:${T.me}"></span>`, 'Сообщения', { slide: 'Выезжают', fade: 'Плавно', pop: 'С зумом' }[c.appear || 'slide'])}
+  ${tile('look:over', o ? (o.kind === 'img' ? `<img src="${o.url}" alt="">` : `<video src="${o.url}" muted playsinline preload="metadata"></video>`) : ico('film'), 'Видео поверх чата', o ? o.name : 'Нет')}
+  ${tile('look:phone', cvs('phone'), 'Экран телефона', c.hideUi ? 'Только сообщения' : c.clock || '')}
+  ${tile('look:time', '<span class="ends"></span>', 'Начало и конец', c.instant ? 'Начинается сразу' : c.outro?.on ? 'С концовкой' : 'Паузы')}
+  ${window.NY ? tile('ny', '<span class="nyv"></span>', 'Новогодний вид', NY.on ? 'Включён' : 'Выключен', NY.on ? 'on' : '') : ''}</div></div>`;
+  const st = L.querySelector('.strip'), on = st.querySelector('.on'); st.scrollLeft = x !== undefined ? x : on ? on.offsetLeft - 60 : 0;
+  const ny = L.querySelector('.nyv'); if (ny) { const d = document.documentElement.classList.contains('dark'), f = NY.fir(64, 72, 3, d); ny.append(NY.garland(ny.clientWidth || 150, d), f); }
+  clearTimeout(lookT); lookT = setTimeout(paintLook, 30);
+}
+let lookT = 0;
+function paintLook() {
+  const cs = [...document.querySelectorAll('#lbody canvas[data-v]')]; if (!cs.length || exporting || mob() && sheet) return;
+  const k = Math.min(2, devicePixelRatio || 1), W = Math.round(cs[0].clientWidth * k), H = Math.round(cs[0].clientHeight * k); if (!W) return;
+  const mk = (h, items, ch) => { const c = document.createElement('canvas'), Q = Object.assign({}, P, { items, over: null, chat: Object.assign({}, P.chat, { format: 'square', frame: 'full', device: false, caption: '', caption2: '', fadeOut: false, instant: true, outro: null, solo: false }, ch) }); c.width = W; c.height = h; const pl = C.plan(Q), g = pl.list.filter(e => e.it.kind === 'nft').pop(); C.render(c.getContext('2d'), Q, g ? Math.min(pl.total, g.reveal + 1.6) : pl.end, { media: M, plan: pl }); return c; };
+  const wall = mk(H, [], { hideUi: true }), full = mk(Math.round(W * 1.7), P.items.filter(i => i.kind !== 'block' && i.kind !== 'login' && i.kind !== 'lyric').slice(-14), {}), top = Math.round(W * (P.chat.statusBar !== false ? 0.105 : 0));
+  cs.forEach(c => {
+    const x = c.getContext('2d'), v = c.dataset.v; c.width = W; c.height = H;
+    if (v === 'wall') x.drawImage(wall, 0, 0);
+    else if (v === 'frame') { x.drawImage(wall, 0, 0); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 0, W, H); const q = Math.min(H * 0.84 / cv.height, W * 0.8 / cv.width), w = cv.width * q, h = cv.height * q; x.imageSmoothingQuality = 'high'; x.beginPath(); x.roundRect ? x.roundRect((W - w) / 2, (H - h) / 2, w, h, 5 * k) : x.rect((W - w) / 2, (H - h) / 2, w, h); x.save(); x.clip(); x.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h); x.restore(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.5 * k; x.stroke(); }
+    else x.drawImage(full, 0, v === 'head' ? -top : v === 'phone' ? H - full.height : -Math.round((full.height - H) * 0.62));
+  });
+}
+/* сообщение: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
   num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
-function phoneItem(R, it, st) {
-  const pad = R.firstElementChild, kids = [...pad.children], tail = kids.filter(n => n.matches('.row') && n.querySelector('[data-act=up],[data-act=del]')), secs = [[]]; let f = null;
-  kids.forEach(n => { if (tail.includes(n)) return; if (n.tagName === 'H3') { secs.push([]); secs[secs.length - 1].name = n.firstChild.textContent; f = null; if (secs.length === 2) secs[1].head = n; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
-  const main = secs[1] || [], M2 = MAIN[it.kind === 'nft' && /^num:/.test(it.art || '') ? 'num' : it.kind], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x));
-  const box = document.createElement('div'); box.className = 'pad mset'; box.append(main.head); top.forEach(x => box.append(...x.n));
-  const g = document.createElement('div'); g.className = 'mg'; const fold = (n, ic, col, L) => { if (!L.length) return; const d = document.createElement('details'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary class="mrow">${sq(ic, col)}<span>${n}</span>${ico('next')}</summary>`; const b = document.createElement('div'); b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
-  fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', '#66727f', rest); fold('Пауза и время', 'clock', '#3a7dc0', secs.find(x => x.name === 'Тайминг') || []); fold('Эффект и реакция', 'star', '#cf7a26', secs.find(x => x.name === 'Оформление') || []);
-  box.append(g, ...tail); R.replaceChildren(box);
-  const ds = box.querySelector('.designs'); if (ds) { ds.classList.add('strip'); const on = ds.querySelector('.on'); ds.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0; }
+function foldItem(R, it, st) {
+  const pad = R.firstElementChild, kids = [...pad.children], tail = pad.querySelector('.acts2'), secs = [{ name: '', L: [] }]; let f = null;
+  kids.forEach(n => { if (n === tail) return; if (n.tagName === 'H3') { secs.push({ name: n.textContent, L: [] }); f = null; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].L.push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
+  const main = secs[0].L, M2 = MAIN[kindOf(it)], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x)), of = n => secs.find(x => x.name === n)?.L || [];
+  const box = document.createElement('div'), g = document.createElement('div'); box.className = 'pad'; g.className = 'mg'; top.forEach(x => box.append(...x.n));
+  const fold = (n, ic, L) => { if (!L.length) return; const d = document.createElement('details'), b = document.createElement('div'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary>${ico(ic)}<span>${n}</span>${ico('next')}</summary>`; b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
+  fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', rest); fold('Пауза и время', 'clock', of('Тайминг')); fold('Эффект и реакция', 'star', of('Оформление'));
+  box.append(g, tail); R.replaceChildren(box);
+  const ds = box.querySelector('.designs'); if (ds && mob()) { ds.classList.add('strip'); const on = ds.querySelector('.on'); ds.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0; }
 }
-$('rbody').addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
-MOB.addEventListener?.('change', () => { if (P) { renderLeft(); renderRight(); } });
-const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
-function chatPanel() {
-  const c = P.chat, others = P.people.filter(p => !p.me), Tm = C.THEMES;
-  let h = `<div class="pad">${profCard()}<h3>Тема чата</h3><div class="themes">${Object.entries(Tm).sort((a, b) => NEWT.indexOf(b[0]) - NEWT.indexOf(a[0])).map(([k, v]) => `<button data-theme="${k}" class="${c.theme === k ? 'on' : ''}"><i style="background:${v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}
-  <button data-theme="custom" class="${c.theme === 'custom' ? 'on' : ''}"><i style="background:linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)});--o:${esc(c.custom.other)};--m:${esc(c.custom.me)}"></i>Свои цвета</button></div>`;
-  if (c.theme === 'custom') {
-    h += `<div class="row" style="margin-top:12px">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label style="flex:none;text-align:center;font-size:12px;font-weight:600">${l}<br><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}"></label>`).join('')}</div>`;
-    h += F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"');
-  }
-  h += F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)]);
-  h += F.chk('Падающий снег', 'chat.snow', !!c.snow);
-  if (c.pattern === 'sym') h += F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква');
-  h += F.sel('Зелёный фон (хромакей)', 'chat.chroma', c.chroma || '', [['', 'Выключен'], ['green', 'Зелёный'], ['blue', 'Синий']]) + `<p class="hint">Фон чата станет одного цвета — в CapCut его можно убрать («Удалить фон → Хромакей») и наложить переписку на своё видео.</p>`;
-  h += `<label class="f">Обои-картинка</label>` + fileBox('chat.wallImage', c.wallImage, 'image/*', 'Не выбраны — градиент темы');
-  h += F.seg('Размер текста', 'chat.fontSize', c.fontSize, [[13, 'Мелкий'], [14.5, 'Средний'], [16, 'Крупный'], [18, 'Очень крупный']]);
-  h += F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]);
-
-  h += `<h3>Шапка чата</h3>` + F.seg('', 'chat.type', c.type || 'personal', [['personal', 'Личный чат'], ['group', 'Группа']]);
-  if (c.type === 'group') {
-    h += F.text('Название группы', 'chat.groupName', c.groupName || '') + F.text('Подпись под названием', 'chat.groupStatus', c.groupStatus || '', P.people.length + ' участников', 'Пусто — число участников');
-  } else {
-    h += F.sel('Собеседник в шапке (его аватар)', 'chat.head', c.head || others[0]?.id, P.people.map(p => [p.id, p.name]));
-    h += F.text('Имя в шапке', 'chat.title', c.title || '', pp(c.head)?.name || '', 'Пусто — имя собеседника');
-    h += F.text('Статус', 'chat.status', c.status || '', 'в сети');
-    h += F.chk('Значок-звезда у имени', 'chat.verified', c.verified);
-    h += F.text('Эмодзи после имени', 'chat.badge', c.badge || '', 'Например: 👑 🔥 🎄', 'Пусто — без эмодзи.');
-  }
-  h += F.range('Непрочитанные у стрелки «назад»', 'chat.unread', c.unread || 0, 0, 99, 1, '');
-
-  const fk = fmtKey();
-  h += `<h3>Формат видео</h3>` + F.seg('Размер кадра', 'chat.fmt', fk, [['vertical', 'Телефон'], ['tiktok', 'Кадр TikTok'], ['wide', 'ПК 16:9'], ['three', '3:4'], ['portrait', '4:5'], ['square', '1:1']]);
-  h += `<p class="hint">${({ vertical: 'Вертикальное видео на весь экран — для TikTok, Reels, Shorts.', tiktok: 'Кадр TikTok: чат посередине, сверху и снизу чёрные полосы. На полосах можно написать текст.', wide: 'Горизонтальное видео 1920×1080 для ПК и YouTube: телефон с чатом в центре.', three: 'Кадр 3:4 (1080×1440) — чат крупно, без пустоты по краям. В TikTok встаёт по центру.', square: 'Квадрат 1080×1080 — для ленты. Чат мельче, чтобы помещалось больше сообщений.', portrait: 'Формат 4:5 (1080×1350) — для ленты Instagram.' })[fk]}</p>`;
-  if (fk === 'tiktok') h += F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись 👇') + F.seg('Цвет полос', 'chat.outside', c.outside === 'wall' ? 'wall' : '#000', [['#000', 'Чёрные'], ['wall', 'Как фон чата']]) + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound, 'Чат как карточка с отступом по бокам.');
-  if (fk === 'wide') h += F.chk('Рамка телефона', 'chat.device', c.device !== false) + F.text('Текст сбоку', 'chat.caption', c.caption || '', 'Например: @covesms дарит номера', 'Крупная надпись слева от телефона. Пусто — нет.');
-  if (fk === 'square' || fk === 'portrait' || fk === 'three') h += F.chk('Показать как телефон в центре', 'chat.device', !!c.device, 'Выключено — чат на весь кадр.');
-  h += F.seg('Масштаб чата', 'chat.zoom', +c.zoom || 1, C.ZOOMS) + `<p class="hint">«Вблизи» — всё крупнее: текст, сообщения, шапка. Удобно смотреть с телефона.</p>`;
-  h += `<h3>Телефон</h3>`;
-  h += F.chk('Строка статуса (время, батарея)', 'chat.statusBar', c.statusBar !== false);
-  if (c.statusBar !== false) h += `<div class="row">${F.text('Время', 'chat.clock', c.clock).replace('<label', '<div><label') + '</div>'}${F.text('Сеть', 'chat.net', c.net).replace('<label', '<div><label') + '</div>'}</div>` + F.range('Заряд батареи', 'chat.battery', c.battery, 1, 100, 1, '%');
-  h += F.seg('Кнопка справа от поля ввода', 'chat.rightIcon', c.rightIcon || 'cam', [['cam', 'Камера'], ['mic', 'Микрофон']]);
-  h += F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false);
-  h += F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false, 'Сообщения мягко тают в дымке, когда уезжают вверх.');
-  h += F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Маленькая плашка слева: сразу видно, что переписка постановочная. Пусто — без метки.');
-  h += F.chk('Только сообщения (без шапки и поля ввода)', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый номер встаёт на место прошлого, без прокрутки.');
-
-  h += `<h3>Сообщения</h3>` + F.chk('Время и галочки у сообщений', 'chat.showTime', c.showTime, 'Выключено — пузыри без времени.');
-  if (c.showTime) h += F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Потом время меняется только там, где вы его зададите.');
-  h += F.seg('Появление сообщений', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]);
-  h += F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true);
-  h += F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false);
-  if (c.typeInput !== false) h += F.range('Скорость набора', 'chat.cps', c.cps || 16, 4, 40, 1, ' симв/с');
-
-  h += `<h3>Видео поверх чата</h3>` + fileBox('over.id', P.over?.id, 'video/*,image/*', 'Не выбрано');
-  if (P.over) {
-    h += F.seg('Форма окошка', 'over.shape', P.over.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', P.over.w || 0.42, 0.15, 1, 0.05, '');
-    if (P.over.dur) h += F.chk('Звук этого видео', 'over.sound', P.over.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', P.over.fit !== false);
-    h += `<p class="hint">На превью окошко можно двигать пальцем, а за белый уголок менять размер.</p>`;
-  } else h += `<p class="hint">Окошко с вашим видео будет стоять поверх переписки, а сообщения можно расставить ему в такт.</p>`;
-  h += `<div class="row" style="margin-top:10px"><button class="btn" data-act="beat">${ico('tap')}Расставить сообщения в такт</button></div>`;
-
-  h += `<h3>Звук</h3>` + F.chk('Звуки сообщений', 'chat.sfx', c.sfx !== false);
-  if (c.sfx !== false) h += (window.SFX ? F.sel('Звук входящего сообщения', 'chat.sndIn', c.sndIn || 'msg', SFX.kinds.filter(k2 => k2.id !== 'sent').map(k2 => [k2.id, k2.name])) : '') + F.range('Громкость звуков', 'chat.sfxVol', c.sfxVol ?? 60, 0, 100, 1, '%');
-  const mp = P.music ? (P.music.preset || '_file') : '';
-  h += F.sel('Фоновая музыка', 'music.preset', mp, [['', 'Без музыки'], ...(window.MUSIC ? MUSIC.presets.map(x => [x.id, x.name + ' — ' + x.desc]) : []), ['_file', 'Свой файл (mp3 / mp4)…']]);
-  if (mp === '_file') h += fileBox('music.id', P.music?.id, 'audio/*,video/*', 'Файл не выбран');
-  if (P.music && (P.music.preset || P.music.id)) h += F.range('Громкость музыки', 'music.vol', P.music.vol ?? 70, 0, 100, 1, '%') + F.range('Начать трек с', 'music.off', P.music.off || 0, 0, P.music.preset ? 60 : Math.max(1, Math.floor(MEDIA.get(P.music.id)?.dur || 60)), 0.5, ' с');
-  if (P.music?.preset) h += `<p class="hint">Музыка встроенная: её синтезирует сам редактор, поэтому авторских прав на неё ни у кого нет. Нажмите «Играть», чтобы послушать. В конце ролика она плавно затихает.</p>`;
-
-  h += `<h3>Ролик</h3>` + F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре: без паузы и без набора текста.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с');
-  h += F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false);
-  const oc = c.outro || {};
-  h += F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!oc.on, 'В конце ролика — аватар и строка поиска, в которой набирается ник.');
-  if (oc.on) h += F.text('Ник в поиске', 'chat.outro.text', oc.text || '', c.title || '@covesms') + F.text('Надпись', 'chat.outro.title', oc.title || '', 'Найди в поиске', '«-» — без надписи') + F.range('Длительность концовки', 'chat.outro.len', oc.len || 3, 1.5, 8, 0.5, ' с');
-  if (fk !== 'tiktok' && fk !== 'wide') h += F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше', 'Крупная подпись поверх видео. Пусто — нет.');
-  return h + '</div>';
-}
-
-/* ---------- таймлайн ---------- */
-let PPS = LS.get('cs.zoom') || 60;
-let IW = innerWidth; addEventListener('resize', () => { IW = innerWidth; });
-const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
+for (const id of ['lbody', 'rbody']) $(id).addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
+/* ---------- дорожки ---------- */
+let PPS = clamp(+LS.get('cs.zoom') || 60, 20, 200); // точек на секунду
+const pps = () => PPS;
+const SYS = ['date', 'notify', 'block', 'lyric', 'login'], holdOf = i => +(i.hold ?? (i.open && i.open !== 'big' ? 2.4 : 1.2));
+// что меняет правая ручка: сколько звучит, сколько держится на экране или сколько набирается
+const tailOf = i => ({ voice: ['len', 'Длительность', 1, 60], circle: ['len', 'Длительность', 1, 60], lyric: ['len', 'На экране', 0.8, 10], notify: ['len', 'На экране', 1, 10], nft: ['hold', 'На экране', 0, 8], flag: ['hold', 'На экране', 0, 8], date: 0, block: 0, login: 0 })[i.kind] ?? ['act', 'Набор', 0, 8];
+const spanOf = e => { const k = e.it.kind; return e.show - e.start + Math.max(e.len, k === 'nft' || k === 'flag' ? holdOf(e.it) : k === 'notify' ? +e.it.len || 3.5 : 0, 0.6); };
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
-  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block' || i.kind === 'lyric' || i.kind === 'login')) L.push({ id: '_date', label: 'Даты, баннеры, футажи' });
-  if (P.over && MEDIA.get(P.over.id)) L.push({ id: '_ov', label: 'Видео поверх' });
-  L.push({ id: '_mus', label: 'Музыка' });
+  if (P.items.some(i => SYS.includes(i.kind))) L.push({ id: '_date', label: 'Вставки', ic: 'date' });
+  if (P.over && MEDIA.get(P.over.id)) L.push({ id: '_ov', label: 'Поверх', ic: 'film' });
+  L.push({ id: '_mus', label: 'Музыка', ic: 'music' });
   return L;
 }
+const tlHid = () => mob() && (sheet || appEl.dataset.pane !== 'video');
 function renderTl() {
-  const s = pps(), L = lanesSpec();
-  const W = Math.max((PL.total + 4) * s, $('tscroll').clientWidth);
-  $('track').style.width = W + 'px';
-  let r = ''; const step = s < 35 ? 2 : 1;
-  for (let i = 0; i * s < W; i += step) r += `<span style="left:${i * s}px">${i}s</span>`;
-  $('ruler').innerHTML = r;
-  $('labs').innerHTML = '<div>Дорожки</div>' + L.map(l => `<div>${l.p ? `<span class="av" style="background-color:${esc(l.p.color)};${M(l.p.avatar) ? `background-image:url(${M(l.p.avatar).url})` : ''}">${M(l.p.avatar) ? '' : esc([...(l.p.name || '?').replace(/^@/, '')][0] || '').toUpperCase()}</span>` : ico(l.id === '_mus' ? 'music' : l.id === '_ov' ? 'video' : 'date')}<span>${esc(l.label)}${l.p && l.p.me ? ' (я)' : ''}</span></div>`).join('');
+  $('tl').querySelector('.first')?.remove(); if (tlHid()) return;
+  const L = lanesSpec(), y = tsc.scrollTop, bar = (at, ic, n) => `<button type="button" class="blk flat" ${at} style="left:0"><i>${ico(ic)}<span>${esc(n)}</span></i></button>`;
+  $('labs').innerHTML = '<div></div>' + L.map(l => `<div>${l.p ? avOf(l.p) : ico(l.ic)}<span>${esc(l.label)}</span></div>`).join('');
   $('lanes').innerHTML = L.map(l => {
-    if (l.id === '_ov') return `<div class="lane" data-lane="_ov"><button class="blk mus" data-ov="1" style="left:0;width:${Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s}px">${ico('video')}<span>${esc(MEDIA.get(P.over.id).name)}</span></button></div>`;
-    if (l.id === '_mus') {
-      if (P.music?.preset) return `<div class="lane" data-lane="_mus"><button class="blk mus" data-mus="1" style="left:0;width:${PL.total * s}px">${ico('music')}<span>${esc(presetName(P.music.preset))}</span></button></div>`;
-      const mu = P.music && MEDIA.get(P.music.id);
-      if (!mu) return `<div class="lane" data-lane="_mus"><button class="addmus" data-act="musPreset">${ico('plus')}Встроенная музыка</button><button class="addmus" data-pick="music.id" data-accept="audio/*,video/*">${ico('plus')}Свой файл (mp3 / mp4)</button></div>`;
-      const len = Math.max(0.5, (mu.dur || 0) - (+P.music.off || 0));
-      return `<div class="lane" data-lane="_mus"><button class="blk mus" data-mus="1" style="left:0;width:${len * s}px">${ico('music')}<span>${esc(mu.name)}</span></button></div>`;
-    }
-    const es = PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id));
-    return `<div class="lane" data-lane="${l.id}">${es.map(e => {
-      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6)) * s), a = (e.show - e.start) * s / w * 100;
-      return `<button class="blk${e.it.id === sel ? ' on' : ''}" data-id="${e.it.id}" style="left:${x}px;width:${w}px;background:${e.sys ? '#7a7a85' : esc(e.p.color)};--a:${a.toFixed(1)}%" title="${esc(C.preview(e.it))}">${ico(e.it.kind)}<span>${esc(C.preview(e.it))}</span></button>`;
-    }).join('')}</div>`;
+    if (l.id === '_ov') return `<div class="lane">${bar('data-ov="1"', 'film', MEDIA.get(P.over.id).name)}</div>`;
+    if (l.id === '_mus') { const mu = P.music && (P.music.preset ? { name: presetName(P.music.preset) } : MEDIA.get(P.music.id)); return `<div class="lane">${mu ? bar('data-mus="1"', 'music', mu.name) : `<button type="button" class="addmus" data-act="musPreset">${ico('plus')}Музыка</button><button type="button" class="addmus" data-pick="music.id" data-accept="audio/*,video/*">${ico('plus')}Свой файл</button>`}</div>`; }
+    return `<div class="lane">${PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id)).map(e => { const i = e.it, n = brief(i), pic = i.kind === 'text' ? '' : picOf(i); return `<button type="button" class="blk${e.sys ? ' flat' : ''}${i.id === sel ? ' on' : ''}" data-id="${i.id}"${e.sys ? '' : ` style="--c:${esc(laneC(e.p.color))}"`} title="${esc(n)}"><i>${pic || (i.kind === 'text' ? '' : ico(kindOf(i)))}<span>${esc(n || 'пусто')}</span></i><b class="h l"></b>${tailOf(i) ? '<b class="h r"></b>' : ''}</button>`; }).join('')}</div>`;
   }).join('');
-  $('endMark').style.left = PL.total * s + 'px';
-  clockUi();
+  placeTl(); tsc.scrollTop = y;
+  if (!P.items.length) $('tl').insertAdjacentHTML('beforeend', `<div class="first"><span>Добавьте первое сообщение</span><button type="button" class="btn pri" data-act="write">${ico('text')}Написать</button></div>`);
 }
+// белый текст должен читаться на любом цвете человека: светлые цвета чуть темнее
+const laneC = c => { const m = /^#(..)(..)(..)$/.exec(c || ''); if (!m) return c; const v = m.slice(1).map(x => parseInt(x, 16)), l = (v[0] * 299 + v[1] * 587 + v[2] * 114) / 1000, k = l > 135 ? 135 / l : 1; return `rgb(${v.map(x => Math.round(x * k)).join(',')})`; };
+/* места полосок. Элементы не пересоздаём: палец держит именно этот */
+function placeTl() {
+  const s = pps(), vw = tsc.clientWidth, W = Math.max((PL.total + 3) * s, vw), by = new Map(PL.list.map(e => [e.it.id, e])), step = [0.5, 1, 2, 5, 10, 15, 30, 60].find(x => x * s >= 52) || 60;
+  $('track').style.width = W + 'px'; let r = '';
+  for (let i = 0; i * step * s < W; i++) r += `<span style="left:${i * step * s}px">${step < 1 && i % 2 ? (i * step).toFixed(1) : clk(i * step)}</span>` + (step * s > 60 ? `<i style="left:${(i + 0.5) * step * s}px"></i>` : '');
+  $('ruler').innerHTML = r; $('endMark').style.left = PL.total * s + 'px';
+  document.querySelectorAll('#lanes .lane').forEach(l => {
+    const B = [...l.querySelectorAll('.blk[data-id]')], X = B.map(b => Math.max(0, by.get(b.dataset.id)?.start || 0) * s);
+    B.forEach((b, i) => { const e = by.get(b.dataset.id); if (!e) return; const w = spanOf(e) * s, free = i + 1 < B.length ? X[i + 1] - X[i] - 2 : 1e6, q = Math.max(26, Math.min(Math.max(w, 44), Math.max(free, 26))); b.style.left = X[i] + 'px'; b.style.width = q + 'px'; b.style.setProperty('--a', clamp((e.show - e.start) * s / q * 100, 0, 100).toFixed(1) + '%'); });
+  });
+  const ov = document.querySelector('#lanes [data-ov]'), mu = document.querySelector('#lanes [data-mus]'), ml = P.music && !P.music.preset && MEDIA.get(P.music.id)?.dur;
+  if (ov) ov.style.width = Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s + 'px'; if (mu) mu.style.width = (ml ? Math.max(0.5, Math.min(PL.total, ml - (+P.music.off || 0))) : PL.total) * s + 'px';
+  headX = null; clockUi();
+}
+function selTl() { document.querySelectorAll('#lanes .blk[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === sel)); }
+
+/* ---------- вкладки и листы ---------- */
+const PANES = ['video', 'script', 'gifts', 'people', 'look'], sheetSet = v => { sheet = v; v ? appEl.dataset.sheet = v : delete appEl.dataset.sheet; };
+const stub = f => !f || /\{\s*\}$/.test(String(f)); // витрины и меню ещё нет: catalog.js пустой
+const navUi = () => [...$('mnav').children].forEach(b => { const on = b.dataset.pane === appEl.dataset.pane; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+function pane(p) {
+  p = { settings: 'item', chat: 'look', media: 'people' }[p] || p; if (p === 'item') { openItem(); return; } if (!PANES.includes(p)) return;
+  if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane;
+  if (was === 'gifts' && p !== 'gifts') { window.APP.swap = null; window.CATALOG?.sleep?.($('gbody')); }
+  if (sheet && (mob() || sheet === 'look')) { sheetSet(''); look = ''; }
+  appEl.dataset.pane = p; appEl.classList.remove('tall'); navUi(); if (p !== 'video') lt = p;
+  renderLeft(); renderRight(); renderTl(); if (p === 'gifts') giftsTab(); if (p === 'script') seeLi(true); regBack();
+}
+let gOn = false;
+function giftsTab(kind) {
+  if (stub(window.CATALOG?.gifts)) return; const g = $('gbody'), go = () => { gOn = true; CATALOG.gifts(g); };
+  if (!gOn) { go(); window.GIFTS?.ready?.then?.(() => { if (!g.querySelector('input')?.value) CATALOG.gifts(g); }).catch?.(() => { }); }
+  if (kind) { g.querySelector(`[data-c="tab:${kind}"]`)?.click(); g.scrollTop = 0; }
+}
+function sheetOn(v) {
+  const was = sheet; sheetSet(v);
+  if (mob() && !was) { document.activeElement?.blur?.(); appEl.classList.remove('tall'); $('right').classList.add('in'); setTimeout(() => $('right').classList.remove('in'), 300); }
+  renderRight(); regBack();
+}
+function openItem() { if (!cur()) return; look = ''; if (mob()) sheetOn('item'); else { sheetSet(''); renderRight(); } }
+function openLook(k) { if (!LOOKS[k]) return; look = k; sheetOn('look'); }
+const openFormat = () => { if (isBig()) bigView(false); openLook('frame'); };
+function sheetOff() {
+  if (!sheet) return; sheetSet(''); look = ''; appEl.classList.remove('tall');
+  if (listOld) renderList(); renderRight(); renderTl(); if (lt === 'look') renderLeft(); regBack();
+}
+/* кнопка «назад» Телеграма: сначала закрывает то, что открыто поверх, потом ведёт в меню */
+function goBack() {
+  if (dlg.open) { if (!exporting) closeDlg(); } else if (BEAT) beatEnd(false); else if (sheet && mob()) sheetOff(); else if (isBig()) bigView(false); else menu();
+  regBack();
+}
+const regBack = () => { if ($('home').hidden) window.COVE_BOT?.back?.(goBack); };
+new MutationObserver(regBack).observe($('home'), { attributes: true, attributeFilter: ['hidden'] }); // меню закрылось — «назад» снова наша
+function menu() { stop(); if (!stub(window.CATALOG?.home)) CATALOG.home(); else menuSheet(); }
+/* панель тянется пальцем: два положения, лист ещё и закрывается вниз */
+function slide(el, y, done) { el.classList.add('slide'); el.style.transform = `translateY(${y}px)`; let ok = false; const f = e => { if (ok || e && e.target !== el) return; ok = true; el.removeEventListener('transitionend', f); el.classList.remove('slide'); done(); el.style.transform = ''; }; el.addEventListener('transitionend', f); setTimeout(f, 320); }
+const gap2 = el => { const t = appEl.classList.contains('tall'); appEl.classList.remove('tall'); const a = el.offsetHeight; appEl.classList.add('tall'); const b = el.offsetHeight; appEl.classList.toggle('tall', t); return b - a; };
+for (const el of [$('left'), $('right')]) el.addEventListener('pointerdown', e => {
+  if (!mob() || e.button || !e.target.closest('.grab,.phd') || e.target.closest('.lnk') || getComputedStyle(el).position !== 'absolute') return;
+  const y0 = e.clientY, d = gap2(el), was = appEl.classList.contains('tall') ? 0 : d, low = el.id === 'right' ? el.offsetHeight + was : d; let y = was, on = false, vy = 0, ly = y0, lt0 = e.timeStamp;
+  const mv = ev => {
+    const dy = ev.clientY - y0; if (!on && Math.abs(dy) < 5) return; if (!on) { on = true; el.setPointerCapture(e.pointerId); document.activeElement?.blur?.(); appEl.classList.add('tall'); }
+    y = clamp(was + dy, 0, low); vy = (ev.clientY - ly) / Math.max(1, ev.timeStamp - lt0); ly = ev.clientY; lt0 = ev.timeStamp; el.style.transform = `translateY(${y}px)`;
+  };
+  const up = ev => {
+    for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) removeEventListener(n, f);
+    const tap = !on && e.target.closest('.grab') && ev.type === 'pointerup'; if (!on && !tap) return; if (tap) { appEl.classList.add('tall'); el.style.transform = `translateY(${was}px)`; el.offsetHeight; }
+    const goal = tap ? (was ? 0 : d) : Math.abs(vy) > 0.45 ? (vy < 0 ? 0 : y > d + 8 || el.id === 'right' && was ? low : d) : [0, d, low].reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a);
+    slide(el, goal, () => { if (goal) appEl.classList.remove('tall'); if (goal === low && goal !== d) sheetOff(); });
+  };
+  for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) addEventListener(n, f);
+});
+$('rdone').onclick = sheetOff;
 
 /* ---------- действия ---------- */
 function addItem(kind, extra, stay) {
@@ -1261,19 +1305,23 @@ function addItem(kind, extra, stay) {
   Object.keys(it).forEach(k => it[k] === undefined && delete it[k]);
   change(() => { const first = !nums().length; P.items.splice(idx < 0 ? P.items.length : idx + 1, 0, it); if (first && nums().length) matchBg(); }); // первый номер приводит с собой фон
   select(it.id, true);
-  rt = 'item'; renderRight();
-  if (mob() && !stay) pane('settings');
-  if (!stay) setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && !mob()) f.focus(); }, 30);
+  if (!stay) { openItem(); setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && !mob()) f.focus(); }, 30); }
   return it;
 }
+const seeLi = now => { const li = sel && document.querySelector(`#list li[data-id="${sel}"]`); if (li) li.scrollIntoView({ block: now ? 'center' : 'nearest' }); else if (now && $('list')) { const s = $('list').parentElement; s.scrollTop = s.scrollHeight; } };
 function select(id, seekTo) {
-  sel = id;
+  sel = id; if (sheet === 'look') { sheetSet(''); look = ''; }
   if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
-  if (rt !== 'item') rt = 'item';
-  draw(); renderList(); renderRight(); renderTl();
-  const b = document.querySelector(`.blk[data-id="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const li = document.querySelector(`#list li[data-id="${id}"]`); if (li) li.scrollIntoView({ block: 'nearest' });
+  draw(); renderList(); renderRight(); selTl(); topUi(); seeLi();
+  const b = document.querySelector(`#lanes .blk[data-id="${id}"]`); if (b) { const x = b.offsetLeft, w = tsc.clientWidth; if (x < tsc.scrollLeft + 8 || x + Math.min(b.offsetWidth, w * 0.6) > tsc.scrollLeft + w) tsc.scrollLeft = Math.max(0, x - w * 0.3); const y = b.parentElement.offsetTop; if (y < tsc.scrollTop + 24 || y + 46 > tsc.scrollTop + tsc.clientHeight) tsc.scrollTop = Math.max(0, y - 40); }
 }
+// удаление всегда можно вернуть: сообщение встаёт на прежнее место
+function delItem(id) {
+  const i = P.items.findIndex(x => x.id === id); if (i < 0) return; const it = P.items[i], was = sel === id;
+  change(() => P.items.splice(i, 1)); if (was) { sel = mob() ? null : P.items[Math.min(i, P.items.length - 1)]?.id || null; if (sheet === 'item') sheetOff(); refresh('all'); }
+  toast('Удалено', 'Вернуть', () => { if (P.items.some(x => x.id === id)) return; change(() => P.items.splice(Math.min(i, P.items.length), 0, it)); if (was || !mob()) select(id); });
+}
+function dupItem() { const it = cur(), i = P.items.indexOf(it); if (!it) return; const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); toast('Копия добавлена'); }
 function setPath(path, v) {
   const parts = path.split('.');
   let obj;
@@ -1297,9 +1345,16 @@ function setPath(path, v) {
   }
 }
 let pickPath = null;
-function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload' || path === '_gifts'; f.value = ''; f.click(); }
+function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload' || path === '_gifts' || path === '_add'; f.value = ''; f.click(); }
+const FACES = ['mia', 'lina', 'max', 'leo', 'fox', 'cat', 'panda', 'robot', 'clown', 'star'].map(k => 'builtin:' + k);
+/* фото человека: подарок, NFT или своё — если меню это умеет; иначе сразу свой файл */
+function face(path, curId, title) {
+  if (stub(window.CATALOG?.face)) { pick(path, 'image/*'); return; }
+  CATALOG.face(k => { if (k === 'file') { if (!path.startsWith('_pf.')) closeDlg(); pick(path, 'image/*'); return; } if (path.startsWith('_pf.')) { if (PF) { PF[path.slice(4)] = k; profile(true); } return; } closeDlg(); change(() => setPath(path, k)); }, { title: title || 'Фото', cur: curId, own: FACES.filter(M) });
+}
 $('file').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return;
+  if (pickPath === '_add') { await dropFiles(files); return; }
   const ms = await addFiles(files); if (!ms.length) return;
   if (pickPath === '_upload') { toast('Добавлено файлов: ' + ms.length); renderLeft(); return; }
   if (pickPath === '_gifts') { setGifts(ms.filter(m => m.kind === 'img')); return; }
@@ -1309,34 +1364,26 @@ $('file').onchange = async e => {
     setPath(pickPath, m.id);
     const it = cur();
     if (pickPath === 'it.media' && it && m.dur) { if (it.kind === 'voice' || it.kind === 'circle') it.len = Math.round(m.dur * 10) / 10; }
-    if (pickPath === 'over.id') { rt = 'chat'; setTimeout(() => { if (mob()) pane('video'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }, 60); }
+    if (pickPath === 'over.id') setTimeout(() => { if (mob()) pane('video'); else openLook('over'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }, 60);
     if (pickPath === 'music.id') { P.music.vol = P.music.vol ?? 70; P.music.off = 0; P.music.preset = ''; }
   }, null);
 };
-async function dropFiles(files) {
-  const ms = await addFiles(files);
-  for (const m of ms) {
-    if (m.kind === 'img') addItem('photo', { media: m.id });
-    else if (m.kind === 'video') addItem('video', { media: m.id });
-    else addItem('voice', { media: m.id, len: Math.round((m.dur || 5) * 10) / 10 });
-  }
-  if (ms.length) toast('Добавлено в чат: ' + ms.length);
-}
+const addFile = m => m.kind === 'img' ? addItem('photo', { media: m.id }, true) : m.kind === 'video' ? addItem('video', { media: m.id }, true) : addItem('voice', { media: m.id, len: Math.round((m.dur || 5) * 10) / 10 }, true);
+async function dropFiles(files) { const ms = await addFiles(files); ms.forEach(addFile); if (ms.length) toast(ms.length > 1 ? 'Добавлено в чат: ' + ms.length : 'Добавлено в чат'); }
 
 /* ---------- события ---------- */
-$('ltabs').onclick = e => { const b = e.target.closest('[data-lt]'); if (!b) return; lt = b.dataset.lt; renderLeft(); };
-$('rtabs').onclick = e => { const b = e.target.closest('[data-rt]'); if (!b) return; rt = b.dataset.rt; csec = ''; renderRight(); $('rbody').scrollTop = 0; };
-$('pname').oninput = e => change(() => P.name = e.target.value, 'name', 'soft');
+$('menuBtn').onclick = () => { window.COVE_BOT?.tap?.(); menu(); };
+$('docBtn').onclick = docSheet;
 $('undo').onclick = () => hist(undo, redo);
 $('redo').onclick = () => hist(redo, undo);
-$('tPlay').onclick = () => playing ? stop() : play();
-$('tStart').onclick = () => { seek(0); $('tscroll').scrollLeft = 0; };
-$('tBack').onclick = () => seek(t - 1);
-$('tFwd').onclick = () => seek(t + 1);
+document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playing ? stop() : play());
+$('tStart').onclick = () => { seek(0); tsc.scrollLeft = 0; };
+$('tBack').onclick = $('bBack').onclick = () => seek(t - 1);
+$('tFwd').onclick = $('bFwd').onclick = () => seek(t + 1);
+$('bSeek').oninput = e => { seeking = true; seek(e.target.value / 1000 * PL.total); }; $('bSeek').onchange = () => { seeking = false; };
+$('tEdit').onclick = openItem; $('tDup').onclick = dupItem; $('tDel').onclick = () => delItem(sel);
 $('zoom').value = PPS;
-$('zoom').oninput = e => { PPS = +e.target.value; LS.set('cs.zoom', PPS); renderTl(); };
-$('frameSeg').onclick = e => { const b = e.target.closest('[data-frame]'); if (b) change(() => setPath('chat.fmt', b.dataset.frame)); };
-$('zoomBtn').onclick = () => change(() => { const z = +P.chat.zoom || 1; P.chat.zoom = z < 1.1 ? 1.15 : z < 1.25 ? 1.3 : 1; });
+$('zoom').oninput = e => { PPS = +e.target.value; LS.set('cs.zoom', PPS); placeTl(); };
 let safe = !!LS.get('cs.safe');
 function safeZones() {
   const W = cv.width, H = cv.height;
@@ -1348,55 +1395,48 @@ function safeZones() {
   ctx.fillText('здесь кнопки и подпись TikTok', W / 2, H - bot / 2);
   ctx.restore();
 }
-function bigView(on) { $('stage').classList.toggle('big', on); $('bigBtn').classList.toggle('on', on); $('bigBtn').textContent = on ? 'Свернуть' : 'Крупно'; if (on) toast('Нажмите на видео — играть / пауза'); requestAnimationFrame(sizeCanvas); }
-$('bigBtn').onclick = () => bigView(!$('stage').classList.contains('big'));
-cv.addEventListener('dblclick', () => bigView(!$('stage').classList.contains('big')));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('stage').classList.contains('big')) bigView(false); });
-$('safeBtn').onclick = () => { safe = !safe; LS.set('cs.safe', safe); $('safeBtn').classList.toggle('on', safe); draw(); };
-$('safeBtn').classList.toggle('on', safe);
-$('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук превью выключен' : 'Звук превью включён'); };
-$('mnav').onclick = e => { if (e.target.closest('#mExp')) { $('expBtn').click(); return; } const b = e.target.closest('[data-pane]'); if (b) pane(b.dataset.pane); };
-function pane(p) { if (p === 'settings') queueDesigns(); // меню дизайнов рисуется, только когда его видно
-  $('app').dataset.pane = p; [...$('mnav').children].forEach(b => b.classList.toggle('on', b.dataset.pane === p)); if (p === 'video') setTimeout(() => { sizeCanvas(); renderTl(); }, 0); }
+function bigView(on) { $('stage').classList.toggle('big', on); clockTxt = ''; sizeCanvas(); regBack(); }
+$('bigBtn').onclick = () => bigView(true); $('bigX').onclick = () => bigView(false);
+cv.addEventListener('dblclick', () => bigView(!isBig()));
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || dlg.open || BEAT || !$('home').hidden) return; if (isBig()) bigView(false); else if (sheet) sheetOff(); });
+$('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук выключен' : 'Звук включён'); };
+$('fmtBtn').onclick = openFormat;
+$('mnav').onclick = e => { const b = e.target.closest('[data-pane]'); if (!b) return; window.COVE_BOT?.tap?.(); const p = b.dataset.pane; if (p === appEl.dataset.pane && !sheet && mob() && p !== 'video') { appEl.classList.toggle('tall'); return; } pane(p); };
 
-$('lbody').addEventListener('keydown', e => {
+const L0 = $('lbody'), R0 = $('rbody');
+L0.addEventListener('keydown', e => {
   if (e.target.id !== 'cmp') return;
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendCmp(); }
   else if (e.key === 'Tab') { e.preventDefault(); const i = P.people.indexOf(writer()); setWriter(P.people[(i + (e.shiftKey ? P.people.length - 1 : 1)) % P.people.length].id); }
 });
-$('lbody').addEventListener('input', e => { if (e.target.id === 'cmp') { e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
-$('lbody').addEventListener('click', e => {
-  const cp = e.target.closest('.cplus'); if (cp) { const c = cp.closest('.composer'), o = c.classList.toggle('open'); cp.setAttribute('aria-expanded', o); if (o) { document.activeElement?.blur?.(); trayPaint(); } return; }
-  if (e.target.closest('[data-trayx]') || e.target.matches('.composer.open')) { trayClose(); return; }
-  if (e.target.closest('.tray [data-act]')) trayClose();
-  const a = e.target.closest('[data-add]'); if (a) { trayClose(); addItem(a.dataset.add); return; }
-  const wb = e.target.closest('[data-writer]'); if (wb) { setWriter(wb.dataset.writer); $('cmp')?.focus(); return; }
+// касание кнопок у поля ввода не должно прятать клавиатуру
+L0.addEventListener('pointerdown', e => { if (document.activeElement?.id === 'cmp' && e.target.closest('#cmpSend,[data-writer]')) e.preventDefault(); });
+L0.addEventListener('mousedown', e => { if (document.activeElement?.id === 'cmp' && e.target.closest('#cmpSend,[data-writer]')) e.preventDefault(); });
+L0.addEventListener('click', e => {
+  const wb = e.target.closest('[data-writer]'); if (wb) { setWriter(wb.dataset.writer); if (!mob()) $('cmp').focus(); return; }
   if (e.target.closest('#cmpSend')) { sendCmp(); return; }
-  const kk = e.target.closest('#list li[data-id] .k[data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc); if (it && it.kind !== 'date') { const i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); toast('Пишет: ' + pp(it.who).name); } return; }
-  if (e.target.closest('[data-swap]')) {
-    trayClose();
-    const it = cur(); if (!it || it.kind === 'date') { toast('Выберите сообщение'); return; }
-    const i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); return;
-  }
-  const li = e.target.closest('#list li[data-id]'); if (li) { select(li.dataset.id, true); if (mob()) pane('settings'); return; }
+  const kk = e.target.closest('#list [data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc), i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); toast('Пишет: ' + pp(it.who).name); return; }
+  const li = e.target.closest('#list li[data-id]'); if (li) { if (!e.target.closest('.grip')) { select(li.dataset.id, true); openItem(); } return; }
   const col = e.target.closest('[data-pcol]'); if (col) { change(() => pp(col.dataset.pcol).color = col.dataset.col); return; }
+  if (theming(e)) return;
   handleAct(e);
 });
-$('lbody').addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; renderList(); return; } handleInput(e); });
-$('lbody').addEventListener('change', e => {
+L0.addEventListener('input', e => { if (e.target.id === 'cmp') { cmpFit(); return; } if (e.target.id === 'q') { q = e.target.value; renderList(); return; } handleInput(e); });
+L0.addEventListener('change', e => {
   if (e.target.dataset.me) { const id = e.target.dataset.me; change(() => P.people.forEach(p => p.me = p.id === id)); return; }
   handleChange(e);
 });
-$('rbody').addEventListener('click', e => {
+function theming(e) { const th = e.target.closest('[data-theme]'); if (!th) return false; change(() => { setTheme(P.chat, th.dataset.theme); P.chat.matchBg = false; delete P.chat.bgWas; delete P.chat.bgAuto; }); if (th.dataset.theme === 'custom' && !sheet) openLook('theme'); return true; }
+R0.addEventListener('click', e => {
   const w = e.target.closest('[data-who]'); if (w) { change(() => cur().who = w.dataset.who); return; }
   const dz = e.target.closest('[data-design]'); if (dz) { change(() => { const it = cur(); it.design = dz.dataset.design; if (C.MOVES[it.design] && it.move === undefined) it.move = 'shake'; matchBg(); }); return; }
-  const th = e.target.closest('[data-theme]'); if (th) { change(() => { setTheme(P.chat, th.dataset.theme); P.chat.matchBg = false; delete P.chat.bgWas; delete P.chat.bgAuto; }); return; }
+  if (theming(e)) return;
   const s = e.target.closest('[data-set]'); if (s) { let v = s.dataset.val; if (/^\d+(\.\d+)?$/.test(v)) v = +v; change(() => setPath(s.dataset.set, v)); if (s.dataset.set === 'it.move') showMove(); return; }
   handleAct(e);
 });
-$('rbody').addEventListener('input', handleInput);
-$('rbody').addEventListener('change', handleChange);
-$('tl').addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pick(p.dataset.pick, p.dataset.accept); if (e.target.closest('#tl [data-act]')) { handleAct(e); if (mob()) pane('settings'); return; } const mu = e.target.closest('[data-mus],[data-ov]'); if (mu) { rt = 'chat'; csec = mu.dataset.ov ? 'Видео поверх чата' : 'Звук'; renderRight(); if (mob()) pane('settings'); } });
+R0.addEventListener('input', handleInput);
+R0.addEventListener('change', handleChange);
+$('tl').addEventListener('click', e => { if (e.target.closest('[data-act],[data-pick]')) { handleAct(e); return; } const mu = e.target.closest('[data-mus],[data-ov]'); if (mu) openLook(mu.dataset.ov ? 'over' : 'snd'); });
 
 function readVal(el) {
   if (el.type === 'checkbox') return el.dataset.inv ? !el.checked : el.checked;
@@ -1415,53 +1455,95 @@ function handleChange(e) {
     let v = readVal(el);
     if (f === 'it.manualAct') { const it = cur(), ex = PL.list.find(x => x.it.id === it.id); change(() => { if (v) it.act = Math.round((ex ? ex.act : 1) * 10) / 10; else delete it.act; }); return; }
     change(() => { setPath(f, v); if (f === 'it.plain') { const it = cur(); it.label = v ? '' : '-'; if (v && !it.stars) it.stars = '50'; } });
-  } else if (el.type === 'color') { renderLeft(); }
+  } else if (el.type === 'color' || /^person\./.test(f)) { renderLeft(); }
 }
 // выбрали движение — сразу показываем его на превью
 let mvT = 0;
 function showMove() { const e = PL.list.find(x => x.it.id === sel); if (!e) return; stop(); seek(Math.max(0, e.show - 0.1)); play(); clearTimeout(mvT); mvT = setTimeout(() => { if (playing) stop(); }, 1900); }
 function handleAct(e) {
-  const pk = e.target.closest('[data-pick]'); if (pk) { pick(pk.dataset.pick, pk.dataset.accept); return; }
+  const pk = e.target.closest('[data-pick]'); if (pk) { const f = pk.dataset.pick; if (/^person\..*\.avatar$/.test(f)) { const p = pp(f.split('.')[1]); face(f, p?.avatar, p?.name); } else pick(f, pk.dataset.accept); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const [a, arg] = b.dataset.act.split(/:(.*)/s);
   const it = cur(), i = P.items.indexOf(it);
-  if (a === 'sec') { csec = arg || ''; renderRight(); $('rbody').scrollTop = 0; return; }
-  if (a === 'up' && i > 0) change(() => { P.items.splice(i, 1); P.items.splice(i - 1, 0, it); });
+  if (a === 'look') openLook(arg);
+  else if (a === 'up' && i > 0) change(() => { P.items.splice(i, 1); P.items.splice(i - 1, 0, it); });
   else if (a === 'down' && i < P.items.length - 1) change(() => { P.items.splice(i, 1); P.items.splice(i + 1, 0, it); });
-  else if (a === 'dup') { const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); }
-  else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
+  else if (a === 'dup') dupItem();
+  else if (a === 'del') delItem(sel);
+  else if (a === 'plus') { document.activeElement?.blur?.(); plusSheet(); }
+  else if (a === 'write') { pane('script'); setTimeout(() => $('cmp')?.focus(), 40); }
+  else if (a === 'toEnd') { sel = null; renderList(); renderRight(); draw(); selTl(); topUi(); const l = P.items[P.items.length - 1]; if (l) select(l.id, true); }
+  else if (a === 'addMedia') pick('_add', 'image/*,video/*');
+  else if (a === 'gift') { if (stub(window.CATALOG?.gifts)) addItem('nft'); else { pane('gifts'); giftsTab(arg); } }
+  else if (a === 'safe') { safe = !safe; LS.set('cs.safe', safe); draw(); }
   else if (a === 'songText') songText();
   else if (a === 'giftPics') giftDlg();
   else if (a === 'plainAll') { const it = cur(), n = ownGifts().length; change(() => ownGifts().forEach(i => { i.plain = it.plain; i.stars = it.stars; i.label = it.label; })); toast('Готово, карточек: ' + n); }
   else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
   else if (a === 'beat') beatOpen();
-  else if (a === 'ny') { NY.set(!NY.on); renderRight(); }
+  else if (a === 'ny') { NY.set(!NY.on); renderLeft(); }
   else if (a === 'over') pick('over.id', 'video/*,image/*');
-  else if (a === 'instant') { change(() => P.chat.instant = !P.chat.instant); renderLeft(); seek(0); toast(P.chat.instant ? 'Первое сообщение теперь с первого кадра' : 'Пауза в начале возвращена'); }
   else if (a === 'addOpt') change(() => (it.options = it.options || []).push({ t: 'Вариант', v: 10 }));
   else if (a === 'delOpt') change(() => it.options.splice(+arg, 1));
   else if (a === 'clear') change(() => setPath(arg, null));
-  else if (a === 'addPerson') { const np = person('Персонаж ' + P.people.length, COLORS[P.people.length % COLORS.length]); change(() => P.people.push(np)); if (P.people.length > 2 && P.chat.type !== 'group') toast('Персонажей больше двух — можно включить «Группа» в настройках чата'); }
+  else if (a === 'addPerson') {
+    const np = person('Персонаж ' + P.people.length, COLORS[P.people.length % COLORS.length]); change(() => P.people.push(np)); writerId = np.id; LS.set('cs.writer', np.id);
+    if (appEl.dataset.pane === 'people') { const c = L0.querySelector(`[data-f="person.${np.id}.name"]`); c?.scrollIntoView({ block: 'center' }); if (!mob()) c?.select(); } else renderList();
+    toast(P.people.length > 2 && P.chat.type !== 'group' ? 'Людей больше двух — в «Шапке чата» есть «Группа»' : 'Добавлен: ' + np.name);
+  }
   else if (a === 'delPerson') {
     const victim = pp(arg); if (!victim) return;
     const rest = P.people.filter(p => p.id !== arg); const to = rest.find(p => p.me === victim.me) || rest[0];
     change(() => { P.people = rest; if (victim.me) to.me = true; P.items.forEach(x => { if (x.who === arg) x.who = to.id; }); if (P.chat.head === arg) P.chat.head = rest.find(p => !p.me)?.id; });
-    toast('Реплики переданы: ' + to.name);
+    toast('Сообщения переданы: ' + to.name, 'Вернуть', () => hist(undo, redo));
   }
   else if (a === 'bubReset') change(() => pp(arg).bubble = '');
   else if (a === 'upload') pick('_upload', 'image/*,video/*,audio/*');
-  else if (a === 'useMedia') { const m = MEDIA.get(arg); if (!m) return; lt = 'script'; renderLeft(); if (m.kind === 'img') addItem('photo', { media: m.id }); else if (m.kind === 'video') addItem('video', { media: m.id }); else addItem('voice', { media: m.id, len: Math.round((m.dur || 5) * 10) / 10 }); }
-  else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; }); rt = 'chat'; csec = 'Звук'; renderRight(); toast('Добавлена музыка — выберите трек справа в «Звук»'); }
+  else if (a === 'file') fileSheet(arg);
+  else if (a === 'useMedia') { const m = MEDIA.get(arg); if (m) { addFile(m); toast('Добавлено в чат'); } }
+  else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; }); openLook('snd'); }
   else if (a === 'asMusic') { change(() => { P.music = { id: arg, vol: 70, off: 0 }; }); toast('Музыка добавлена'); }
+  else if (a === 'asOver') { change(() => setPath('over.id', arg)); if (mob()) pane('video'); else openLook('over'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }
   else if (a === 'delMedia') {
     const used = P.items.some(x => x.media === arg) || P.people.some(p => p.avatar === arg) || P.music?.id === arg || P.chat.wallImage === arg || P.over?.id === arg;
-    if (used && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.innerHTML = 'Точно?'; b.style.width = 'auto'; toast('Файл используется в проекте — нажмите ещё раз, чтобы удалить'); return; }
-    const m = MEDIA.get(arg); if (m && m.builtin) { toast('Это встроенная аватарка, её нельзя удалить'); return; }
-    if (m) { URL.revokeObjectURL(m.url); MEDIA.delete(arg); }
-    dbDo('readwrite', s => s.delete(arg)); renderLeft(); draw(); renderTl();
+    if (used && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.querySelector('span').textContent = 'Файл есть в ролике. Удалить?'; return true; }
+    const m = MEDIA.get(arg); if (m && !m.builtin) { URL.revokeObjectURL(m.url); MEDIA.delete(arg); }
+    dbDo('readwrite', s => s.delete(arg)); renderLeft(); draw(); renderTl(); toast('Файл удалён');
   }
 }
+
+/* список: ручкой или долгим нажатием — переставить, свайп влево — удалить */
+let drag = null, press = 0; const HOLD = 220, stopTap = () => { const f = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, true), 60); };
+function moveStart(li, y) {
+  const ul = $('list'), all = [...ul.querySelectorAll('li[data-id]')]; window.COVE_BOT?.tap?.(); li.classList.add('go');
+  drag = { li, all, i: all.indexOf(li), j: all.indexOf(li), h: li.offsetHeight, y, s: ul.parentElement, s0: ul.parentElement.scrollTop, last: y, raf: 0 };
+  const edge = () => { if (!drag || !drag.h) return; const r = drag.s.getBoundingClientRect(), d = drag.last < r.top + 46 ? -7 : drag.last > r.bottom - 46 ? 7 : 0; if (d) { drag.s.scrollTop += d; moveTo(drag.last); } drag.raf = requestAnimationFrame(edge); }; edge();
+}
+function moveTo(y) {
+  const d = drag; d.last = y; const dy = y - d.y + d.s.scrollTop - d.s0; d.li.style.transform = `translateY(${dy}px)`; const j = clamp(d.i + Math.round(dy / d.h), 0, d.all.length - 1); if (j === d.j) return; d.j = j; window.COVE_BOT?.tap?.();
+  d.all.forEach((x, k) => { if (x === d.li) return; const v = k > d.i && k <= j ? -d.h : k < d.i && k >= j ? d.h : 0; x.style.transition = 'transform .16s'; x.style.transform = v ? `translateY(${v}px)` : ''; });
+}
+function moveEnd(ok) {
+  const d = drag; drag = null; cancelAnimationFrame(d.raf); stopTap(); const id = d.li.dataset.id;
+  if (ok && d.i !== d.j) change(() => { const it = P.items.find(x => x.id === id), to = d.all[d.j].dataset.id; P.items.splice(P.items.indexOf(it), 1); P.items.splice(P.items.findIndex(x => x.id === to) + (d.j > d.i ? 1 : 0), 0, it); }); else renderList();
+}
+L0.addEventListener('pointerdown', e => {
+  const li = e.target.closest('#list li[data-id]'); if (!li || e.button || drag) return; const rw = li.querySelector('.rw'), x0 = e.clientX, y0 = e.clientY, grip = e.target.closest('.grip'), touch = e.pointerType !== 'mouse'; let mode = '', dx = 0;
+  if (q && grip) return; if (grip) { e.preventDefault(); mode = 'mv'; moveStart(li, y0); } else if (touch && !q) press = setTimeout(() => { mode = 'mv'; moveStart(li, y0); }, HOLD + 130);
+  const mv = ev => {
+    if (mode === 'mv') { moveTo(ev.clientY); return; } dx = ev.clientX - x0; const dy = ev.clientY - y0;
+    if (!mode && Math.hypot(dx, dy) > 8) { clearTimeout(press); mode = touch && dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.3 ? 'sw' : 'no'; if (mode === 'sw') { try { rw.setPointerCapture(ev.pointerId); } catch (er) { } } }
+    if (mode === 'sw') { rw.style.transform = `translateX(${clamp(dx, -innerWidth, 0)}px)`; li.classList.toggle('sure', dx < -96); }
+  };
+  const up = ev => {
+    clearTimeout(press); for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) removeEventListener(n, f);
+    if (mode === 'mv') moveEnd(ev.type === 'pointerup'); else if (mode === 'sw') { stopTap(); rw.style.transition = 'transform .18s'; const go = ev.type === 'pointerup' && dx < -96; rw.style.transform = go ? 'translateX(-100%)' : ''; if (go) setTimeout(() => delItem(li.dataset.id), 150); }
+  };
+  for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) addEventListener(n, f);
+});
+L0.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+L0.addEventListener('contextmenu', e => { if (e.target.closest('#list li') && mob()) e.preventDefault(); });
 
 /* окошко с видео: тянуть за середину — место, за уголок — размер */
 let dragged = false;
@@ -1484,40 +1566,55 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('click', e => {
   if (dragged) { dragged = false; return; }
   if (BEAT) return;
-  if ($('stage').classList.contains('big')) { playing ? stop() : play(); return; }
+  if (isBig()) { playing ? stop() : play(); return; }
   if (playing) { stop(); return; }
   const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
   if (LAST && !P.chat.hideUi && (e.clientY - r.top) * cv.height / r.height < LAST.S.y + (P.chat.statusBar !== false ? 104 : 62) * LAST.u) { profile(); return; } // шапка чата — ник и фото
   const vis = PL.list.filter(x => x.show <= t);
   if (!vis.length) return;
   // грубо: нижние сообщения внизу экрана
-  const k = clamp(1 - (y - 0.12) / 0.75, 0, 1), idx = Math.max(0, vis.length - 1 - Math.round(k * Math.min(vis.length - 1, 8)));
-  sel = vis[idx].it.id; rt = 'item'; draw(); renderList(); renderRight(); renderTl();
+  const k = clamp(1 - (y - 0.12) / 0.75, 0, 1), idx = Math.max(0, vis.length - 1 - Math.round(k * Math.min(vis.length - 1, 8))), id = vis[idx].it.id;
+  if (id === sel && mob()) openItem(); else select(id);
 });
 
-/* таймлайн: перемотка и перетаскивание */
-const tsc = $('tscroll');
-function tFromX(clientX) { const r = $('track').getBoundingClientRect(); return (clientX - r.left) / pps(); }
+/* дорожки: перемотка, сдвиг и длина полосок, щипок — масштаб */
+const tsc = $('tscroll'), tFromX = x => (x - $('track').getBoundingClientRect().left) / pps();
 $('ruler').addEventListener('pointerdown', e => {
-  $('ruler').setPointerCapture(e.pointerId); seek(tFromX(e.clientX));
-  const mv = ev => seek(tFromX(ev.clientX)); $('ruler').addEventListener('pointermove', mv);
-  $('ruler').addEventListener('pointerup', () => $('ruler').removeEventListener('pointermove', mv), { once: true });
+  const R = $('ruler'), mv = ev => seek(tFromX(ev.clientX)), up = () => { R.removeEventListener('pointermove', mv); R.removeEventListener('pointerup', up); R.removeEventListener('pointercancel', up); };
+  R.setPointerCapture(e.pointerId); seek(tFromX(e.clientX)); R.addEventListener('pointermove', mv); R.addEventListener('pointerup', up); R.addEventListener('pointercancel', up);
 });
+let grab = null, pinch = null, tapT = 0;
 $('lanes').addEventListener('pointerdown', e => {
-  const b = e.target.closest('.blk[data-id]');
-  if (!b) { if (!e.target.closest('button')) seek(tFromX(e.clientX)); return; }
-  const id = b.dataset.id, it = P.items.find(x => x.id === id), x0 = e.clientX, g0 = +it.gap || 0;
-  let moved = false;
-  b.setPointerCapture(e.pointerId);
+  const b = e.target.closest('.blk[data-id]'); if (!b || e.button || grab || pinch) return;
+  const h = e.target.closest('.h'), it = P.items.find(x => x.id === b.dataset.id), side = h ? (h.classList.contains('r') ? 'r' : 'l') : 'm', x0 = e.clientX, y0 = e.clientY, en = PL.list.find(x => x.it.id === it.id), tl = tailOf(it);
+  const v0 = side === 'r' ? (tl[0] === 'act' ? en.act : tl[0] === 'hold' ? holdOf(it) : Math.max(tl[2], +it.len || en.len || 3.5)) : +it.gap || 0, snap = JSON.stringify(P); let on = h || e.pointerType === 'mouse', moved = false, timer = 0;
+  const go = () => { on = true; b.classList.add('mv'); window.COVE_BOT?.tap?.(); }; if (on) { grab = b; if (h) e.preventDefault(); } else timer = setTimeout(() => { grab = b; go(); }, HOLD);
+  try { b.setPointerCapture(e.pointerId); } catch (er) { }
   const mv = ev => {
-    const dx = ev.clientX - x0; if (!moved && Math.abs(dx) < 4) return;
-    if (!moved) { undo.push(JSON.stringify(P)); redo = []; moved = true; mk = null; }
-    it.gap = Math.max(0, Math.round((g0 + dx / pps()) * 10) / 10);
-    PL = C.plan(P); renderTl(); draw();
+    const dx = ev.clientX - x0; if (!on) { if (Math.hypot(dx, ev.clientY - y0) > 8) { clearTimeout(timer); up(ev); } return; } if (pinch) return; if (!moved && Math.abs(dx) < 3) return;
+    if (!moved) { moved = true; undo.push(snap); redo = []; mk = null; stop(); if (sel !== it.id) { sel = it.id; selTl(); } }
+    const v = v0 + dx / pps(); if (side === 'r') it[tl[0]] = Math.round(clamp(v, tl[2], tl[3]) * 10) / 10; else it.gap = Math.max(0, Math.round(v * 10) / 10);
+    PL = C.plan(P); placeTl(); draw();
   };
-  b.addEventListener('pointermove', mv);
-  b.addEventListener('pointerup', () => { b.removeEventListener('pointermove', mv); if (moved) { save(); refresh('all'); toast('Пауза перед сообщением: ' + it.gap.toFixed(1) + ' с'); } else select(id, true); }, { once: true });
+  const up = ev => {
+    clearTimeout(timer); grab = null; b.classList.remove('mv'); for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) b.removeEventListener(n, f);
+    if (moved) { stopTap(); save(); refresh('all'); toast(side === 'r' ? `${tl[1]}: ${it[tl[0]].toFixed(1).replace('.', ',')} с` : `Пауза перед сообщением: ${it.gap.toFixed(1).replace('.', ',')} с`); } else if (on && ev.type === 'pointerup' && e.pointerType !== 'mouse') { stopTap(); if (sel !== it.id) select(it.id, true); }
+  };
+  for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) b.addEventListener(n, f);
 });
+$('lanes').addEventListener('click', e => {
+  const b = e.target.closest('.blk[data-id]'); if (!b) { if (!e.target.closest('button')) seek(tFromX(e.clientX)); return; }
+  if (b.dataset.id === sel && mob()) openItem(); else select(b.dataset.id, true); // второе касание открывает настройки
+});
+const two = e => { const [a, b] = e.touches; return [Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), (a.clientX + b.clientX) / 2]; };
+tsc.addEventListener('touchstart', e => { if (e.touches.length !== 2 || grab?.classList.contains('mv')) return; const [d, x] = two(e); pinch = { d, p: PPS, at: tFromX(x) }; e.preventDefault(); }, { passive: false });
+tsc.addEventListener('touchmove', e => {
+  if (pinch && e.touches.length === 2) { e.preventDefault(); const [d, x] = two(e); PPS = Math.round(clamp(pinch.p * d / pinch.d, 20, 200)); placeTl(); tsc.scrollLeft = pinch.at * PPS - (x - tsc.getBoundingClientRect().left); }
+  else if (grab) e.preventDefault();
+}, { passive: false });
+for (const n of ['touchend', 'touchcancel']) tsc.addEventListener(n, e => { if (pinch && e.touches.length < 2) { pinch = null; LS.set('cs.zoom', PPS); $('zoom').value = PPS; stopTap(); } });
+tsc.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const at = tFromX(e.clientX), x = e.clientX - tsc.getBoundingClientRect().left; PPS = clamp(PPS * Math.exp(-e.deltaY / 300), 20, 200); $('zoom').value = PPS; LS.set('cs.zoom', PPS); placeTl(); tsc.scrollLeft = at * PPS - x; }, { passive: false });
+tsc.addEventListener('contextmenu', e => { if (e.target.closest('.blk') && mob()) e.preventDefault(); });
 tsc.addEventListener('scroll', () => { $('labs').scrollTop = tsc.scrollTop; });
 
 /* перетаскивание файлов */
@@ -1527,14 +1624,14 @@ addEventListener('dragleave', () => { dragN = Math.max(0, dragN - 1); if (!dragN
 addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
 addEventListener('drop', e => {
   if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dragN = 0; $('cwrap').classList.remove('over');
-  if (lt === 'media' && e.target.closest('#left')) addFiles([...e.dataTransfer.files]).then(ms => ms.length && toast('Добавлено файлов: ' + ms.length));
+  if (lt === 'people' && e.target.closest('#left')) addFiles([...e.dataTransfer.files]).then(ms => ms.length && toast('Добавлено файлов: ' + ms.length));
   else dropFiles([...e.dataTransfer.files]);
 });
 
 /* клавиши */
 addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !['range', 'checkbox', 'radio'].includes(document.activeElement.type);
-  if ($('dlg').open) return;
+  if (dlg.open || !$('home').hidden) return;
   if (BEAT) { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); beatTap(); } else if (e.key === 'Escape') beatEnd(false); return; }
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я') && !typing) { e.preventDefault(); e.shiftKey ? hist(redo, undo) : hist(undo, redo); }
@@ -1544,10 +1641,9 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') seek(t - (e.shiftKey ? 5 : 1));
   else if (e.key === 'ArrowRight') seek(t + (e.shiftKey ? 5 : 1));
   else if (e.key === 'Home') seek(0);
-  else if ((e.key === 'Delete' || e.key === 'Backspace') && cur()) { e.preventDefault(); const i = P.items.indexOf(cur()); change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && cur()) { e.preventDefault(); delItem(sel); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const i = P.items.indexOf(cur()); const j = clamp(i + (e.key === 'ArrowUp' ? -1 : 1), 0, P.items.length - 1); if (P.items[j]) { e.preventDefault(); select(P.items[j].id, true); } }
 });
-
 /* ---------- профиль: ник и фото ----------
    Герой — тот, кто дарит номера. Его ник стоит в шапке, в подписях карточек и уведомлениях: меняем везде сразу. */
 const heroOf = p => p.people.find(x => x.hero) || p.people.find(x => !x.me && /covesms/i.test(x.name || '')) || p.people.find(x => x.id === p.chat.head) || p.people.find(x => !x.me) || p.people[0];
