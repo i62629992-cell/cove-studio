@@ -81,5 +81,6 @@
       if (!j.ok) { buzz('notificationOccurred', 'error'); throw new Error(j.error || 'Не удалось отправить'); } buzz('notificationOccurred', 'success');
     }
   };
-  setTimeout(ping, 0); setInterval(ping, 60000); document.addEventListener('visibilitychange', ping);
+  setTimeout(ping, 0); setTimeout(() => { if (told !== ((what() || {}).tpl || '')) ping(); }, 8000); setInterval(ping, 60000); // второй раз — когда студия уже загрузила проект
+  document.addEventListener('visibilitychange', ping);
 })();

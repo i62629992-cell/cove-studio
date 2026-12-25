@@ -32,7 +32,10 @@ export function oops(env, where, e) {
 export const apiBase = env => (env.TG_API || 'https://api.telegram.org') + '/bot' + env.BOT_TOKEN + '/';
 export async function tg(env, method, params, files) { // files: { поле: { data, name, type } } — тогда запрос уходит формой
   let body = JSON.stringify(params || {}), headers = { 'content-type': 'application/json' };
-  if (files) { body = new FormData(); headers = {}; for (const [k, v] of Object.entries(params || {})) body.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v)); for (const [k, f] of Object.entries(files)) body.set(k, new Blob([f.data], { type: f.type }), f.name); }
+  if (files) { // форму собираем сами: FormData меняет переносы строк, и подпись приходит с лишними пустыми строками
+    const b = 'cove' + rnd().slice(0, 24), at = (k, x, v) => [`--${b}\r\nContent-Disposition: form-data; name="${k}"${x}\r\n\r\n`, v, '\r\n']; headers = { 'content-type': 'multipart/form-data; boundary=' + b };
+    body = new Blob([...Object.entries(params || {}).flatMap(([k, v]) => at(k, '', typeof v === 'object' ? JSON.stringify(v) : String(v))), ...Object.entries(files).flatMap(([k, f]) => at(k, `; filename="${f.name}"\r\nContent-Type: ${f.type}`, f.data)), `--${b}--\r\n`]);
+  }
   const r = await fetch(apiBase(env) + method, { method: 'POST', headers, body, signal: AbortSignal.timeout(files ? 60000 : 20000) }), j = await r.json().catch(() => null);
   if (!j || !j.ok) throw Object.assign(new Error(method + ': ' + (j ? j.description : 'ответ ' + r.status)), { text: (j && j.description) || '', code: j ? j.error_code : 0, after: (j && j.parameters && j.parameters.retry_after) || 0 }); // code и after нужны рассылке
   return j.result;

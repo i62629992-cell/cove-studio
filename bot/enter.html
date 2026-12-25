@@ -32,7 +32,7 @@ main:not(.wait) #bar{display:none}
 @keyframes go{to{transform:translateX(88px)}}
 #top{position:fixed;inset:env(safe-area-inset-top) 0 auto;height:0}.ny-gar{position:absolute;left:0;top:0;height:34px;pointer-events:none}.ny-gar canvas{position:absolute;left:0;top:0}
 .ny-tw{animation:t 3.6s ease-in-out infinite}.ny-t1{animation-delay:-1.2s}.ny-t2{animation-delay:-2.4s}@keyframes t{50%{opacity:.18}}
-@media (max-height:560px){#pic{display:none}}
+@media (max-height:620px){#pic{aspect-ratio:2/1;object-fit:cover;margin-bottom:18px}}@media (max-height:480px){#pic{display:none}}
 @media (prefers-reduced-motion:reduce){.ny-tw,#bar::after{animation:none}#bar::after{width:100%}#w>*{transition:none}}
 </style>
 </head>
@@ -65,7 +65,7 @@ async function enter(silent) {
   if (silent && !j.pause && !j.error) return; // ждём оплату: пока не пришла, экран не трогаем
   if (j.pause) return show('pause', 'Закрыто на обновление', j.pause, [['Проверить снова', again, true]]);
   if (j.bot) return show('out', 'Откройте из Телеграма', 'Студия работает внутри бота. Зайдите в него и нажмите «Открыть студию».', [['Перейти в бота', 'https://t.me/' + j.bot, true]]);
-  if (!j.pay) return show(j.why || 'no', j.why === 'ban' ? 'Вход закрыт' : 'Не получилось открыть', j.error || 'Попробуйте ещё раз.', j.why === 'ban' ? [['Вернуться в чат', bye]] : [['Попробовать снова', again, true]]);
+  if (!j.pay) return show(j.why || 'no', j.why === 'ban' ? 'Вход закрыт' : 'Не получилось открыть', j.why === 'ban' ? 'Если это ошибка, нажмите «Помощь» в боте.' : j.error || 'Попробуйте ещё раз.', j.why === 'ban' ? [['Вернуться в чат', bye]] : [['Попробовать снова', again, true]]);
   show(j.had ? 'end' : 'need', j.had ? 'Доступ закончился' : 'Нужен доступ', j.had ? 'Ваши проекты на месте. Продлите доступ и продолжайте.' : 'Все сценарии, подарки, NFT и номера стран, готовое видео в 1080p.', j.pay.map((x, i) => ['Оплатить через ' + x.name, b => pay(x.id, b), !i]), j.pay.length ? 'Криптовалютой, один раз. Само ничего не спишется.' : 'Оплата временно недоступна, загляните чуть позже.');
   $('price').hidden = false; $('price').firstChild.textContent = j.price; $('price').lastChild.textContent = 'за ' + j.days;
 }
