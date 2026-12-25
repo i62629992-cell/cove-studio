@@ -129,7 +129,7 @@
   }
   async function bare(cv) { // подарок без своего фона
     const id = cv.dataset.bare, g = one(id); if (!g) return; let ok = false; try { ok = await G().load(id); } catch (e) { } if (!cv.isConnected || !cv.clientWidth) return;
-    const k = Math.min(3, window.devicePixelRatio || 1), w = cv.width = cv.clientWidth * k, h = cv.height = cv.clientHeight * k; G().draw(cv.getContext('2d'), id, w / 2, h / 2, Math.min(w, h) * 1.02, Math.max(0, (G().dur(id) || 3) - 0.05));
+    const k = Math.min(3, window.devicePixelRatio || 1), w = cv.width = cv.clientWidth * k, h = cv.height = cv.clientHeight * k; G().draw(cv.getContext('2d'), id, w * 0.56, h * 0.47, Math.min(w, h) * 0.9, Math.max(0, (G().dur(id) || 3) - 0.05));
   }
   function num(cv) { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, x = cv.getContext('2d'); if (!w) return; const f = () => { cv.width = w * k; cv.height = h * k; x.setTransform(k, 0, 0, k, w * k / 2, h * k / 2); C().numArt(x, cv.dataset.num, Math.min(w, h) * 0.8, 0); }; f(); window.FLAGS.onready(f); }
 
@@ -209,7 +209,7 @@
 
   /* ---------- подарок или номер уходит в ролик ---------- */
   const fields = id => id[0] === '+' ? { art: 'num:strip', country: id.slice(1), design: S.des, back: 'auto', num: '-', open: '', move: S.des === 'ice' ? 'live' : undefined } : Object.assign({ open: '' }, G().item(id, S.win ? { win: 1 } : {}));
-  const drop = ['gift', 'g', 'win', 'winLen', 'art', 'country', 'countryName', 'design', 'move', 'media', 'nftName', 'model', 'backdrop', 'symbol', 'stars', 'line', 'line2', 'title', 'back', 'num', 'price']; // прежний подарок уходит вместе со своими подписями
+  const drop = ['gift', 'g', 'plain', 'own', 'once', 'winDate', 'win', 'winLen', 'art', 'country', 'countryName', 'design', 'move', 'media', 'nftName', 'model', 'backdrop', 'symbol', 'stars', 'line', 'line2', 'title', 'back', 'num', 'price']; // прежний подарок уходит вместе со своими подписями
   function put(id) {
     const A = app(), f = fields(id), it = swapIt(); Object.keys(f).forEach(k => f[k] === undefined && delete f[k]); f.who = (S.me ? A.me() : A.hero()).id;
     A.closeDlg(); close(); let r = it;
