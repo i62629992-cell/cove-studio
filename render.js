@@ -105,7 +105,7 @@
   /* ---------- тайминг ---------- */
   const ACT = { choice: 'выбирает подарки', nft: 'отправляет подарок', photo: 'отправляет фото', video: 'отправляет видео', voice: 'записывает голосовое', circle: 'записывает видео', sticker: 'выбирает стикер', poll: 'создаёт опрос', flag: 'печатает…', text: 'печатает…' };
 
-  // Окошко подарка: палец нажимает на подарок (или на кнопку), выезжает лист, держится и уходит по «ОК». Всё это — часть длины сообщения
+  // Окошко подарка: лист выезжает сам, а если на карточке есть кнопка — по нажатию на неё, держится и уходит по «ОК». Всё это — часть длины сообщения
   function winPlan(it, reveal) { if (!it.win || !it.gift) return null; const tap = reveal + (+it.winAt || 0.9), open = tap + 0.14, ok = open + 0.6 + Math.max(0.5, +(it.winLen ?? 3.5) || 3.5), close = ok + 0.14; return { tap, open, ok, close, end: close + 0.36 }; }
   function plan(P) {
     const ppl = {}; P.people.forEach(p => ppl[p.id] = p);
@@ -1228,7 +1228,6 @@
       openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x, y: py, w: W, h: ch, noHalo: true }, (sc, al) => {
         ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, acy); ctx.scale(sc, sc); if (live) giftPic(ctx, it, 0, 0, artS, t - e.reveal); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av); ctx.restore();
       });
-      if (e.win) e.win.at = spot(ctx, cx + artS * 0.1, acy + artS * 0.12); // кнопки нет — палец нажимает на сам подарок
       let ty = py + 26 * u + artS + 26 * u; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = font(19 * u, 700); ctx.fillText(fit(ctx, title, W - 28 * u), cx, ty); ty += 8 * u;
       if (NL.length) { ctx.fillStyle = 'rgba(255,255,255,0.96)'; boldDraw(ctx, NL, cx, ty + 15 * u, nl); ty += NL.length * nl + 5 * u; }
       if (btn) {
@@ -1306,7 +1305,6 @@
         if (coll) { ctx.scale(u, u); bowHeart(ctx, ni.cc, 118, t - e.reveal, t, true); } else if (gf) giftPic(ctx, it, 0, 0, artS, t - e.reveal); else if (isPh) phoneArt(ctx, phone, artS, t - e.reveal, u); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av);
         ctx.restore();
       });
-      if (e.win) e.win.at = spot(ctx, cx + artS * 0.1, acy + artS * 0.12);
       let ty = iy + 14 * u + artS + 8 * u + 18 * u;
       ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(18 * u, 700); ctx.fillText(fit(ctx, title, iw - 24 * u), cx, ty);
       ty += 21 * u; ctx.font = font(13.5 * u, 400); ctx.fillStyle = dim; ctx.fillText(fit(ctx, sub, iw - 24 * u), cx, ty);

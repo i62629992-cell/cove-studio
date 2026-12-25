@@ -208,7 +208,7 @@
   function rename(id, v) { const A = app(), L = A.LS; if (id === A.pid) A.change(() => { A.P.name = v; }); else { const d = L.get('cs.p.' + id); if (!d) return; d.name = v; L.set('cs.p.' + id, d); } L.set('cs.index', L.get('cs.index').map(x => x.id === id ? Object.assign(x, { name: v }) : x)); }
 
   /* ---------- подарок или номер уходит в ролик ---------- */
-  const fields = id => id[0] === '+' ? { art: 'num:strip', country: id.slice(1), design: S.des, back: 'auto', num: '-', open: '', move: S.des === 'ice' ? 'live' : undefined } : Object.assign({ open: '' }, G().item(id, S.win ? { win: 1 } : {}));
+  const fields = id => id[0] === '+' ? { art: 'num:strip', country: id.slice(1), design: S.des, back: 'auto', num: '-', open: '', move: S.des === 'ice' ? 'live' : undefined } : Object.assign({ open: '' }, G().item(id, S.win ? { win: 1, winAt: 1.9 } : {}));
   const drop = ['gift', 'g', 'plain', 'own', 'once', 'winDate', 'win', 'winLen', 'winAt', 'art', 'country', 'countryName', 'design', 'move', 'media', 'nftName', 'model', 'backdrop', 'symbol', 'stars', 'line', 'line2', 'title', 'back', 'num', 'price']; // прежний подарок уходит вместе со своими подписями
   function put(id) {
     const A = app(), f = fields(id), it = swapIt(); Object.keys(f).forEach(k => f[k] === undefined && delete f[k]); f.who = (S.me ? A.me() : A.hero()).id;
