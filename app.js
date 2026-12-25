@@ -356,9 +356,9 @@ const solo = (name, chat, list, o) => timed(name, Object.assign({ hideUi: true, 
 const tplSolo = () => solo('Крупным планом, сердца', { theme: 'noir', zoom: 1.35 }, ['US', 'FR', 'JP', 'IT', 'GB'], { back: 'soot' });
 const tplSoloIce = () => solo('Крупным планом, лёд', { theme: 'iceberg', zoom: 1.12 }, ['FI', 'JP', 'CA', 'SE', 'NO'], { design: 'ice', move: 'live' });
 /* Коллекционные карточки: номера стран и подарки, каждая на своём фоне */
-const nftRow = (name, chat, L) => timed(name, Object.assign({ theme: 'black', pattern: 'space', msgTime: '' }, chat), 0.9 + L.length * 2.2, [DAY, ...L.map((x, i) => [i ? 0.1 + i * 2.2 : -0.45, 'nft', '', Object.assign({ design: 'nft', num: '-' }, x)])]);
+const nftRow = (name, chat, L) => timed(name, Object.assign({ theme: 'black', pattern: 'space', msgTime: '', nftK: 0.8 }, chat), 0.9 + L.length * 2.2, [DAY, ...L.map((x, i) => [i ? 0.1 + i * 2.2 : -0.45, 'nft', '', Object.assign({ design: 'nft', num: '-' }, x)])]);
 const tplNftNum = () => nftRow('NFT-номера', {}, [['JP', 'black'], ['US', 'violet'], ['FR', 'ocean'], ['BR', 'emerald'], ['GB', 'ruby'], ['IT', 'midnight']].map(([country, back]) => ({ country, back })));
-const tplNftGift = () => nftRow('NFT-подарки', {}, [['ring', 'midnight'], ['rose', 'ruby'], ['kitty', 'violet'], ['cake', 'ocean'], ['locket', 'emerald'], ['cap', 'onyx']].map(([art, back]) => ({ art, back, num: '' })));
+const tplNftOwn = () => nftRow('Свои NFT-подарки', {}, [0, 1, 2, 3].map(() => ({ art: 'avatar', design: '', back: 'auto', own: true })));
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', padB: 19, msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
   ...gifts([['GB', 'Last Christmas 🤍', -0.06], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
 const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam', sendFly: true }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
@@ -375,6 +375,7 @@ const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
   { id: 'nftnum', name: 'NFT-номера', desc: 'коллекционные карточки стран: сердце, узор, модель и фон', make: tplNftNum },
+  { id: 'nftown', name: 'Свои NFT-подарки', desc: 'загрузите картинки подарков, карточки и фон соберутся сами', make: tplNftOwn },
   { id: 'solo', name: 'Крупным планом, сердца', desc: 'одна большая карточка на чёрно-белом фоне, номера сменяются на месте', make: tplSolo },
   { id: 'soloice', name: 'Крупным планом, лёд', desc: 'то же, но глыбы льда на ледяном фоне', make: tplSoloIce },
   { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
@@ -974,8 +975,9 @@ function renderRight() {
       h += F.text('Надпись над подарком', 'it.label', it.label || '', (pp(it.who)?.name || '') + ' дарит вам номер', 'Пусто — авто. «-» — скрыть.');
     } else {
     if (it.art === 'phone') h += F.text('Номер телефона', 'it.phone', it.phone || '', '+888 0 777 7777', 'Код страны отдельно, потом номер. Например +1 202 555 0147');
-    else h += `<label class="f">Своя картинка предмета (PNG без фона — лучше всего)</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — рисуем предмет');
-    h += F.sel('Фон карточки', 'it.back', it.back || 'black', Object.entries(C.BACKS).map(([k2, v]) => [k2, v[0]]));
+    else h += `<label class="f">Своя картинка подарка</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — рисуем предмет') + (it.own ? '<button class="btn" data-act="giftPics" style="width:100%;margin-top:8px">Загрузить картинки сразу на все карточки</button>' : '');
+    h += F.sel('Фон карточки', 'it.back', it.back || (it.media ? 'auto' : 'black'), Object.entries(C.BACKS).map(([k2, v]) => [k2, k2 === 'auto' && it.media ? 'Цвет подарка' : v[0]])) + (it.media ? '<p class="hint">Если у картинки есть свой фон, карточка возьмёт его.</p>' : '') + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Обычный подарок за звёзды', 'it.plain', !!it.plain, 'Тёмная карточка с подписью. У картинки не должно быть фона.') + (it.own && ownGifts().length > 1 ? '<button class="btn" data-act="plainAll" style="width:100%;margin-bottom:12px">' + (it.plain ? 'Сделать обычными все подарки' : 'Сделать все подарки NFT') + '</button>' : '');
+    if (it.plain) h += F.text('Цена в звёздах', 'it.stars', it.stars || '', 'Например: 50', 'Обмен посчитается сам: 15 → 13, 25 → 21, 50 → 43, 100 → 85. Пусто — без звёзд.') + F.area('Текст на карточке', 'it.note', it.note || '', 'Авто: про профиль и обмен. «-» — скрыть');
     h += F.text('Надпись над карточкой', 'it.label', it.label || '', 'Авто: «… отправил(а) вам уникальный коллекционный подарок»', 'Пусто — авто. «-» — скрыть.');
     h += F.text('Заголовок', 'it.title', it.title || '', 'Подарок от ' + (pp(it.who)?.name || ''));
     h += F.text('Название NFT', 'it.nftName', it.nftName || '', 'Например: Космо Планета');
@@ -1084,7 +1086,7 @@ function phoneChat(R, st) {
 }
 /* сообщение на телефоне: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
-  num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
+  num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
 function phoneItem(R, it, st) {
@@ -1276,11 +1278,12 @@ function setPath(path, v) {
   }
 }
 let pickPath = null;
-function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload'; f.value = ''; f.click(); }
+function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload' || path === '_gifts'; f.value = ''; f.click(); }
 $('file').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return;
   const ms = await addFiles(files); if (!ms.length) return;
   if (pickPath === '_upload') { toast('Добавлено файлов: ' + ms.length); renderLeft(); return; }
+  if (pickPath === '_gifts') { setGifts(ms.filter(m => m.kind === 'img')); return; }
   const m = ms[0];
   if (pickPath.startsWith('_pf.')) { if (PF) { PF[pickPath.slice(4)] = m.id; profile(true); } return; }
   change(() => {
@@ -1392,7 +1395,7 @@ function handleChange(e) {
   if (el.type === 'checkbox' || el.tagName === 'SELECT') {
     let v = readVal(el);
     if (f === 'it.manualAct') { const it = cur(), ex = PL.list.find(x => x.it.id === it.id); change(() => { if (v) it.act = Math.round((ex ? ex.act : 1) * 10) / 10; else delete it.act; }); return; }
-    change(() => setPath(f, v));
+    change(() => { setPath(f, v); if (f === 'it.plain') { const it = cur(); it.label = v ? '' : '-'; if (v && !it.stars) it.stars = '50'; } });
   } else if (el.type === 'color') { renderLeft(); }
 }
 // выбрали движение — сразу показываем его на превью
@@ -1409,6 +1412,8 @@ function handleAct(e) {
   else if (a === 'dup') { const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); }
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (a === 'songText') songText();
+  else if (a === 'giftPics') giftDlg();
+  else if (a === 'plainAll') { const it = cur(), n = ownGifts().length; change(() => ownGifts().forEach(i => { i.plain = it.plain; i.stars = it.stars; i.label = it.label; })); toast('Готово, карточек: ' + n); }
   else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
   else if (a === 'beat') beatOpen();
@@ -1680,6 +1685,22 @@ function songPv() {
   const { L, T, extra } = songPlan();
   $('songPv').innerHTML = L.map((i, n) => `<div${T[n] ? '' : ' class="old"'}><b>${n + 1} ·</b><span>${esc(T[n] || lineOf(i))}${T[n] ? '' : lineOf(i) ? ' <i>— как было</i>' : '<i>без текста</i>'}</span></div>`).join('') + (extra ? `<p>Не ${plural(extra, 'войдёт', 'войдут', 'войдут')}: ${extra} ${plural(extra, 'строка', 'строки', 'строк')} в конце</p>` : '');
 }
+/* Свои картинки подарков: по одной на карточку, лишние карточки убираются, недостающие добавляются */
+const ownGifts = () => P.items.filter(i => i.kind === 'nft' && i.own);
+function setGifts(ms) {
+  if (!ms.length) return; closeDlg();
+  change(() => {
+    let L = ownGifts(); if (!L.length) return; const last = L[L.length - 1], tpl = L[1] || last;
+    ms.forEach((m, k) => { if (L[k]) { if (L[k].media !== m.id) { L[k].nftName = ''; L[k].attrs = ''; } L[k].media = m.id; return; } const n = Object.assign({}, tpl, { id: uid(), media: m.id, nftName: '', attrs: '' }), prev = L[k - 1]; P.items.splice(P.items.indexOf(prev) + 1, 0, n); L.push(n); });
+    const drop = new Set(L.slice(ms.length).map(i => i.id)); P.items = P.items.filter(i => !drop.has(i.id)); sel = L[0].id;
+  });
+  seek(0.6); toast('Подарков в ролике: ' + ms.length);
+}
+function giftDlg() {
+  openDlg(`<h2>Картинки подарков</h2><p>Подойдёт картинка со страницы подарка целиком или сам подарок без фона.</p>
+  <ol><li>Откройте подарок и сделайте скриншот.</li><li>На айфоне: в «Фото» задержите палец на подарке, затем «Поделиться» и «Сохранить изображение». Фон уберётся сам. На других телефонах обрежьте скриншот до квадрата с подарком.</li><li>Выберите картинки здесь, можно сразу несколько.</li></ol>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-d="gifts">Выбрать картинки</button><button class="btn" data-d="close">Позже</button></div>`);
+}
 function songText() {
   const L = songItems(); if (!L.length) return;
   openDlg(`<h2>Текст песни</h2><p>Вставьте текст как есть — он сам разделится на ${L.length} ${plural(L.length, 'карточку', 'карточки', 'карточек')}, ниже видно, что куда попадёт. Студия запомнит его для этого сценария.</p>
@@ -1700,7 +1721,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['nftnum', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
@@ -1725,6 +1746,7 @@ $('dlgBody').addEventListener('click', async e => {
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), mine(blank())); }
   else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); toast('Новый проект'); }
+  else if (a === 'gifts') pick('_gifts', 'image/*');
   else if (a === 'songSave') { const { L, T, same, extra } = songPlan(); closeDlg(); if (same || !T.length) return; change(() => sing(L, T)); if (P.tpl) LS.set('cs.song.' + P.tpl, L.map(lineOf)); toast(extra ? 'Лишние строки не вошли: карточек ' + L.length : 'Текст заменён'); }
   else if (a === 'ptab') { projects(arg); $('dlgBody').scrollTop = 0; }
   else if (a === 'ny') { NY.set(!NY.on); const b = $('nyOn'); if (b) b.checked = NY.on; }
@@ -1732,7 +1754,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
-  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); const own = LS.get('cs.song.' + tid); openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Сценарий создан с вашим текстом' : 'Сценарий «' + tp.name + '» создан'); if (!own && tid !== 'spamwar' && tid !== 'fresh' && P.silent && songItems().length > 1) songText(); } }
+  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); const own = LS.get('cs.song.' + tid); openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Сценарий создан с вашим текстом' : 'Сценарий «' + tp.name + '» создан'); if (!own && tid !== 'spamwar' && tid !== 'fresh' && P.silent && songItems().length > 1) songText(); if (tid === 'nftown') giftDlg(); } }
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
   else if (a === 'rm') {
