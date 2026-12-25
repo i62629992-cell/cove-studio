@@ -1,0 +1,2 @@
+/* Подарки Телеграма с их родной анимацией. Заготовка: тот же набор функций, что будет в готовом файле. */
+window.GIFTS = { list: [], source: 'none', ready: Promise.resolve(), get: () => null, has: () => false, load: async () => false, need: async () => { }, media: () => null, poster: async () => null, byLink: async () => { throw new Error('Подарки ещё не подключены'); }, item: () => null, onload: null };

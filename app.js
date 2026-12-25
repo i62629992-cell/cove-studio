@@ -1736,6 +1736,14 @@ function projects(tab) {
   <p class="hint">${DL ? 'В файл попадут и картинки, и звуки проекта.' : 'Скачивание недоступно в этом окне.'}</p>`}`);
   requestAnimationFrame(tplPaint);
 }
+function tplOpen(tid, end) { // новый ролик из готового сценария
+  const tp = TEMPLATES.find(x => x.id === tid); if (!tp) return; const own = LS.get('cs.song.' + tid);
+  openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Сценарий создан с вашим текстом' : 'Сценарий «' + tp.name + '» создан');
+  if (!own && tid !== 'spamwar' && tid !== 'fresh' && P.silent && songItems().length > 1) songText();
+  if (tid === 'nftown') giftDlg();
+}
+function projCopy(id) { const d = LS.get('cs.p.' + id); if (!d) return; d.name = (d.name || '') + ' (копия)'; openProject(uid('pr'), d); toast('Копия создана'); }
+function projDel(id) { LS.del('cs.p.' + id); LS.set('cs.index', index().filter(x => x.id !== id)); if (id === pid) { const nx = index()[0]; nx ? openProject(nx.id) : openProject(uid('pr'), mine(demo())); } }
 $('dlgBody').addEventListener('scroll', () => requestAnimationFrame(tplPaint)); dlg.addEventListener('scroll', () => requestAnimationFrame(tplPaint));
 $('helpBtn').onclick = () => help(false);
 $('projBtn').onclick = () => projects();
@@ -1754,13 +1762,12 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
-  else if (a === 'tpl') { const [tid, end] = arg.split(':'), tp = TEMPLATES.find(x => x.id === tid); if (tp) { closeDlg(); const own = LS.get('cs.song.' + tid); openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Сценарий создан с вашим текстом' : 'Сценарий «' + tp.name + '» создан'); if (!own && tid !== 'spamwar' && tid !== 'fresh' && P.silent && songItems().length > 1) songText(); if (tid === 'nftown') giftDlg(); } }
+  else if (a === 'tpl') { closeDlg(); tplOpen(...arg.split(':')); }
   else if (a === 'open') { closeDlg(); openProject(arg); }
-  else if (a === 'copy') { const d = LS.get('cs.p.' + arg); if (d) { d.name = (d.name || '') + ' (копия)'; closeDlg(); openProject(uid('pr'), d); toast('Копия создана'); } }
+  else if (a === 'copy') { closeDlg(); projCopy(arg); }
   else if (a === 'rm') {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно?'; return; }
-    LS.del('cs.p.' + arg); LS.set('cs.index', index().filter(x => x.id !== arg));
-    if (arg === pid) { const nx = index()[0]; nx ? openProject(nx.id) : openProject(uid('pr'), mine(demo())); }
+    projDel(arg);
     projects('mine');
   }
   else if (a === 'exportJson') exportJson(b);
@@ -2205,6 +2212,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && exp
 const ro = new ResizeObserver(() => sizeCanvas()); ro.observe($('cwrap'));
 const ro2 = new ResizeObserver(() => P && renderTl()); ro2.observe($('tscroll'));
 
+/* ---------- чем пользуются другие файлы студии (catalog.js) ---------- */
+window.APP = {
+  $, esc, uid, ico, plural, fmt, mob, LS, C, M, toast, tap: () => window.COVE_BOT?.tap?.(),
+  get P() { return P; }, get PL() { return PL || (PL = C.plan(P)); }, get pid() { return pid; }, get t() { return t; }, get playing() { return playing; },
+  change, draw, cur, select, seek, play, stop, pane, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
+  hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
+  TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank,
+  projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },
+  dlg: openDlg, closeDlg, profile, help, exportDlg, pick, giftPics: giftDlg, tour: () => window.TOUR && TOUR.start(tourApi), theme: uiTheme
+};
 async function boot(hot) {
   // файлы
   const recs = await Promise.race([dbDo('readonly', s => s.getAll()), new Promise(r => setTimeout(() => r([]), 3000))]) || [];

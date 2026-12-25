@@ -10,8 +10,9 @@
 <meta name="claude:search" content="Редактор переписок для вертикальных видео: собираете сценарий из сообщений, фото, видео, голосовых, кружков, стикеров, опросов и карточек с флагом страны, смотрите, как чат проигрывается на экране телефона, и сохраняете ролик в видеофайл. Три панели: сценарий, превью телефона в стеклянном стиле iOS и настройки, снизу таймлайн с дорожками персонажей и музыкой. Похоже на генераторы чатов и текстовых историй для TikTok.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="catalog.css">
 </head>
 <body>
 <div id="app" data-pane="video">
@@ -35,6 +36,7 @@
       <button data-lt="media">Файлы</button>
     </div>
     <div id="lbody" class="scroll"></div>
+    <div id="gbody" class="scroll" hidden></div>
   </aside>
 
   <section id="stage">
@@ -88,6 +90,8 @@
   </nav>
 </div>
 
+<section id="home" aria-label="Главное меню" hidden></section>
+
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="file" hidden>
@@ -99,9 +103,11 @@
 <script src="sfx.js"></script>
 <script src="numfx.js"></script>
 <script src="phonefx.js"></script>
+<script src="gifts.js"></script>
 <script src="render.js"></script>
 <script src="mux.js"></script>
 <script src="ny.js"></script>
+<script src="catalog.js"></script>
 <script src="tour.js"></script>
 <script src="app.js"></script>
 </body>
