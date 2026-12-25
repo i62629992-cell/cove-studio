@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
+import { ABOUT } from './menu.js';
 
 const here = dirname(fileURLToPath(import.meta.url)); process.chdir(here);
 const bin = join(here, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
@@ -67,10 +68,9 @@ must(wr(['secret', 'bulk'], { stdio: ['pipe', 'pipe', 'pipe'], input: JSON.strin
 
 step('5/5. Настройка бота');
 await tg('setWebhook', { url: url + '/tg', secret_token: hook, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
-const cmds = [['start', 'Главная'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description }));
-await tg('setMyCommands', { commands: cmds });
-await tg('setMyCommands', { commands: [...cmds, { command: 'admin', description: 'Панель хозяина' }], scope: { type: 'chat', chat_id: admin } });
+await tg('setMyCommands', { commands: ABOUT.cmds });
+await tg('setMyCommands', { commands: [ABOUT.boss, ...ABOUT.cmds], scope: { type: 'chat', chat_id: admin } });
 await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: url + '/' } } });
-await tg('setMyShortDescription', { short_description: 'Студия чат-видео для TikTok: сценарии, номера стран, экспорт 1080p' });
+await tg('setMyDescription', { description: ABOUT.text }); await tg('setMyShortDescription', { short_description: ABOUT.short });
 console.log(`\nГотово. Откройте https://t.me/${me.username} и нажмите /start, затем /admin`);
 process.exit(0);
