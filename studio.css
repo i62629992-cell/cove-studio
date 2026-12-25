@@ -113,7 +113,7 @@ textarea{min-height:88px;resize:vertical;line-height:1.4}
 input[type=range]{width:100%;accent-color:var(--link);height:32px;margin:0}
 input[type=color]{width:44px;height:44px;border:0;border-radius:13px;padding:4px;background:var(--fill)}
 .seg{display:flex;gap:2px;flex-wrap:wrap;background:var(--fill);border-radius:13px;padding:3px}
-.seg button{flex:1 0 auto;min-height:38px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 10px;color:var(--mut);text-align:center}
+.seg button{flex:1 0 auto;min-height:44px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 10px;color:var(--mut);text-align:center}
 .seg button.on{background:var(--seg);color:var(--ink)}
 .chk{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:500;font-size:15px;color:var(--ink);cursor:pointer}
 .chk input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line2);position:relative;flex:none;cursor:pointer;margin:0;transition:background .18s}

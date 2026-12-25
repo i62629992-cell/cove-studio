@@ -1915,6 +1915,8 @@ $('dlgBody').addEventListener('scroll', () => requestAnimationFrame(tplPaint)); 
 $('helpBtn').onclick = () => help(false);
 $('dlgBody').addEventListener('click', async e => {
   const pf = e.target.closest('[data-pf]'); if (pf) { pfRead(); const k = pf.dataset.pf, f = PF; facePick(f[k], k === 'avatar' ? ['builtin:covesms'] : [], () => { PF = f; profile(true); pick('_pf.' + k, 'image/*'); }, id => { PF = f; f[k] = id; profile(true); }); return; }
+  const ad = e.target.closest('[data-add]'); if (ad) { closeDlg(); addItem(ad.dataset.add); return; }
+  if (e.target.closest('[data-act]')) { if (handleAct(e) !== true) closeDlg(); return; } // true — окно ещё нужно (переспросили)
   const b = e.target.closest('[data-d]'); if (!b) return;
   const [a, arg] = b.dataset.d.split(/:(.*)/s);
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
