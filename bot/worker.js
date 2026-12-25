@@ -2,6 +2,7 @@
 import { DAY, enc, json, hmac, hex, same, dayOf, rnd, mark, keyOf, cookie, apiBase, tg, say, getUser, addUser, plan, usd, date, nameOf, short, mb, now } from './base.js';
 import { PAY, ways, order, settle, buy } from './pay.js';
 import { admin, board, command, watch } from './boss.js';
+import { answer, serve } from './gifts.js';
 export { settle, PAY } from './pay.js';
 const MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
 const OPEN = new Set(['index.html', 's.js', 'studio.css', 'catalog.css', 'covesms.jpg', 'flags.png', 'lot.js']);
@@ -180,7 +181,7 @@ export default {
       await addUser(env, user.id, nameOf(user)).run();
       try { return json({ url: (await order(env, user.id, b.way)).url }); } catch (e) { console.error('order', e.message); return json({ error: 'Счёт не создался, попробуйте другой способ' }, 502); }
     }
-    const m = /^\/studio\/([^/]*)$/.exec(path);
+    const m = /^\/studio\/((?:gifts\/)?[^/]*)$/.exec(path);
     if (m) {
       const uid = await whoIs(env, req), f = m[1] || 'index.html';
       if (!uid) return f === 'index.html' ? Response.redirect(url.origin + '/', 302) : json({ error: 'Студия открыта на другом устройстве или доступ закончился' }, 403);
@@ -189,6 +190,8 @@ export default {
         if (f === 'send') return sendVideo(req, env, uid, url);
         if (f === 'ping') { await env.DB.prepare('UPDATE sessions SET seen = ? WHERE id = ?').bind(now(), await keyOf(env, cookie(req))).run(); return json({ ok: true, copy: (await plan(env)).copy > 0 && uid !== +env.ADMIN_ID, ...(uid === +env.ADMIN_ID ? { boss: 1 } : {}) }); }
       }
+      if (req.method === 'GET' && f.startsWith('gifts/')) return serve(env, uid, f.slice(6), req);
+      if (req.method === 'GET' && f === 'nft') return answer(env, uid, url.searchParams.get('q'));
       if (req.method !== 'GET' || !OPEN.has(f)) return new Response('Не найдено', { status: 404 });
       const r = await asset(f), h = new Headers(r.headers);
       h.set('cache-control', /html|js$/.test(f) ? 'no-store' : 'private, max-age=600'); h.set('referrer-policy', 'no-referrer'); h.set('x-robots-tag', 'noindex, noai, noimageai'); h.set('x-content-type-options', 'nosniff');
@@ -202,7 +205,7 @@ export default {
   async scheduled(ev, env) {
     const t = now(), p = await plan(env);
     await settle(env, env.PUBLIC_URL || '', DAY);
-    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM orders WHERE done = 0 AND at < ?').bind(t - 7 * DAY), env.DB.prepare('DELETE FROM visits WHERE d < ?').bind(dayOf(t) - 60), env.DB.prepare('UPDATE videos SET file = NULL WHERE at < ? AND file IS NOT NULL').bind(t - 30 * DAY)]);
+    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM orders WHERE done = 0 AND at < ?').bind(t - 7 * DAY), env.DB.prepare('DELETE FROM visits WHERE d < ?').bind(dayOf(t) - 120), env.DB.prepare('UPDATE videos SET file = NULL WHERE at < ? AND file IS NOT NULL').bind(t - 30 * DAY)]);
     if (p.free) return; // пока бесплатно, напоминать не о чем
     const { results } = await env.DB.prepare('SELECT id, until FROM users WHERE reminded = 0 AND until > ?1 AND until <= ?2 LIMIT 40').bind(t, t + DAY).all();
     for (const u of results) {
