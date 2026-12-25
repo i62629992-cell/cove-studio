@@ -238,7 +238,7 @@
     let m = PICS.get(id); if (!/^[a-z0-9-]{1,80}$/.test(id)) return null; if (m && !(Date.now() - m.bad > 8000)) return m; const el = new Image(); PICS.set(id, m = { el, w: 0, h: 0, url: G.url(id), ready: false, key: 'gift:' + id, gift: true, kind: 'img', get name() { return (BY.get(id) || {}).name || 'Подарок'; }, get star() { return (BY.get(id) || {}).kind === 'star'; } });
     m.p = new Promise(q => { el.onload = () => { m.w = el.naturalWidth; m.h = el.naturalHeight; m.ready = true; q(true); say(); }; el.onerror = () => { m.bad = Date.now(); q(false); }; }); el.src = m.url; return m;
   };
-  const refs = P => [...new Set([...JSON.stringify(P || {}).matchAll(/"gift(?:":"|:)([a-z0-9-]+)"/g)].map(m => m[1]))];
+  const refs = P => [...new Set([...JSON.stringify(P || {}).matchAll(/"gift":"([a-z0-9-]+)"|[",]gift:([a-z0-9-]+)(?=[",])/g)].map(m => m[1] || m[2]))];
   G.need = async P => { // всё, что нужно ролику: анимации и картинки. false — что-то не загрузилось, вместо анимации будет картинка
     for (const it of (P && P.items) || []) if (it.gift && it.g) note(Object.assign({}, it.g)); const L = refs(P); KEEP.clear(); L.forEach(id => KEEP.add(id));
     const ok = await Promise.all(L.map(async id => { const m = G.media(id), [a] = await Promise.all([G.load(id), m && m.p]); return a; })); return ok.every(Boolean);

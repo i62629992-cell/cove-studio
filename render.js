@@ -39,6 +39,9 @@
   THEMES.frost = mk('ice', { n: 'Лёд', wall: ['m', '#8ccbf0', '#1f6aa8', '#e2f6ff', '#17507f'], pat: 'snow', me: '#d3efff', accent: '#1b7fc4', pill: 'rgba(12,58,98,0.8)' });
   THEMES.iceberg = mk('ice', { n: 'Ледяной', wall: ['i', '#8fd4ea', '#4fa9d4', '#2c80b6', '#17598f'], me: '#d6efff', ink: '#0a2238', gInk: '#0a2238', status: '#0a2238', oTime: '#5f778b', mTime: '#3f6c90', gSub: '#155f9b', link: '#1261a8', tick: '#1261a8', accent: '#1163ad', quote: '#1261a8', glass: 'rgba(232,247,255,0.88)', gLine: 'rgba(255,255,255,0.7)', pill: 'rgba(12,64,108,0.8)', inputInk: '#44657d' });
   THEMES.noir = mk('black', { n: 'Чёрно-белый', wall: ['n', '#0b0b0b', '#f4f2ee'], banner: '#1a1a19', soft: 1, gloss: 0, me: '#2b2b2a', meInk: '#ffffff', mTime: '#b5b4b2', other: '#f3f2ef', ink: '#121211', oTime: '#676665', link: '#6a6968', tick: '#999896', accent: '#8a8987', quote: '#6a6968', glass: 'rgba(16,16,16,0.92)', gLine: 'rgba(255,255,255,0.16)', gInk: '#ffffff', gSub: '#bab9b7', status: '#ffffff', pill: 'rgba(20,20,20,0.88)', pillInk: '#ffffff', inputInk: '#b1b0ae' });
+  THEMES.air = mk('sky', { n: 'Небо', soft: 1, wall: ['g', '#a6e0f2', '#58aee2', '#8fd3ee', '#74c0ea'], pat: 'doodle', glass: 'rgba(52,122,152,0.62)', gLine: 'rgba(255,255,255,0.3)', gInk: '#fff', gSub: '#e6f6fd', status: '#fff', inputInk: '#e6f6fd', pill: 'rgba(38,98,126,0.8)', frost: 'rgba(20,84,114,0.5)' });
+  THEMES.berry = mk('sunset', { n: 'Ягодный', wall: ['g', '#ee93c6', '#5c48b8', '#e58ccb', '#6b52c2'], pat: 'doodle', me: '#fbeafc', meInk: '#1c1020', mTime: '#a877b0', tick: '#a05cc0', frost: 'rgba(92,30,122,0.38)' });
+  THEMES.eve = mk('deep', { n: 'Зимняя ночь', wall: ['g', '#3b3f9e', '#151b4d', '#7a4bb5', '#1d2a72'], pat: 'snow', other: '#272c66', me: '#6a55d8', ink: '#fff', meInk: '#fff', oTime: '#9aa0d6', mTime: '#d6ceff', tick: '#d6ceff', accent: '#a9b4ff', gSub: '#a9b4ff', glass: 'rgba(26,30,82,0.72)', gLine: 'rgba(190,196,255,0.22)', pill: 'rgba(24,26,74,0.72)', inputInk: '#a6abda', frost: 'rgba(24,26,74,0.5)' });
   THEMES.gold = mk('black', { n: 'Золото', wall: ['m', '#2a1d07', '#0b0803', '#6b4a12', '#1c1204'], other: '#2b2110', me: '#b98a2c', meInk: '#1b1202', mTime: '#5b420f', tick: '#3b2a06', link: '#f1c65c', accent: '#dba93a', gSub: '#d8b461', glass: 'rgba(30,22,9,0.86)', gLine: 'rgba(240,200,110,0.2)', pill: 'rgba(66,48,16,0.82)', quote: '#f1c65c', banner: '#2b2110' });
   const flat = (n, wall, ac, pill, ink) => mk('pink', { n, wall: ['l', wall, wall], me: ink[1], meInk: ink[0], ink: ink[0], gInk: ink[0], status: ink[0], accent: ac, link: ac, tick: ac, quote: ac, gSub: ac, mTime: ink[2], pill });
   THEMES.sky = flat('Голубой', '#bfe0fa', '#1f7fd0', 'rgba(96,150,196,0.88)', ['#0f1b26', '#e6f4ff', '#6d9cc2']);
@@ -49,6 +52,7 @@
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
+  const glide = k => { const q = Math.pow(clamp(k, 0, 1), 1.55); return 1 - Math.pow(1 - q, 2.5); }; // мягкий старт и долгая остановка
   const back = k => { k = clamp(k, 0, 1); const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
   function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rnd(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; }; }
@@ -474,7 +478,7 @@
         const ty = y + pad + nameH, pk = it.pick ? +it.pick - 1 : -1, pa = clamp((t - e.show - (+it.pickAt || 1.2)) / 0.4, 0, 1);
         ids.forEach((id, i) => {
           const tx = x + pad + i * (ts + gapT), av = id === 'avatar', m = av ? M(e.p.avatar) : id.startsWith('img:') ? M(id.slice(4)) : null;
-          const ac = artColor(id), bk = backOf(it.back, id.startsWith('flag:') ? id.slice(5) : null);
+          const ac = artColor(id), gg = id.startsWith('gift:') && window.GIFTS ? GIFTS.get(id.slice(5)) || { id: id.slice(5) } : null, gc = gg && gg.c && gg.c.length > 2 ? gg.c : null, bk = gc ? [gg.backdrop || '', gc[0], gc[1]] : backOf(it.back, id.startsWith('flag:') ? id.slice(5) : null);
           ctx.save(); rr(ctx, tx, ty, ts, ts, (i === 0 ? 14 : 8) * u); ctx.clip();
           // фон плитки (два градиента) — из спрайта
           sprite(ctx, ['tile', ts, u, i === 0, bk[1], bk[2], ac].join('|'), tx, ty, ts, ts, 1, ctx => {
@@ -485,8 +489,9 @@
             const gw = ctx.createRadialGradient(tx + ts / 2, ty + ts / 2, 0, tx + ts / 2, ty + ts / 2, ts * 0.5); gw.addColorStop(0, hexA(ac, 0.3)); gw.addColorStop(1, hexA(ac, 0));
             ctx.fillStyle = gw; ctx.fillRect(tx, ty, ts, ts);
           });
-          motifs(ctx, tx + 6 * u, ty + 6 * u, ts, ts, u * 0.6, t, hash(it.id) + i);
-          drawArt(ctx, m && !av ? '' : id, m, tx + ts / 2, ty + ts / 2 + 2 * u, ts * 0.78, t, u, i * 1.7, av);
+          if (gc) symRings(ctx, tx + ts / 2, ty + ts / 2, u * 0.55, bk, id, { x: tx, y: ty, w: ts, h: ts }, 1, GIFTS.sym(gg.id, gc[2], Math.ceil(26 * u)), gc); else motifs(ctx, tx + 6 * u, ty + 6 * u, ts, ts, u * 0.6, t, hash(it.id) + i);
+          if (gg) giftPic(ctx, { gift: gg.id }, tx + ts / 2, ty + ts / 2 + 1.5 * u, ts * 0.8, Math.max(0, t - e.show));
+          else drawArt(ctx, m && !av ? '' : id, m, tx + ts / 2, ty + ts / 2 + 2 * u, ts * 0.78, t, u, i * 1.7, av);
           const num = nums[i] !== undefined && nums[i] !== '' ? (nums[i] === '-' ? '' : nums[i]) : '#' + (hash(it.id + i) % (i === 1 ? 90000 : 900) + 1);
           if (num) { ctx.save(); ctx.translate(tx + ts, ty); ctx.rotate(Math.PI / 4); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(-40 * u, 13 * u, 80 * u, 15 * u); ctx.font = font(9.5 * u, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(num, 0, 20.8 * u); ctx.restore(); }
           if (pk >= 0 && pa > 0 && i !== pk) { ctx.fillStyle = 'rgba(0,0,0,' + 0.5 * pa + ')'; ctx.fillRect(tx, ty, ts, ts); }
@@ -1209,12 +1214,38 @@
   const toWho = P => (P.people.find(q => !q.me) || {}).name || '';
   function giftNote(it, e, P) { // что сказано про обмен
     const n = parseInt(it.stars, 10) || 0, g = giftOf(it), back = g && g.back && +g.stars === n ? g.back : BACKSTARS[n] || Math.round(n * 0.85), st = '**' + starWord(back, 'звезду', 'звезды', 'звёзд') + '**.';
-    return it.note === '-' || (!it.note && !n) ? '' : it.note || (e.me ? toWho(P) + ' может добавить этот подарок в профиль или обменять на ' + st : 'Вы добавили подарок в свой профиль. Вы также можете обменять его на ' + st);
+    return it.line ? it.line : it.note === '-' || (!it.note && !n) ? '' : it.note || (e.me ? toWho(P) + ' может добавить этот подарок в профиль или обменять на ' + st : 'Вы добавили подарок в свой профиль. Вы также можете обменять его на ' + st);
   }
   // кнопка под карточкой. У подарков и NFT её нет, пока не вписали текст; у остальных «Посмотреть». chat.noBtn убирает её у всех карточек ролика
   const btnOf = (it, P) => P.chat.noBtn || it.btn === '-' ? '' : it.btn || (it.gift ? '' : 'Посмотреть');
   const pressed = (e, t) => !!e.win && t >= e.win.tap && t < e.win.tap + 0.22;
+  /* Матовое стекло (chat.frost): снимок обоев, размытый уменьшением и увеличением — ctx.filter на айфоне не работает */
+  let frostC = null, frostK = '';
+  function frostSnap(ctx, u, key) {
+    if (frostK === key) return; frostK = key; const src = ctx.canvas; let w = src.width, h = src.height, c = src; const mk = (w, h, from) => { const n = document.createElement('canvas'); n.width = w; n.height = h; const g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(from, 0, 0, w, h); return n; };
+    const min = Math.max(6, w / (44 * u)), W0 = w, H0 = h; while (w / 2 > min) { w = Math.max(2, Math.round(w / 2)); h = Math.max(2, Math.round(h / 2)); c = mk(w, h, c); }
+    while (w * 2 < W0) { w *= 2; h *= 2; c = mk(w, h, c); } frostC = mk(W0, H0, c);
+  }
+  const frost = (ctx, col) => { if (frostC) { ctx.save(); ctx.clip(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(frostC, 0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); } ctx.fillStyle = col; ctx.fill(); }; // контур уже задан
+  function frostGift(ctx, e, env) {
+    const { u, P, T, t } = env, it = e.it, n = parseInt(it.stars, 10) || 0, W = Math.min(262 * u, env.S.w - 26 * u), artS = 146 * u, a = t - e.reveal, col = T.frost || (T.ink === '#fff' ? 'rgba(66,66,78,0.62)' : 'rgba(20,24,36,0.42)');
+    const head = it.label === '-' ? '' : it.label || (e.me ? 'Вы отправили подарок' + (n ? ' за **' + starWord(n, 'звезду', 'звезды', 'звёзд') + '**' : '') : '**' + e.p.name + '** отправил(а) Вам подарок' + (n ? ' стоимостью **' + starWord(n, 'звезда', 'звезды', 'звёзд') + '**' : ''));
+    const HL = head ? boldLines(ctx, head, Math.min(env.S.w - 70 * u, W + 34 * u), 14 * u, 560) : [], hl = 18 * u, headH = HL.length ? HL.length * hl + 16 * u : 0, title = it.title || (e.me ? 'Подарок для ' + toWho(P) : 'Подарок от ' + e.p.name), btn = btnOf(it, P);
+    const px = 16 * u, lh = px * 1.3, text = (it.line || '').trim() || (it.sing ? '' : giftNote(it, e, P)); let LS = text ? boldLines(ctx, text, W - 26 * u, px, 500) : []; for (let m = W - 32 * u; LS.length > 1 && m > W * 0.4; m -= 6 * u) { const q = boldLines(ctx, text, m, px, 500); if (q.length > LS.length) break; LS = q; } // ровные строки
+    const ch = 14 * u + artS + 28 * u + (LS.length ? LS.length * lh + 3 * u : 0) + (btn ? 53 * u : 0) + 15 * u;
+    return { w: W, h: headH + ch, center: 1, draw(ctx, x, y) {
+      const cx = x + W / 2, py = y + headH, R = 28 * u, acy = py + 14 * u + artS / 2;
+      if (HL.length) { const hw = Math.max(...HL.map(l => l.w)) + 24 * u, hh = HL.length * hl + 7 * u; rr(ctx, cx - hw / 2, y, hw, hh, Math.min(hh / 2, 14 * u)); frost(ctx, col); ctx.fillStyle = '#fff'; boldDraw(ctx, HL, cx, y + 17.2 * u, hl); }
+      rr(ctx, x, py, W, ch, R); frost(ctx, col); if (it.ribbon && it.ribbon !== '-') { ctx.save(); rr(ctx, x, py, W, ch, R); ctx.clip(); ribbon(ctx, x, py, W, it.ribbon, 'rgba(0,0,0,0.3)', u * 1.1); ctx.restore(); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 0.8 * u; rr(ctx, x, py, W, ch, R); ctx.stroke();
+      openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x, y: py, w: W, h: ch, noHalo: true }, (sc, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.translate(cx, acy); ctx.scale(sc, sc); giftPic(ctx, it, 0, 0, artS, Math.max(0, a)); ctx.restore(); });
+      let ty = py + 14 * u + artS + 20 * u; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(18 * u, 700); ctx.fillText(fit(ctx, title, W - 28 * u), cx, ty); ty += 8 * u;
+      if (LS.length) { boldDraw(ctx, LS, cx, ty + px * 1.02, lh); ty += LS.length * lh + 3 * u; }
+      if (btn) { ty += 13 * u; ctx.font = font(15.5 * u, 700); const bw = Math.max(146 * u, ctx.measureText(btn).width + 44 * u), bh = 40 * u; ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(ctx, cx - bw / 2, ty, bw, bh, bh / 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(btn, cx, ty + bh / 2 + 0.5 * u); ctx.textBaseline = 'alphabetic'; }
+    } };
+  }
   function plainGift(ctx, e, env, own) {
+    if (env.P.chat.frost && giftOf(e.it)) return frostGift(ctx, e, env);
     const { u, P, M, t } = env, it = e.it, n = parseInt(it.stars, 10) || 0, me = e.me, to = toWho(P), live = !!giftOf(it), col = 'rgba(38,38,38,0.96)', W = Math.min(284 * u, env.S.w - 26 * u);
     const auto = me ? 'Вы отправили подарок' + (n ? ' за **' + starWord(n, 'звезду', 'звезды', 'звёзд') + '**' : '') : e.p.name + ' отправил(а) Вам подарок' + (n ? ' стоимостью **' + starWord(n, 'звезда', 'звезды', 'звёзд') + '**' : '');
     const head = it.label === '-' ? '' : it.label || auto, title = it.title || (me ? 'Подарок для ' + to : 'Подарок от ' + e.p.name);
@@ -1306,7 +1337,7 @@
         ctx.restore();
       });
       let ty = iy + 14 * u + artS + 8 * u + 18 * u;
-      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(18 * u, 700); ctx.fillText(fit(ctx, title, iw - 24 * u), cx, ty);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; for (let z = 18; z >= 13; z -= 0.5) { ctx.font = font(z * u, 700); if (ctx.measureText(title).width <= iw - 24 * u) break; } ctx.fillText(fit(ctx, title, iw - 24 * u), cx, ty);
       ty += 21 * u; ctx.font = font(13.5 * u, 400); ctx.fillStyle = dim; ctx.fillText(fit(ctx, sub, iw - 24 * u), cx, ty);
       if (song) { ty += 8 * u; ctx.font = font(14.5 * u, 600); ctx.fillStyle = '#fff'; song.forEach((l, i) => ctx.fillText(l, cx, ty + (15 + i * 19) * u)); ty += song.length * 19 * u; }
       if (attrs.length) {
@@ -2514,6 +2545,9 @@
     const UK = uiK(P), inputTop = hideUi ? S.y + S.h - 20 * u : S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * UK - 50 * u * UK;
 
     if (P.chat.snow === 'dark') snowDark(ctx, S, t, u); // тёмный снег идёт за карточками
+    const capTop = P.chat.capTop && P.chat.caption && !L.bands && !L.side;
+    if (P.chat.frost) { frostSnap(ctx, u, [W, H, S.x, S.y, S.w, S.h, u, T.wall.join(), P.chat.pattern, P.chat.patSym, P.chat.chroma, P.chat.wallImage, !!(P.chat.wallImage && M(P.chat.wallImage)), P.chat.outside].join('|')); // конфетти — за карточками, слова не закрывает
+      for (const e of pl.list) if ((e.it.kind === 'nft' || e.it.kind === 'flag') && e.it.confetti !== false) (P.chat.confetti === 'round' ? jetsRound : jets)(ctx, S, t - e.reveal - 0.12, hash(e.it.id), u); }
     // сообщения
     const env = { u, T, P, M, t, S, group, byId };
     const goneAt = e => +e.it.del > 0 && !e.sys ? t - e.show - +e.it.del : -1; // сообщение удалено: сколько секунд назад
@@ -2542,11 +2576,11 @@
     if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
     const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : SL; // свои сообщения из поля встают быстрее карточек
     const avatarCol = group ? 40 * u : 0;
-    const SL = +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
+    const SL = P.chat.glide ? Math.max(0.5, +P.chat.slide || 0.5) : +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
     const last = blocks[blocks.length - 1]; if (solo) bottom = S.y + (S.h + blk(solo).h) / 2;
     if (last && !solo) {
       // сообщения подряд складываются: быстрая очередь едет плавно, без скачков
-      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = ease((t - blocks[i].e.show) / inT(blocks[i].e)); if (k >= 1) { if (flyOn(P, blocks[i].e)) continue; break; } bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
+      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = (P.chat.glide ? glide : ease)((t - blocks[i].e.show) / inT(blocks[i].e)); if (k >= 1) { if (flyOn(P, blocks[i].e)) continue; break; } bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
     }
     let spd = 0, main = null; // насколько уехал чат за кадр
     if (P.chat.blur && !solo && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= SL + 0.03) break; const d = inT(blocks[i].e); if (first && blocks[i].e.it === first.it && flyOn(P, first)) continue; spd += (ease(a / d) - ease((a - 1 / 30) / d)) * (blk(blocks[i]).h + blocks[i].gapTop); }
@@ -2577,7 +2611,8 @@
         ctx.globalAlpha = clamp(k * 1.4, 0, 1);
         ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.translate(-ox, -oy);
       } else if (k < 1 && P.chat.appear === 'fade') ctx.globalAlpha = k;
-      else if (age < SL && !solo && !e.dots && !flyOn(P, e)) { const pr = clamp(age / SL, 0, 1); ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); }
+      else if (age < SL && !solo && !e.dots && !flyOn(P, e)) { const pr = clamp(age / SL, 0, 1); if (P.chat.glide) ctx.globalAlpha = glide(pr * 1.7); else { ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); } }
+      if (capTop && i < blocks.length - 1 && e.it && e.it.kind === 'nft') ctx.globalAlpha *= 1 - 0.8 * glide((t - blocks[i + 1].e.show) / SL); // под надписью сверху прошлая карточка бледнеет
       if (first && e.it === wipe.it) ctx.globalAlpha *= clamp((t - first.show - 0.04) / 0.07, 0, 1);
       if (!hideUi && !haze) { const vis = (y + b.h - clipTop) / b.h, fm = b.h > 140 * u ? clamp((y + b.h - clipTop - 40 * u) / (50 * u), 0, 1) : clamp((vis - 0.62) / 0.33, 0, 1); if (fm < 1) ctx.globalAlpha *= fm * fm; if (fm <= 0) { ctx.restore(); bottom = y - blocks[i].gapTop * keep; continue; } }
       if (opt.sel && e.it && e.it.id === opt.sel && opt.showSel) { ctx.save(); ctx.strokeStyle = 'rgba(255,90,54,0.95)'; ctx.lineWidth = 3 * u; ctx.setLineDash([8 * u, 6 * u]); rr(ctx, x - 5 * u, y - 5 * u, b.w + 10 * u, b.h + 10 * u, 20 * u); ctx.stroke(); ctx.restore(); }
@@ -2643,7 +2678,7 @@
     for (const e of pl.list) {
       const a = t - e.show, fx = e.it.fx;
       if (e.actKind === 'box') giftReveal(ctx, S, e, t, u);
-      if ((e.it.kind === 'flag' || e.it.kind === 'nft') && e.it.confetti !== false) {
+      if ((e.it.kind === 'flag' || e.it.kind === 'nft') && e.it.confetti !== false && !P.chat.frost) {
         const draw = c => (P.chat.confetti === 'round' ? jetsRound : jets)(c, S, t - e.reveal, hash(e.it.id), u), wipeAt = pl.list.reduce((m, w) => w.it.wipe && w.it.kind === 'date' && w.show > e.show ? Math.min(m, w.show) : m, 1e9);
         const left = Math.min(+e.it.confLen > 0 ? e.reveal + +e.it.confLen : 1e9, wipeAt) - t; // к очистке чата конфетти уже нет; it.confLen — сколько секунд оно идёт
         if (left >= 0.1) draw(ctx); else if (left > 0 && t >= e.reveal) { blurC = fitCanvas(blurC, W, H); draw(blurC.getContext('2d')); ctx.save(); ctx.globalAlpha = left / 0.1; ctx.drawImage(blurC, 0, 0); ctx.restore(); }
@@ -2667,7 +2702,11 @@
     login(ctx, S, P, pl, t, M);
 
     // текст поверх и затемнение в конце
-    if (P.chat.caption && !L.bands && !L.side) {
+    if (capTop) {
+      const px = 23.5 * u, f = font(px, 800), LS = boldLines(ctx, P.chat.caption, S.w - 44 * u, px, 800); let q = LS; for (let m = S.w - 50 * u; q.length > 1 && m > S.w * 0.4; m -= 6 * u) { const z = boldLines(ctx, P.chat.caption, m, px, 800); if (z.length > LS.length) break; q = z; }
+      const y0 = S.y + (P.chat.hideUi ? 34 : 86) * u; ctx.save(); ctx.font = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = px * 0.24; ctx.strokeStyle = 'rgba(8,14,22,0.92)';
+      q.forEach((l, i) => { const s = l.l.map(k => k.k).join(' ').replace(/ ([.,!?:;)»]+)(?= |$)/g, '$1'), y = y0 + i * px * 1.2; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 8 * u; ctx.strokeText(s, S.x + S.w / 2, y); ctx.restore(); ctx.fillStyle = '#fff'; ctx.fillText(s, S.x + S.w / 2, y); }); ctx.restore();
+    } else if (P.chat.caption && !L.bands && !L.side) {
       ctx.font = font(24 * u, 800); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const cy = S.y + S.h * 0.22;
       ctx.lineWidth = 6 * u; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineJoin = 'round';

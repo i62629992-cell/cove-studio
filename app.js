@@ -378,8 +378,21 @@ const tplNftNum = () => nftRow('NFT-номера', {}, [['JP', 'black'], ['US', 
 const tplNftOwn = () => nftRow('Свои NFT-подарки', {}, [0, 1, 2, 3].map(() => ({ art: 'avatar', design: '', back: 'auto', own: true })));
 /* Подарки с родной анимацией (папка gifts) */
 const giftRow = (name, L, x) => nftRow(name, {}, L.map(id => Object.assign(GIFTS.item(id) || { gift: id }, { design: '', label: '', confetti: false }, x)));
+/* Ролики @CoveShopApp: подарки на матовых карточках. Слова песни человек вставляет сам — строчек здесь нет */
+const ANGEL = 'g5868290979907241513', shop = (name, chat, end, rows) => { const p = timed(name, Object.assign({ title: '@CoveShopApp', frost: true, glide: true, slide: 0.5, padB: 15 }, chat), end, rows), h = p.people.find(x => !x.me); h.name = '@CoveShopApp'; p.shop = true; return p; };
+const angel = (t, o) => [t, 'nft', '', Object.assign(GIFTS.item(ANGEL) || { gift: ANGEL }, { design: '', label: '', title: 'Подарок', btn: 'Посмотреть', late: true }, o)];
+const tplShop1 = () => shop('1001 мишка', { theme: 'air', pattern: 'doodle', unread: 422, giftIcon: true, nftK: 0.9, capTop: true, caption: 'Похоже он не понял просьбу про 1001 нового мишку...' }, 7.97, [[-0.45, '996'], [1.08, '997'], [2.25, '998'], [3.41, '999'], [4.51, '1000'], [5.68, '1001 ❤️']].map(([t, line]) => angel(t, { line })));
+const tplShop2 = () => shop('Я тя лю', { theme: 'berry', pattern: 'doodle', hideUi: true, padB: 8, capTop: true, caption: 'я тя лю' }, 12.3, [[-0.48, 'text', 'me', { text: 'йоу', time: '20:12' }], ...[-0.45, 3.6, 7.74].map(t => angel(t, { line: '', sing: true }))]);
+const tplShop3 = () => shop('Мишки в космосе', { theme: 'cosmos', pattern: 'space', unread: 67 }, 12.65, [-0.45, 1.86, 6.48, 8.22, 9.83].map(t => angel(t, { line: '', sing: true, label: 'Вы получили подарок', ribbon: 'подарок' })));
+const tplShop4 = () => shop('Подарок с условием', { theme: 'eve', pattern: 'snow', unread: 12, giftIcon: true, msgTime: '23:41', typeInput: true, padB: 12 }, 16, [DAY, [-0.45, 'choice', '', { picks: 'gift:winterwreath-88,gift:gingercookie-101,gift:candycane-22', nums: '-,-,-', text: 'забирай любой, но только один', late: true }],
+  ...[['me', 1.9, 1.1, 'а все три можно?'], ['', 3.3, 1, 'неа, один'], ['me', 5.1, 1.2, 'тогда печеньку'], ['', 6.7, 1.2, 'стой, есть вариант получше'], ['', 7.9, 0.8, 'но с одним условием'], ['me', 9.3, 0.8, 'с каким?'], ['', 10.5, 0.8, 'сначала забери']].map(([who, t, act, text]) => [t, 'text', who, { text, act }]),
+  [11.5, 'nft', '', Object.assign(GIFTS.item('holidaydrink-7') || { gift: 'holidaydrink-7' }, { design: '', label: '' })], [16.1, 'text', 'me', { text: 'а условие какое??', act: 1.9 }]]);
 const GIFTT = [
   { id: 'gbear', name: 'Мишка-ангел', desc: 'новый мишка за 50 звёзд', make: () => { const p = giftRow('Мишка-ангел', ['g5868290979907241513']); p.chat.endPause += 2.4; return p; } },
+  { id: 'shop1', name: '1001 мишка', desc: 'мишки-ангелы со счётом от 996 до 1001, надпись сверху', make: tplShop1 },
+  { id: 'shop2', name: 'Я тя лю', desc: 'три мишки под песню на розово-фиолетовом фоне', make: tplShop2 },
+  { id: 'shop3', name: 'Мишки в космосе', desc: 'пять мишек под песню на чёрном фоне', make: tplShop3 },
+  { id: 'shop4', name: 'Подарок с условием', desc: 'три NFT на выбор, а дарят другой, концовка обрывается на вопросе', make: tplShop4 },
   { id: 'gstars', name: 'Подарки за звёзды', desc: 'десять обычных подарков подряд: мишка, сердце, роза, ракета и другие', make: () => giftRow('Подарки за звёзды', ['g5868290979907241513', 'g5170145012310081615', 'g5170250947678437525', 'g5168103777563050263', 'g5170144170496491616', 'g5170314324215857265', 'g5170564780938756245', 'g5168043875654172773', 'g5170690322832818290', 'g5170521118301225164']) },
   { id: 'gnft', name: 'NFT-подарки', desc: 'шесть NFT, у каждого свой фон и узор', make: () => giftRow('NFT-подарки', ['plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22'], { label: '-' }) },
 ];
@@ -949,11 +962,13 @@ function giftPane(it) {
   h += F.chk('Открыть окошко', 'it.win', !!it.win) + (it.win ? F.range('Сколько держать окошко', 'it.winLen', it.winLen || 3.5, 1, 8, 0.5, ' с') : '');
   if (nft) h += F.text('Название', 'it.nftName', it.nftName || '', g.name) + F.text('Модель', 'it.model', it.model || '', g.model) + F.text('Фон', 'it.backdrop', it.backdrop || '', g.backdrop) + F.text('Узор', 'it.symbol', it.symbol || '', g.symbol, 'Меняется только подпись. «-» — скрыть строку.');
   else h += F.text('Цена в звёздах', 'it.stars', it.stars || '', 'Например: 50', 'Обмен посчитается сам. Пусто — без звёзд.') + F.area('Текст на карточке', 'it.note', it.note || '', 'Авто: про профиль и обмен. «-» — скрыть');
+  if (!nft) h += F.area('Строчка под заголовком', 'it.line', it.line || '', 'Например: слова из вашей песни') + (it.line || it.sing ? SONGBTN : '');
   h += F.text('Надпись над карточкой', 'it.label', it.label || '', 'Авто: кто отправил подарок', 'Пусто — авто. «-» — скрыть.') + F.text('Заголовок', 'it.title', it.title || '', nft ? 'Подарок от ' + (from?.me ? 'Вас' : from?.name || '') : from?.me ? 'Подарок для ' + ((P.people.find(q => !q.me) || {}).name || '') : 'Подарок от ' + (from?.name || ''));
   if (it.win) h += F.range('Когда открыть окошко', 'it.winAt', it.winAt || 0.9, 0.5, 6, 0.1, ' с') + (nft ? '' : F.text('Дата в окошке', 'it.winDate', it.winDate || '', '24.12.26 в 23:15', 'Пусто — сегодня.'));
   h += F.text('Кнопка на карточке', 'it.btn', it.btn === '-' ? '' : it.btn || '', 'Без кнопки', 'Пусто — кнопки нет.');
   if (nft) h += F.text('Номер NFT', 'it.num', it.num === '-' ? '' : it.num || '', g.num ? '#' + g.num : '', 'Пусто — без номера.') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
-  return h + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
+  if (!nft && P.chat.frost) h += F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'Без ленточки');
+  return h + F.chk('Матовые карточки во всём ролике', 'chat.frost', !!P.chat.frost, nft ? '' : 'Фон чата мягко просвечивает.') + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
 }
 function renderRight() {
   const R = $('rbody'), it = cur(), y = R.scrollTop;
@@ -1046,7 +1061,7 @@ function renderRight() {
     h += F.range('Сколько держать до следующего', 'it.hold', it.hold ?? (it.open !== '' ? 2.4 : 1.2), 0, 8, 0.1, ' с');
   }
   if (k === 'choice') {
-    const arts = [['avatar', 'Аватар отправителя (медальон)'], ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
+    const arts = [['avatar', 'Аватар отправителя (медальон)'], ...(window.GIFTS ? (GIFTS.list || []).map(g => ['gift:' + g.id, (g.kind === 'nft' ? 'NFT: ' : 'Подарок: ') + (g.name || g.id)]) : []), ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
     const ids = String(it.picks || 'stocking,lamp,crystal').split(',');
     for (let i = 0; i < 3; i++) h += F.sel('Плитка ' + (i + 1), 'it.pick' + i, ids[i] || '', [['', '— нет —'], ...arts]);
     h += F.sel('Фон плиток', 'it.back', it.back || 'black', Object.entries(C.BACKS).map(([k2, v]) => [k2, v[0]]));
@@ -1135,7 +1150,7 @@ const LOOKS = {
       + (k !== 'tiktok' ? '' : F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись') + F.seg('Цвет полос', 'chat.outside', c.outside === 'wall' ? 'wall' : '#000', [['#000', 'Чёрные'], ['wall', 'Как фон чата']]) + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound))
       + (k === 'wide' ? F.chk('Рамка телефона', 'chat.device', c.device !== false) + F.text('Текст сбоку', 'chat.caption', c.caption || '', 'Например: @covesms дарит номера', 'Крупная надпись слева от телефона.') : '')
       + (['square', 'portrait', 'three'].includes(k) ? F.chk('Показать телефон в центре', 'chat.device', !!c.device) : '')
-      + (k !== 'tiktok' && k !== 'wide' ? F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше') : '')
+      + (k !== 'tiktok' && k !== 'wide' ? F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше') + (c.caption ? F.chk('Надпись сразу под шапкой', 'chat.capTop', !!c.capTop) : '') : '')
       + (aspect()[0] === 9 ? `<label class="chk">Показать, где кнопки TikTok<input type="checkbox" data-act="safe" ${safe ? 'checked' : ''}></label><p class="hint">Видно только здесь, в готовом ролике этого нет.</p>` : ''); }],
   size: ['Размер карточек', () => { const c = P.chat;
     return F.seg('Подарки и номера', 'chat.nftK', c.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.seg('Текст сообщений', 'chat.fontSize', c.fontSize, [[13, 'Мелкий'], [14.5, 'Средний'], [16, 'Крупный'], [18, 'Очень крупный']]) + F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]) + zoomSeg(); }],
@@ -1147,7 +1162,7 @@ const LOOKS = {
       + F.seg('Кнопка справа от поля ввода', 'chat.rightIcon', c.rightIcon || 'cam', [['cam', 'Камера'], ['mic', 'Микрофон']]) + F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false) + F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false)
       + F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Видно, что переписка постановочная. Пусто — без метки.') + F.chk('Только сообщения, без шапки и поля ввода', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый подарок встаёт на место прошлого.'); }],
   msgs: ['Сообщения', () => { const c = P.chat;
-    return F.seg('Появление', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]) + F.chk('Время и галочки', 'chat.showTime', c.showTime) + (c.showTime ? F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Дальше время меняется там, где вы его зададите.') : '')
+    return F.seg('Появление', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]) + ((c.appear || 'slide') === 'slide' ? F.chk('Мягкий выезд', 'chat.glide', !!c.glide, 'Карточки трогаются и останавливаются плавно.') : '') + F.chk('Время и галочки', 'chat.showTime', c.showTime) + (c.showTime ? F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Дальше время меняется там, где вы его зададите.') : '')
       + F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true) + F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false) + (c.typeInput !== false ? F.range('Скорость набора', 'chat.cps', c.cps || 16, 4, 40, 1, ' симв/с') : ''); }],
   over: ['Видео поверх чата', () => { const o = P.over;
     return fileBox('over.id', o?.id, 'video/*,image/*', 'Не выбрано') + (!o ? '<p class="hint">Окошко с вашим видео стоит поверх переписки, а сообщения можно расставить ему в такт.</p>' : F.seg('Форма окошка', 'over.shape', o.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', o.w || 0.42, 0.15, 1, 0.05, '') + (o.dur ? F.chk('Звук этого видео', 'over.sound', o.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', o.fit !== false) : '') + '<p class="hint">Окошко двигается пальцем прямо в ролике, белый уголок меняет размер.</p>')
@@ -1695,7 +1710,7 @@ function renick(p, to) {
 }
 // запомненный профиль ставим в каждый новый сценарий
 function mine(p) {
-  const m = LS.get('cs.me'); if (!m || p.own) return p;
+  const m = LS.get('cs.me'); if (!m || p.own || (p.shop && /^@?covesms$/i.test(m.nick || ''))) return p;
   const h = heroOf(p), av = id => !id || /^(builtin|gift):/.test(id) || MEDIA.has(id) ? id : null; renick(p, m.nick);
   if (m.avatar !== undefined) h.avatar = av(m.avatar); if (m.status && p.chat.head === h.id) p.chat.status = m.status;
   const me = p.people.find(x => x.me); if (me && m.myAvatar !== undefined) me.avatar = av(m.myAvatar); if (me && m.myName) me.name = m.myName;
@@ -1892,7 +1907,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['gbear', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>
@@ -1906,7 +1921,7 @@ function projects(tab) {
 function tplOpen(tid, end) { // новый ролик из готового сценария
   const tp = TEMPLATES.find(x => x.id === tid); if (!tp) return; const own = LS.get('cs.song.' + tid);
   openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Сценарий создан с вашим текстом' : 'Сценарий «' + tp.name + '» создан');
-  if (!own && tid !== 'spamwar' && tid !== 'fresh' && P.silent && songItems().length > 1) songText();
+  if (!own && !['spamwar', 'fresh', 'shop1'].includes(tid) && P.silent && songItems().length > 1) songText();
   if (tid === 'nftown') giftDlg();
 }
 function projCopy(id) { const d = LS.get('cs.p.' + id); if (!d) return; d.name = (d.name || '') + ' (копия)'; openProject(uid('pr'), d); toast('Копия создана'); }
