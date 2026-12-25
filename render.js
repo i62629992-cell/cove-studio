@@ -876,7 +876,7 @@
     ctx.font = font(12.5 * u, 600); const s = fit(ctx, label, maxW), hw = ctx.measureText(s).width + 24 * u;
     ctx.fillStyle = T.pill; rr(ctx, cx - hw / 2, y, hw, 25 * u, 12.5 * u); ctx.fill(); ctx.fillStyle = T.pillInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, cx, y + 12.9 * u); ctx.textBaseline = 'alphabetic';
   }
-  const DESIGNS = { strip: 'Полоска', card: 'Карточка', mini: 'Плитка', full: 'Весь флаг', clean: 'Без рамки', holo: 'Голограмма', globe: 'Снежный шар', gift: 'Подарок', line: 'Со строчкой', bow: 'Сердце с бантом', heart: 'Сердце, маленькая карточка' };
+  const DESIGNS = { nft: 'Коллекционный', strip: 'Полоска', card: 'Карточка', mini: 'Плитка', full: 'Весь флаг', clean: 'Без рамки', holo: 'Голограмма', globe: 'Снежный шар', gift: 'Подарок', line: 'Со строчкой', bow: 'Сердце с бантом', heart: 'Сердце, маленькая карточка' };
   const HOLO = ['#8ff5ff', '#b79bff', '#ff9fe0', '#ffe59a', '#9dffc4', '#8fb8ff'], GOLD5 = ['#fff1bd', '#d19c38', '#fff4cf', '#b27a20', '#f1cf78'];
   const bands = (ctx, w, h, list) => { const g = ctx.createLinearGradient(0, 0, w, h); list.forEach((c, i) => g.addColorStop(i / (list.length - 1), c)); return g; };
   const glow2 = (ctx, bk, w, h, fy, r) => { const g = ctx.createRadialGradient(w / 2, fy, 0, w / 2, fy, r); g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
@@ -1146,16 +1146,31 @@
   }
 
   // строчка из песни под номером: у «Со строчкой» и «Сердца» она внутри карточки, у остальных — плашкой снизу
+  /* Узор коллекционной карточки: значки подарка кольцами вокруг предмета, к краям мельче и бледнее. k — раскрытие 0…1 */
+  function symRings(ctx, cx, cy, u, bk, art, card, k) {
+    const f = (window.ART && ART.sym && ART.sym[art]) || (/^flag:/.test(art) ? (c, z) => { heartPath(c, z * 0.92); c.fill(); } : art === 'avatar' ? (c, z) => star5(c, z * 0.5) : (c, z) => sparkle(c, 0, 0, z * 0.56));
+    const n = parseInt(bk[1].slice(1), 16), dark = (n >> 16 & 255) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 < 120, al = ctx.globalAlpha;
+    ctx.save(); ctx.fillStyle = dark ? tone(bk[1], 0.62) : tone(bk[2], -0.12);
+    for (let j = 0; j < 7; j++) {
+      const N = [9, 12, 16, 20, 24, 28, 32][j], R = (74 + j * 27) * u * (0.55 + 0.45 * k), z = (15.5 - j * 1.15) * u;
+      for (let i = 0; i < N; i++) {
+        const a = (i + (j % 2) / 2) / N * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.94;
+        if (x < card.x + 5 * u || x > card.x + card.w - 5 * u || y < card.y + 5 * u || y > card.y + card.h - 5 * u) continue;
+        ctx.globalAlpha = al * k * (dark ? 0.34 : 0.42) * Math.pow(0.8, j) * (y > cy + 74 * u ? 0.62 : 1); ctx.save(); ctx.translate(x, y); f(ctx, z); ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
   function nftCard(ctx, e, env) {
     const b = nftCard0(ctx, e, env), s = (e.it.line || '').trim(), u = env.u;
-    if (!s || !isStrip(e.it) || (NUMD[e.it.design] || {}).line) return b;
+    if (!s || !isStrip(e.it) || e.it.design === 'nft' || (NUMD[e.it.design] || {}).line) return b;
     return Object.assign({}, b, { h: b.h + 33 * u, draw(c, x, y) { b.draw(c, x, y); numLabel(c, env.T, u, s, x + b.w / 2, y + b.h + 8 * u, env.S.w - 40 * u); } });
   }
   function nftCard0(ctx, e, env) {
     const isNum = isStrip(e.it), ds = e.it.design || 'strip';
     if (isNum && NUMD[ds]) return numDesign(ctx, e, env, NUMD[ds]);
-    if (isNum && ds !== 'card') return numStrip(ctx, e, env);
-    const { u, T, P, M, t } = env, it = e.it, ni = isNum ? numInfo(e) : null;
+    if (isNum && ds !== 'card' && ds !== 'nft') return numStrip(ctx, e, env);
+    const { u, T, P, M, t } = env, it = e.it, ni = isNum ? numInfo(e) : null, coll = isNum && ds === 'nft'; // coll — номер страны коллекционной карточкой
     const art = isNum ? 'flag:' + ni.cc : it.art || 'avatar', bk = isNum ? ni.bk : backOf(it.back, /^flag:/.test(art) ? art.slice(5) : null);
     const from = e.me ? 'Вас' : e.p.name;
     let head = it.label;
@@ -1166,17 +1181,19 @@
     const headLines = head ? wrap(ctx, head, W + 10 * u, font(13.5 * u, 600)).slice(0, 3) : [];
     const headH = head ? headLines.length * 17 * u + 14 * u : 0;
     const isPh = art === 'phone', phone = (it.phone || '+888 0 777 7777').trim();
-    const title = it.title || ('Подарок от ' + from);
+    const title = it.title || (coll ? ni.name + '  ' + ni.code : 'Подарок от ' + from);
     const num = it.num === '-' ? '' : it.num || ('#' + (1000 + hash(it.id) % 9000).toLocaleString('ru-RU'));
-    const sub = isNum ? ni.name + (ni.num ? ' ' + ni.num : '') : isPh && !it.nftName ? 'Коллекционный номер · ' + num : (it.nftName || (art === 'avatar' ? e.p.name : artName(art))) + ' ' + num;
+    const sub = coll ? 'Коллекционный номер' + (ni.num ? ' ' + ni.num : '') : isNum ? ni.name + (ni.num ? ' ' + ni.num : '') : isPh && !it.nftName ? 'Коллекционный номер · ' + num : (it.nftName || (art === 'avatar' ? e.p.name : artName(art))) + ' ' + num;
     let attrs = (it.attrs ?? '').trim() ? it.attrs.split('\n').map(l => { const i = l.indexOf(':'); return i < 0 ? ['', l.trim()] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(a => a[0] || a[1]).slice(0, 4)
+      : coll ? [['Модель', 'Сердце с бантом'], ['Фон', bk[0]], ['Узор', 'Сердечки']]
       : isNum ? [['Страна', ni.f.name || ni.name], [it.phone ? 'Номер' : 'Код', ni.code], ['Фон', bk[0]]]
       : isPh ? [['Код', (phone.match(/^\+\d+/) || ['+888'])[0]], ['Тип', 'Анонимный'], ['Фон', bk[0]]]
-      : [['Модель', art === 'avatar' ? e.p.name : artName(art)], ['Фон', bk[0]], ['Узор', 'Звёзды']];
+      : [['Модель', art === 'avatar' ? e.p.name : artName(art)], ['Фон', bk[0]], ['Узор', window.ART && ART.sym && ART.sym[art] ? 'Свой значок' : 'Звёзды']];
     if (it.attrs === '-') attrs = [];
+    const song = coll && (it.line || '').trim() ? wrap(ctx, it.line.trim(), W - 34 * u, font(14.5 * u, 600)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : null; if (song) attrs = []; // строчка песни вместо характеристик
     const btn = it.btn === '-' ? '' : (it.btn || 'Посмотреть');
     const artS = 150 * u;
-    const ch = 14 * u + artS + 8 * u + 24 * u + 20 * u + (attrs.length ? 10 * u + attrs.length * 25 * u : 0) + (btn ? 14 * u + 38 * u : 0) + 16 * u;
+    const ch = 14 * u + artS + 8 * u + 24 * u + 20 * u + (song ? 8 * u + song.length * 19 * u : 0) + (attrs.length ? 10 * u + attrs.length * 25 * u : 0) + (btn ? 14 * u + 38 * u : 0) + 16 * u;
     const H = headH + ch + 8 * u;
     return { w: W, h: H, center: 1, draw(ctx, x, y) {
       const cx = x + W / 2;
@@ -1191,33 +1208,31 @@
       const acy = iy + 14 * u + artS / 2;
       // подложка, фон-градиент, свечение и ореол вокруг предмета — статичны, из спрайта
       // (ореол белый, как искры и лента, поэтому порядок наложения не важен; ценник — не белый, с ним ореол рисуем как раньше)
-      const halo = !it.price;
-      sprite(ctx, ['nft', W, ch, u, T.pill, bk[1], bk[2], art, halo].join('|'), x, py, W, ch + 8 * u, 2, ctx => {
+      const halo = !it.price, card = { x: ix, y: iy, w: iw, h: ch }, kr = ease((t - e.reveal) / 0.7), rest = kr >= 1, bn = parseInt(bk[1].slice(1), 16), lite = (bn >> 16 & 255) * 0.3 + (bn >> 8 & 255) * 0.59 + (bn & 255) * 0.11 > 150, dim = lite ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.64)'; // lite: светлый фон — подписи ярче; rest: узор раскрылся — дальше берём его из спрайта
+      sprite(ctx, ['nft', W, ch, u, T.pill, bk[1], bk[2], art, halo, rest].join('|'), x, py, W, ch + 8 * u, 2, ctx => {
         ctx.fillStyle = T.pill; rr(ctx, x, py, W, ch + 8 * u, 26 * u); ctx.fill();
         ctx.save(); rr(ctx, ix, iy, iw, ch, 23 * u); ctx.clip();
         const g = ctx.createRadialGradient(cx, iy + 95 * u, 10 * u, cx, iy + 120 * u, ch * 0.95);
-        g.addColorStop(0, bk[1]); g.addColorStop(1, bk[2]);
+        g.addColorStop(0, lite ? bk[1] : tone(bk[1], 0.1)); g.addColorStop(lite ? 0.12 : 0.45, bk[1]); g.addColorStop(1, lite ? tone(bk[2], -0.12) : bk[2]);
         ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ch);
-        const ac = artColor(art);
-        const glow = ctx.createRadialGradient(cx, iy + 14 * u + artS / 2, 0, cx, iy + 14 * u + artS / 2, artS * 0.75);
-        glow.addColorStop(0, hexA(ac, 0.35)); glow.addColorStop(1, hexA(ac, 0));
-        ctx.fillStyle = glow; ctx.fillRect(ix, iy, iw, ch);
-        if (halo) fxHalo(ctx, cx, acy, 96 * u, { x: ix, y: iy, w: iw, h: ch });
+        if (halo) { const gl = ctx.createRadialGradient(cx, acy, 0, cx, acy, artS * 0.86), c = tone(bk[1], 0.42); gl.addColorStop(0, hexA(c, 0.62)); gl.addColorStop(0.5, hexA(c, 0.26)); gl.addColorStop(1, hexA(c, 0)); ctx.fillStyle = gl; ctx.fillRect(ix, iy, iw, ch); }
+        if (rest) symRings(ctx, cx, acy, u, bk, art, card, 1);
         ctx.restore();
       });
       ctx.save(); rr(ctx, ix, iy, iw, ch, 23 * u); ctx.clip();
-      motifs(ctx, ix + 10 * u, iy + 10 * u, iw, ch, u, t, hash(it.id), (px, py2) => Math.hypot(px - cx, py2 - acy) < artS * 0.62);
-      ribbon(ctx, ix, iy, iw, it.ribbon === '-' ? '' : (it.ribbon || 'подарок'), 'rgba(255,255,255,0.16)', u);
+      if (!rest && kr > 0) symRings(ctx, cx, acy, u, bk, art, card, kr);
+      ribbon(ctx, ix, iy, iw, it.ribbon === '-' ? '' : (it.ribbon || 'подарок'), lite ? hexA(tone(bk[2], -0.05), 0.92) : hexA(tone(bk[1], 0.3), 0.9), u * 1.14);
       if (it.price) priceTag(ctx, ix + 12 * u, iy + 12 * u, it.price, u);
       const av = art === 'avatar' && !it.media, m = av ? M(e.p.avatar) : (!isNum && it.media && M(it.media));
       openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x: ix, y: iy, w: iw, h: ch, noHalo: halo }, (sc, al) => {
         ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, acy); ctx.scale(sc, sc);
-        if (isPh) phoneArt(ctx, phone, artS, t - e.reveal, u); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av);
+        if (coll) { ctx.scale(u, u); bowHeart(ctx, ni.cc, 118, t - e.reveal, t, true); } else if (isPh) phoneArt(ctx, phone, artS, t - e.reveal, u); else drawArt(ctx, art, m, 0, 0, artS, t - e.reveal, u, hash(it.id) % 7, av);
         ctx.restore();
       });
       let ty = iy + 14 * u + artS + 8 * u + 18 * u;
       ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(18 * u, 700); ctx.fillText(fit(ctx, title, iw - 24 * u), cx, ty);
-      ty += 21 * u; ctx.font = font(13.5 * u, 400); ctx.fillStyle = 'rgba(255,255,255,0.62)'; ctx.fillText(fit(ctx, sub, iw - 24 * u), cx, ty);
+      ty += 21 * u; ctx.font = font(13.5 * u, 400); ctx.fillStyle = dim; ctx.fillText(fit(ctx, sub, iw - 24 * u), cx, ty);
+      if (song) { ty += 8 * u; ctx.font = font(14.5 * u, 600); ctx.fillStyle = '#fff'; song.forEach((l, i) => ctx.fillText(l, cx, ty + (15 + i * 19) * u)); ty += song.length * 19 * u; }
       if (attrs.length) {
         ty += 10 * u;
         ctx.font = font(13.5 * u, 400); const kw = Math.max(...attrs.map(a => ctx.measureText(a[0]).width));
@@ -1225,7 +1240,7 @@
         const tot = Math.min(iw - 30 * u, kw + 12 * u + vw), kx = cx - tot / 2 + kw;
         attrs.forEach((a, i) => {
           const yy = ty + 19 * u + i * 25 * u;
-          ctx.textAlign = 'right'; ctx.font = font(13.5 * u, 400); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(a[0], kx, yy);
+          ctx.textAlign = 'right'; ctx.font = font(13.5 * u, 400); ctx.fillStyle = dim; ctx.fillText(a[0], kx, yy);
           ctx.textAlign = 'left'; ctx.font = font(13.5 * u, 700); ctx.fillStyle = '#fff'; ctx.fillText(fit(ctx, a[1], cx + tot / 2 - kx - 12 * u + 3 * u), kx + 12 * u, yy);
         });
         ty += attrs.length * 25 * u;

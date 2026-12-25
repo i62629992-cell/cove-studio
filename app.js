@@ -43,7 +43,7 @@ I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
-const TOPD = ['bow', 'angelheart', 'angel', 'ice', 'heart']; // эти дизайны номера в меню первые (с конца)
+const TOPD = ['bow', 'angelheart', 'angel', 'heart', 'ice', 'nft']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
 const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
 const mob = () => MOB.matches;
@@ -355,6 +355,10 @@ const tplDreamIce = () => timed('Ты приснился мне, лёд', { them
 const solo = (name, chat, list, o) => timed(name, Object.assign({ hideUi: true, solo: true, appear: 'instant', pattern: '' }, chat), 18.97, [DAY, ...gifts([-0.02, 2.9, 6, 12.03, 15.27].map((t, i) => [list[i], '', t]), Object.assign({ sing: true }, o)).map((r, i) => (i || (r[3].late = true), r))]);
 const tplSolo = () => solo('Крупным планом, сердца', { theme: 'noir', zoom: 1.35 }, ['US', 'FR', 'JP', 'IT', 'GB'], { back: 'soot' });
 const tplSoloIce = () => solo('Крупным планом, лёд', { theme: 'iceberg', zoom: 1.12 }, ['FI', 'JP', 'CA', 'SE', 'NO'], { design: 'ice', move: 'live' });
+/* Коллекционные карточки: номера стран и подарки, каждая на своём фоне */
+const nftRow = (name, chat, L) => timed(name, Object.assign({ theme: 'black', pattern: 'space', msgTime: '' }, chat), 0.9 + L.length * 2.2, [DAY, ...L.map((x, i) => [i ? 0.1 + i * 2.2 : -0.45, 'nft', '', Object.assign({ design: 'nft', num: '-' }, x)])]);
+const tplNftNum = () => nftRow('NFT-номера', {}, [['JP', 'black'], ['US', 'violet'], ['FR', 'ocean'], ['BR', 'emerald'], ['GB', 'ruby'], ['IT', 'midnight']].map(([country, back]) => ({ country, back })));
+const tplNftGift = () => nftRow('NFT-подарки', {}, [['ring', 'midnight'], ['rose', 'ruby'], ['kitty', 'violet'], ['cake', 'ocean'], ['locket', 'emerald'], ['cap', 'onyx']].map(([art, back]) => ({ art, back, num: '' })));
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', padB: 19, msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
   ...gifts([['GB', 'Last Christmas 🤍', -0.06], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
 const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam', sendFly: true }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
@@ -370,6 +374,7 @@ const tplSpam = () => timed('Это спам', { theme: 'dusk', pattern: '', wal
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
+  { id: 'nftnum', name: 'NFT-номера', desc: 'коллекционные карточки стран: сердце, узор, модель и фон', make: tplNftNum },
   { id: 'solo', name: 'Крупным планом, сердца', desc: 'одна большая карточка на чёрно-белом фоне, номера сменяются на месте', make: tplSolo },
   { id: 'soloice', name: 'Крупным планом, лёд', desc: 'то же, но глыбы льда на ледяном фоне', make: tplSoloIce },
   { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
@@ -963,7 +968,7 @@ function renderRight() {
       h += F.sel('Фон', 'it.back', it.back || 'auto', Object.entries(C.BACKS).map(([k2, v]) => [k2, v[0]]));
       h += F.sel('Узор на фоне', 'it.pat', it.pat || 'code', Object.entries(C.NUM_PATS));
       h += `<label class="f">Своя картинка на фон</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — цветной фон');
-      if (it.design === 'card') h += F.text('Заголовок', 'it.title', it.title || '', 'Подарок от ' + (pp(it.who)?.name || '')) + F.area('Характеристики (каждая с новой строки)', 'it.attrs', it.attrs || '', 'Страна: Беларусь\nКод: +375\nФон: Чёрный') + F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
+      if (it.design === 'card' || it.design === 'nft') h += F.text('Заголовок', 'it.title', it.title || '', 'Подарок от ' + (pp(it.who)?.name || '')) + F.area('Характеристики (каждая с новой строки)', 'it.attrs', it.attrs || '', 'Страна: Беларусь\nКод: +375\nФон: Чёрный') + F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
       if (it.design === 'heart') h += F.text('Заголовок', 'it.head', it.head || '', 'Страна и код') + F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку');
       if (it.design === 'gift' || it.design === 'bow') h += F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки');
       h += F.text('Надпись над подарком', 'it.label', it.label || '', (pp(it.who)?.name || '') + ' дарит вам номер', 'Пусто — авто. «-» — скрыть.');
@@ -1329,7 +1334,8 @@ $('safeBtn').onclick = () => { safe = !safe; LS.set('cs.safe', safe); $('safeBtn
 $('safeBtn').classList.toggle('on', safe);
 $('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук превью выключен' : 'Звук превью включён'); };
 $('mnav').onclick = e => { if (e.target.closest('#mExp')) { $('expBtn').click(); return; } const b = e.target.closest('[data-pane]'); if (b) pane(b.dataset.pane); };
-function pane(p) { $('app').dataset.pane = p; [...$('mnav').children].forEach(b => b.classList.toggle('on', b.dataset.pane === p)); if (p === 'video') setTimeout(() => { sizeCanvas(); renderTl(); }, 0); }
+function pane(p) { if (p === 'settings') queueDesigns(); // меню дизайнов рисуется, только когда его видно
+  $('app').dataset.pane = p; [...$('mnav').children].forEach(b => b.classList.toggle('on', b.dataset.pane === p)); if (p === 'video') setTimeout(() => { sizeCanvas(); renderTl(); }, 0); }
 
 $('lbody').addEventListener('keydown', e => {
   if (e.target.id !== 'cmp') return;
@@ -1694,7 +1700,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['nftnum', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
