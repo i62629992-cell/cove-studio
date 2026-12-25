@@ -91,7 +91,8 @@ try {
   }
   { // страница
     const r = await get(''), t = await r.text(), csp = r.headers.get('content-security-policy'), k = /nonce-(\w+)/.exec(csp)[1], k2 = /nonce-(\w+)/.exec((await get('')).headers.get('content-security-policy'))[1];
-    eq(r.status, 200); assert(k !== k2); eq(t.split(`<script nonce="${k}">`).length, 3); assert(!t.includes('<script>')); assert(!/\son(click|error|load)=/.test(t.split('<script')[0])); assert(!t.includes(TOKEN) && !t.includes('/*ny*/')); eq(r.headers.get('cache-control'), 'no-store'); ok('страница: одноразовый ключ у скриптов, токена нет, не запоминается');
+    eq(r.status, 200); assert(k !== k2); for (const m of t.matchAll(/<script nonce="\w+">([\s\S]*?)<\/script>/g)) new Function(m[1]); // не разобралась бы — хозяин увидел бы пустой экран
+     eq(t.split(`<script nonce="${k}">`).length, 3); assert(!t.includes('<script>')); assert(!/\son(click|error|load)=/.test(t.split('<script')[0])); assert(!t.includes(TOKEN) && !t.includes('/*ny*/')); eq(r.headers.get('cache-control'), 'no-store'); ok('страница: одноразовый ключ у скриптов, токена нет, не запоминается');
   }
   const X = 9001, Y = 9002, Z = 9003; user(X, HACK); user(Y, '@Снежный_Кот'); user(Z, null, T() - 40 * DAY); film('a'.repeat(16), X, { name: HACK, gifts: '["plushpepe-22","g5868290979907241513"]' }); film('b'.repeat(16), X, { open: 0 }); film('c'.repeat(16), Y, { size: 25e6, tpl: '' }); film('d'.repeat(16), Y, { file: null });
   { // люди и ролики
