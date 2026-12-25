@@ -1,4 +1,4 @@
-/* Вход и пошаговая инструкция. Наружу: TOUR.welcome(api), TOUR.start(api). Стили — tour.css */
+/* Вход и пошаговая инструкция. Наружу: TOUR.welcome(api), TOUR.start(api). Стили — в конце studio.css */
 (function () {
   'use strict';
   const D = document, NS = 'http://www.w3.org/2000/svg';
@@ -181,12 +181,12 @@
 
   function steps(api) {
     const mob = () => !!call(api, 'mob');
-    const script = () => { call(api, 'pane', 'script'); const b = q('#ltabs [data-lt="script"]'); if (b && !b.classList.contains('on')) b.click(); };
+    const tab = p => () => call(api, 'pane', p), script = tab('script');
     const noItems = () => !q('#list li[data-id]') && !!q('#cmp');
     return [
-      { id: 'script', find: () => q('#projBtn'), enter: script, dlg: true, pad: 2,
+      { id: 'script', find: () => q('#projBtn'), enter: tab('video'), dlg: true, pad: 2,
         title: 'Возьмите готовый сценарий', text: 'Здесь главное меню: сценарии, подарки и NFT. Откройте и нажмите на любой.' },
-      { id: 'profile', find: () => q('#left [data-act="profile"]') || q('[data-act="profile"]'), enter: script, dlg: true, optional: true, pad: 4,
+      { id: 'profile', find: () => q('#left [data-act="profile"]'), enter: tab('people'), dlg: true, pad: 4,
         title: 'Поставьте свой ник и фото', text: () => /@covesms/i.test((q('[data-act="profile"]') || {}).textContent || '') ? 'Сейчас номер дарит @covesms. Нажмите и впишите здесь себя.' : 'Нажмите, чтобы сменить ник и фото того, кто дарит номер.' },
       { id: 'text', enter: script,
         find: s => s.sub ? FIELD.map(q).find(shown) : noItems() ? q('#cmp').closest('.crow') || q('#cmp') : q('#list'),
@@ -198,12 +198,8 @@
         title: s => s.did ? 'Готово, тема сменилась' : 'Смените тему чата',
         text: s => s.did ? 'Понравится другая, нажмите на неё.' : 'Нажмите на любую, список листается.',
         tap(s, e) { if (e.target.closest('[data-theme]')) { s.did = true; s.write(); s.later(2000); } } },
-      { id: 'play', enter: () => call(api, 'pane', 'video'), leave: () => call(api, 'stop'), find: () => q('#tPlay'), also: () => ['#cv'], round: true, pad: 5,
-        title: s => s.did ? 'Ролик играет' : 'Посмотрите, что вышло',
-        text: s => s.did ? 'Остановить можно этой же кнопкой.' : 'Нажмите, и ролик пойдёт со звуком.',
-        tap(s) { s.did = true; s.write(); } },
-      { id: 'save', find: () => { const a = q('#mExp'), b = q('#expBtn'); return mob() ? (shown(a) ? a : b) : (shown(b) ? b : a); }, pad: 2,
-        title: 'Скачайте видео', text: 'Нажмите сюда, когда всё готово. Получится MP4 для TikTok, Reels и Shorts.',
+      { id: 'save', enter: tab('video'), leave: () => call(api, 'stop'), find: () => q('#expBtn'), also: () => ['#cv', '#tPlay'], pad: 2,
+        title: 'Посмотрите и скачайте', text: 'Круглая кнопка запускает ролик. Всё нравится — нажмите красную, получится видео для TikTok, Reels и Shorts.',
         tap(s) { setTimeout(() => s.end(), 0); } }
     ];
   }

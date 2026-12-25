@@ -30,22 +30,39 @@ const I = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', userPlus: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>', swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
 };
 I.sim = '<path d="M6 3h8l4 4v14H6z"/><rect x="9" y="11" width="6" height="6" rx="1"/><path d="M9 14h6"/>';
-I.brush = '<path d="M14.5 4.5 20 10l-7.5 7.5a3 3 0 0 1-4.2 0L6.5 15.7a3 3 0 0 1 0-4.2z"/><path d="m6.500 15.500-3 3 2 2 3-3M12 7l5.500 5.500"/>';
-I.frame = '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7.500V7h.5M15 16.500v.5h-.5"/>';
-I.phone = '<rect x="6.500" y="2.500" width="11" height="19" rx="3"/><path d="M10.500 18.500h3"/>';
-I.clock = '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>';
-I.star = '<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800L7 19l1.100-5.500L4 9.700 9.600 9z"/>';
-I.next = '<path d="m9.500 6 6 6-6 6"/>'; I.back = '<path d="m14.500 6-6 6 6 6"/>'; I.dots = '<path d="M6 12h.01M12 12h.01M18 12h.01"/>';
+I.brush = '<path d="M14.5 4.5 20 10l-7.5 7.5a3 3 0 0 1-4.2 0L6.5 15.7a3 3 0 0 1 0-4.2z"/><path d="m6.5 15.5-3 3 2 2 3-3M12 7l5.5 5.5"/>';
+I.clock = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
+I.star = '<path d="m12 4 2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z"/>';
+I.next = '<path d="m9.5 6 6 6-6 6"/>'; I.dots = '<path d="M6 12h.01M12 12h.01M18 12h.01"/>'; I.close = '<path d="m6 6 12 12M18 6 6 18"/>'; I.grip = '<path d="M7 9.5h10M7 14.5h10"/>';
 I.bolt = '<path d="M13 3 5 13.5h6L10 21l9-11h-6z"/>';
 I.tap = '<path d="M9 11V5.5a1.75 1.75 0 0 1 3.5 0V10l4.6 1.1A2.5 2.5 0 0 1 19 13.6l-.7 4A4 4 0 0 1 14.4 21h-2.6a4 4 0 0 1-3.2-1.6L5 14.6a1.6 1.6 0 0 1 2.4-2.1L9 14"/><path d="M6.2 7.5a4.8 4.8 0 0 1 9.1 0"/>';
-I.lyric = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10.5h10M9.5 14h5"/>';
+I.lyric = '<path d="M4 6h16M4 11h16M4 16h9"/>';
 I.login = '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 7h5M9.5 11.5h.01M12 11.5h.01M14.5 11.5h.01M9.5 14.5h.01M12 14.5h.01M14.5 14.5h.01M12 17.5h.01"/>';
 I.block = '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>';
+I.pen = '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="m14.5 6 3.5 3.5"/>';
+I.film = '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>';
+I.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; I.help = '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>'; I.moon = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'; I.bars = '<path d="M5 20v-7M12 20V5M19 20v-10"/>';
+I.send = '<path d="M12 19V5M6 11l6-6 6 6"/>'; I.share = '<path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'; I.plane = '<path d="M20.5 4 3.5 11l5.5 2 2 6.5 3-4.5 4.5 3.5z"/><path d="m9 13 11.5-9"/>'; I.save = '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
-const KINDS = { nft: 'Коллекционный подарок', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Текст', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Выдача физов', date: 'Сменить дату', poll: 'Опрос', block: 'Блокировка', lyric: 'Футаж со строчкой', login: 'Ввод номера' };
+const KINDS = { nft: 'Подарок', num: 'Номер', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Сообщение', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Флаг в коробке', date: 'Дата', poll: 'Опрос', block: 'Блокировка', lyric: 'Строчка песни', login: 'Ввод номера' };
+const kindOf = i => i.kind === 'nft' && /^num:/.test(i.art || '') ? 'num' : i.kind, flagOf = c => window.FLAGS.list.find(f => f.code === c);
+/* сообщение в двух словах — для дорожек и списка */
+function brief(i) {
+  const k = kindOf(i), s = v => String(v || '').replace(/\s+/g, ' ').trim(), g = i.gift && i.g;
+  if (k === 'text' || k === 'date' || k === 'lyric') return s(i.text);
+  if (k === 'photo' || k === 'video') return s(i.caption) || KINDS[k];
+  if (k === 'voice') return 'Голосовое ' + C.fmtDur(+i.len || 5);
+  if (k === 'sticker') return 'Стикер' + (i.media || !i.emoji ? '' : ' ' + i.emoji);
+  if (k === 'num') return s(i.nftName) || flagOf(i.country || 'BY')?.name || KINDS.num;
+  if (k === 'nft') return g && g.name ? g.name + (g.kind === 'nft' ? ' #' + g.num : ' · ' + (i.stars || g.stars)) : (s(i.nftName) || KINDS.nft) + (i.plain && i.stars ? ' · ' + i.stars : '');
+  if (k === 'flag') return s(i.countryName) || flagOf(i.country)?.name || KINDS.flag;
+  if (k === 'notify') return s(i.text) || s(i.title) || KINDS.notify;
+  if (k === 'poll') return s(i.question) || KINDS.poll;
+  return KINDS[k] || '';
+}
 const TOPD = ['bow', 'angelheart', 'angel', 'heart', 'ice', 'nft']; // эти дизайны номера в меню первые (с конца)
 const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
-const MOB = matchMedia('(max-width:900px), (max-height:520px) and (orientation:landscape)');
+const MOB = matchMedia('(max-width:900px),(max-height:520px) and (min-width:560px)'); // те же условия, что в studio.css
 const mob = () => MOB.matches;
 const COLORS = ['#2f8cf2', '#ff5a36', '#1fa463', '#8a5cf6', '#e0a100', '#e5407a', '#14a3b8', '#3a3a40'];
 
@@ -427,11 +444,12 @@ const TEMPLATES = [
   { id: 'usa', name: '20 аккаунтов США', desc: 'друг спрашивает → ответ @covesms → сверху «подарили +1 2013 года»', make: () => tplUsa() },
   { id: 'nft', name: 'Выбор подарка и NFT', desc: 'плитки «выбирай» → коллекционный подарок → уведомление +1', make: () => demo() },
 ];
-const SONGBTN = '<button class="btn" data-act="songText" style="width:100%;margin-top:8px">Вставить весь текст сразу</button>';
+const SONGBTN = '<button class="btn w" data-act="songText">Вставить весь текст сразу</button>';
 function blank() { const p = demo(); p.name = 'Новый ролик'; p.items = []; return p; }
 
 let P, pid, sel = null, undo = [], redo = [], mk = null, PL;
-let lt = 'script', rt = 'item', q = '', t = 0, playing = false, lastTs = 0, exporting = null, mutePrev = false;
+const appEl = $('app'); let sheet = ''; // открытый поверх вкладки лист: item — сообщение, look — раздел «Вида»
+let lt = 'script', look = '', q = '', t = 0, playing = false, lastTs = 0, exporting = null; // lt — что в левой панели, look — открытый раздел «Вида»
 
 /* ---------- хранилище ---------- */
 const LS = {
@@ -441,24 +459,25 @@ const LS = {
 };
 const index = () => LS.get('cs.index') || [];
 let saveT = 0;
-function save(now) {
+function save(fast) {
   clearTimeout(saveT);
   const go = () => {
     const ok = LS.set('cs.p.' + pid, P);
     const ix = index().filter(x => x.id !== pid); ix.unshift({ id: pid, name: P.name, at: Date.now(), n: P.items.length });
     LS.set('cs.index', ix); LS.set('cs.last', pid);
-    $('saved').textContent = ok ? 'сохранено · ' + P.items.length + ' ' + plural(P.items.length, 'элемент', 'элемента', 'элементов') : 'не удалось сохранить в браузере';
+    $('saved').textContent = ok ? 'сохранено' : 'не сохраняется'; if (window.COVE_BOT) window.COVE_BOT.now = now();
   };
-  if (now) go(); else { $('saved').textContent = 'сохраняем…'; saveT = setTimeout(go, 400); }
+  if (fast) go(); else { $('saved').textContent = 'сохраняем…'; saveT = setTimeout(go, 400); }
 }
 function plural(n, a, b, c) { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; }
+// что сейчас собирают: сценарий и подарки — бот покажет это хозяину
+const now = () => ({ tpl: P.tpl || '', gifts: [...new Set(P.items.map(i => i.gift).filter(Boolean))] });
 function openProject(id, data) {
   stop();
   pid = id; P = data || LS.get('cs.p.' + id) || demo();
   fix(P); window.GIFTS?.need(P);
-  undo = []; redo = []; mk = null; t = 0;
-  sel = P.items[0]?.id || null;
-  save(true); all();
+  undo = []; redo = []; mk = null; t = 0; sel = first();
+  sheetOff(); save(true); all();
 }
 // у некоторых тем свой узор и снег: ставим вместе с темой, а при смене темы убираем
 function setTheme(c, id) {
@@ -500,10 +519,10 @@ function change(fn, merge, opt) {
 function hist(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(P)); P = JSON.parse(from.pop()); mk = null;
-  if (!P.items.some(i => i.id === sel)) sel = P.items[0]?.id || null;
+  if (!cur()) { sel = first(); if (!sel && sheet === 'item') sheetOff(); }
   save(); all(); toast(from === undo ? 'Отменено' : 'Возвращено');
 }
-const cur = () => P.items.find(i => i.id === sel);
+const cur = () => P.items.find(i => i.id === sel), first = () => mob() ? null : (P.items.find(i => i.kind !== 'date') || P.items[0])?.id || null; // на телефоне без выбора: рамка на кадре мешает смотреть
 const pp = id => P.people.find(p => p.id === id);
 const meP = () => P.people.find(p => p.me) || P.people[0];
 
@@ -540,7 +559,7 @@ async function addFiles(files) {
     await new Promise(r => { if (m.ready) return r(); const iv = setInterval(() => { if (m.ready) { clearInterval(iv); r(); } }, 50); setTimeout(() => { clearInterval(iv); r(); }, 4000); });
     out.push(m);
   }
-  if (lt === 'media') renderLeft();
+  if (lt === 'people') renderLeft();
   return out;
 }
 function mediaFromUrl(id, name, type, url) {
@@ -620,22 +639,25 @@ function cues(e) {
 }
 
 /* ---------- холст ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'), ctx = cv.getContext('2d'), isBig = () => $('stage').classList.contains('big');
+let seeking = false; // палец на полосе перемотки
 // пропорции кадра: 9:16, 16:9 (ПК), 1:1, 4:5
 function aspect() { const f = (P && C.FORMATS[P.chat.format]) || C.FORMATS.vertical; const g = (a, b) => b ? g(b, a % b) : a, d = g(f[0], f[1]); return [f[0] / d, f[1] / d]; }
 function fmtKey() { const c = P.chat; return C.FORMATS[c.format] && c.format !== 'vertical' ? c.format : c.frame === 'tiktok' ? 'tiktok' : 'vertical'; }
 function exportSize(base) { const [aw, ah] = aspect(); const s = base / Math.min(aw, ah); return [Math.round(aw * s / 2) * 2, Math.round(ah * s / 2) * 2]; }
 let lastAspect = '';
+/* Ролик занимает всё место. Круглые кнопки стоят справа от него; если рядом не помещаются (широкий кадр) — строкой под ним. */
 function sizeCanvas() {
-  const w = $('cwrap').clientWidth, h = $('cwrap').clientHeight;
-  if (!w || !h) return;
+  const st = $('stage'), box = $('cwrap'), W0 = box.clientWidth, H0 = box.clientHeight;
+  if (!W0 || !H0) return;
   // размер холста ровно в пикселях экрана — без растяжения, текст чёткий.
   // Но не больше 2× и не больше кадра экспорта (1080×1920): на 3× экранах (iPhone) это в 2,25 раза меньше пикселей
   // на кадр, а на глаз разницы почти нет.
   const sdpr = window.devicePixelRatio || 1, dpr = Math.min(2, sdpr);
-  const [aw, ah] = aspect();
+  const [aw, ah] = aspect(), fit = (w, h) => Math.min(w / aw, h / ah);
+  const side = fit(W0 - 108, H0), below = fit(W0, H0 - 52), row = !isBig() && below > side; st.classList.toggle('fabrow', row);
   const ok = v => Math.abs(v - Math.round(v)) < 1e-4, good = k => ok(k * aw * dpr) && ok(k * ah * dpr);
-  const k0 = Math.max(1, Math.floor(Math.min(w / aw, h / ah)));
+  const k0 = Math.max(1, Math.floor(isBig() ? fit(W0, H0) : row ? below : side));
   let k = k0; while (k > k0 * 0.9 && !good(k)) k--; if (!good(k)) k = k0;
   cv.style.width = k * aw + 'px'; cv.style.height = k * ah + 'px';
   let W = Math.round(k * aw * dpr), H = Math.round(k * ah * dpr);
@@ -655,7 +677,6 @@ function overHandle() {
   ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(q.x, q.y, q.w, q.h); ctx.setLineDash([]);
   ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 5 * k; ctx.beginPath(); ctx.arc(q.x + q.w, q.y + q.h, 9 * k, 0, 7); ctx.fill(); ctx.restore();
 }
-let drawQ = 0;
 function draw() {
   if (!P) return;
   if (!PL) PL = C.plan(P);
@@ -667,13 +688,17 @@ function draw() {
   if (safe && aspect()[0] === 9) safeZones();
   clockUi();
 }
-// часы и курсор таймлайна: трогаем DOM, только когда значение изменилось; курсор двигаем transform'ом (без перерасчёта раскладки)
+// время и курсор дорожек: трогаем DOM, только когда значение изменилось; курсор двигаем transform'ом (без перерасчёта раскладки)
 let clockTxt = '', headX = null;
+const clk = (s, d) => { s = Math.max(0, s); const q = Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); return d ? q + '.' + Math.floor(s * 10 % 10) : q; };
 function clockUi() {
-  const s = fmt(t) + ' / ' + fmt(PL.total); if (s !== clockTxt) { clockTxt = s; $('clock').textContent = s; }
-  const x = Math.round(t * pps() * 4) / 4; if (x !== headX) { const h = $('head'); if (headX === null) { h.style.left = '0px'; h.style.willChange = 'transform'; } headX = x; h.style.transform = `translateX(${x}px)`; }
+  const d = !mob(), a = clk(t, d), b = clk(PL.total, d), s = a + b;
+  if (s !== clockTxt) { clockTxt = s; $('clock').innerHTML = `<b>${a}</b> / ${b}`; if (isBig()) $('bClock').textContent = a + ' / ' + b; }
+  if (isBig() && !seeking) $('bSeek').value = Math.round(t / PL.total * 1000);
+  const x = Math.round(t * pps() * 4) / 4; if (x !== headX) { headX = x; $('head').style.transform = `translateX(${x}px)`; }
 }
-
+const PLAY = '<path d="M7.5 4.8v14.4L19.5 12z"/>', PAUSE = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+function playUi() { document.querySelectorAll('[data-play]').forEach(b => { b.firstElementChild.innerHTML = playing ? PAUSE : PLAY; b.setAttribute('aria-label', playing ? 'Пауза' : 'Играть'); }); }
 /* ---------- воспроизведение ---------- */
 /* видео поверх чата играет с самого начала ролика — для звука и кадров это обычное видео */
 function mediaList() {
@@ -766,16 +791,15 @@ function play() {
 function start() {
   giftWait = null; if (t >= PL.total - 0.05) t = 0;
   playing = true; lastTs = 0; document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
-  $('pIco').innerHTML = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'; $('tPlay').setAttribute('aria-label', 'Пауза');
+  playUi();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
 function stop() {
-  playing = false; giftWait = null; cancelAnimationFrame(raf); document.documentElement.classList.remove('ny-still');
-  $('pIco').innerHTML = '<path d="M7 4.5v15l12.5-7.5z"/>'; $('tPlay').setAttribute('aria-label', 'Играть');
+  playing = false; giftWait = null; cancelAnimationFrame(raf); document.documentElement.classList.remove('ny-still'); playUi();
   if (PL) { syncMedia(); draw(); }
 }
 function seek(v) { if (!PL) PL = C.plan(P); t = clamp(v, 0, PL.total); if (playing) { lastTs = 0; } syncMedia(); draw(); }
-// автопрокрутка таймлайна за курсором; размеры ленты читаем не чаще раза в 0.25 с, чтобы не форсировать раскладку каждый кадр
+// автопрокрутка дорожек за курсором; размеры ленты читаем не чаще раза в 0.25 с, чтобы не форсировать раскладку каждый кадр
 let fhAt = 0;
 function followHead() {
   const now = performance.now(); if (now - fhAt < 250) return; fhAt = now;
@@ -792,116 +816,112 @@ function refresh(level) {
   topUi();
 }
 function all() { PL = C.plan(P); renderLeft(); renderRight(); renderTl(); topUi(); draw(); }
+const FR = { three: [3, 4, '3:4', 'крупно'], vertical: [9, 16, '9:16', 'весь экран'], square: [1, 1, '1:1', 'квадрат'], portrait: [4, 5, '4:5', 'лента'], wide: [16, 9, '16:9', 'компьютер'], tiktok: [9, 16, 'Кадр TikTok', 'с полосами'] };
+const frameIco = k => { const [a, b] = FR[k], s = 19 / Math.max(a, b), w = a * s, h = b * s, x = 12 - w / 2, y = 12 - h / 2; return `<svg viewBox="0 0 24 24"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.6"/>${k === 'tiktok' ? `<path d="M${x} ${y + 4}h${w}M${x} ${y + h - 4}h${w}"/>` : ''}</svg>`; };
 function topUi() {
-  if (document.activeElement !== $('pname')) $('pname').value = P.name;
+  $('docName').textContent = P.name || 'Без названия';
   $('undo').disabled = !undo.length; $('redo').disabled = !redo.length;
-  [...$('frameSeg').children].forEach(b => b.classList.toggle('on', b.dataset.frame === fmtKey()));
-  const z = +P.chat.zoom || 1; $('zoomBtn').classList.toggle('on', z > 1); $('zoomBtn').textContent = z > 1.2 ? 'Вблизи ✓' : z > 1 ? 'Ближе ✓' : 'Вблизи';
-  $('safeBtn').hidden = aspect()[0] !== 9;
-  $('muteBtn').innerHTML = ico(muted ? 'mute' : 'snd'); $('muteBtn').title = muted ? 'Звук превью выключен' : 'Звук превью включён';
+  const m = $('muteBtn'); m.innerHTML = ico(muted ? 'mute' : 'snd'); m.title = muted ? 'Звук выключен' : 'Звук включён'; m.setAttribute('aria-pressed', !muted);
+  $('fmtBtn').innerHTML = frameIco(fmtKey()); $('fmtBtn').title = 'Формат кадра: ' + FR[fmtKey()][2];
+  const c = cur(); for (const i of ['tEdit', 'tDup', 'tDel']) $(i).disabled = !c;
+}
+/* «коллекционный фон»: круглый градиент и бледный узор из значков кругами. c — середина, край, цвет узора */
+const colls = new Map();
+function coll(c, k) {
+  const key = c + k; if (colls.has(key)) return colls.get(key); let g = '';
+  [[34, 7], [58, 11], [84, 15], [112, 19]].forEach(([r, n], j) => { for (let i = 0; i < n; i++) { const a = (i + j % 2 / 2) / n * 6.2832 - 1.5708, s = 0.66 - j * 0.03; g += `<g transform="translate(${(120 + Math.cos(a) * r - 12 * s).toFixed(1)} ${(120 + Math.sin(a) * r - 12 * s).toFixed(1)}) scale(${s.toFixed(2)})" opacity="${(0.4 - j * 0.06).toFixed(2)}">${I[k]}</g>`; } });
+  const u = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 160 160" preserveAspectRatio="xMidYMid slice" fill="none" stroke="${c[2]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${g}</svg>`;
+  const v = `background-image:url('data:image/svg+xml,${encodeURIComponent(u).replace(/'/g, '%27')}'),radial-gradient(circle at 50% 42%,${c[0]},${c[1]} 78%)`; colls.set(key, v); return v;
+}
+const BK = { gift: [['#c58b4e', '#5f3417', '#ffe0b0'], 'nft'], num: [['#7fb4d8', '#27577f', '#e2f4ff'], 'sim'], me: [['#3f6c98', '#16304b', '#b9dcff'], 'star'] };
+const bkOf = k => coll(...BK[k]);
+const flagPic = (c, cls) => { const n = window.FLAGS.list.findIndex(f => f.code === c); return n < 0 ? '' : `<i class="fl ${cls || ''}" style="background-position:${n % 7 / 6 * 100}% ${(n / 7 | 0) / 6 * 100}%"></i>`; };
+const initial = n => esc([...String(n || '').replace(/^@/, '')][0] || '?').toUpperCase();
+const avOf = p => `<span class="av" style="background-color:${esc(p.color)};${M(p.avatar) ? `background-image:url(${M(p.avatar).url})` : ''}">${M(p.avatar) ? '' : initial(p.name)}</span>`;
+/* картинка сообщения для списка и дорожек */
+function picOf(i) {
+  const m = i.media && M(i.media), k = kindOf(i);
+  if (m && m.kind === 'img') return `<img src="${esc(m.url)}" alt="">`;
+  if (i.gift && window.GIFTS?.url) return `<img class="${i.g?.kind === 'nft' ? '' : 'cl'}" src="${esc(GIFTS.url(i.gift))}" alt="" loading="lazy">`;
+  return i.country && ['num', 'flag', 'notify', 'lyric', 'login'].includes(k) ? flagPic(i.country) : '';
 }
 
 /* ---------- левая панель ---------- */
-/* телефон: лист «Добавить» — цветные иконки, главное сверху, редкое под «Ещё» */
-const sq = (ic, col) => `<i class="sq" style="background:${col}">${ico(ic)}</i>`;
-const mTray = () => {
-  const b = ([at, ic, col, n]) => `<button type="button" class="tb" ${at}>${sq(ic, col)}${n}</button>`;
-  return `<div class="tray"><div class="th"><b>Добавить в чат</b><button type="button" class="lnk" data-trayx="1">Закрыть</button></div>
-  <button type="button" class="tnum" data-add="num"><canvas width="168" height="168"></canvas><span><b>Номер страны</b><small>Лёд, сердце, шар и другие. Страну выберете потом</small></span>${ico('next')}</button>
-  <div class="tg">${[['data-add="nft"', 'nft', '#b8862b', 'Подарок'], ['data-add="choice"', 'choice', '#a5563c', 'На выбор'], ['data-add="notify"', 'notify', '#c2487a', 'Уведомление'], ['data-add="login"', 'login', '#2f7f8f', 'Ввод номера'],
-    ['data-add="photo"', 'photo', '#3a7dc0', 'Фото'], ['data-add="video"', 'video', '#3f6fd0', 'Видео'], ['data-add="voice"', 'voice', '#2f9560', 'Голосовое'], ['data-add="circle"', 'circle', '#218a9a', 'Кружок'],
-    ['data-add="sticker"', 'sticker', '#cf7a26', 'Стикер'], ['data-add="poll"', 'poll', '#4b6cc6', 'Опрос'], ['data-add="date"', 'date', '#66727f', 'Дата'], ['data-act="beat"', 'tap', '#c93f45', 'В такт']].map(b).join('')}</div>
-  <details><summary>Ещё</summary><div class="tg">${[['data-act="over"', 'video', '#6d5bc4', 'Видео поверх'], ['data-add="lyric"', 'lyric', '#7a5a9e', 'Строчка песни'], ['data-add="flag"', 'flag', '#a5563c', 'Флаг в коробке'], ['data-add="block"', 'block', '#66727f', 'Блокировка'], ['data-swap="1"', 'swap', '#3a7dc0', 'Сменить автора']].map(b).join('')}</div></details></div>`;
-};
-function trayPaint() { const c = document.querySelector('.tnum canvas'); if (c) { c.width = c.width; C.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'th', kind: 'nft', art: 'num:strip', country: 'JP', back: 'auto', num: '-' }, writer(), 'ice', M); } }
 function renderLeft() {
-  [...$('ltabs').children].forEach(b => b.classList.toggle('on', b.dataset.lt === lt));
-  const L = $('lbody');
-  L.classList.toggle('split', lt === 'script');
-  if (lt === 'script') {
-    const adds = `<div class="adds">${['text', 'photo', 'video', 'voice', 'circle', 'sticker'].map(k => `<button class="add" data-add="${k}" title="Добавить: ${KINDS[k]}">${ico(k)}${KINDS[k]}</button>`).join('')}
-      <button class="add wide" data-add="nft" title="Тёмная карточка с предметом, номером и характеристиками">${ico('nft')}Коллекционный подарок</button>
-      <button class="add wide" data-add="num" title="Коллекционный номер: флаг и код любой страны">${ico('sim')}Номер страны</button>
-      <button class="add wide" data-add="choice" title="Сообщение с плитками подарков: выбирай один">${ico('choice')}Подарки на выбор</button>
-      <button class="add wide" data-add="flag" title="Карточка с флагом страны и анимацией коробки">${ico('flag')}Выдача физов</button>
-      <button class="add wide" data-add="notify" title="Баннер-уведомление выезжает сверху экрана">${ico('notify')}Уведомление сверху</button>
-      <button class="add wide" data-add="login" title="Полный экран: набирают номер, код не подходит, вы присылаете верный">${ico('login')}Ввод номера и кода</button>
-      <button class="add wide" data-act="over" title="Окошко с вашим видео поверх переписки">${ico('video')}Видео поверх чата</button>
-      <button class="add wide" data-act="beat" title="Тапайте под видео или музыку — сообщения встанут в эти моменты">${ico('tap')}Сообщения в такт</button>
-      <button class="add wide" data-add="lyric" title="Полный экран: слова песни по одному на зимнем фоне и номер страны">${ico('lyric')}Футаж со строчкой</button>
-      <button class="add" data-add="date">${ico('date')}Дата</button><button class="add" data-add="poll">${ico('poll')}Опрос</button><button class="add" data-add="block" title="Поле ввода меняется на кнопку «Разблокировать»">${ico('block')}Блокировка</button><button class="add" data-swap="1" title="Сменить отправителя у выбранного сообщения">${ico('swap')}Сменить автора</button></div>`;
-    L.innerHTML = `<div class="composer">
-        ${mTray()}
-        <div class="who" id="whoRow"></div>
-        <div class="crow"><button class="cplus" type="button" title="Фото, голосовое, подарок и другое" aria-label="Добавить фото, подарок и другое" aria-expanded="false">${ico('plus')}</button><textarea id="cmp" rows="1" placeholder="Напишите сообщение…" aria-label="Текст сообщения" enterkeyhint="send"></textarea><button class="send" id="cmpSend" title="Отправить (Enter)" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>
-        <p class="hint"><kbd>Enter</kbd> отправить · <kbd>Shift+Enter</kbd> новая строка · <kbd>Tab</kbd> сменить, кто пишет</p>
-      </div>
-      <div class="lscroll scroll"><div class="pad">
-      ${profCard()}<div class="quick"><button type="button" data-act="instant" class="${P.chat.instant ? 'on' : ''}">${ico('bolt')}Начать сразу</button><button type="button" data-act="over">${ico('video')}Видео поверх</button><button type="button" data-act="beat">${ico('tap')}В такт</button></div>
-      <h3 class="adds-h">Добавить в чат</h3>
-      ${adds}
-      <p class="hint adds-hint">Новое появится после выбранного. Фото и видео можно просто перетащить на телефон.</p>
-      <label class="search">${ico('search')}<input type="text" id="q" placeholder="Поиск по сценарию" aria-label="Поиск по сценарию" enterkeyhint="search"></label>
-      <h3 id="cnt"></h3>
-      <ul id="list"></ul>
-    </div></div>`;
-    $('q').value = q;
-    renderList();
-  } else if (lt === 'people') {
-    L.innerHTML = `<div class="pad">${profCard()}<p class="hint" style="margin:0 0 12px">«Я» — тот, чьи сообщения справа. Остальные пишут слева. Если персонажей больше двух, включите «Группа» в настройках чата.</p>
-    ${P.people.map(p => `<div class="card${p.me ? ' me' : ''}">
-      <div class="row" style="flex-wrap:nowrap"><div class="av" style="background-color:${esc(p.color)};${M(p.avatar) ? `background-image:url(${M(p.avatar).url})` : ''}">${M(p.avatar) ? '' : esc([...(p.name || '?').replace(/^@/, '')][0] || '?').toUpperCase()}</div>
-      <input type="text" data-f="person.${p.id}.name" value="${esc(p.name)}" aria-label="Имя персонажа"></div>
-      <label class="chk" style="margin-top:6px">Это «Я» (справа)<input type="radio" name="meP" data-me="${p.id}" ${p.me ? 'checked' : ''}></label>
-      <label class="f">Цвет имени и аватара</label>
-      <div class="swatches">${COLORS.map(c => `<button data-pcol="${p.id}" data-col="${c}" style="background:${c}" class="${p.color === c ? 'on' : ''}" aria-label="Цвет ${c}"></button>`).join('')}<input type="color" data-f="person.${p.id}.color" value="${esc(p.color)}" aria-label="Свой цвет"></div>
-      <label class="f">Аватар</label>
-      ${fileBox('person.' + p.id + '.avatar', p.avatar, 'image/*', 'Фото не выбрано — будет буква')}
-      <details><summary>Цвет пузырей</summary>
-        <div class="row"><input type="color" data-f="person.${p.id}.bubble" value="${esc(p.bubble || (p.me ? '#ffffff' : '#ffffff'))}" aria-label="Цвет пузырей" style="flex:none"><button class="btn" data-act="bubReset:${p.id}" ${p.bubble ? '' : 'disabled'}>Как в теме</button></div>
-      </details>
-      ${P.people.length > 2 ? `<div class="row" style="margin-top:10px"><button class="btn del" data-act="delPerson:${p.id}">${ico('trash')}Удалить персонажа</button></div>` : ''}
-    </div>`).join('')}
-    <button class="btn pri" data-act="addPerson" style="width:100%">${ico('plus')}Добавить персонажа</button></div>`;
-  } else {
-    const list = [...MEDIA.values()];
-    L.innerHTML = `<div class="pad"><div class="drophere">Перетащите сюда фото, видео и аудио<br><button class="btn pri" data-act="upload" style="margin-top:10px">${ico('file')}Загрузить файлы</button></div>
-    <p class="hint" style="margin:-4px 0 12px">Файлы хранятся только в этом браузере.</p>
-    ${list.length ? `<div class="mgrid">${list.map(m => `<div class="mcard"><div class="th">${m.kind === 'img' ? `<img src="${m.url}" alt="">` : m.kind === 'video' ? `<video src="${m.url}" muted preload="metadata"></video>` : ico('music')}</div><p title="${esc(m.name)}">${esc(m.name)}</p>
-      <div class="row"><button class="btn" data-act="useMedia:${m.id}" title="Добавить в чат">${m.kind === 'audio' ? 'В голосовое' : 'В чат'}</button>${m.kind === 'audio' ? `<button class="btn" data-act="asMusic:${m.id}">Музыка</button>` : ''}${m.builtin ? '' : `<button class="btn del" data-act="delMedia:${m.id}" aria-label="Удалить файл" style="flex:none;width:34px">${ico('trash')}</button>`}</div></div>`).join('')}</div>` : '<div class="empty">Пока нет файлов</div>'}
-    </div>`;
-  }
+  const L = $('lbody'), y = L.scrollTop, x = L.querySelector('.strip')?.scrollLeft, same = L.dataset.lt === lt; L.hidden = lt === 'gifts'; $('gbody').hidden = lt !== 'gifts'; if (lt === 'gifts') return;
+  L.dataset.lt = lt; L.classList.toggle('split', lt === 'script');
+  if (lt === 'script') chatLeft(L); else if (lt === 'people') peopleLeft(L); else lookLeft(L, same ? x : undefined);
+  if (same) L.scrollTop = y;
 }
+function chatLeft(L) {
+  const v = $('cmp')?.value || '';
+  L.innerHTML = `<div class="lhd pc"><b>Чат</b><small id="cnt"></small></div>
+  <div class="lscroll scroll"><label class="search">${ico('search')}<input type="text" id="q" placeholder="Найти сообщение" aria-label="Найти сообщение" enterkeyhint="search"></label><ul id="list"></ul></div>
+  <div class="composer"><div class="who" id="whoRow" role="group" aria-label="Кто пишет"></div><div class="after" id="after" hidden></div>
+    <div class="crow"><button class="cplus" type="button" data-act="plus" title="Подарок, номер, фото и другое" aria-label="Добавить подарок, номер, фото и другое">${ico('plus')}</button><textarea id="cmp" rows="1" placeholder="Сообщение" aria-label="Текст сообщения" enterkeyhint="send"></textarea><button class="send" type="button" id="cmpSend" title="Отправить · Enter" aria-label="Отправить">${ico('send')}</button></div></div>`;
+  $('q').value = q; $('cmp').value = v; cmpFit(); renderList();
+}
+function cmpFit() { const a = $('cmp'); if (!a) return; a.style.height = ''; if (a.value) a.style.height = Math.min(120, a.scrollHeight) + 'px'; }
 /* быстрый ввод: кто пишет + текст + Enter */
 let writerId = LS.get('cs.writer');
 const writer = () => pp(writerId) || P.people.find(p => !p.me) || P.people[0];
 function renderWho() {
-  const w = $('whoRow'); if (!w) return; const cw = writer();
-  w.innerHTML = `<span>Пишет:</span>` + P.people.map(p => `<button data-writer="${p.id}" class="${p.id === cw.id ? 'on' : ''}" title="${p.me ? 'Справа (это вы)' : 'Слева'}"><i style="background-color:${esc(p.color)};${M(p.avatar) ? `background-image:url(${M(p.avatar).url})` : ''}"></i>${esc(p.name)}</button>`).join('') + `<button class="plus" data-act="addPerson" title="Добавить персонажа" aria-label="Добавить персонажа">${ico('userPlus')}</button>`;
-  const ta = $('cmp'); if (ta) ta.placeholder = 'Сообщение…';
+  const w = $('whoRow'); if (!w) return; const cw = writer(), x = w.scrollLeft;
+  w.innerHTML = P.people.map(p => `<button type="button" data-writer="${p.id}" class="${p.id === cw.id ? 'on' : ''}" aria-pressed="${p.id === cw.id}" title="${p.me ? 'Справа, это вы' : 'Слева'}">${avOf(p)}<span>${esc(p.name)}</span></button>`).join('') + `<button type="button" class="plus" data-act="addPerson" title="Добавить человека" aria-label="Добавить человека">${ico('userPlus')}</button>`; w.scrollLeft = x;
+  // новое встаёт после выбранного: если выбрано не последнее, говорим об этом
+  const i = P.items.findIndex(z => z.id === sel), on = i >= 0 && i < P.items.length - 1, a = $('after'); a.hidden = !on; a.innerHTML = on ? `<span>Встанет после «${esc(brief(P.items[i]).slice(0, 40))}»</span><button type="button" class="lnk" data-act="toEnd">В конец</button>` : '';
 }
-function trayClose() { const c = document.querySelector('.composer.open'); if (c) { c.classList.remove('open'); c.querySelector('.cplus')?.setAttribute('aria-expanded', 'false'); } }
 function setWriter(id) { writerId = id; LS.set('cs.writer', id); renderWho(); }
 function sendCmp() {
-  const ta = $('cmp'); const text = ta.value.trim(); if (!text) { ta.focus(); return; }
-  addItem('text', { who: writer().id, text }, true); ta.value = ''; ta.style.height = '';
-  $('cmp')?.focus();
+  const ta = $('cmp'), text = ta.value.trim(); if (!text) { ta.focus(); return; }
+  addItem('text', { who: writer().id, text }, true); ta.value = ''; cmpFit(); ta.focus();
 }
+let listOld = false; // список правили, пока его не видно
 function renderList() {
+  const ul = $('list'); if (!ul) return; if (mob() && sheet) { listOld = true; return; } listOld = false;
   renderWho();
-  const ul = $('list'); if (!ul) return;
-  const qq = q.trim().toLowerCase();
-  const rows = PL.list.filter(e => !qq || (C.preview(e.it) || '').toLowerCase().includes(qq) || (e.p.name || '').toLowerCase().includes(qq));
-  $('cnt').textContent = 'Сценарий · ' + P.items.length + ' · ' + PL.total.toFixed(1) + ' с';
-  if (!P.items.length) { ul.innerHTML = `<li class="empty" style="display:block;cursor:default"><div class="big">${ico('text')}</div><b>Сценарий пуст</b>${mob() ? 'Напишите первое сообщение в поле внизу. Кнопка «+» добавит фото, голосовое или подарок.' : 'Напишите первое сообщение в поле выше или выберите, что добавить в чат.'}</li>`; return; }
-  ul.innerHTML = rows.map(e => `<li data-id="${e.it.id}" class="${e.it.id === sel ? 'on' : ''}"><span class="k" ${e.sys ? '' : `data-cyc="${e.it.id}" title="Нажмите — сменить, кто пишет"`} style="background:${e.sys ? '#7a7a85' : esc(e.p.color)}">${ico(e.it.kind)}</span><span class="tx">${e.sys ? '' : `<b>${esc(e.p.name)}</b>`}${esc(C.preview(e.it)) || '<i>пусто</i>'}</span><span class="tm">${Math.max(0, e.show).toFixed(1)}с</span></li>`).join('') || '<li class="empty" style="display:block">Ничего не найдено</li>';
+  const qq = q.trim().toLowerCase(), all = P.items.length, L = qq ? PL.list.filter(e => (brief(e.it) + ' ' + (C.preview(e.it) || '') + ' ' + (e.p.name || '')).toLowerCase().includes(qq)) : PL.list;
+  $('cnt').textContent = all ? all + ' · ' + clk(PL.total) : ''; ul.previousElementSibling.hidden = all < 8 && !q;
+  if (!all) { ul.innerHTML = `<li class="empty"><b>Чат пустой</b>Напишите первое сообщение внизу. Подарок, номер или фото — кнопка «+».</li>`; return; }
+  ul.innerHTML = L.map(e => {
+    const i = e.it, k = kindOf(i), pic = picOf(i), sub = [e.sys ? '' : esc(e.p.name), k === 'text' ? '' : KINDS[k], clk(e.show)].filter(Boolean).join(' · ');
+    return `<li data-id="${i.id}" class="${i.id === sel ? 'on' : ''}"><span class="bin" aria-hidden="true">${ico('trash')}Удалить</span><div class="rw">${e.sys ? `<span class="wh"><i>${ico(i.kind)}</i></span>` : `<button type="button" class="wh" data-cyc="${i.id}" title="Сменить, кто пишет" aria-label="Пишет ${esc(e.p.name)}. Сменить">${avOf(e.p)}</button>`}<button type="button" class="bd"><span>${esc(brief(i)) || '<em>пусто</em>'}</span><small>${sub}</small></button>${pic ? `<span class="pic">${pic}</span>` : ''}<span class="grip" title="Перетащить">${ico('grip')}</span></div></li>`;
+  }).join('') || '<li class="empty">Ничего не нашлось</li>';
+}
+
+/* ---------- люди и файлы ---------- */
+function peopleLeft(L) {
+  const F2 = [...MEDIA.values()].filter(m => !m.builtin && !m.gift);
+  L.innerHTML = `<div class="pad">${profCard()}<h3>Кто в чате</h3>${P.people.map(p => `<div class="card"><div class="pc1"><button type="button" data-pick="person.${p.id}.avatar" data-accept="image/*" title="Сменить фото" aria-label="Сменить фото: ${esc(p.name)}">${avOf(p)}<i>${ico('photo')}</i></button><input type="text" data-f="person.${p.id}.name" value="${esc(p.name)}" maxlength="60" aria-label="Имя"><label class="you" title="Сообщения справа">Это вы<input type="radio" name="meP" data-me="${p.id}" ${p.me ? 'checked' : ''}></label></div>
+    <div class="swatches">${COLORS.map(c => `<button type="button" data-pcol="${p.id}" data-col="${c}" style="--c:${c}" class="${p.color === c ? 'on' : ''}" aria-label="Цвет ${c}"><i></i></button>`).join('')}</div>
+    <details data-fold="p${p.id}" ${opened.has('p' + p.id) ? 'open' : ''}><summary><span>Ещё</span>${ico('next')}</summary><div class="row"><label class="f" style="margin:0" for="col${p.id}">Свой цвет</label><input type="color" id="col${p.id}" data-f="person.${p.id}.color" value="${esc(p.color)}" style="flex:none"></div>
+    <div class="row"><label class="f" style="margin:0" for="bub${p.id}">Цвет сообщений</label><input type="color" id="bub${p.id}" data-f="person.${p.id}.bubble" value="${esc(p.bubble || '#ffffff')}" style="flex:none"><button type="button" class="btn" data-act="bubReset:${p.id}" ${p.bubble ? '' : 'disabled'}>Как в теме</button></div>
+    ${p.avatar ? `<button type="button" class="btn del" data-act="clear:person.${p.id}.avatar">Убрать фото</button>` : ''}${P.people.length > 2 ? `<button type="button" class="btn del" data-act="delPerson:${p.id}">Убрать из чата</button>` : ''}</details></div>`).join('')}
+  <button type="button" class="btn w" data-act="addPerson">${ico('userPlus')}Добавить человека</button>
+  <h3>Файлы</h3>${F2.length ? '' : '<p class="hint">Фото, видео и звуки для ролика. Хранятся только на этом устройстве.</p>'}<button type="button" class="btn w" data-act="upload">${ico('plus')}Загрузить файлы</button>
+  ${F2.length ? `<div class="mgrid">${F2.map(m => `<button type="button" class="mcard" data-act="file:${m.id}"><span class="th">${m.kind === 'img' ? `<img src="${m.url}" alt="">` : m.kind === 'video' ? `<video src="${m.url}" muted playsinline preload="metadata"></video>` : ico('music')}</span><p>${esc(m.name)}</p></button>`).join('')}</div>` : ''}</div>`;
+}
+function fileSheet(id) {
+  const m = MEDIA.get(id); if (!m) return; const b = (a, i, n, c) => `<button type="button" class="${c || ''}" data-act="${a}:${id}">${ico(i)}<span>${n}</span></button>`;
+  openSheet(`<div class="rec">${m.kind === 'img' ? `<img src="${m.url}" alt="" style="max-width:100%;max-height:34vh;border-radius:16px">` : m.kind === 'video' ? `<video src="${m.url}" controls muted playsinline style="max-height:34vh"></video>` : `<audio src="${m.url}" controls style="width:100%"></audio>`}</div>
+  <div class="ml">${b('useMedia', m.kind === 'audio' ? 'voice' : 'text', m.kind === 'audio' ? 'В чат голосовым' : 'Добавить в чат')}${m.kind === 'img' ? '' : b('asMusic', 'music', 'Сделать музыкой')}${m.kind === 'audio' ? '' : b('asOver', 'film', 'Поставить поверх чата')}${b('delMedia', 'trash', 'Удалить файл', 'del')}</div>`, m.name);
 }
 function fileBox(path, id, accept, empty) {
   const m = id && (MEDIA.get(id) || M(id));
-  const th = m ? (m.kind === 'img' ? `<img src="${m.url}" alt="">` : m.kind === 'video' ? `<video src="${m.url}" muted preload="metadata"></video>` : ico('music')) : ico('file');
-  return `<div class="filebox"><div class="th">${th}</div><span>${m ? esc(m.name) : esc(empty)}</span><button class="btn" data-pick="${path}" data-accept="${accept}">${m ? 'Заменить' : 'Выбрать'}</button>${m ? `<button class="btn del" data-act="clear:${path}" aria-label="Убрать файл" style="width:44px;padding:0">${ico('trash')}</button>` : ''}</div>`;
+  const th = m ? (m.kind === 'img' ? `<img src="${m.url}" alt="">` : m.kind === 'video' ? `<video src="${m.url}" muted playsinline preload="metadata"></video>` : ico('music')) : ico('file');
+  return `<div class="filebox"><div class="th">${th}</div><span>${m ? esc(m.name) : esc(empty)}</span>${m ? `<button type="button" class="btn del" data-act="clear:${path}" aria-label="Убрать файл">${ico('trash')}</button>` : ''}<button type="button" class="btn" data-pick="${path}" data-accept="${accept}">${m ? 'Заменить' : 'Выбрать'}</button></div>`;
 }
 
+/* ---------- лист «Добавить» ---------- */
+function plusSheet() {
+  const G = window.GIFTS?.list || [], a = G.find(g => g.kind === 'star'), n = G.find(g => g.kind === 'nft'), tb = ([at, i, l]) => `<button type="button" class="tb" ${at}><i>${ico(i)}</i>${l}</button>`;
+  openSheet(`<div class="big3"><button type="button" data-act="gift:star" style="${bkOf('gift')}">${a ? `<img src="${esc(GIFTS.url(a.id))}" alt="">` : ''}<span>Подарок</span></button><button type="button" data-act="gift:nft" style="${bkOf('me')}">${n ? `<img class="full" src="${esc(GIFTS.url(n.id))}" alt="">` : ''}<span>NFT</span></button><button type="button" data-add="num" style="${bkOf('num')}"><canvas id="numPic"></canvas><span>Номер</span></button></div>
+  <div class="tg">${[['data-act="addMedia"', 'photo', 'Фото или видео'], ['data-add="voice"', 'voice', 'Голосовое'], ['data-add="circle"', 'circle', 'Кружок'], ['data-add="sticker"', 'sticker', 'Стикер'],
+    ['data-add="poll"', 'poll', 'Опрос'], ['data-add="date"', 'date', 'Дата'], ['data-add="notify"', 'notify', 'Уведомле&shy;ние'], ['data-add="choice"', 'choice', 'Подарки на выбор'],
+    ['data-add="login"', 'login', 'Ввод номера'], ['data-add="lyric"', 'lyric', 'Строчка песни'], ['data-add="flag"', 'flag', 'Флаг в коробке'], ['data-add="block"', 'block', 'Блокировка'],
+    ['data-act="over"', 'film', 'Видео поверх'], ['data-act="beat"', 'tap', 'В такт музыке'], ['data-add="nft"', 'nft', 'Своя карточка']].map(tb).join('')}</div>`, 'Добавить');
+  const c = $('numPic'), k = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * k; c.height = c.clientHeight * k; C.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'th', kind: 'nft', art: 'num:strip', country: 'JP', back: 'auto', num: '-' }, writer(), 'ice', M);
+}
 /* ---------- правая панель ---------- */
 const F = {
   text: (lab, path, v, ph, hint) => `<label class="f" for="f_${path}">${lab}</label><input type="text" id="f_${path}" data-f="${path}" value="${esc(v)}" placeholder="${esc(ph || '')}">${hint ? `<p class="hint">${hint}</p>` : ''}`,
@@ -936,17 +956,17 @@ function giftPane(it) {
   return h + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
 }
 function renderRight() {
+  const R = $('rbody'), it = cur(), y = R.scrollTop;
+  if (mob() && !sheet || sheet === 'item' && !it) { R.dataset.it = R.innerHTML = ''; return; } // лист закрыт — не тратим время
+  if (sheet === 'look') { $('rttl').textContent = LOOKS[look][0]; $('rsub').textContent = ''; R.innerHTML = `<div class="pad">${LOOKS[look][1]()}</div>`; const same = R.dataset.it === look; R.dataset.it = look; R.scrollTop = same ? y : 0; return; }
   queueDesigns();
-  [...$('rtabs').children].forEach(b => b.classList.toggle('on', b.dataset.rt === rt));
-  const R = $('rbody');
-  if (rt === 'chat') { const st = R.querySelector('.themes.strip')?.scrollLeft; R.innerHTML = chatPanel(); if (mob()) phoneChat(R, st); return; }
-  const it = cur();
-  if (!it) { R.innerHTML = `<div class="empty"><div class="big">${ico('text')}</div><b>Ничего не выбрано</b>Выберите сообщение в сценарии, на таймлайне или нажмите на него в телефоне.</div>`; return; }
+  $('rttl').textContent = it ? KINDS[kindOf(it)] : 'Настройки'; $('rsub').textContent = it ? P.items.indexOf(it) + 1 + ' из ' + P.items.length : '';
+  if (!it) { R.dataset.it = ''; R.innerHTML = '<div class="empty"><b>Ничего не выбрано</b>Нажмите на сообщение в чате, на дорожке или прямо в ролике.</div>'; return; }
   const e = PL.list.find(x => x.it.id === it.id);
   const idx = P.items.indexOf(it);
   const prevTime = (() => { let tm = P.chat.msgTime; for (let i = 0; i < idx; i++) if (P.items[i].time) tm = P.items[i].time; return tm; })();
-  let h = `<div class="pad"><h3 style="display:flex;justify-content:space-between"><span>${KINDS[it.kind]}</span><span>${idx + 1} из ${P.items.length}</span></h3>`;
-  if (it.kind !== 'date' && it.kind !== 'block') h += `<label class="f">Кто отправляет</label><div class="seg">${P.people.map(p => `<button data-who="${p.id}" class="${it.who === p.id ? 'on' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('')}</div>`;
+  let h = '<div class="pad">';
+  if (it.kind !== 'date' && it.kind !== 'block') h += `<label class="f">Кто отправляет</label><div class="who">${P.people.map(p => `<button type="button" data-who="${p.id}" class="${it.who === p.id ? 'on' : ''}" aria-pressed="${it.who === p.id}">${avOf(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
   const k = it.kind;
   if (k === 'text') {
     h += F.area('Текст сообщения', 'it.text', it.text, 'Напишите сообщение… Эмодзи и @ссылки работают');
@@ -980,7 +1000,6 @@ function renderRight() {
     h += F.chk('Конфетти на весь экран', 'it.confetti', it.confetti !== false);
     h += F.chk('Звук сообщения', 'it.sound', it.sound !== false) + (it.sound !== false ? F.chk('Доп. эффекты: вжух, тряска, хлопок, колокольчики', 'it.giftFx', !!it.giftFx) : '');
     h += F.range('Сколько держать до следующего', 'it.hold', it.hold ?? (it.open && it.open !== 'big' ? 2.4 : 1.2), 0, 8, 0.1, ' с');
-    h += `<p class="hint">Карточка подарка появляется по центру чата, как служебное сообщение. Коробка трясётся, открывается, вылетает флаг, с боков летит конфетти.</p>`;
     h += `<label class="f">Своя картинка вместо флага</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — рисуем флаг');
   }
   if (k === 'nft') {
@@ -1045,7 +1064,7 @@ function renderRight() {
     h += F.range('Сколько висит на экране', 'it.len', it.len || 3.5, 1, 10, 0.5, ' с');
     h += F.sel('Звук уведомления', 'it.sound', it.sound ?? 'notify', [['notify', 'Уведомление'], ['in', 'Как входящее сообщение'], ['', 'Без звука']]);
     h += `<label class="f">Своя иконка (необязательно)</label>` + fileBox('it.media', it.media, 'image/*', 'Аватар отправителя');
-    h += `<p class="hint">Баннер выезжает сверху поверх чата и не попадает в переписку. Следующее сообщение идёт сразу, не дожидаясь, пока баннер уедет.</p>`;
+    h += `<p class="hint">Выезжает сверху и не мешает переписке: следующее сообщение идёт сразу.</p>`;
   }
   if (k === 'lyric') {
     h += F.area('Строчка', 'it.text', it.text || '', 'Слова из вашей песни') + SONGBTN;
@@ -1077,7 +1096,7 @@ function renderRight() {
   if (k === 'poll') {
     h += F.area('Вопрос', 'it.question', it.question || '', 'Ваш вопрос');
     h += `<label class="f">Варианты и голоса</label>${(it.options || []).map((o, i) => `<div class="opt"><input type="text" data-f="it.options.${i}.t" value="${esc(o.t)}" aria-label="Вариант ${i + 1}"><input type="number" min="0" data-f="it.options.${i}.v" value="${esc(o.v)}" aria-label="Голосов за вариант ${i + 1}"><button data-act="delOpt:${i}" aria-label="Удалить вариант">${ico('trash')}</button></div>`).join('')}
-    <button class="btn" data-act="addOpt" style="width:100%">${ico('plus')}Добавить вариант</button><p class="hint">Проценты считаются сами и плавно растут при появлении.</p>`;
+    <button type="button" class="btn w" data-act="addOpt">${ico('plus')}Добавить вариант</button><p class="hint">Проценты считаются сами и плавно растут при появлении.</p>`;
     h += F.chk('Анонимный опрос', 'it.anon', it.anon !== false);
   }
   h += `<h3>Тайминг</h3>`;
@@ -1093,163 +1112,208 @@ function renderRight() {
       ${pp(it.who)?.me && P.chat.showTime ? F.chk('Прочитано (две галочки)', 'it.read', it.read !== false) : ''}
     </details>`;
   }
-  h += `<div class="row" style="margin-top:18px"><button class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>${ico('up')}Выше</button><button class="btn" data-act="down" ${idx === P.items.length - 1 ? 'disabled' : ''}>${ico('down')}Ниже</button></div>
-  <div class="row" style="margin-top:8px"><button class="btn" data-act="dup">${ico('copy')}Дублировать</button><button class="btn del" data-act="del">${ico('trash')}Удалить</button></div></div>`;
-  const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; if (mob()) phoneItem(R, it, same ? dl : undefined);
+  h += `<div class="acts2"><button type="button" data-act="up" ${idx === 0 ? 'disabled' : ''}>${ico('up')}Выше</button><button type="button" data-act="down" ${idx === P.items.length - 1 ? 'disabled' : ''}>${ico('down')}Ниже</button><button type="button" data-act="dup">${ico('copy')}Копия</button><button type="button" class="del" data-act="del">${ico('trash')}Удалить</button></div></div>`;
+  const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; foldItem(R, it, same ? dl : undefined); R.scrollTop = same ? y : 0;
 }
-/* ---------- телефон: настройки списком разделов, как в мессенджере ---------- */
-let csec = '';
-const shown = v => esc(String(v || '').slice(0, 26));
-const CROWS = () => { const c = P.chat, mp = P.music, F2 = { vertical: 'Телефон', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', three: '3:4', portrait: '4:5', square: '1:1' }; return [
-  [['Формат видео', 'frame', '#3a7dc0', 'Формат видео', F2[fmtKey()]], ['Тема чата', 'brush', '#c2487a', 'Фон, узор, снег', c.wallImage ? 'Своё фото' : c.snow ? 'Снег' : c.pattern ? C.PATS[c.pattern === true ? 'dots' : c.pattern] : ''], ['Шапка чата', 'user', '#4b6cc6', 'Шапка чата', c.type === 'group' ? 'Группа' : 'Личный чат']],
-  [['Звук', 'music', '#cf7a26', 'Музыка и звуки', mp ? (mp.preset ? (window.MUSIC ? MUSIC.presets.find(x => x.id === mp.preset)?.name : '') : MEDIA.get(mp.id)?.name || 'Свой файл') : 'Без музыки'], ['Видео поверх чата', 'video', '#6d5bc4', 'Видео поверх чата', P.over ? 'Есть' : 'Нет'], '_instant', ['Ролик', 'clock', '#66727f', 'Начало и конец', '']],
-  [['Сообщения', 'text', '#2f9560', 'Сообщения', { slide: 'Выезжают', fade: 'Плавно', pop: 'С зумом' }[c.appear || 'slide']], ['Телефон', 'phone', '#218a9a', 'Экран телефона', '']],
-]; };
-function phoneChat(R, st) {
-  const pad = R.firstElementChild, secs = new Map(); let k = '';
-  [...pad.children].forEach(n => { if (n.tagName === 'H3') secs.set(k = n.textContent, []); else if (k) secs.get(k).push(n); });
-  const box = document.createElement('div'); box.className = 'pad mset'; const add = h => box.insertAdjacentHTML('beforeend', h);
-  if (csec && secs.has(csec)) {
-    const row = CROWS().flat().find(x => x[0] === csec); add(`<div class="mhead"><button type="button" class="lnk" data-act="sec:">${ico('back')}Назад</button><b>${row ? row[3] : csec}</b></div>`); box.append(...secs.get(csec)); R.replaceChildren(box); return;
-  }
-  csec = ''; const th = secs.get('Тема чата').find(n => n.classList.contains('themes')); th.classList.add('strip');
-  box.append(pad.querySelector('.prof')); add('<h3 class="mh">Тема чата<button type="button" class="lnk" data-act="sec:Тема чата">Все</button></h3>'); box.append(th);
-  CROWS().forEach(g => add(`<div class="mg">${g.map(x => x === '_instant' ? F.chk('Начать сразу', 'chat.instant', !!P.chat.instant).replace('class="chk">', 'class="chk mrow">' + sq('bolt', '#b8862b') + '<span>').replace('<input', '</span><input') : `<button type="button" class="mrow" data-act="sec:${x[0]}">${sq(x[1], x[2])}<span>${x[3]}</span><small>${shown(x[4])}</small>${ico('next')}</button>`).join('')}</div>`));
-  add(`<div class="mg"><button type="button" class="mrow" data-act="ny">${sq('snow', '#2c8a62')}<span>Новогоднее оформление</span><small>${NY.on ? 'Включено' : 'Выключено'}</small></button></div>`);
-  R.replaceChildren(box); const on = th.querySelector('.on'); th.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0;
+/* ---------- «Вид»: разделы настроек чата ---------- */
+const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+function themeBtns(cls) {
+  const c = P.chat, wall = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`, b = (k, bg, o, m, n) => `<button type="button" data-theme="${k}" class="${c.theme === k ? 'on' : ''}" aria-pressed="${c.theme === k}"><i style="background:${bg};--o:${o};--m:${m}"></i>${n}</button>`;
+  return `<div class="themes ${cls || ''}">${Object.entries(C.THEMES).sort((x, y) => NEWT.indexOf(y[0]) - NEWT.indexOf(x[0])).map(([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n)).join('')}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
 }
-/* сообщение на телефоне: сначала главное, остальное свёрнуто */
+const zoomSeg = () => F.seg('Масштаб чата', 'chat.zoom', +P.chat.zoom || 1, C.ZOOMS);
+const LOOKS = {
+  theme: ['Тема чата', () => { const c = P.chat;
+    return themeBtns() + (c.theme !== 'custom' ? '' : `<label class="f">Свои цвета</label><div class="cols">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}">${l}</label>`).join('')}</div>` + F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"')); }],
+  back: ['Фон и узор', () => { const c = P.chat;
+    return F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)])
+      + (c.pattern === 'sym' ? F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква') : '') + F.chk('Падающий снег', 'chat.snow', !!c.snow)
+      + `<label class="f">Своё фото на фон</label>` + fileBox('chat.wallImage', c.wallImage, 'image/*', 'Не выбрано')
+      + F.sel('Зелёный фон (хромакей)', 'chat.chroma', c.chroma || '', [['', 'Выключен'], ['green', 'Зелёный'], ['blue', 'Синий']]) + '<p class="hint">Одноцветный фон убирается в CapCut: «Удалить фон → Хромакей». Так чат ложится на ваше видео.</p>'; }],
+  frame: ['Формат кадра', () => { const c = P.chat, k = fmtKey();
+    return `<div class="frames">${Object.entries(FR).map(([f, [a, b, n, sub]]) => { const q = 54 / Math.max(a, b); return `<button type="button" data-set="chat.fmt" data-val="${f}" class="${f === k ? 'on' : ''}" aria-pressed="${f === k}"><i><u class="${f === 'tiktok' ? 'tt' : ''}" style="width:${a * q}px;height:${b * q}px"></u></i>${n}<small>${sub}</small></button>`; }).join('')}</div>` + zoomSeg()
+      + (k !== 'tiktok' ? '' : F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись') + F.seg('Цвет полос', 'chat.outside', c.outside === 'wall' ? 'wall' : '#000', [['#000', 'Чёрные'], ['wall', 'Как фон чата']]) + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound))
+      + (k === 'wide' ? F.chk('Рамка телефона', 'chat.device', c.device !== false) + F.text('Текст сбоку', 'chat.caption', c.caption || '', 'Например: @covesms дарит номера', 'Крупная надпись слева от телефона.') : '')
+      + (['square', 'portrait', 'three'].includes(k) ? F.chk('Показать телефон в центре', 'chat.device', !!c.device) : '')
+      + (k !== 'tiktok' && k !== 'wide' ? F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше') : '')
+      + (aspect()[0] === 9 ? `<label class="chk">Показать, где кнопки TikTok<input type="checkbox" data-act="safe" ${safe ? 'checked' : ''}></label><p class="hint">Видно только здесь, в готовом ролике этого нет.</p>` : ''); }],
+  size: ['Размер карточек', () => { const c = P.chat;
+    return F.seg('Подарки и номера', 'chat.nftK', c.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.seg('Текст сообщений', 'chat.fontSize', c.fontSize, [[13, 'Мелкий'], [14.5, 'Средний'], [16, 'Крупный'], [18, 'Очень крупный']]) + F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]) + zoomSeg(); }],
+  head: ['Шапка чата', () => { const c = P.chat, others = P.people.filter(p => !p.me);
+    return F.seg('', 'chat.type', c.type || 'personal', [['personal', 'Личный чат'], ['group', 'Группа']]) + (c.type === 'group' ? F.text('Название группы', 'chat.groupName', c.groupName || '') + F.text('Подпись под названием', 'chat.groupStatus', c.groupStatus || '', P.people.length + ' участников', 'Пусто — число участников')
+      : F.sel('Собеседник в шапке', 'chat.head', c.head || others[0]?.id, P.people.map(p => [p.id, p.name])) + F.text('Имя в шапке', 'chat.title', c.title || '', pp(c.head)?.name || '', 'Пусто — имя собеседника') + F.text('Статус', 'chat.status', c.status || '', 'в сети') + F.chk('Значок-звезда у имени', 'chat.verified', c.verified) + F.text('Эмодзи после имени', 'chat.badge', c.badge || '', 'Например: 👑 🔥 🎄')) + F.range('Непрочитанные у стрелки «назад»', 'chat.unread', c.unread || 0, 0, 99, 1, ''); }],
+  phone: ['Экран телефона', () => { const c = P.chat;
+    return F.chk('Время и батарея сверху', 'chat.statusBar', c.statusBar !== false) + (c.statusBar === false ? '' : `<div class="row"><div>${F.text('Время', 'chat.clock', c.clock)}</div><div>${F.text('Сеть', 'chat.net', c.net)}</div></div>` + F.range('Заряд батареи', 'chat.battery', c.battery, 1, 100, 1, '%'))
+      + F.seg('Кнопка справа от поля ввода', 'chat.rightIcon', c.rightIcon || 'cam', [['cam', 'Камера'], ['mic', 'Микрофон']]) + F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false) + F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false)
+      + F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Видно, что переписка постановочная. Пусто — без метки.') + F.chk('Только сообщения, без шапки и поля ввода', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый подарок встаёт на место прошлого.'); }],
+  msgs: ['Сообщения', () => { const c = P.chat;
+    return F.seg('Появление', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]) + F.chk('Время и галочки', 'chat.showTime', c.showTime) + (c.showTime ? F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Дальше время меняется там, где вы его зададите.') : '')
+      + F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true) + F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false) + (c.typeInput !== false ? F.range('Скорость набора', 'chat.cps', c.cps || 16, 4, 40, 1, ' симв/с') : ''); }],
+  over: ['Видео поверх чата', () => { const o = P.over;
+    return fileBox('over.id', o?.id, 'video/*,image/*', 'Не выбрано') + (!o ? '<p class="hint">Окошко с вашим видео стоит поверх переписки, а сообщения можно расставить ему в такт.</p>' : F.seg('Форма окошка', 'over.shape', o.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', o.w || 0.42, 0.15, 1, 0.05, '') + (o.dur ? F.chk('Звук этого видео', 'over.sound', o.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', o.fit !== false) : '') + '<p class="hint">Окошко двигается пальцем прямо в ролике, белый уголок меняет размер.</p>')
+      + `<button type="button" class="btn w" data-act="beat">${ico('tap')}Сообщения в такт</button>`; }],
+  snd: ['Музыка и звуки', () => { const c = P.chat, m = P.music, mp = m ? (m.preset || '_file') : '';
+    return F.sel('Фоновая музыка', 'music.preset', mp, [['', 'Без музыки'], ...(window.MUSIC ? MUSIC.presets.map(x => [x.id, x.name + ' — ' + x.desc]) : []), ['_file', 'Свой файл (mp3 / mp4)…']]) + (mp === '_file' ? `<div style="margin-top:8px">${fileBox('music.id', m?.id, 'audio/*,video/*', 'Файл не выбран')}</div>` : '')
+      + (m && (m.preset || m.id) ? F.range('Громкость музыки', 'music.vol', m.vol ?? 70, 0, 100, 1, '%') + F.range('Начать трек с', 'music.off', m.off || 0, 0, m.preset ? 60 : Math.max(1, Math.floor(MEDIA.get(m.id)?.dur || 60)), 0.5, ' с') : '') + (m?.preset ? '<p class="hint">Эту музыку собирает сама студия, авторских прав на неё ни у кого нет.</p>' : '')
+      + F.chk('Звуки сообщений', 'chat.sfx', c.sfx !== false) + (c.sfx === false ? '' : (window.SFX ? F.sel('Звук входящего сообщения', 'chat.sndIn', c.sndIn || 'msg', SFX.kinds.filter(k => k.id !== 'sent').map(k => [k.id, k.name])) : '') + F.range('Громкость звуков', 'chat.sfxVol', c.sfxVol ?? 60, 0, 100, 1, '%')); }],
+  time: ['Начало и конец', () => { const c = P.chat, o = c.outro || {};
+    return F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с') + F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false)
+      + F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!o.on) + (o.on ? F.text('Ник в поиске', 'chat.outro.text', o.text || '', c.title || '@covesms') + F.text('Надпись', 'chat.outro.title', o.title || '', 'Найди в поиске', '«-» — без надписи') + F.range('Длительность концовки', 'chat.outro.len', o.len || 3, 1.5, 8, 0.5, ' с') : ''); }],
+};
+/* плитки «Вида»: на каждой кусочек этого же ролика */
+const barsSvg = on => `<svg viewBox="0 0 120 40" class="wv" aria-hidden="true">${[8, 15, 24, 12, 30, 20, 34, 16, 26, 10, 22, 32, 14, 24, 9].map((h, i) => `<path d="M${8 + i * 7.4} ${20 - h / 2}v${h}" ${on ? '' : 'opacity=".35"'}/>`).join('')}</svg>`;
+function lookLeft(L, x) {
+  const c = P.chat, m = P.music, T = C.theme(P), song = songItems().length, z = +c.zoom || 1, o = P.over && MEDIA.get(P.over.id);
+  const name = m ? (m.preset ? presetName(m.preset) : MEDIA.get(m.id)?.name || 'Свой файл') : 'Без музыки', tile = (act, v, n, sub, cls) => `<button type="button" class="wt ${cls || ''}" data-act="${act}"><span class="v">${v}</span><span class="n"><b>${n}</b><small>${esc(sub || '')}</small></span></button>`, cvs = k => `<canvas data-v="${k}"></canvas>`;
+  L.innerHTML = `<div class="pad"><div class="wg"><div class="wt w2"><div class="top"><b>Тема</b><button type="button" class="lnk" data-act="look:theme">Все</button></div>${themeBtns('strip')}</div>
+  ${tile('look:back', cvs('wall'), 'Фон и узор', c.chroma ? 'Хромакей' : c.wallImage ? 'Своё фото' : c.snow ? 'Снег' : c.pattern ? C.PATS[c.pattern === true ? 'dots' : c.pattern] : 'Без узора')}
+  ${tile('look:frame', cvs('frame'), 'Формат', FR[fmtKey()][2] + (z > 1 ? ', ' + (C.ZOOMS.find(q => q[0] === z)?.[1] || '').toLowerCase() : ''))}
+  ${tile('look:size', cvs('size'), 'Размер карточек', { 1: 'Большие', 0.8: 'Как в чате', 0.66: 'Маленькие' }[c.nftK || 1])}
+  ${tile('look:head', cvs('head'), 'Шапка чата', c.type === 'group' ? 'Группа' : c.title || 'Личный чат')}
+  ${tile('look:snd', barsSvg(m), 'Музыка и звуки', name)}
+  ${tile('beat', ico('tap'), 'Сообщения в такт', 'Нажимайте под музыку')}
+  ${song ? tile('songText', ico('lyric'), 'Текст песни', song + ' ' + plural(song, 'строчка', 'строчки', 'строчек')) : ''}
+  ${tile('look:msgs', `<span class="bub" style="--o:${T.other};--m:${T.me}"></span>`, 'Сообщения', { slide: 'Выезжают', fade: 'Плавно', pop: 'С зумом' }[c.appear || 'slide'])}
+  ${tile('look:over', o ? (o.kind === 'img' ? `<img src="${o.url}" alt="">` : `<video src="${o.url}" muted playsinline preload="metadata"></video>`) : ico('film'), 'Видео поверх чата', o ? o.name : 'Нет')}
+  ${tile('look:phone', cvs('phone'), 'Экран телефона', c.hideUi ? 'Только сообщения' : c.clock || '')}
+  ${tile('look:time', '<span class="ends"></span>', 'Начало и конец', c.instant ? 'Начинается сразу' : c.outro?.on ? 'С концовкой' : 'Паузы')}
+  ${window.NY ? tile('ny', '<span class="nyv"></span>', 'Новогодний вид', NY.on ? 'Включён' : 'Выключен', NY.on ? 'on' : '') : ''}</div></div>`;
+  const st = L.querySelector('.strip'), on = st.querySelector('.on'); st.scrollLeft = x !== undefined ? x : on ? on.offsetLeft - 60 : 0;
+  const ny = L.querySelector('.nyv'); if (ny) { const d = document.documentElement.classList.contains('dark'), f = NY.fir(64, 72, 3, d); ny.append(NY.garland(ny.clientWidth || 150, d), f); }
+  clearTimeout(lookT); lookT = setTimeout(paintLook, 30);
+}
+let lookT = 0;
+function paintLook() {
+  const cs = [...document.querySelectorAll('#lbody canvas[data-v]')]; if (!cs.length || exporting || mob() && sheet) return;
+  const k = Math.min(2, devicePixelRatio || 1), W = Math.round(cs[0].clientWidth * k), H = Math.round(cs[0].clientHeight * k); if (!W) return;
+  const mk = (h, items, ch) => { const c = document.createElement('canvas'), Q = Object.assign({}, P, { items, over: null, chat: Object.assign({}, P.chat, { format: 'square', frame: 'full', device: false, caption: '', caption2: '', fadeOut: false, instant: true, outro: null, solo: false }, ch) }); c.width = W; c.height = h; const pl = C.plan(Q), g = pl.list.filter(e => e.it.kind === 'nft').pop(); C.render(c.getContext('2d'), Q, g ? Math.min(pl.total, g.reveal + 1.6) : pl.end, { media: M, plan: pl }); return c; };
+  const wall = mk(H, [], { hideUi: true }), full = mk(Math.round(W * 1.7), P.items.filter(i => i.kind !== 'block' && i.kind !== 'login' && i.kind !== 'lyric').slice(-14), {}), top = Math.round(W * (P.chat.statusBar !== false ? 0.105 : 0));
+  cs.forEach(c => {
+    const x = c.getContext('2d'), v = c.dataset.v; c.width = W; c.height = H;
+    if (v === 'wall') x.drawImage(wall, 0, 0);
+    else if (v === 'frame') { x.drawImage(wall, 0, 0); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 0, W, H); const q = Math.min(H * 0.84 / cv.height, W * 0.8 / cv.width), w = cv.width * q, h = cv.height * q; x.imageSmoothingQuality = 'high'; x.beginPath(); x.roundRect ? x.roundRect((W - w) / 2, (H - h) / 2, w, h, 5 * k) : x.rect((W - w) / 2, (H - h) / 2, w, h); x.save(); x.clip(); x.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h); x.restore(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.5 * k; x.stroke(); }
+    else x.drawImage(full, 0, v === 'head' ? -top : v === 'phone' ? H - full.height : -Math.round((full.height - H) * 0.62));
+  });
+}
+/* сообщение: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
   num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
   gift: ['Подарок', 'Открыть окошко', 'Сколько держать окошко', 'Цена в звёздах', 'Текст на карточке', 'Название', 'Модель', 'Фон', 'Узор'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
-function phoneItem(R, it, st) {
-  const pad = R.firstElementChild, kids = [...pad.children], tail = kids.filter(n => n.matches('.row') && n.querySelector('[data-act=up],[data-act=del]')), secs = [[]]; let f = null;
-  kids.forEach(n => { if (tail.includes(n)) return; if (n.tagName === 'H3') { secs.push([]); secs[secs.length - 1].name = n.firstChild.textContent; f = null; if (secs.length === 2) secs[1].head = n; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
-  const main = secs[1] || [], M2 = MAIN[it.gift ? 'gift' : it.kind === 'nft' && /^num:/.test(it.art || '') ? 'num' : it.kind], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x));
-  const box = document.createElement('div'); box.className = 'pad mset'; box.append(main.head); top.forEach(x => box.append(...x.n));
-  const g = document.createElement('div'); g.className = 'mg'; const fold = (n, ic, col, L) => { if (!L.length) return; const d = document.createElement('details'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary class="mrow">${sq(ic, col)}<span>${n}</span>${ico('next')}</summary>`; const b = document.createElement('div'); b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
-  fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', '#66727f', rest); fold('Пауза и время', 'clock', '#3a7dc0', secs.find(x => x.name === 'Тайминг') || []); fold('Эффект и реакция', 'star', '#cf7a26', secs.find(x => x.name === 'Оформление') || []);
-  box.append(g, ...tail); R.replaceChildren(box);
-  const ds = box.querySelector('.designs'); if (ds) { ds.classList.add('strip'); const on = ds.querySelector('.on'); ds.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0; }
+function foldItem(R, it, st) {
+  const pad = R.firstElementChild, kids = [...pad.children], tail = pad.querySelector('.acts2'), secs = [{ name: '', L: [] }]; let f = null;
+  kids.forEach(n => { if (n === tail) return; if (n.tagName === 'H3') { secs.push({ name: n.textContent, L: [] }); f = null; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].L.push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
+  const main = secs[0].L, M2 = MAIN[it.gift ? 'gift' : kindOf(it)], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x)), of = n => secs.find(x => x.name === n)?.L || [];
+  const box = document.createElement('div'), g = document.createElement('div'); box.className = 'pad'; g.className = 'mg'; top.forEach(x => box.append(...x.n));
+  const fold = (n, ic, L) => { if (!L.length) return; const d = document.createElement('details'), b = document.createElement('div'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary>${ico(ic)}<span>${n}</span>${ico('next')}</summary>`; b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
+  fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', rest); fold('Пауза и время', 'clock', of('Тайминг')); fold('Эффект и реакция', 'star', of('Оформление'));
+  box.append(g, tail); R.replaceChildren(box);
+  const ds = box.querySelector('.designs'); if (ds && mob()) { ds.classList.add('strip'); const on = ds.querySelector('.on'); ds.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0; }
 }
-$('rbody').addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
-MOB.addEventListener?.('change', () => { if (P) { renderLeft(); renderRight(); } });
-const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
-function chatPanel() {
-  const c = P.chat, others = P.people.filter(p => !p.me), Tm = C.THEMES;
-  let h = `<div class="pad">${profCard()}<h3>Тема чата</h3><div class="themes">${Object.entries(Tm).sort((a, b) => NEWT.indexOf(b[0]) - NEWT.indexOf(a[0])).map(([k, v]) => `<button data-theme="${k}" class="${c.theme === k ? 'on' : ''}"><i style="background:${v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}
-  <button data-theme="custom" class="${c.theme === 'custom' ? 'on' : ''}"><i style="background:linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)});--o:${esc(c.custom.other)};--m:${esc(c.custom.me)}"></i>Свои цвета</button></div>`;
-  if (c.theme === 'custom') {
-    h += `<div class="row" style="margin-top:12px">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label style="flex:none;text-align:center;font-size:12px;font-weight:600">${l}<br><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}"></label>`).join('')}</div>`;
-    h += F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"');
-  }
-  h += F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)]);
-  h += F.chk('Падающий снег', 'chat.snow', !!c.snow);
-  if (c.pattern === 'sym') h += F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква');
-  h += F.sel('Зелёный фон (хромакей)', 'chat.chroma', c.chroma || '', [['', 'Выключен'], ['green', 'Зелёный'], ['blue', 'Синий']]) + `<p class="hint">Фон чата станет одного цвета — в CapCut его можно убрать («Удалить фон → Хромакей») и наложить переписку на своё видео.</p>`;
-  h += `<label class="f">Обои-картинка</label>` + fileBox('chat.wallImage', c.wallImage, 'image/*', 'Не выбраны — градиент темы');
-  h += F.seg('Размер текста', 'chat.fontSize', c.fontSize, [[13, 'Мелкий'], [14.5, 'Средний'], [16, 'Крупный'], [18, 'Очень крупный']]);
-  h += F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]);
-
-  h += `<h3>Шапка чата</h3>` + F.seg('', 'chat.type', c.type || 'personal', [['personal', 'Личный чат'], ['group', 'Группа']]);
-  if (c.type === 'group') {
-    h += F.text('Название группы', 'chat.groupName', c.groupName || '') + F.text('Подпись под названием', 'chat.groupStatus', c.groupStatus || '', P.people.length + ' участников', 'Пусто — число участников');
-  } else {
-    h += F.sel('Собеседник в шапке (его аватар)', 'chat.head', c.head || others[0]?.id, P.people.map(p => [p.id, p.name]));
-    h += F.text('Имя в шапке', 'chat.title', c.title || '', pp(c.head)?.name || '', 'Пусто — имя собеседника');
-    h += F.text('Статус', 'chat.status', c.status || '', 'в сети');
-    h += F.chk('Значок-звезда у имени', 'chat.verified', c.verified);
-    h += F.text('Эмодзи после имени', 'chat.badge', c.badge || '', 'Например: 👑 🔥 🎄', 'Пусто — без эмодзи.');
-  }
-  h += F.range('Непрочитанные у стрелки «назад»', 'chat.unread', c.unread || 0, 0, 99, 1, '');
-
-  const fk = fmtKey();
-  h += `<h3>Формат видео</h3>` + F.seg('Размер кадра', 'chat.fmt', fk, [['vertical', 'Телефон'], ['tiktok', 'Кадр TikTok'], ['wide', 'ПК 16:9'], ['three', '3:4'], ['portrait', '4:5'], ['square', '1:1']]);
-  h += `<p class="hint">${({ vertical: 'Вертикальное видео на весь экран — для TikTok, Reels, Shorts.', tiktok: 'Кадр TikTok: чат посередине, сверху и снизу чёрные полосы. На полосах можно написать текст.', wide: 'Горизонтальное видео 1920×1080 для ПК и YouTube: телефон с чатом в центре.', three: 'Кадр 3:4 (1080×1440) — чат крупно, без пустоты по краям. В TikTok встаёт по центру.', square: 'Квадрат 1080×1080 — для ленты. Чат мельче, чтобы помещалось больше сообщений.', portrait: 'Формат 4:5 (1080×1350) — для ленты Instagram.' })[fk]}</p>`;
-  if (fk === 'tiktok') h += F.text('Текст сверху', 'chat.caption', c.caption || '', 'Например: когда @covesms дарит номера', 'Пусто — полоса без текста.') + F.text('Текст снизу', 'chat.caption2', c.caption2 || '', 'Например: подпишись 👇') + F.seg('Цвет полос', 'chat.outside', c.outside === 'wall' ? 'wall' : '#000', [['#000', 'Чёрные'], ['wall', 'Как фон чата']]) + F.seg('Размер текста на полосах', 'chat.capSize', c.capSize || 21, [[17, 'Мелкий'], [21, 'Обычный'], [25, 'Крупный']]) + F.range('Полоса сверху', 'chat.barTop', c.barTop ?? 16, 0, 35, 1, '%') + F.range('Полоса снизу', 'chat.barBottom', c.barBottom ?? 16, 0, 35, 1, '%') + F.chk('Скруглить углы чата', 'chat.frameRound', !!c.frameRound, 'Чат как карточка с отступом по бокам.');
-  if (fk === 'wide') h += F.chk('Рамка телефона', 'chat.device', c.device !== false) + F.text('Текст сбоку', 'chat.caption', c.caption || '', 'Например: @covesms дарит номера', 'Крупная надпись слева от телефона. Пусто — нет.');
-  if (fk === 'square' || fk === 'portrait' || fk === 'three') h += F.chk('Показать как телефон в центре', 'chat.device', !!c.device, 'Выключено — чат на весь кадр.');
-  h += F.seg('Масштаб чата', 'chat.zoom', +c.zoom || 1, C.ZOOMS) + `<p class="hint">«Вблизи» — всё крупнее: текст, сообщения, шапка. Удобно смотреть с телефона.</p>`;
-  h += `<h3>Телефон</h3>`;
-  h += F.chk('Строка статуса (время, батарея)', 'chat.statusBar', c.statusBar !== false);
-  if (c.statusBar !== false) h += `<div class="row">${F.text('Время', 'chat.clock', c.clock).replace('<label', '<div><label') + '</div>'}${F.text('Сеть', 'chat.net', c.net).replace('<label', '<div><label') + '</div>'}</div>` + F.range('Заряд батареи', 'chat.battery', c.battery, 1, 100, 1, '%');
-  h += F.seg('Кнопка справа от поля ввода', 'chat.rightIcon', c.rightIcon || 'cam', [['cam', 'Камера'], ['mic', 'Микрофон']]);
-  h += F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false);
-  h += F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false, 'Сообщения мягко тают в дымке, когда уезжают вверх.');
-  h += F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Маленькая плашка слева: сразу видно, что переписка постановочная. Пусто — без метки.');
-  h += F.chk('Только сообщения (без шапки и поля ввода)', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый номер встаёт на место прошлого, без прокрутки.');
-
-  h += `<h3>Сообщения</h3>` + F.chk('Время и галочки у сообщений', 'chat.showTime', c.showTime, 'Выключено — пузыри без времени.');
-  if (c.showTime) h += F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Потом время меняется только там, где вы его зададите.');
-  h += F.seg('Появление сообщений', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]);
-  h += F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true);
-  h += F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false);
-  if (c.typeInput !== false) h += F.range('Скорость набора', 'chat.cps', c.cps || 16, 4, 40, 1, ' симв/с');
-
-  h += `<h3>Видео поверх чата</h3>` + fileBox('over.id', P.over?.id, 'video/*,image/*', 'Не выбрано');
-  if (P.over) {
-    h += F.seg('Форма окошка', 'over.shape', P.over.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', P.over.w || 0.42, 0.15, 1, 0.05, '');
-    if (P.over.dur) h += F.chk('Звук этого видео', 'over.sound', P.over.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', P.over.fit !== false);
-    h += `<p class="hint">На превью окошко можно двигать пальцем, а за белый уголок менять размер.</p>`;
-  } else h += `<p class="hint">Окошко с вашим видео будет стоять поверх переписки, а сообщения можно расставить ему в такт.</p>`;
-  h += `<div class="row" style="margin-top:10px"><button class="btn" data-act="beat">${ico('tap')}Расставить сообщения в такт</button></div>`;
-
-  h += `<h3>Звук</h3>` + F.chk('Звуки сообщений', 'chat.sfx', c.sfx !== false);
-  if (c.sfx !== false) h += (window.SFX ? F.sel('Звук входящего сообщения', 'chat.sndIn', c.sndIn || 'msg', SFX.kinds.filter(k2 => k2.id !== 'sent').map(k2 => [k2.id, k2.name])) : '') + F.range('Громкость звуков', 'chat.sfxVol', c.sfxVol ?? 60, 0, 100, 1, '%');
-  const mp = P.music ? (P.music.preset || '_file') : '';
-  h += F.sel('Фоновая музыка', 'music.preset', mp, [['', 'Без музыки'], ...(window.MUSIC ? MUSIC.presets.map(x => [x.id, x.name + ' — ' + x.desc]) : []), ['_file', 'Свой файл (mp3 / mp4)…']]);
-  if (mp === '_file') h += fileBox('music.id', P.music?.id, 'audio/*,video/*', 'Файл не выбран');
-  if (P.music && (P.music.preset || P.music.id)) h += F.range('Громкость музыки', 'music.vol', P.music.vol ?? 70, 0, 100, 1, '%') + F.range('Начать трек с', 'music.off', P.music.off || 0, 0, P.music.preset ? 60 : Math.max(1, Math.floor(MEDIA.get(P.music.id)?.dur || 60)), 0.5, ' с');
-  if (P.music?.preset) h += `<p class="hint">Музыка встроенная: её синтезирует сам редактор, поэтому авторских прав на неё ни у кого нет. Нажмите «Играть», чтобы послушать. В конце ролика она плавно затихает.</p>`;
-
-  h += `<h3>Ролик</h3>` + F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре: без паузы и без набора текста.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с');
-  h += F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false);
-  const oc = c.outro || {};
-  h += F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!oc.on, 'В конце ролика — аватар и строка поиска, в которой набирается ник.');
-  if (oc.on) h += F.text('Ник в поиске', 'chat.outro.text', oc.text || '', c.title || '@covesms') + F.text('Надпись', 'chat.outro.title', oc.title || '', 'Найди в поиске', '«-» — без надписи') + F.range('Длительность концовки', 'chat.outro.len', oc.len || 3, 1.5, 8, 0.5, ' с');
-  if (fk !== 'tiktok' && fk !== 'wide') h += F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше', 'Крупная подпись поверх видео. Пусто — нет.');
-  return h + '</div>';
-}
-
-/* ---------- таймлайн ---------- */
-let PPS = LS.get('cs.zoom') || 60;
-let IW = innerWidth; addEventListener('resize', () => { IW = innerWidth; });
-const pps = () => (IW < 600 ? Math.min(PPS, 44) : PPS);
+for (const id of ['lbody', 'rbody']) $(id).addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
+/* ---------- дорожки ---------- */
+let PPS = clamp(+LS.get('cs.zoom') || 60, 20, 200); // точек на секунду
+const pps = () => PPS;
+const SYS = ['date', 'notify', 'block', 'lyric', 'login'], holdOf = i => +(i.hold ?? (i.open && i.open !== 'big' ? 2.4 : 1.2));
+// что меняет правая ручка: сколько звучит, сколько держится на экране или сколько набирается
+const tailOf = i => ({ voice: ['len', 'Длительность', 1, 60], circle: ['len', 'Длительность', 1, 60], lyric: ['len', 'На экране', 0.8, 10], notify: ['len', 'На экране', 1, 10], nft: ['hold', 'На экране', 0, 8], flag: ['hold', 'На экране', 0, 8], date: 0, block: 0, login: 0 })[i.kind] ?? ['act', 'Набор', 0, 8];
+const spanOf = e => { const k = e.it.kind; return e.show - e.start + Math.max(e.len, k === 'nft' || k === 'flag' ? holdOf(e.it) : k === 'notify' ? +e.it.len || 3.5 : 0, 0.6, e.win ? e.win.end - e.show : 0); };
 function lanesSpec() {
   const L = P.people.map(p => ({ id: p.id, label: p.name, p }));
-  if (P.items.some(i => i.kind === 'date' || i.kind === 'notify' || i.kind === 'block' || i.kind === 'lyric' || i.kind === 'login')) L.push({ id: '_date', label: 'Даты, баннеры, футажи' });
-  if (P.over && MEDIA.get(P.over.id)) L.push({ id: '_ov', label: 'Видео поверх' });
-  L.push({ id: '_mus', label: 'Музыка' });
+  if (P.items.some(i => SYS.includes(i.kind))) L.push({ id: '_date', label: 'Вставки', ic: 'date' });
+  if (P.over && MEDIA.get(P.over.id)) L.push({ id: '_ov', label: 'Поверх', ic: 'film' });
+  L.push({ id: '_mus', label: 'Музыка', ic: 'music' });
   return L;
 }
+const tlHid = () => mob() && (sheet || appEl.dataset.pane !== 'video');
 function renderTl() {
-  const s = pps(), L = lanesSpec();
-  const W = Math.max((PL.total + 4) * s, $('tscroll').clientWidth);
-  $('track').style.width = W + 'px';
-  let r = ''; const step = s < 35 ? 2 : 1;
-  for (let i = 0; i * s < W; i += step) r += `<span style="left:${i * s}px">${i}s</span>`;
-  $('ruler').innerHTML = r;
-  $('labs').innerHTML = '<div>Дорожки</div>' + L.map(l => `<div>${l.p ? `<span class="av" style="background-color:${esc(l.p.color)};${M(l.p.avatar) ? `background-image:url(${M(l.p.avatar).url})` : ''}">${M(l.p.avatar) ? '' : esc([...(l.p.name || '?').replace(/^@/, '')][0] || '').toUpperCase()}</span>` : ico(l.id === '_mus' ? 'music' : l.id === '_ov' ? 'video' : 'date')}<span>${esc(l.label)}${l.p && l.p.me ? ' (я)' : ''}</span></div>`).join('');
+  $('tl').querySelector('.first')?.remove(); if (tlHid()) return;
+  const L = lanesSpec(), y = tsc.scrollTop, bar = (at, ic, n) => `<button type="button" class="blk flat" ${at} style="left:0"><i>${ico(ic)}<span>${esc(n)}</span></i></button>`;
+  $('labs').innerHTML = '<div></div>' + L.map(l => `<div>${l.p ? avOf(l.p) : ico(l.ic)}<span>${esc(l.label)}</span></div>`).join('');
   $('lanes').innerHTML = L.map(l => {
-    if (l.id === '_ov') return `<div class="lane" data-lane="_ov"><button class="blk mus" data-ov="1" style="left:0;width:${Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s}px">${ico('video')}<span>${esc(MEDIA.get(P.over.id).name)}</span></button></div>`;
-    if (l.id === '_mus') {
-      if (P.music?.preset) return `<div class="lane" data-lane="_mus"><button class="blk mus" data-mus="1" style="left:0;width:${PL.total * s}px">${ico('music')}<span>${esc(presetName(P.music.preset))}</span></button></div>`;
-      const mu = P.music && MEDIA.get(P.music.id);
-      if (!mu) return `<div class="lane" data-lane="_mus"><button class="addmus" data-act="musPreset">${ico('plus')}Встроенная музыка</button><button class="addmus" data-pick="music.id" data-accept="audio/*,video/*">${ico('plus')}Свой файл (mp3 / mp4)</button></div>`;
-      const len = Math.max(0.5, (mu.dur || 0) - (+P.music.off || 0));
-      return `<div class="lane" data-lane="_mus"><button class="blk mus" data-mus="1" style="left:0;width:${len * s}px">${ico('music')}<span>${esc(mu.name)}</span></button></div>`;
-    }
-    const es = PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id));
-    return `<div class="lane" data-lane="${l.id}">${es.map(e => {
-      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6, e.win ? e.win.end - e.show : 0)) * s), a = (e.show - e.start) * s / w * 100;
-      return `<button class="blk${e.it.id === sel ? ' on' : ''}" data-id="${e.it.id}" style="left:${x}px;width:${w}px;background:${e.sys ? '#7a7a85' : esc(e.p.color)};--a:${a.toFixed(1)}%" title="${esc(C.preview(e.it))}">${ico(e.it.kind)}<span>${esc(C.preview(e.it))}</span></button>`;
-    }).join('')}</div>`;
+    if (l.id === '_ov') return `<div class="lane">${bar('data-ov="1"', 'film', MEDIA.get(P.over.id).name)}</div>`;
+    if (l.id === '_mus') { const mu = P.music && (P.music.preset ? { name: presetName(P.music.preset) } : MEDIA.get(P.music.id)); return `<div class="lane">${mu ? bar('data-mus="1"', 'music', mu.name) : `<button type="button" class="addmus" data-act="musPreset">${ico('plus')}Музыка</button><button type="button" class="addmus" data-pick="music.id" data-accept="audio/*,video/*">${ico('plus')}Свой файл</button>`}</div>`; }
+    return `<div class="lane">${PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id)).map(e => { const i = e.it, n = brief(i), pic = i.kind === 'text' ? '' : picOf(i); return `<button type="button" class="blk${e.sys ? ' flat' : ''}${i.id === sel ? ' on' : ''}" data-id="${i.id}"${e.sys ? '' : ` style="--c:${esc(laneC(e.p.color))}"`} title="${esc(n)}" data-n="${esc(n)}"><i>${pic || (i.kind === 'text' ? '' : ico(kindOf(i)))}<span>${esc(n || 'пусто')}</span></i><b class="h l"></b>${tailOf(i) ? '<b class="h r"></b>' : ''}</button>`; }).join('')}</div>`;
   }).join('');
-  $('endMark').style.left = PL.total * s + 'px';
-  clockUi();
+  placeTl(); tsc.scrollTop = y;
+  if (!P.items.length) $('tl').insertAdjacentHTML('beforeend', `<div class="first"><span>Добавьте первое сообщение</span><button type="button" class="btn pri" data-act="write">${ico('text')}Написать</button></div>`);
 }
+// белый текст должен читаться на любом цвете человека: светлые цвета чуть темнее
+const laneC = c => { const m = /^#(..)(..)(..)$/.exec(c || ''); if (!m) return c; const v = m.slice(1).map(x => parseInt(x, 16)), l = (v[0] * 299 + v[1] * 587 + v[2] * 114) / 1000, k = l > 135 ? 135 / l : 1; return `rgb(${v.map(x => Math.round(x * k)).join(',')})`; };
+/* места полосок. Элементы не пересоздаём: палец держит именно этот */
+function placeTl() {
+  const s = pps(), vw = tsc.clientWidth, W = Math.max((PL.total + 3) * s, vw), by = new Map(PL.list.map(e => [e.it.id, e])), step = [0.5, 1, 2, 5, 10, 15, 30, 60].find(x => x * s >= 52) || 60;
+  $('track').style.width = W + 'px'; let r = '';
+  for (let i = 0; i * step * s < W; i++) r += `<span style="left:${i * step * s}px">${step < 1 && i % 2 ? (i * step).toFixed(1) : clk(i * step)}</span>` + (step * s > 60 ? `<i style="left:${(i + 0.5) * step * s}px"></i>` : '');
+  $('ruler').innerHTML = r; $('endMark').style.left = PL.total * s + 'px';
+  document.querySelectorAll('#lanes .lane').forEach(l => {
+    const B = [...l.querySelectorAll('.blk[data-id]')], X = B.map(b => Math.max(0, by.get(b.dataset.id)?.start || 0) * s);
+    B.forEach((b, i) => { const e = by.get(b.dataset.id); if (!e) return; const w = spanOf(e) * s, free = i + 1 < B.length ? X[i + 1] - X[i] - 2 : 1e6, q = Math.max(26, Math.min(Math.max(w, 44), Math.max(free, 26))); b.style.left = X[i] + 'px'; b.style.width = q + 'px'; b.classList.toggle('out', q < 84 && free - q > 70); b.style.setProperty('--f', Math.min(free - q - 14, 150) + 'px'); b.style.setProperty('--a', clamp((e.show - e.start) * s / q * 100, 0, 100).toFixed(1) + '%'); });
+  });
+  const ov = document.querySelector('#lanes [data-ov]'), mu = document.querySelector('#lanes [data-mus]'), ml = P.music && !P.music.preset && MEDIA.get(P.music.id)?.dur;
+  if (ov) ov.style.width = Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s + 'px'; if (mu) mu.style.width = (ml ? Math.max(0.5, Math.min(PL.total, ml - (+P.music.off || 0))) : PL.total) * s + 'px';
+  headX = null; clockUi();
+}
+function selTl() { document.querySelectorAll('#lanes .blk[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === sel)); }
+
+/* ---------- вкладки и листы ---------- */
+const PANES = ['video', 'script', 'gifts', 'people', 'look'], sheetSet = v => { sheet = v; v ? appEl.dataset.sheet = v : delete appEl.dataset.sheet; };
+const stub = f => !f || /\{\s*\}$/.test(String(f)); // витрины и меню ещё нет: catalog.js пустой
+const navUi = () => [...$('mnav').children].forEach(b => { const on = b.dataset.pane === appEl.dataset.pane; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+function pane(p) {
+  p = { settings: 'item', chat: 'look', media: 'people' }[p] || p; if (p === 'item') { openItem(); return; } if (!PANES.includes(p)) return;
+  if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane;
+  if (was === 'gifts' && p !== 'gifts') { window.APP.swap = null; window.CATALOG?.sleep?.($('gbody')); }
+  if (sheet && (mob() || sheet === 'look')) { sheetSet(''); look = ''; }
+  appEl.dataset.pane = p; appEl.classList.remove('tall'); navUi(); if (p !== 'video') lt = p;
+  renderLeft(); renderRight(); renderTl(); if (p === 'gifts') giftsTab(); if (p === 'script') seeLi(true); regBack();
+}
+let gOn = false;
+function giftsTab(kind) {
+  if (stub(window.CATALOG?.gifts)) return; const g = $('gbody'), go = () => { gOn = true; CATALOG.gifts(g); };
+  if (!gOn) { go(); window.GIFTS?.ready?.then?.(() => { if (!g.querySelector('input')?.value) CATALOG.gifts(g); }).catch?.(() => { }); }
+  if (kind) { g.querySelector(`[data-c="tab:${kind}"]`)?.click(); g.scrollTop = 0; }
+}
+function sheetOn(v) {
+  const was = sheet; sheetSet(v);
+  if (mob() && !was) { document.activeElement?.blur?.(); appEl.classList.remove('tall'); $('right').classList.add('in'); setTimeout(() => $('right').classList.remove('in'), 300); }
+  renderRight(); regBack();
+}
+function openItem() { if (!cur()) return; look = ''; if (mob()) sheetOn('item'); else { sheetSet(''); renderRight(); } }
+function openLook(k) { if (!LOOKS[k]) return; look = k; sheetOn('look'); }
+const openFormat = () => { if (isBig()) bigView(false); openLook('frame'); };
+function sheetOff() {
+  if (!sheet) return; sheetSet(''); look = ''; appEl.classList.remove('tall');
+  if (listOld) renderList(); renderRight(); renderTl(); if (lt === 'look') renderLeft(); regBack();
+}
+/* кнопка «назад» Телеграма: сначала закрывает то, что открыто поверх, потом ведёт в меню */
+function goBack() {
+  if (dlg.open) { if (!exporting) closeDlg(); } else if (BEAT) beatEnd(false); else if (sheet && mob()) sheetOff(); else if (isBig()) bigView(false); else menu();
+  regBack();
+}
+const regBack = () => { if ($('home').hidden) window.COVE_BOT?.back?.(goBack); };
+new MutationObserver(regBack).observe($('home'), { attributes: true, attributeFilter: ['hidden'] }); // меню закрылось — «назад» снова наша
+function menu() { stop(); if (!stub(window.CATALOG?.home)) CATALOG.home(); else menuSheet(); }
+/* панель тянется пальцем: два положения, лист ещё и закрывается вниз */
+function slide(el, y, done) { el.classList.add('slide'); el.style.transform = `translateY(${y}px)`; let ok = false; const f = e => { if (ok || e && e.target !== el) return; ok = true; el.removeEventListener('transitionend', f); el.classList.remove('slide'); done(); el.style.transform = ''; }; el.addEventListener('transitionend', f); setTimeout(f, 320); }
+const gap2 = el => { const t = appEl.classList.contains('tall'); appEl.classList.remove('tall'); const a = el.offsetHeight; appEl.classList.add('tall'); const b = el.offsetHeight; appEl.classList.toggle('tall', t); return b - a; };
+for (const el of [$('left'), $('right')]) el.addEventListener('pointerdown', e => {
+  if (!mob() || e.button || !e.target.closest('.grab,.phd') || e.target.closest('.lnk') || getComputedStyle(el).position !== 'absolute') return;
+  const y0 = e.clientY, d = gap2(el), was = appEl.classList.contains('tall') ? 0 : d, low = el.id === 'right' ? el.offsetHeight + was : d; let y = was, on = false, vy = 0, ly = y0, lt0 = e.timeStamp;
+  const mv = ev => {
+    const dy = ev.clientY - y0; if (!on && Math.abs(dy) < 5) return; if (!on) { on = true; el.setPointerCapture(e.pointerId); document.activeElement?.blur?.(); appEl.classList.add('tall'); }
+    y = clamp(was + dy, 0, low); vy = (ev.clientY - ly) / Math.max(1, ev.timeStamp - lt0); ly = ev.clientY; lt0 = ev.timeStamp; el.style.transform = `translateY(${y}px)`;
+  };
+  const up = ev => {
+    for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) removeEventListener(n, f);
+    const tap = !on && e.target.closest('.grab') && ev.type === 'pointerup'; if (!on && !tap) return; if (tap) { appEl.classList.add('tall'); el.style.transform = `translateY(${was}px)`; el.offsetHeight; }
+    const goal = tap ? (was ? 0 : d) : Math.abs(vy) > 0.45 ? (vy < 0 ? 0 : y > d + 8 || el.id === 'right' && was ? low : d) : [0, d, low].reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a);
+    slide(el, goal, () => { if (goal) appEl.classList.remove('tall'); if (goal === low && goal !== d) sheetOff(); });
+  };
+  for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) addEventListener(n, f);
+});
+$('rdone').onclick = sheetOff;
 
 /* ---------- действия ---------- */
 function addItem(kind, extra, stay) {
@@ -1277,19 +1341,23 @@ function addItem(kind, extra, stay) {
   Object.keys(it).forEach(k => it[k] === undefined && delete it[k]);
   change(() => { const first = !nums().length; P.items.splice(idx < 0 ? P.items.length : idx + 1, 0, it); if (first && nums().length) matchBg(); }); // первый номер приводит с собой фон
   select(it.id, true);
-  rt = 'item'; renderRight();
-  if (mob() && !stay) pane('settings');
-  if (!stay) setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && !mob()) f.focus(); }, 30);
+  if (!stay) { openItem(); setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && !mob()) f.focus(); }, 30); }
   return it;
 }
+const seeLi = now => { const li = sel && document.querySelector(`#list li[data-id="${sel}"]`); if (li) li.scrollIntoView({ block: now ? 'center' : 'nearest' }); else if (now && $('list')) { const s = $('list').parentElement; s.scrollTop = s.scrollHeight; } };
 function select(id, seekTo) {
-  sel = id;
+  sel = id; if (sheet === 'look') { sheetSet(''); look = ''; }
   if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.win ? e.win.tap - 0.32 : e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
-  if (rt !== 'item') rt = 'item';
-  draw(); renderList(); renderRight(); renderTl();
-  const b = document.querySelector(`.blk[data-id="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const li = document.querySelector(`#list li[data-id="${id}"]`); if (li) li.scrollIntoView({ block: 'nearest' });
+  draw(); renderList(); renderRight(); selTl(); topUi(); seeLi();
+  const b = document.querySelector(`#lanes .blk[data-id="${id}"]`); if (b) { const x = b.offsetLeft, w = tsc.clientWidth; if (x < tsc.scrollLeft + 8 || x + Math.min(b.offsetWidth, w * 0.6) > tsc.scrollLeft + w) tsc.scrollLeft = Math.max(0, x - w * 0.3); const y = b.parentElement.offsetTop; if (y < tsc.scrollTop + 24 || y + 46 > tsc.scrollTop + tsc.clientHeight) tsc.scrollTop = Math.max(0, y - 40); }
 }
+// удаление всегда можно вернуть: сообщение встаёт на прежнее место
+function delItem(id) {
+  const i = P.items.findIndex(x => x.id === id); if (i < 0) return; const it = P.items[i], was = sel === id;
+  change(() => P.items.splice(i, 1)); if (was) { sel = mob() ? null : P.items[Math.min(i, P.items.length - 1)]?.id || null; if (sheet === 'item') sheetOff(); refresh('all'); }
+  toast('Удалено', 'Вернуть', () => { if (P.items.some(x => x.id === id)) return; change(() => P.items.splice(Math.min(i, P.items.length), 0, it)); if (was || !mob()) select(id); });
+}
+function dupItem() { const it = cur(), i = P.items.indexOf(it); if (!it) return; const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); toast('Копия добавлена'); }
 function setPath(path, v) {
   const parts = path.split('.');
   let obj;
@@ -1313,14 +1381,15 @@ function setPath(path, v) {
   }
 }
 let pickPath = null;
+function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload' || path === '_gifts' || path === '_add'; f.value = ''; f.click(); }
 // фото человека: подарок, NFT или свой файл (окно выбора живёт в catalog.js)
-async function facePick(cur, own, file, set) {
-  if (!window.CATALOG?.face || !window.GIFTS?.list.length) return file();
-  CATALOG.face(async id => { if (id === 'file') return file(); if (/^gift:/.test(id || '')) await GIFTS.media(id.slice(5))?.p; set(id); }, { cur, own });
+async function facePick(cur, own, file, set, title) {
+  if (stub(window.CATALOG?.face) || !window.GIFTS?.list.length) return file();
+  CATALOG.face(async id => { if (id === 'file') return file(); if (/^gift:/.test(id || '')) await GIFTS.media(id.slice(5))?.p; set(id); }, { cur, own, title });
 }
-function pick(path, accept) { pickPath = path; const f = $('file'); f.accept = accept || ''; f.multiple = path === '_upload' || path === '_gifts'; f.value = ''; f.click(); }
 $('file').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return;
+  if (pickPath === '_add') { await dropFiles(files); return; }
   const ms = await addFiles(files); if (!ms.length) return;
   if (pickPath === '_upload') { toast('Добавлено файлов: ' + ms.length); renderLeft(); return; }
   if (pickPath === '_gifts') { setGifts(ms.filter(m => m.kind === 'img')); return; }
@@ -1330,34 +1399,26 @@ $('file').onchange = async e => {
     setPath(pickPath, m.id);
     const it = cur();
     if (pickPath === 'it.media' && it && m.dur) { if (it.kind === 'voice' || it.kind === 'circle') it.len = Math.round(m.dur * 10) / 10; }
-    if (pickPath === 'over.id') { rt = 'chat'; setTimeout(() => { if (mob()) pane('video'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }, 60); }
+    if (pickPath === 'over.id') setTimeout(() => { if (mob()) pane('video'); else openLook('over'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }, 60);
     if (pickPath === 'music.id') { P.music.vol = P.music.vol ?? 70; P.music.off = 0; P.music.preset = ''; }
   }, null);
 };
-async function dropFiles(files) {
-  const ms = await addFiles(files);
-  for (const m of ms) {
-    if (m.kind === 'img') addItem('photo', { media: m.id });
-    else if (m.kind === 'video') addItem('video', { media: m.id });
-    else addItem('voice', { media: m.id, len: Math.round((m.dur || 5) * 10) / 10 });
-  }
-  if (ms.length) toast('Добавлено в чат: ' + ms.length);
-}
+const addFile = m => m.kind === 'img' ? addItem('photo', { media: m.id }, true) : m.kind === 'video' ? addItem('video', { media: m.id }, true) : addItem('voice', { media: m.id, len: Math.round((m.dur || 5) * 10) / 10 }, true);
+async function dropFiles(files) { const ms = await addFiles(files); ms.forEach(addFile); if (ms.length) toast(ms.length > 1 ? 'Добавлено в чат: ' + ms.length : 'Добавлено в чат'); }
 
 /* ---------- события ---------- */
-$('ltabs').onclick = e => { const b = e.target.closest('[data-lt]'); if (!b) return; lt = b.dataset.lt; renderLeft(); };
-$('rtabs').onclick = e => { const b = e.target.closest('[data-rt]'); if (!b) return; rt = b.dataset.rt; csec = ''; renderRight(); $('rbody').scrollTop = 0; };
-$('pname').oninput = e => change(() => P.name = e.target.value, 'name', 'soft');
+$('projBtn').onclick = () => { window.COVE_BOT?.tap?.(); menu(); };
+$('docBtn').onclick = docSheet;
 $('undo').onclick = () => hist(undo, redo);
 $('redo').onclick = () => hist(redo, undo);
-$('tPlay').onclick = () => playing ? stop() : play();
-$('tStart').onclick = () => { seek(0); $('tscroll').scrollLeft = 0; };
-$('tBack').onclick = () => seek(t - 1);
-$('tFwd').onclick = () => seek(t + 1);
+document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playing ? stop() : play());
+$('tStart').onclick = () => { seek(0); tsc.scrollLeft = 0; };
+$('tBack').onclick = $('bBack').onclick = () => seek(t - 1);
+$('tFwd').onclick = $('bFwd').onclick = () => seek(t + 1);
+$('bSeek').oninput = e => { seeking = true; seek(e.target.value / 1000 * PL.total); }; $('bSeek').onchange = () => { seeking = false; };
+$('tEdit').onclick = openItem; $('tDup').onclick = dupItem; $('tDel').onclick = () => delItem(sel);
 $('zoom').value = PPS;
-$('zoom').oninput = e => { PPS = +e.target.value; LS.set('cs.zoom', PPS); renderTl(); };
-$('frameSeg').onclick = e => { const b = e.target.closest('[data-frame]'); if (b) change(() => setPath('chat.fmt', b.dataset.frame)); };
-$('zoomBtn').onclick = () => change(() => { const z = +P.chat.zoom || 1; P.chat.zoom = z < 1.1 ? 1.15 : z < 1.25 ? 1.3 : 1; });
+$('zoom').oninput = e => { PPS = +e.target.value; LS.set('cs.zoom', PPS); placeTl(); };
 let safe = !!LS.get('cs.safe');
 function safeZones() {
   const W = cv.width, H = cv.height;
@@ -1369,55 +1430,48 @@ function safeZones() {
   ctx.fillText('здесь кнопки и подпись TikTok', W / 2, H - bot / 2);
   ctx.restore();
 }
-function bigView(on) { $('stage').classList.toggle('big', on); $('bigBtn').classList.toggle('on', on); $('bigBtn').textContent = on ? 'Свернуть' : 'Крупно'; if (on) toast('Нажмите на видео — играть / пауза'); requestAnimationFrame(sizeCanvas); }
-$('bigBtn').onclick = () => bigView(!$('stage').classList.contains('big'));
-cv.addEventListener('dblclick', () => bigView(!$('stage').classList.contains('big')));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('stage').classList.contains('big')) bigView(false); });
-$('safeBtn').onclick = () => { safe = !safe; LS.set('cs.safe', safe); $('safeBtn').classList.toggle('on', safe); draw(); };
-$('safeBtn').classList.toggle('on', safe);
-$('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук превью выключен' : 'Звук превью включён'); };
-$('mnav').onclick = e => { if (e.target.closest('#mExp')) { $('expBtn').click(); return; } const b = e.target.closest('[data-pane]'); if (b) pane(b.dataset.pane); };
-function pane(p) { if (p === 'settings') queueDesigns(); // меню дизайнов рисуется, только когда его видно
-  $('app').dataset.pane = p; [...$('mnav').children].forEach(b => b.classList.toggle('on', b.dataset.pane === p)); if (p === 'video') setTimeout(() => { sizeCanvas(); renderTl(); }, 0); }
+function bigView(on) { $('stage').classList.toggle('big', on); clockTxt = ''; sizeCanvas(); regBack(); }
+$('bigBtn').onclick = () => bigView(true); $('bigX').onclick = () => bigView(false);
+cv.addEventListener('dblclick', () => bigView(!isBig()));
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || dlg.open || BEAT || !$('home').hidden) return; if (isBig()) bigView(false); else if (sheet) sheetOff(); });
+$('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук выключен' : 'Звук включён'); };
+$('fmtBtn').onclick = openFormat;
+$('mnav').onclick = e => { const b = e.target.closest('[data-pane]'); if (!b) return; window.COVE_BOT?.tap?.(); const p = b.dataset.pane; if (p === appEl.dataset.pane && !sheet && mob() && p !== 'video') { appEl.classList.toggle('tall'); return; } pane(p); };
 
-$('lbody').addEventListener('keydown', e => {
+const L0 = $('lbody'), R0 = $('rbody');
+L0.addEventListener('keydown', e => {
   if (e.target.id !== 'cmp') return;
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendCmp(); }
   else if (e.key === 'Tab') { e.preventDefault(); const i = P.people.indexOf(writer()); setWriter(P.people[(i + (e.shiftKey ? P.people.length - 1 : 1)) % P.people.length].id); }
 });
-$('lbody').addEventListener('input', e => { if (e.target.id === 'cmp') { e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
-$('lbody').addEventListener('click', e => {
-  const cp = e.target.closest('.cplus'); if (cp) { const c = cp.closest('.composer'), o = c.classList.toggle('open'); cp.setAttribute('aria-expanded', o); if (o) { document.activeElement?.blur?.(); trayPaint(); } return; }
-  if (e.target.closest('[data-trayx]') || e.target.matches('.composer.open')) { trayClose(); return; }
-  if (e.target.closest('.tray [data-act]')) trayClose();
-  const a = e.target.closest('[data-add]'); if (a) { trayClose(); addItem(a.dataset.add); return; }
-  const wb = e.target.closest('[data-writer]'); if (wb) { setWriter(wb.dataset.writer); $('cmp')?.focus(); return; }
+// касание кнопок у поля ввода не должно прятать клавиатуру
+L0.addEventListener('pointerdown', e => { if (document.activeElement?.id === 'cmp' && e.target.closest('#cmpSend,[data-writer]')) e.preventDefault(); });
+L0.addEventListener('mousedown', e => { if (document.activeElement?.id === 'cmp' && e.target.closest('#cmpSend,[data-writer]')) e.preventDefault(); });
+L0.addEventListener('click', e => {
+  const wb = e.target.closest('[data-writer]'); if (wb) { setWriter(wb.dataset.writer); if (!mob()) $('cmp').focus(); return; }
   if (e.target.closest('#cmpSend')) { sendCmp(); return; }
-  const kk = e.target.closest('#list li[data-id] .k[data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc); if (it && it.kind !== 'date') { const i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); toast('Пишет: ' + pp(it.who).name); } return; }
-  if (e.target.closest('[data-swap]')) {
-    trayClose();
-    const it = cur(); if (!it || it.kind === 'date') { toast('Выберите сообщение'); return; }
-    const i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); return;
-  }
-  const li = e.target.closest('#list li[data-id]'); if (li) { select(li.dataset.id, true); if (mob()) pane('settings'); return; }
+  const kk = e.target.closest('#list [data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc), i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); toast('Пишет: ' + pp(it.who).name); return; }
+  const li = e.target.closest('#list li[data-id]'); if (li) { if (!e.target.closest('.grip')) { select(li.dataset.id, true); openItem(); } return; }
   const col = e.target.closest('[data-pcol]'); if (col) { change(() => pp(col.dataset.pcol).color = col.dataset.col); return; }
+  if (theming(e)) return;
   handleAct(e);
 });
-$('lbody').addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; renderList(); return; } handleInput(e); });
-$('lbody').addEventListener('change', e => {
+L0.addEventListener('input', e => { if (e.target.id === 'cmp') { cmpFit(); return; } if (e.target.id === 'q') { q = e.target.value; renderList(); return; } handleInput(e); });
+L0.addEventListener('change', e => {
   if (e.target.dataset.me) { const id = e.target.dataset.me; change(() => P.people.forEach(p => p.me = p.id === id)); return; }
   handleChange(e);
 });
-$('rbody').addEventListener('click', e => {
+function theming(e) { const th = e.target.closest('[data-theme]'); if (!th) return false; change(() => { setTheme(P.chat, th.dataset.theme); P.chat.matchBg = false; delete P.chat.bgWas; delete P.chat.bgAuto; }); if (th.dataset.theme === 'custom' && !sheet) openLook('theme'); return true; }
+R0.addEventListener('click', e => {
   const w = e.target.closest('[data-who]'); if (w) { change(() => cur().who = w.dataset.who); return; }
   const dz = e.target.closest('[data-design]'); if (dz) { change(() => { const it = cur(); it.design = dz.dataset.design; if (C.MOVES[it.design] && it.move === undefined) it.move = 'shake'; matchBg(); }); return; }
-  const th = e.target.closest('[data-theme]'); if (th) { change(() => { setTheme(P.chat, th.dataset.theme); P.chat.matchBg = false; delete P.chat.bgWas; delete P.chat.bgAuto; }); return; }
+  if (theming(e)) return;
   const s = e.target.closest('[data-set]'); if (s) { let v = s.dataset.val; if (/^\d+(\.\d+)?$/.test(v)) v = +v; change(() => setPath(s.dataset.set, v)); if (s.dataset.set === 'it.move') showMove(); return; }
   handleAct(e);
 });
-$('rbody').addEventListener('input', handleInput);
-$('rbody').addEventListener('change', handleChange);
-$('tl').addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pick(p.dataset.pick, p.dataset.accept); if (e.target.closest('#tl [data-act]')) { handleAct(e); if (mob()) pane('settings'); return; } const mu = e.target.closest('[data-mus],[data-ov]'); if (mu) { rt = 'chat'; csec = mu.dataset.ov ? 'Видео поверх чата' : 'Звук'; renderRight(); if (mob()) pane('settings'); } });
+R0.addEventListener('input', handleInput);
+R0.addEventListener('change', handleChange);
+$('tl').addEventListener('click', e => { if (e.target.closest('[data-act],[data-pick]')) { handleAct(e); return; } const mu = e.target.closest('[data-mus],[data-ov]'); if (mu) openLook(mu.dataset.ov ? 'over' : 'snd'); });
 
 function readVal(el) {
   if (el.type === 'checkbox') return el.dataset.inv ? !el.checked : el.checked;
@@ -1436,21 +1490,27 @@ function handleChange(e) {
     let v = readVal(el);
     if (f === 'it.manualAct') { const it = cur(), ex = PL.list.find(x => x.it.id === it.id); change(() => { if (v) it.act = Math.round((ex ? ex.act : 1) * 10) / 10; else delete it.act; }); return; }
     change(() => { setPath(f, v); if (f === 'it.plain') { const it = cur(); it.label = v ? '' : '-'; if (v && !it.stars) it.stars = '50'; } });
-  } else if (el.type === 'color') { renderLeft(); }
+  } else if (el.type === 'color' || /^person\./.test(f)) { renderLeft(); }
 }
 // выбрали движение — сразу показываем его на превью
 let mvT = 0;
 function showMove() { const e = PL.list.find(x => x.it.id === sel); if (!e) return; stop(); seek(Math.max(0, e.show - 0.1)); play(); clearTimeout(mvT); mvT = setTimeout(() => { if (playing) stop(); }, 1900); }
 function handleAct(e) {
-  const pk = e.target.closest('[data-pick]'); if (pk) { const w = /^person\.(.+)\.avatar$/.exec(pk.dataset.pick), file = () => pick(pk.dataset.pick, pk.dataset.accept); if (!w) return file(); const who = P.people.find(x => x.id === w[1]); facePick(who?.avatar, ['builtin:covesms'], () => { closeDlg(); file(); }, id => { closeDlg(); change(() => { const x = P.people.find(x => x.id === w[1]); if (x) x.avatar = id; }); }); return; }
+  const pk = e.target.closest('[data-pick]'); if (pk) { const w = /^person\.(.+)\.avatar$/.exec(pk.dataset.pick), file = () => pick(pk.dataset.pick, pk.dataset.accept); if (!w) return file(); const who = pp(w[1]); facePick(who?.avatar, ['builtin:covesms'], () => { closeDlg(); file(); }, id => { closeDlg(); change(() => { const x = pp(w[1]); if (x) x.avatar = id; }); }, who?.name); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const [a, arg] = b.dataset.act.split(/:(.*)/s);
   const it = cur(), i = P.items.indexOf(it);
-  if (a === 'sec') { csec = arg || ''; renderRight(); $('rbody').scrollTop = 0; return; }
-  if (a === 'up' && i > 0) change(() => { P.items.splice(i, 1); P.items.splice(i - 1, 0, it); });
+  if (a === 'look') openLook(arg);
+  else if (a === 'up' && i > 0) change(() => { P.items.splice(i, 1); P.items.splice(i - 1, 0, it); });
   else if (a === 'down' && i < P.items.length - 1) change(() => { P.items.splice(i, 1); P.items.splice(i + 1, 0, it); });
-  else if (a === 'dup') { const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); }
-  else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
+  else if (a === 'dup') dupItem();
+  else if (a === 'del') delItem(sel);
+  else if (a === 'plus') { document.activeElement?.blur?.(); plusSheet(); }
+  else if (a === 'write') { pane('script'); setTimeout(() => $('cmp')?.focus(), 40); }
+  else if (a === 'toEnd') { sel = null; renderList(); renderRight(); draw(); selTl(); topUi(); const l = P.items[P.items.length - 1]; if (l) select(l.id, true); }
+  else if (a === 'addMedia') pick('_add', 'image/*,video/*');
+  else if (a === 'gift') { if (stub(window.CATALOG?.gifts)) addItem('nft'); else { pane('gifts'); giftsTab(arg); } }
+  else if (a === 'safe') { safe = !safe; LS.set('cs.safe', safe); draw(); }
   else if (a === 'songText') songText();
   else if (a === 'giftPics') giftDlg();
   else if (a === 'giftSwap') { window.APP.swap = sel; typeof giftsTab === 'function' ? pane('gifts') : window.CATALOG?.gifts?.(); } // витрина заменит подарок у этого сообщения
@@ -1458,32 +1518,68 @@ function handleAct(e) {
   else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
   else if (a === 'beat') beatOpen();
-  else if (a === 'ny') { NY.set(!NY.on); renderRight(); }
+  else if (a === 'ny') { NY.set(!NY.on); renderLeft(); }
   else if (a === 'over') pick('over.id', 'video/*,image/*');
-  else if (a === 'instant') { change(() => P.chat.instant = !P.chat.instant); renderLeft(); seek(0); toast(P.chat.instant ? 'Первое сообщение теперь с первого кадра' : 'Пауза в начале возвращена'); }
   else if (a === 'addOpt') change(() => (it.options = it.options || []).push({ t: 'Вариант', v: 10 }));
   else if (a === 'delOpt') change(() => it.options.splice(+arg, 1));
   else if (a === 'clear') change(() => setPath(arg, null));
-  else if (a === 'addPerson') { const np = person('Персонаж ' + P.people.length, COLORS[P.people.length % COLORS.length]); change(() => P.people.push(np)); if (P.people.length > 2 && P.chat.type !== 'group') toast('Персонажей больше двух — можно включить «Группа» в настройках чата'); }
+  else if (a === 'addPerson') {
+    const np = person('Персонаж ' + P.people.length, COLORS[P.people.length % COLORS.length]); change(() => P.people.push(np)); writerId = np.id; LS.set('cs.writer', np.id);
+    if (appEl.dataset.pane === 'people') { const c = L0.querySelector(`[data-f="person.${np.id}.name"]`); c?.scrollIntoView({ block: 'center' }); if (!mob()) c?.select(); } else renderList();
+    toast(P.people.length > 2 && P.chat.type !== 'group' ? 'Людей больше двух — в «Шапке чата» есть «Группа»' : 'Добавлен: ' + np.name);
+  }
   else if (a === 'delPerson') {
     const victim = pp(arg); if (!victim) return;
     const rest = P.people.filter(p => p.id !== arg); const to = rest.find(p => p.me === victim.me) || rest[0];
     change(() => { P.people = rest; if (victim.me) to.me = true; P.items.forEach(x => { if (x.who === arg) x.who = to.id; }); if (P.chat.head === arg) P.chat.head = rest.find(p => !p.me)?.id; });
-    toast('Реплики переданы: ' + to.name);
+    toast('Сообщения переданы: ' + to.name, 'Вернуть', () => hist(undo, redo));
   }
   else if (a === 'bubReset') change(() => pp(arg).bubble = '');
   else if (a === 'upload') pick('_upload', 'image/*,video/*,audio/*');
-  else if (a === 'useMedia') { const m = MEDIA.get(arg); if (!m) return; lt = 'script'; renderLeft(); if (m.kind === 'img') addItem('photo', { media: m.id }); else if (m.kind === 'video') addItem('video', { media: m.id }); else addItem('voice', { media: m.id, len: Math.round((m.dur || 5) * 10) / 10 }); }
-  else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; }); rt = 'chat'; csec = 'Звук'; renderRight(); toast('Добавлена музыка — выберите трек справа в «Звук»'); }
+  else if (a === 'file') fileSheet(arg);
+  else if (a === 'useMedia') { const m = MEDIA.get(arg); if (m) { addFile(m); toast('Добавлено в чат'); } }
+  else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; }); openLook('snd'); }
   else if (a === 'asMusic') { change(() => { P.music = { id: arg, vol: 70, off: 0 }; }); toast('Музыка добавлена'); }
+  else if (a === 'asOver') { change(() => setPath('over.id', arg)); if (mob()) pane('video'); else openLook('over'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }
   else if (a === 'delMedia') {
     const used = P.items.some(x => x.media === arg) || P.people.some(p => p.avatar === arg) || P.music?.id === arg || P.chat.wallImage === arg || P.over?.id === arg;
-    if (used && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.innerHTML = 'Точно?'; b.style.width = 'auto'; toast('Файл используется в проекте — нажмите ещё раз, чтобы удалить'); return; }
-    const m = MEDIA.get(arg); if (m && m.builtin) { toast('Это встроенная аватарка, её нельзя удалить'); return; }
-    if (m) { URL.revokeObjectURL(m.url); MEDIA.delete(arg); }
-    dbDo('readwrite', s => s.delete(arg)); renderLeft(); draw(); renderTl();
+    if (used && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.querySelector('span').textContent = 'Файл есть в ролике. Удалить?'; return true; }
+    const m = MEDIA.get(arg); if (m && !m.builtin) { URL.revokeObjectURL(m.url); MEDIA.delete(arg); }
+    dbDo('readwrite', s => s.delete(arg)); renderLeft(); draw(); renderTl(); toast('Файл удалён');
   }
 }
+
+/* список: ручкой или долгим нажатием — переставить, свайп влево — удалить */
+let drag = null, press = 0; const HOLD = 220, stopTap = () => { const f = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, true), 60); };
+function moveStart(li, y) {
+  const ul = $('list'), all = [...ul.querySelectorAll('li[data-id]')]; window.COVE_BOT?.tap?.(); li.classList.add('go');
+  drag = { li, all, i: all.indexOf(li), j: all.indexOf(li), h: li.offsetHeight, y, s: ul.parentElement, s0: ul.parentElement.scrollTop, last: y, raf: 0 };
+  const edge = () => { if (!drag || !drag.h) return; const r = drag.s.getBoundingClientRect(), d = drag.last < r.top + 46 ? -7 : drag.last > r.bottom - 46 ? 7 : 0; if (d) { drag.s.scrollTop += d; moveTo(drag.last); } drag.raf = requestAnimationFrame(edge); }; edge();
+}
+function moveTo(y) {
+  const d = drag; d.last = y; const dy = y - d.y + d.s.scrollTop - d.s0; d.li.style.transform = `translateY(${dy}px)`; const j = clamp(d.i + Math.round(dy / d.h), 0, d.all.length - 1); if (j === d.j) return; d.j = j; window.COVE_BOT?.tap?.();
+  d.all.forEach((x, k) => { if (x === d.li) return; const v = k > d.i && k <= j ? -d.h : k < d.i && k >= j ? d.h : 0; x.style.transition = 'transform .16s'; x.style.transform = v ? `translateY(${v}px)` : ''; });
+}
+function moveEnd(ok) {
+  const d = drag; drag = null; cancelAnimationFrame(d.raf); stopTap(); const id = d.li.dataset.id;
+  if (ok && d.i !== d.j) change(() => { const it = P.items.find(x => x.id === id), to = d.all[d.j].dataset.id; P.items.splice(P.items.indexOf(it), 1); P.items.splice(P.items.findIndex(x => x.id === to) + (d.j > d.i ? 1 : 0), 0, it); }); else renderList();
+}
+L0.addEventListener('pointerdown', e => {
+  const li = e.target.closest('#list li[data-id]'); if (!li || e.button || drag) return; const rw = li.querySelector('.rw'), x0 = e.clientX, y0 = e.clientY, grip = e.target.closest('.grip'), touch = e.pointerType !== 'mouse'; let mode = '', dx = 0;
+  if (q && grip) return; if (grip) { e.preventDefault(); mode = 'mv'; moveStart(li, y0); } else if (touch && !q) press = setTimeout(() => { mode = 'mv'; moveStart(li, y0); }, HOLD + 130);
+  const mv = ev => {
+    if (mode === 'mv') { moveTo(ev.clientY); return; } dx = ev.clientX - x0; const dy = ev.clientY - y0;
+    if (!mode && Math.hypot(dx, dy) > 8) { clearTimeout(press); mode = touch && dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.3 ? 'sw' : 'no'; if (mode === 'sw') { try { rw.setPointerCapture(ev.pointerId); } catch (er) { } } }
+    if (mode === 'sw') { rw.style.transform = `translateX(${clamp(dx, -innerWidth, 0)}px)`; li.classList.toggle('sure', dx < -96); }
+  };
+  const up = ev => {
+    clearTimeout(press); for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) removeEventListener(n, f);
+    if (mode === 'mv') moveEnd(ev.type === 'pointerup'); else if (mode === 'sw') { stopTap(); rw.style.transition = 'transform .18s'; const go = ev.type === 'pointerup' && dx < -96; rw.style.transform = go ? 'translateX(-100%)' : ''; if (go) setTimeout(() => delItem(li.dataset.id), 150); }
+  };
+  for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) addEventListener(n, f);
+});
+L0.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+L0.addEventListener('contextmenu', e => { if (e.target.closest('#list li') && mob()) e.preventDefault(); });
 
 /* окошко с видео: тянуть за середину — место, за уголок — размер */
 let dragged = false;
@@ -1506,40 +1602,55 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('click', e => {
   if (dragged) { dragged = false; return; }
   if (BEAT) return;
-  if ($('stage').classList.contains('big')) { playing ? stop() : play(); return; }
+  if (isBig()) { playing ? stop() : play(); return; }
   if (playing) { stop(); return; }
   const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
   if (LAST && !P.chat.hideUi && (e.clientY - r.top) * cv.height / r.height < LAST.S.y + (P.chat.statusBar !== false ? 104 : 62) * LAST.u) { profile(); return; } // шапка чата — ник и фото
   const vis = PL.list.filter(x => x.show <= t);
   if (!vis.length) return;
   // грубо: нижние сообщения внизу экрана
-  const k = clamp(1 - (y - 0.12) / 0.75, 0, 1), idx = Math.max(0, vis.length - 1 - Math.round(k * Math.min(vis.length - 1, 8)));
-  sel = vis[idx].it.id; rt = 'item'; draw(); renderList(); renderRight(); renderTl();
+  const k = clamp(1 - (y - 0.12) / 0.75, 0, 1), idx = Math.max(0, vis.length - 1 - Math.round(k * Math.min(vis.length - 1, 8))), id = vis[idx].it.id;
+  if (id === sel && mob()) openItem(); else select(id);
 });
 
-/* таймлайн: перемотка и перетаскивание */
-const tsc = $('tscroll');
-function tFromX(clientX) { const r = $('track').getBoundingClientRect(); return (clientX - r.left) / pps(); }
+/* дорожки: перемотка, сдвиг и длина полосок, щипок — масштаб */
+const tsc = $('tscroll'), tFromX = x => (x - $('track').getBoundingClientRect().left) / pps();
 $('ruler').addEventListener('pointerdown', e => {
-  $('ruler').setPointerCapture(e.pointerId); seek(tFromX(e.clientX));
-  const mv = ev => seek(tFromX(ev.clientX)); $('ruler').addEventListener('pointermove', mv);
-  $('ruler').addEventListener('pointerup', () => $('ruler').removeEventListener('pointermove', mv), { once: true });
+  const R = $('ruler'), mv = ev => seek(tFromX(ev.clientX)), up = () => { R.removeEventListener('pointermove', mv); R.removeEventListener('pointerup', up); R.removeEventListener('pointercancel', up); };
+  R.setPointerCapture(e.pointerId); seek(tFromX(e.clientX)); R.addEventListener('pointermove', mv); R.addEventListener('pointerup', up); R.addEventListener('pointercancel', up);
 });
+let grab = null, pinch = null;
 $('lanes').addEventListener('pointerdown', e => {
-  const b = e.target.closest('.blk[data-id]');
-  if (!b) { if (!e.target.closest('button')) seek(tFromX(e.clientX)); return; }
-  const id = b.dataset.id, it = P.items.find(x => x.id === id), x0 = e.clientX, g0 = +it.gap || 0;
-  let moved = false;
-  b.setPointerCapture(e.pointerId);
+  const b = e.target.closest('.blk[data-id]'); if (!b || e.button || grab || pinch) return;
+  const h = e.target.closest('.h'), it = P.items.find(x => x.id === b.dataset.id), side = h ? (h.classList.contains('r') ? 'r' : 'l') : 'm', x0 = e.clientX, y0 = e.clientY, en = PL.list.find(x => x.it.id === it.id), tl = tailOf(it);
+  const v0 = side === 'r' ? (tl[0] === 'act' ? en.act : tl[0] === 'hold' ? holdOf(it) : Math.max(tl[2], +it.len || en.len || 3.5)) : +it.gap || 0, snap = JSON.stringify(P); let on = h || e.pointerType === 'mouse', moved = false, timer = 0;
+  const go = () => { on = true; b.classList.add('mv'); window.COVE_BOT?.tap?.(); }; if (on) { grab = b; if (h) e.preventDefault(); } else timer = setTimeout(() => { grab = b; go(); }, HOLD);
+  try { b.setPointerCapture(e.pointerId); } catch (er) { }
   const mv = ev => {
-    const dx = ev.clientX - x0; if (!moved && Math.abs(dx) < 4) return;
-    if (!moved) { undo.push(JSON.stringify(P)); redo = []; moved = true; mk = null; }
-    it.gap = Math.max(0, Math.round((g0 + dx / pps()) * 10) / 10);
-    PL = C.plan(P); renderTl(); draw();
+    const dx = ev.clientX - x0; if (!on) { if (Math.hypot(dx, ev.clientY - y0) > 8) { clearTimeout(timer); up(ev); } return; } if (pinch) return; if (!moved && Math.abs(dx) < 3) return;
+    if (!moved) { moved = true; undo.push(snap); redo = []; mk = null; stop(); if (sel !== it.id) { sel = it.id; selTl(); } }
+    const v = v0 + dx / pps(); if (side === 'r') it[tl[0]] = Math.round(clamp(v, tl[2], tl[3]) * 10) / 10; else it.gap = Math.max(0, Math.round(v * 10) / 10);
+    PL = C.plan(P); placeTl(); draw();
   };
-  b.addEventListener('pointermove', mv);
-  b.addEventListener('pointerup', () => { b.removeEventListener('pointermove', mv); if (moved) { save(); refresh('all'); toast('Пауза перед сообщением: ' + it.gap.toFixed(1) + ' с'); } else select(id, true); }, { once: true });
+  const up = ev => {
+    clearTimeout(timer); grab = null; b.classList.remove('mv'); for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) b.removeEventListener(n, f);
+    if (moved) { stopTap(); save(); refresh('all'); toast(side === 'r' ? `${tl[1]}: ${it[tl[0]].toFixed(1).replace('.', ',')} с` : `Пауза перед сообщением: ${it.gap.toFixed(1).replace('.', ',')} с`); } else if (on && ev.type === 'pointerup' && e.pointerType !== 'mouse') { stopTap(); if (sel !== it.id) select(it.id, true); }
+  };
+  for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) b.addEventListener(n, f);
 });
+$('lanes').addEventListener('click', e => {
+  const b = e.target.closest('.blk[data-id]'); if (!b) { if (!e.target.closest('button')) seek(tFromX(e.clientX)); return; }
+  if (b.dataset.id === sel && mob()) openItem(); else select(b.dataset.id, true); // второе касание открывает настройки
+});
+const two = e => { const [a, b] = e.touches; return [Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), (a.clientX + b.clientX) / 2]; };
+tsc.addEventListener('touchstart', e => { if (e.touches.length !== 2 || grab?.classList.contains('mv')) return; const [d, x] = two(e); pinch = { d, p: PPS, at: tFromX(x) }; e.preventDefault(); }, { passive: false });
+tsc.addEventListener('touchmove', e => {
+  if (pinch && e.touches.length === 2) { e.preventDefault(); const [d, x] = two(e); PPS = Math.round(clamp(pinch.p * d / pinch.d, 20, 200)); placeTl(); tsc.scrollLeft = pinch.at * PPS - (x - tsc.getBoundingClientRect().left); }
+  else if (grab) e.preventDefault();
+}, { passive: false });
+for (const n of ['touchend', 'touchcancel']) tsc.addEventListener(n, e => { if (pinch && e.touches.length < 2) { pinch = null; LS.set('cs.zoom', PPS); $('zoom').value = PPS; stopTap(); } });
+tsc.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const at = tFromX(e.clientX), x = e.clientX - tsc.getBoundingClientRect().left; PPS = clamp(PPS * Math.exp(-e.deltaY / 300), 20, 200); $('zoom').value = PPS; LS.set('cs.zoom', PPS); placeTl(); tsc.scrollLeft = at * PPS - x; }, { passive: false });
+tsc.addEventListener('contextmenu', e => { if (e.target.closest('.blk') && mob()) e.preventDefault(); });
 tsc.addEventListener('scroll', () => { $('labs').scrollTop = tsc.scrollTop; });
 
 /* перетаскивание файлов */
@@ -1549,14 +1660,14 @@ addEventListener('dragleave', () => { dragN = Math.max(0, dragN - 1); if (!dragN
 addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
 addEventListener('drop', e => {
   if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dragN = 0; $('cwrap').classList.remove('over');
-  if (lt === 'media' && e.target.closest('#left')) addFiles([...e.dataTransfer.files]).then(ms => ms.length && toast('Добавлено файлов: ' + ms.length));
+  if (lt === 'people' && e.target.closest('#left')) addFiles([...e.dataTransfer.files]).then(ms => ms.length && toast('Добавлено файлов: ' + ms.length));
   else dropFiles([...e.dataTransfer.files]);
 });
 
 /* клавиши */
 addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !['range', 'checkbox', 'radio'].includes(document.activeElement.type);
-  if ($('dlg').open) return;
+  if (dlg.open || !$('home').hidden) return;
   if (BEAT) { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); beatTap(); } else if (e.key === 'Escape') beatEnd(false); return; }
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я') && !typing) { e.preventDefault(); e.shiftKey ? hist(redo, undo) : hist(undo, redo); }
@@ -1566,10 +1677,9 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') seek(t - (e.shiftKey ? 5 : 1));
   else if (e.key === 'ArrowRight') seek(t + (e.shiftKey ? 5 : 1));
   else if (e.key === 'Home') seek(0);
-  else if ((e.key === 'Delete' || e.key === 'Backspace') && cur()) { e.preventDefault(); const i = P.items.indexOf(cur()); change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && cur()) { e.preventDefault(); delItem(sel); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const i = P.items.indexOf(cur()); const j = clamp(i + (e.key === 'ArrowUp' ? -1 : 1), 0, P.items.length - 1); if (P.items[j]) { e.preventDefault(); select(P.items[j].id, true); } }
 });
-
 /* ---------- профиль: ник и фото ----------
    Герой — тот, кто дарит номера. Его ник стоит в шапке, в подписях карточек и уведомлениях: меняем везде сразу. */
 const heroOf = p => p.people.find(x => x.hero) || p.people.find(x => !x.me && /covesms/i.test(x.name || '')) || p.people.find(x => x.id === p.chat.head) || p.people.find(x => !x.me) || p.people[0];
@@ -1663,11 +1773,32 @@ function beatEnd(ok) {
 function beatClick(e) { const b = e.target.closest('[data-b]'); if (!b || !BEAT) return; if (b.dataset.b === 'cancel') beatEnd(false); else if (b.dataset.b === 'ok') beatEnd(true); else { stop(); BEAT.times = []; BEAT.on = false; t = 0; beatPlan(); beatUi(); } }
 
 /* ---------- диалоги ---------- */
-const dlg = $('dlg');
-function openDlg(html) { dlg.classList.remove('cat'); $('dlgBody').innerHTML = html; if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } } }
+const dlg = $('dlg'), dlgB = $('dlgBody');
+function openDlg(html) {
+  dlg.classList.remove('cat'); dlgB.innerHTML = html; dlgB.scrollTop = 0; if (dlg.open) return;
+  try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } dlg.append($('toast')); dlgB.tabIndex = -1; dlgB.focus({ preventScroll: true }); regBack(); // подсказка едет в окно: оно рисуется поверх всего
+}
+const openSheet = (html, title) => openDlg((title ? `<h2>${esc(title)}</h2>` : '') + html);
 function closeDlg() { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } }
+dlg.addEventListener('close', () => { appEl.append($('toast')); dlgB.querySelectorAll('video,audio').forEach(v => v.pause()); regBack(); });
 dlg.addEventListener('click', e => { if (e.target === dlg && !exporting) closeDlg(); });
 dlg.addEventListener('cancel', e => { if (exporting) e.preventDefault(); });
+$('dlgX').onclick = () => { closeDlg(); LS.set('cs.welcomed', 1); };
+const mlRow = (d, i, n, sub, c) => `<button type="button" class="${c || ''}" data-d="${d}">${i[0] === '<' ? i : ico(i)}<span>${n}</span>${sub === undefined ? '' : `<small>${sub}</small>`}</button>`;
+/* название ролика и всё, что делают с роликом целиком */
+function docSheet() {
+  openSheet(`<label class="f" for="docIn">Название</label><input type="text" id="docIn" value="${esc(P.name || '')}" maxlength="60" autocomplete="off" enterkeyhint="done">
+  <div class="ml">${mlRow('mine', 'film', 'Мои ролики', index().length)}${mlRow('new', 'plus', 'Новый ролик')}${mlRow('copyMe', 'copy', 'Сделать копию')}${mlRow('move', 'share', 'Перенести на другое устройство')}</div>`, 'Ролик');
+  const i = $('docIn'); i.oninput = () => change(() => { P.name = i.value.trim(); }, 'name', 'soft'); i.onkeydown = e => { if (e.key === 'Enter') closeDlg(); };
+}
+function moveSheet() {
+  openSheet(`<p>Скачайте файл ролика, перешлите его себе и откройте в студии на другом устройстве. Картинки и звуки будут внутри.</p><div class="row"><button type="button" class="btn pri" data-d="exportJson" ${DL ? '' : 'disabled'}>Скачать файл ролика</button><button type="button" class="btn" data-d="importJson">Открыть файл</button></div>${DL ? '' : '<p class="hint">Скачивание недоступно в этом окне.</p>'}`, 'Перенос');
+}
+/* запасное меню: файла catalog.js нет */
+function menuSheet() {
+  const dark = document.documentElement.classList.contains('dark');
+  openSheet(`<div class="ml">${mlRow('ptab:song', 'folder', 'Сценарии')}${mlRow('mine', 'film', 'Мои ролики', index().length)}${mlRow('new', 'plus', 'Ролик с нуля')}${mlRow('me', 'user', 'Мой ник и фото')}${window.NY ? mlRow('ny', 'snow', 'Новогодний вид', NY.on ? 'Включён' : 'Выключен') : ''}${mlRow('dark', 'brush', 'Тема студии', dark ? 'Тёмная' : 'Светлая')}${mlRow('help', 'text', 'Как сделать ролик')}</div>`, 'Меню');
+}
 
 /* вход и инструкция живут в tour.js, здесь — то, что им нужно от студии */
 const tourShots = new Map();
@@ -1678,24 +1809,22 @@ const tourApi = {
     if (!s) { const tp = TEMPLATES.find(x => x.id === tid) || TEMPLATES[0], p = mine(tp.make('nft')); p.chat.format = 'vertical'; fix(p); if (th) { setTheme(p.chat, th); p.chat.wallImage = null; p.chat.custom = {}; } s = { p, pl: C.plan(p) }; tourShots.set(key, s); }
     C.render(canvas.getContext('2d'), s.p, Math.min(at, s.pl.total), { media: M, plan: s.pl }); return s.pl.total;
   },
-  pane: p => { if (mob()) pane(p); }, mob, projects: () => window.CATALOG ? CATALOG.songs() : projects(), play: () => { seek(0); play(); }, stop: () => stop(),
-  openChatSettings() { rt = 'chat'; csec = ''; renderRight(); if (mob()) pane('settings'); },
+  pane, mob, projects: () => stub(window.CATALOG?.songs) ? projects() : CATALOG.songs(), play: () => { seek(0); play(); }, stop: () => stop(),
+  openChatSettings: () => pane('look'),
   openProfile: () => profile(), closeProfile: () => { if (dlg.open) closeDlg(); },
   useTemplate(id) { const tp = TEMPLATES.find(x => x.id === id); if (tp) openProject(uid('pr'), mine(tp.make('nft'))); },
   done: () => { LS.set('cs.welcomed', 1); tourShots.clear(); },
 };
 function help(first) {
-  const m = mob();
-  openDlg(`<h2>${first ? 'Добро пожаловать!' : 'Как сделать ролик'}</h2><p>Редактор переписок для TikTok, Reels и Shorts. Три шага:</p>
-  <div class="steps">
-    <div><b>1</b><div><strong>Соберите переписку</strong><p>${m ? 'Во вкладке «Чат» выберите, кто пишет, и отправьте сообщение. Кнопка «+» рядом с полем добавит фото, голосовое или подарок.' : 'Слева выберите, кто пишет, и отправьте сообщение. Ниже — фото, голосовые, подарки. Справа меняйте текст и оформление.'}</p></div></div>
-    <div><b>2</b><div><strong>Посмотрите</strong><p>${m ? 'Нажмите круглую кнопку воспроизведения. Во вкладке «Видео» превью крупнее, там же формат кадра.' : 'Нажмите круглую кнопку внизу или пробел. Блоки на дорожках можно тянуть, чтобы менять паузы.'}</p></div></div>
-    <div><b>3</b><div><strong>Сохраните видео</strong><p>Кнопка «Скачать» сохраняет ролик со звуком в MP4 1080×1920 — сразу для TikTok.</p></div></div>
-  </div>
-  <h3>Подарки</h3><p class="hint"><b>Подарки на выбор</b> — плитки с подарками и текстом. <b>Коллекционный подарок</b> — чёрная карточка с аватаркой или предметом, названием, номером и характеристиками; коробка трясётся и открывается, летит конфетти, звучат колокольчики. <b>Уведомление сверху</b> — баннер «@бот: вам подарили…». Музыку выберите в «Настройки → Весь чат → Музыка и звуки», а кнопка «Зоны TikTok» покажет, что закроют кнопки TikTok.</p>
-  ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть / пауза</span><kbd>← →</kbd><span>На секунду назад / вперёд (с Shift — на 5)</span><kbd>↑ ↓</kbd><span>Предыдущее / следующее сообщение</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div><p style="margin-top:12px">Проекты и файлы сохраняются в этом браузере. Чтобы перенести проект на другое устройство, скачайте его файл в «Проектах».</p>`}
-  ${first ? '' : `<label class="chk" style="margin-top:14px">Новогоднее оформление<input type="checkbox" id="nyOn" data-d="ny" ${NY.on ? 'checked' : ''}></label>`}
-  <div class="row" style="margin-top:16px">${first ? `<button class="btn" data-d="blank">Начать с нуля</button><button class="btn pri" data-d="close">Открыть пример</button>` : `${window.TOUR ? `<button class="btn pri" data-d="tour">Показать на экране</button>` : ''}<button class="btn${window.TOUR ? '' : ' pri'}" data-d="close">Понятно</button>`}</div>`);
+  const m = mob(), st = (n, h, p) => `<div><b>${n}</b><div><strong>${h}</strong><p>${p}</p></div></div>`;
+  openDlg(`<h2>${first ? 'Ролик за три шага' : 'Как сделать ролик'}</h2><div class="steps">
+    ${st(1, 'Соберите переписку', 'Вкладка «Чат»: выберите, кто пишет, и отправьте сообщение. Кнопка «+» добавит номер, подарок, фото и другое.')}
+    ${st(2, 'Настройте вид', 'На вкладке «Люди» ник и фото, на вкладке «Вид» тема, формат и музыка.')}
+    ${st(3, 'Скачайте видео', 'Круглая кнопка запускает ролик, красная «Скачать» сохраняет видео со звуком.')}</div>
+  ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть и пауза</span><kbd>← →</kbd><span>На секунду назад и вперёд, с Shift на 5</span><kbd>↑ ↓</kbd><span>Предыдущее и следующее сообщение</span><kbd>Home</kbd><span>В начало</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div>`}
+  ${first ? '' : '<p class="hint" style="margin-top:14px">Ролики и файлы хранятся на этом устройстве. Нажмите на название ролика, чтобы перенести его на другое.</p>'}
+  ${first || !window.NY ? '' : `<label class="chk" style="margin-top:6px">Новогодний вид<input type="checkbox" id="nyOn" data-d="ny" ${NY.on ? 'checked' : ''}></label>`}
+  <div class="row">${first ? '<button type="button" class="btn pri" data-d="close">Открыть пример</button><button type="button" class="btn" data-d="blank">Начать с нуля</button>' : `${window.TOUR ? '<button type="button" class="btn pri" data-d="tour">Показать на экране</button>' : ''}<button type="button" class="btn${window.TOUR ? '' : ' pri'}" data-d="close">Понятно</button>`}</div>`);
 }
 const isSilent = () => !!(P.silent ?? LS.get('cs.silent'));
 /* Все строчки ролика одним текстом: одна строка — одна карточка или кадр. */
@@ -1766,16 +1895,12 @@ let ptab = 'song';
 const SONGS = ['gbear', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
-  openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
+  openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>
   <div class="seg ptabs">${[['song', 'Под музыку'], ['chat', 'Переписки'], ['mine', 'Мои · ' + ix.length]].map(([k, n]) => `<button type="button" data-d="ptab:${k}" class="${ptab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
   ${ptab !== 'mine' ? `<div class="tlist"><div class="trow"><button type="button" class="tgo" data-d="new"><span class="tpic plus">${ico('plus')}</span><span class="tt"><b>С нуля</b><small>Пустой чат, всё напишете сами</small></span></button></div>
   ${TL.map(x => `<div class="trow"><button type="button" class="tgo" data-d="tpl:${x.id}${x.two ? ':nft' : ''}"><span class="tpic" data-pic="${x.id}"></span><span class="tt"><b>${esc(x.name)}</b><small>${esc(x.desc[0].toUpperCase() + x.desc.slice(1))}</small></span></button>${x.two ? `<button type="button" class="tmail" data-d="tpl:${x.id}:mail" title="Та же история, но номер приходит уведомлением сверху">${ico('notify')}Письмом</button>` : ''}</div>`).join('')}</div>`
-  : `<div class="plist">${ix.map(x => `<div class="card${x.id === pid ? ' cur' : ''}"><div><strong>${esc(x.name || 'Без названия')}</strong><small>${new Date(x.at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${x.n} ${plural(x.n, 'элемент', 'элемента', 'элементов')}</small></div>
-    ${x.id === pid ? '<small>открыт</small>' : `<button class="btn" data-d="open:${x.id}">Открыть</button>`}<button class="btn" data-d="copy:${x.id}" aria-label="Копия">${ico('copy')}</button><button class="btn del" data-d="rm:${x.id}" aria-label="Удалить">${ico('trash')}</button></div>`).join('')}</div>
-  <p class="hint">Ролики хранятся только на этом устройстве.</p>
-  <h3>Перенос на другое устройство</h3>
-  <div class="row"><button class="btn" data-d="exportJson" ${DL ? '' : 'disabled'}>Скачать файл проекта</button><button class="btn" data-d="importJson">Открыть файл .json</button></div>
-  <p class="hint">${DL ? 'В файл попадут и картинки, и звуки проекта.' : 'Скачивание недоступно в этом окне.'}</p>`}`);
+  : `${ix.map(x => `<div class="pj${x.id === pid ? ' cur' : ''}"><button type="button" class="tt" data-d="${x.id === pid ? 'close' : 'open:' + x.id}"><strong>${esc(x.name || 'Без названия')}</strong><small>${x.id === pid ? 'Открыт сейчас' : new Date(x.at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</small></button><button type="button" class="ib" data-d="copy:${x.id}" aria-label="Копия">${ico('copy')}</button><button type="button" class="ib" data-d="rm:${x.id}" aria-label="Удалить">${ico('trash')}</button></div>`).join('')}
+  <div class="row"><button type="button" class="btn" data-d="move">Перенести на другое устройство</button></div>`}`);
   requestAnimationFrame(tplPaint);
 }
 function tplOpen(tid, end) { // новый ролик из готового сценария
@@ -1788,18 +1913,29 @@ function projCopy(id) { const d = LS.get('cs.p.' + id); if (!d) return; d.name =
 function projDel(id) { LS.del('cs.p.' + id); LS.set('cs.index', index().filter(x => x.id !== id)); if (id === pid) { const nx = index()[0]; nx ? openProject(nx.id) : openProject(uid('pr'), mine(demo())); } }
 $('dlgBody').addEventListener('scroll', () => requestAnimationFrame(tplPaint)); dlg.addEventListener('scroll', () => requestAnimationFrame(tplPaint));
 $('helpBtn').onclick = () => help(false);
-$('projBtn').onclick = () => window.CATALOG ? CATALOG.home() : projects();
 $('dlgBody').addEventListener('click', async e => {
   const pf = e.target.closest('[data-pf]'); if (pf) { pfRead(); const k = pf.dataset.pf, f = PF; facePick(f[k], k === 'avatar' ? ['builtin:covesms'] : [], () => { PF = f; profile(true); pick('_pf.' + k, 'image/*'); }, id => { PF = f; f[k] = id; profile(true); }); return; }
+  const ad = e.target.closest('[data-add]'); if (ad) { closeDlg(); addItem(ad.dataset.add); return; }
+  if (e.target.closest('[data-act]')) { if (handleAct(e) !== true) closeDlg(); return; } // true — окно ещё нужно (переспросили)
   const b = e.target.closest('[data-d]'); if (!b) return;
   const [a, arg] = b.dataset.d.split(/:(.*)/s);
   if (a === 'close') { closeDlg(); LS.set('cs.welcomed', 1); }
   else if (a === 'blank') { LS.set('cs.welcomed', 1); closeDlg(); openProject(uid('pr'), mine(blank())); }
-  else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); toast('Новый проект'); }
+  else if (a === 'new') { closeDlg(); openProject(uid('pr'), mine(blank())); pane('script'); toast('Новый ролик'); }
+  else if (a === 'mine') { if (stub(window.CATALOG?.mine)) projects('mine'); else { closeDlg(); CATALOG.mine(); } }
+  else if (a === 'copyMe') { save(true); closeDlg(); projCopy(pid); }
+  else if (a === 'move') moveSheet();
+  else if (a === 'me') profile();
+  else if (a === 'help') help();
+  else if (a === 'dark') { flipTheme(); menuSheet(); }
+  else if (a === 'format') { closeDlg(); openFormat(); }
+  else if (a === 'again') exportDlg(true);
+  else if (a === 'ready') exportDlg(false);
+  else if (a === 'xq') { LS.set('cs.quality', arg); exportDlg(true); }
   else if (a === 'gifts') pick('_gifts', 'image/*');
   else if (a === 'songSave') { const { L, T, same, extra } = songPlan(); closeDlg(); if (same || !T.length) return; change(() => sing(L, T)); if (P.tpl) LS.set('cs.song.' + P.tpl, L.map(lineOf)); toast(extra ? 'Лишние строки не вошли: карточек ' + L.length : 'Текст заменён'); }
   else if (a === 'ptab') { projects(arg); $('dlgBody').scrollTop = 0; }
-  else if (a === 'ny') { NY.set(!NY.on); const b = $('nyOn'); if (b) b.checked = NY.on; }
+  else if (a === 'ny') { NY.set(!NY.on); const n = $('nyOn'); if (n) n.checked = NY.on; else menuSheet(); if (lt === 'look') renderLeft(); }
   else if (a === 'tour') { closeDlg(); TOUR.start(tourApi); }
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
@@ -1808,7 +1944,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'open') { closeDlg(); openProject(arg); }
   else if (a === 'copy') { closeDlg(); projCopy(arg); }
   else if (a === 'rm') {
-    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно?'; return; }
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = 'Удалить?'; return; }
     projDel(arg);
     projects('mine');
   }
@@ -1832,8 +1968,8 @@ $('file').onchange = async e => {
       const rec = { id: m.id, name: m.name, type: m.type, blob };
       await dbDo('readwrite', s => s.put(rec)); mediaFromRec(rec);
     }
-    closeDlg(); openProject(uid('pr'), proj); toast('Проект открыт: ' + (proj.name || ''));
-  } catch (er) { toast('Не удалось прочитать файл проекта'); }
+    closeDlg(); openProject(uid('pr'), proj); toast('Ролик открыт: ' + (proj.name || ''));
+  } catch (er) { toast('Это не файл ролика'); }
 };
 async function exportJson(b) {
   if (!DL) return;
@@ -1846,9 +1982,9 @@ async function exportJson(b) {
     const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
     media.push({ id, name: m.name, type: m.type, data });
   }
-  try { await DL.save({ filename: (P.name || 'проект') + '.json', data: JSON.stringify({ app: 'cove-chat-studio', project: P, media }) }); toast('Файл проекта сохранён'); }
+  try { await DL.save({ filename: (P.name || 'проект') + '.json', data: JSON.stringify({ app: 'cove-chat-studio', project: P, media }) }); toast('Файл ролика сохранён'); }
   catch (er) { toast(er && er.code === 'declined' ? 'Сохранение отменено' : 'Не удалось сохранить файл'); }
-  b.disabled = false; b.textContent = 'Скачать файл проекта';
+  b.disabled = false; b.textContent = 'Скачать файл ролика';
 }
 
 /* ---------- экспорт видео ---------- */
@@ -1862,28 +1998,52 @@ function canShareVideo() {
 }
 // сразу в приложение TikTok видео передаёт только телефон; на компьютере в системном меню TikTok нет
 const canTikTokShare = () => (/iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && canShareVideo();
-function exportDlg() {
-  stop();
-  const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), share = canShareVideo();
-  const done = `${lastVideo ? `<h2>Видео готово</h2><video src="${lastVideo.url}" controls playsinline></video>${lastVideo.info ? `<p class="hint">${esc(lastVideo.info)}</p>` : ''}<div class="row"><button class="btn pri" data-d="tiktok">Опубликовать в TikTok</button></div><p class="hint" id="ttHint">${canTikTokShare() ? 'Откроется список приложений — выберите TikTok, видео уже будет внутри.' : BOT && BOT.inTg ? 'Видео придёт в чат с ботом, под ним будет кнопка TikTok.' : 'Видео скачается, и откроется страница загрузки TikTok.'}</p>${BOT ? `<div class="row"><button class="btn" data-d="toBot">Отправить в чат с ботом</button></div>${BOT.inTg ? '<p class="hint">Видео придёт файлом, без потери качества.</p>' : ''}` : ''}<div class="row"${BOT && BOT.inTg ? ' hidden' : ''}>${share ? '<button class="btn" data-d="share">Сохранить / поделиться</button>' : ''}<button class="btn" data-d="save" ${DL ? '' : 'disabled'}>Скачать .${lastVideo.ext}</button></div>${share ? '<p class="hint">На iPhone: «Сохранить / поделиться» → «Сохранить видео» — ролик появится в «Фото», оттуда его можно выложить в TikTok.</p>' : ''}${DL || share ? '' : '<p class="hint">Скачивание недоступно в этом окне — откройте страницу на claude.ai в браузере.</p>'}` : ''}`;
-  openDlg(`${done}<h2${lastVideo ? ' class="again"' : ''}>${lastVideo ? 'Собрать заново' : 'Скачать видео'}</h2>${exact ? `<p>Ролик ${fmt(PL.total)} соберётся кадр за кадром — ровно, без рывков и «телепортов» в TikTok и CapCut.</p>` : can ? `<p>Браузер устарел, поэтому ролик ${fmt(PL.total)} запишется в реальном времени в 720p — возможны рывки. Для ровного видео обновите iOS или откройте страницу в Chrome.</p>` : ''}<p class="hint">Формат: <b>${({ vertical: '9:16', tiktok: 'Кадр TikTok', wide: 'ПК 16:9', square: '1:1', portrait: '4:5', three: '3:4' })[fmtKey()]}</b> — ${exportSize(1080).join('×')}. Поменять можно в «Чат → Формат видео» или кнопками над превью.</p>
+// готовое видео ещё про этот же ролик или его с тех пор правили
+const vKey = () => pid + JSON.stringify(Object.assign({}, P, { name: '' }));
+function exportDlg(again) {
+  if (exporting) return; stop(); if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
+  const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), fresh = lastVideo && lastVideo.key === vKey();
+  if (fresh && again !== true || again === false && lastVideo) { doneDlg(); return; }
+  const Q = [['1080', 'Обычное'], ['1080x60', 'Плавное'], ['720', 'Быстрее']], q = Q.some(x => x[0] === LS.get('cs.quality')) ? LS.get('cs.quality') : '1080', [w, h] = exportSize(!exact || q === '720' ? 720 : 1080);
+  openDlg(`<h2>Скачать видео</h2>${can ? `<div class="ml">${mlRow('format', frameIco(fmtKey()), 'Формат', FR[fmtKey()][2])}</div>
+  ${exact ? `<label class="f">Качество</label><div class="seg xq">${Q.map(([k, n]) => `<button type="button" data-d="xq:${k}" class="${k === q ? 'on' : ''}" aria-pressed="${k === q}">${n}</button>`).join('')}</div>` : ''}
+  <p class="hint">${w}×${h}, ${exact && q === '1080x60' ? 60 : 30} кадров в секунду, длина ${clk(PL.total)}.${exact && q === '1080x60' ? ' Собирается дольше, файл больше.' : ''}</p>
+  <label class="chk">Без звука<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
+  ${exact ? '' : '<p class="hint">Браузер старый, поэтому ролик запишется в реальном времени. Чтобы видео было ровнее, обновите iOS или откройте студию в Chrome.</p>'}
   ${BOT ? `<p class="hint" id="botNote">Готовый ролик сам придёт в чат с ботом.${(BOT.told = BOT.copy) ? ' Копию видит владелец студии.' : ''}</p>` : ''}
-  <label class="chk">Без звука (только картинка)<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
-  ${!can ? '<p>Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.</p>' : exact ? `<div class="row"><button class="btn${lastVideo ? '' : ' pri'}" data-d="rec:1080">1080p · 30 к/с</button><button class="btn" data-d="rec:1080x60">1080p · 60 к/с</button><button class="btn" data-d="rec:720">720p · быстрее</button></div><p class="hint">Для TikTok лучше всего 1080p · 30 к/с. 60 к/с — плавнее, но файл больше и собирается дольше.</p>` : `<div class="row"><button class="btn pri" data-d="rec:720">Записать 720p</button></div><p class="hint">Не переключайте вкладку и не блокируйте экран, пока идёт запись.</p>`}
-  <div class="row" style="margin-top:14px"><button class="btn" data-d="close">Закрыть</button></div>`);
+  <div class="row"><button type="button" class="btn pri" data-d="rec:${exact ? q : '720'}">Собрать видео</button>${lastVideo ? '<button type="button" class="btn" data-d="ready">Прошлое видео</button>' : ''}</div>`
+  : '<p>Этот браузер не умеет записывать видео. Откройте студию в Chrome или Safari.</p><div class="row"><button type="button" class="btn" data-d="close">Понятно</button></div>'}`);
 }
-$('expBtn').onclick = exportDlg;
+function doneDlg() {
+  const share = canShareVideo(), inTg = BOT && BOT.inTg, v = lastVideo, b = (d, n, main, off) => `<button type="button" class="btn${main ? ' pri' : ''}" data-d="${d}" ${off ? 'disabled' : ''}>${n}</button>`, L = [];
+  if (inTg) L.push(['toBot', 'Отправить в Телеграм']); if (share && !inTg) L.push(['share', 'Сохранить или поделиться']); if (!inTg) L.push(['save', share ? 'Скачать файл' : 'Скачать', !DL]); L.push(['tiktok', 'Выложить в TikTok']); if (BOT && !inTg) L.push(['toBot', 'Отправить в чат с ботом']);
+  openDlg(`<div class="rec"><h2>Видео готово</h2><video src="${v.url}" controls playsinline></video></div>
+  <div class="row">${L.map(([d, n, off], i) => b(d, n, !i, off)).join('')}</div>
+  <p class="hint" id="ttHint">${inTg ? 'Видео придёт в чат с ботом файлом, без потери качества.' : share ? 'На айфоне выберите «Сохранить видео», и ролик появится в «Фото».' : DL ? '' : 'Скачивание недоступно в этом окне. Откройте студию на claude.ai в браузере.'}</p>
+  <div class="ml">${mlRow('again', 'film', 'Собрать заново')}</div>${v.info ? `<p class="hint">${esc(v.info)}</p>` : ''}`);
+}
+/* окно записи: кадр ролика, процент, сколько осталось */
+function recDlg(hint) {
+  openDlg(`<div class="rec"><h2>Собираем видео</h2><canvas id="recCv" aria-hidden="true"></canvas><div class="pct"><span id="expPct">0</span><i>%</i></div><p id="expLab" role="status">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">${hint}</p><div class="row"><button type="button" class="btn" data-d="cancelRec">Отменить</button></div></div>`);
+  dlg.classList.add('busy'); const c = $('recCv'), [a, b] = aspect(), k = 440 / Math.max(a, b); c.width = Math.round(a * k); c.height = Math.round(b * k); c.style.aspectRatio = a + '/' + b;
+}
+function recShow(from, part) {
+  const c = $('recCv'); if (c && !document.hidden) c.getContext('2d').drawImage(from, 0, 0, c.width, c.height);
+  const b = $('expBar'), n = $('expPct'); if (b) b.style.width = (part * 100).toFixed(1) + '%'; if (n) n.textContent = Math.floor(part * 100);
+}
+$('expBtn').onclick = () => exportDlg();
 // тема студии: тёмная по умолчанию, светлую можно включить кнопкой в шапке
 function uiTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0b0d10' : '#ffffff';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#090b0f' : '#ffffff';
 }
 uiTheme(LS.get('cs.ui') !== 'light');
-$('uiBtn').onclick = () => { const dark = !document.documentElement.classList.contains('dark'); LS.set('cs.ui', dark ? 'dark' : 'light'); uiTheme(dark); toast(dark ? 'Тёмная тема' : 'Светлая тема'); };
+const flipTheme = () => { const dark = !document.documentElement.classList.contains('dark'); LS.set('cs.ui', dark ? 'dark' : 'light'); uiTheme(dark); if (lt === 'look') renderLeft(); return dark; };
+$('uiBtn').onclick = () => toast(flipTheme() ? 'Тёмная тема' : 'Светлая тема');
 function setLastVideo(blob, ext, info) {
   if (lastVideo) URL.revokeObjectURL(lastVideo.url);
   const name = (P.name || 'ролик').replace(/[\\/:*?"<>|]/g, '').trim() || 'ролик';
-  lastVideo = { blob, url: URL.createObjectURL(blob), ext, info, file: new File([blob], name + '.' + ext, { type: blob.type }) };
+  lastVideo = { blob, url: URL.createObjectURL(blob), ext, info, key: vKey(), file: new File([blob], name + '.' + ext, { type: blob.type }) };
 }
 /* запасной путь для старых браузеров без VideoEncoder: запись в реальном времени */
 function startExport(res, fps = 30) {
@@ -1910,14 +2070,14 @@ function startExport(res, fps = 30) {
   rec.ondataavailable = ev => ev.data && ev.data.size && chunks.push(ev.data);
   const X = exporting = { rec, cv: ec, ctx: ectx, mime, chunks, cancelled: false, track, fps, fi: -1, last: 0, n: 0, raf: 0 };
   rec.onstop = () => {
-    cancelAnimationFrame(X.raf); exporting = null; ec.remove(); audio();
+    cancelAnimationFrame(X.raf); exporting = null; dlg.classList.remove('busy'); ec.remove(); audio();
     if (X.cancelled) { draw(); return; }
     const type = mime.split(';')[0], ext = type.includes('mp4') ? 'mp4' : 'webm';
     setLastVideo(new Blob(chunks, { type }), ext, `${ext.toUpperCase()} · ${res.join('×')} · запись в реальном времени`);
     chunks.length = 0;
-    draw(); exportDlg(); toast('Видео готово');
+    draw(); doneDlg();
   };
-  openDlg(`<h2>Записываем видео</h2><p id="expLab">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Браузер устарел, поэтому запись идёт в реальном времени. Не переключайте вкладку и не блокируйте экран.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
+  recDlg('Не переключайте вкладку и не блокируйте экран.');
   audio(); // после exporting: звук превью идёт в запись, даже если в редакторе он выключен
   t = 0; playing = true; syncMedia();
   rec.start(250);
@@ -1935,9 +2095,7 @@ function rtTick(ts) {
     if (X.track) { try { X.track.requestFrame(); } catch (e) { } }
   }
   if (++X.n % 6 === 0) {
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(X.cv, 0, 0, cv.width, cv.height); ctx.restore();
-    const bar = $('expBar'); if (bar) bar.style.width = (t / PL.total * 100).toFixed(1) + '%';
-    const lab = $('expLab'); if (lab) lab.textContent = 'Записываем… ' + fmt(t) + ' из ' + fmt(PL.total);
+    recShow(X.cv, t / PL.total); const lab = $('expLab'); if (lab) lab.textContent = clk(t) + ' из ' + clk(PL.total);
     clockUi();
   }
   if (t >= PL.total) { finishExport(); stop(); return; }
@@ -2098,7 +2256,7 @@ async function exportVideo(base = 1080, fps = 30) {
   const X = exporting = { exact: true, cancelled: false, hid: false };
   const lab = s => { const el = $('expLab'); if (el) el.textContent = s; };
   const onVis = () => { if (document.hidden) X.hid = true; }; document.addEventListener('visibilitychange', onVis);
-  openDlg(`<h2>Собираем видео</h2><p id="expLab">Подготовка…</p><div class="prog"><i id="expBar"></i></div><p class="hint">Каждый кадр рисуется отдельно — видео будет ровным даже на слабом телефоне. Не закрывайте вкладку и не блокируйте экран.</p><div class="row"><button class="btn" data-d="cancelRec">Отменить</button></div>`);
+  recDlg('Не закрывайте студию и не блокируйте экран.');
   let wake = null; try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { }
   let fail = null, venc = null, blob = null, ext = 'mp4', info = '', vids = [];
   try {
@@ -2143,10 +2301,8 @@ async function exportVideo(base = 1080, fps = 30) {
       const now = performance.now();
       if (now - ui > 150 || i === N - 1) {
         ui = now; t = tt;
-        if (!document.hidden) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ec, 0, 0, cv.width, cv.height); ctx.restore(); clockUi(); }
-        const bar = $('expBar'); if (bar) bar.style.width = ((i + 1) / N * 100).toFixed(1) + '%';
-        const left = (now - t0) / 1000 / (i + 1) * (N - i - 1);
-        lab(`Кадр ${i + 1} из ${N}` + (i > 15 ? ` · осталось ~${Math.max(1, Math.round(left))} с` : ''));
+        recShow(ec, (i + 1) / N); const left = Math.max(1, Math.round((now - t0) / 1000 / (i + 1) * (N - i - 1)));
+        lab(i > 15 ? 'Осталось ' + (left < 60 ? left + ' с' : clk(left)) : 'Рисуем кадры…');
         await yieldUi();
       }
     }
@@ -2163,11 +2319,10 @@ async function exportVideo(base = 1080, fps = 30) {
   document.removeEventListener('visibilitychange', onVis);
   try { wake && wake.release(); } catch (e) { }
   for (const { m } of vids) m.el.muted = true;
-  exporting = null; if (window.GIFTS) GIFTS.exact = false; t = 0; draw();
+  exporting = null; dlg.classList.remove('busy'); if (window.GIFTS) GIFTS.exact = false; t = 0; draw();
   if (X.cancelled) { closeDlg(); toast('Запись отменена'); return; }
   if (fail) { failDlg(base, fps, fail, X.hid); return; }
-  setLastVideo(blob, ext, info); blob = null;
-  exportDlg(); toast('Видео готово');
+  setLastVideo(blob, ext, info); blob = null; doneDlg();
   if (BOT && BOT.inTg) { const b = document.querySelector('[data-d=toBot]'); if (b) sendToBot(b); } // внутри Telegram ролик сразу уходит в чат
 }
 function failDlg(base, fps, e, hid) {
@@ -2176,7 +2331,7 @@ function failDlg(base, fps, e, hid) {
   <div class="row"><button class="btn pri" data-d="rec:${base > 720 ? (fps > 30 ? '1080x60' : '1080') : '720'}">Повторить</button>${base > 720 ? '<button class="btn" data-d="rec:720">Собрать в 720p</button>' : ''}<button class="btn" data-d="close">Закрыть</button></div>`);
 }
 function finishExport() { if (exporting && exporting.rec.state !== 'inactive') setTimeout(() => exporting && exporting.rec.state !== 'inactive' && exporting.rec.stop(), 300); }
-function cancelExport() { if (!exporting) return; exporting.cancelled = true; if (exporting.exact) return; cancelAnimationFrame(exporting.raf); stop(); exporting.rec.stop(); closeDlg(); toast('Запись отменена'); }
+function cancelExport() { if (!exporting) return; exporting.cancelled = true; if (exporting.exact) return; cancelAnimationFrame(exporting.raf); stop(); exporting.rec.stop(); dlg.classList.remove('busy'); closeDlg(); toast('Запись отменена'); }
 async function sendToBot(b) {
   if (!lastVideo || !BOT) return false;
   let ok = false;
@@ -2223,7 +2378,7 @@ function fitKb() {
   const app = $('app'), el = document.activeElement;
   const field = el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'file'].includes(el.type)));
   const kb = !!(VV && mob() && field && app.contains(el) && VV.height < innerHeight - 120);
-  const mode = !kb ? '' : el.id === 'cmp' ? 'cmp' : el.id === 'pname' ? 'h' : 'f';
+  const mode = !kb ? '' : el.id === 'cmp' ? 'cmp' : 'f';
   if ((app.dataset.kb || '') !== mode) { if (mode) app.dataset.kb = mode; else delete app.dataset.kb; }
   app.style.height = kb ? Math.round(VV.height) + 'px' : '';
   app.style.transform = kb && VV.offsetTop > 0 ? `translateY(${Math.round(VV.offsetTop)}px)` : '';
@@ -2233,24 +2388,29 @@ const fitKbSoon = () => { clearTimeout(kbT); kbT = setTimeout(fitKb, 60); };
 if (VV) { VV.addEventListener('resize', fitKbSoon); VV.addEventListener('scroll', fitKbSoon); }
 document.addEventListener('focusin', fitKbSoon);
 document.addEventListener('focusout', fitKbSoon);
-/* нижний лист: потянуть за верх вниз — закрыть */
-dlg.addEventListener('pointerdown', e => {
-  if (!mob() || exporting || e.pointerType === 'mouse') return;
-  const r = dlg.getBoundingClientRect(); if (e.clientY - r.top > 40) return;
-  const y0 = e.clientY; let dy = 0;
-  dlg.classList.add('drag');
-  const mv = ev => { dy = Math.max(0, ev.clientY - y0); dlg.style.transform = `translateY(${dy}px)`; };
-  const up = () => {
-    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-    dlg.classList.remove('drag'); dlg.style.transform = '';
-    if (dy > 90) closeDlg();
-  };
-  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+/* нижний лист закрывается свайпом вниз: за верх или с любого места, если содержимое стоит в начале */
+let pull = null;
+dlg.addEventListener('touchstart', e => {
+  pull = null; if (!mob() || exporting || e.touches.length > 1 || e.target.closest('input,textarea,select,video,audio')) return;
+  let n = e.target; for (; n && n !== dlg; n = n.parentElement) if (n.scrollTop > 0) return; const c = e.touches[0]; pull = { x: c.clientX, y: c.clientY, dy: 0, at: e.timeStamp, on: false };
+}, { passive: true });
+dlg.addEventListener('touchmove', e => {
+  if (!pull) return; const c = e.touches[0], dy = c.clientY - pull.y, dx = c.clientX - pull.x;
+  if (!pull.on) { if (Math.hypot(dx, dy) < 6) return; if (dy <= 0 || Math.abs(dx) > dy || e.touches.length > 1 || !e.cancelable) { pull = null; return; } pull.on = true; dlg.classList.add('drag'); }
+  e.preventDefault(); pull.dy = Math.max(0, dy); dlg.style.transform = `translateY(${pull.dy}px)`;
+}, { passive: false });
+for (const n of ['touchend', 'touchcancel']) dlg.addEventListener(n, e => {
+  const p = pull; pull = null; if (!p || !p.on) return; const go = n === 'touchend' && (p.dy > 110 || p.dy > 30 && p.dy / (e.timeStamp - p.at) > 0.5);
+  slide(dlg, go ? dlg.offsetHeight : 0, () => { dlg.classList.remove('drag'); if (go) closeDlg(); });
 });
 
 /* ---------- прочее ---------- */
 let toastT = 0;
-function toast(s) { const el = $('toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
+function toast(s, act, fn) {
+  const el = $('toast'), a = document.createElement('span'); a.textContent = s; el.replaceChildren(a);
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.onclick = () => { el.classList.remove('on'); fn(); }; el.append(b); }
+  el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), act ? 4500 : 2200);
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden && exporting) toast('Вкладка скрыта — запись может прерваться'); });
 
 const ro = new ResizeObserver(() => sizeCanvas()); ro.observe($('cwrap'));
@@ -2265,7 +2425,7 @@ window.APP = {
   hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
   TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank,
   projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },
-  dlg: openDlg, closeDlg, profile, help, exportDlg, pick, giftPics: giftDlg, tour: () => window.TOUR && TOUR.start(tourApi), theme: uiTheme
+  dlg: openDlg, sheet: openSheet, closeDlg, profile, openFormat, now, help, exportDlg, pick, giftPics: giftDlg, tour: () => window.TOUR && TOUR.start(tourApi), theme: uiTheme
 };
 async function boot(hot) {
   // файлы
