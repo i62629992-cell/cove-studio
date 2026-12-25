@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-const bin = process.env.WRANGLER || 'node_modules/wrangler/bin/wrangler.js', TOKEN = '1:TEST', calls = [], inv = new Map();
+const bin = process.env.WRANGLER || 'node_modules/wrangler/bin/wrangler.js', TOKEN = '1:TEST', TP = +process.env.TPORT || 8911, calls = [], inv = new Map();
 const fake = createServer((q, s) => { const b = []; q.on('data', d => b.push(d)).on('end', () => {
   if (/^\/(cb|xr)\//.test(q.url)) { // поддельные CryptoBot и xRocket
     const u = new URL(q.url, 'http://x'), p = b.length ? JSON.parse(Buffer.concat(b)) : {}, end = (o, c = 200) => { s.statusCode = c; s.setHeader('content-type', 'application/json'); s.end(JSON.stringify(o)); };
@@ -23,14 +23,14 @@ const fake = createServer((q, s) => { const b = []; q.on('data', d => b.push(d))
   const method = q.url.split('/').pop(), body = Buffer.concat(b), ct = q.headers['content-type'] || '';
   calls.push({ method, body: /json/.test(ct) ? JSON.parse(body) : body, ct });
   if (method === 'sendDocument' && !q.headers['content-length']) console.log('! без content-length'); s.setHeader('content-type', 'application/json'); s.end(JSON.stringify({ ok: true, result: method === 'getMe' ? { username: 'test_bot' } : method === 'sendDocument' ? { document: { file_id: 'F' + calls.length } } : method === 'getFile' ? { file_path: 'documents/f.mp4' } : true }));
-}); }).listen(8911);
+}); }).listen(TP);
 const NODE = process.argv[2] === 'node'; // node test.mjs node — проверка версии для обычного хостинга
 spawnSync(process.execPath, [NODE ? 'pack.mjs' : 'build.mjs'], { stdio: 'inherit' });
-const dir = mkdtempSync(join(tmpdir(), 'cove-')), O = 'http://127.0.0.1:8912';
+const dir = mkdtempSync(join(tmpdir(), 'cove-')), O = 'http://127.0.0.1:' + (TP + 1);
 const sql = (...a) => { const r = spawnSync(process.execPath, [bin, 'd1', 'execute', 'cove-studio-db', '--local', '--persist-to', dir, '--yes', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr + r.stdout); };
 if (!NODE) sql('--file', 'schema.sql');
-const vars = { BOT_TOKEN: TOKEN, HOOK_SECRET: 'hs', SIGN_KEY: 'sk', ADMIN_ID: '1', TG_API: 'http://127.0.0.1:8911', CB_API: 'http://127.0.0.1:8911/cb', XR_API: 'http://127.0.0.1:8911/xr', CRYPTOBOT: 'CBKEY', XROCKET: 'XRKEY' };
-const w = NODE ? spawn(process.execPath, ['fps/index.js'], { stdio: 'pipe', env: { ...process.env, ...vars, SERVER_PORT: '8912', PUBLIC_URL: O, DATA_DIR: dir, NO_POLL: '1', TEST: '1' } }) : spawn(process.execPath, [bin, 'dev', '--port', '8912', '--ip', '127.0.0.1', '--test-scheduled', '--persist-to', dir, ...Object.entries(vars).flatMap(([k, v]) => ['--var', k + ':' + v])], { stdio: 'pipe' });
+const vars = { BOT_TOKEN: TOKEN, HOOK_SECRET: 'hs', SIGN_KEY: 'sk', ADMIN_ID: '1', TG_API: 'http://127.0.0.1:' + TP, CB_API: 'http://127.0.0.1:' + TP + '/cb', XR_API: 'http://127.0.0.1:' + TP + '/xr', CRYPTOBOT: 'CBKEY', XROCKET: 'XRKEY' };
+const w = NODE ? spawn(process.execPath, ['fps/index.js'], { stdio: 'pipe', env: { ...process.env, ...vars, SERVER_PORT: String(TP + 1), PUBLIC_URL: O, DATA_DIR: dir, NO_POLL: '1', TEST: '1' } }) : spawn(process.execPath, [bin, 'dev', '--port', String(TP + 1), '--ip', '127.0.0.1', '--test-scheduled', '--persist-to', dir, ...Object.entries(vars).flatMap(([k, v]) => ['--var', k + ':' + v])], { stdio: 'pipe' });
 let out = ''; w.stdout.on('data', d => out += d); w.stderr.on('data', d => out += d);
 let n = 0; const ok = s => console.log('ok', ++n, s);
 const hook = (u, secret = 'hs') => fetch(O + '/tg', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': secret }, body: JSON.stringify(u) });
