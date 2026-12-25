@@ -447,7 +447,7 @@ function plural(n, a, b, c) { n = Math.abs(n) % 100; const d = n % 10; if (n > 1
 function openProject(id, data) {
   stop();
   pid = id; P = data || LS.get('cs.p.' + id) || demo();
-  fix(P);
+  fix(P); window.GIFTS?.need(P);
   undo = []; redo = []; mk = null; t = 0;
   sel = P.items[0]?.id || null;
   save(true); all();
@@ -545,7 +545,11 @@ mediaFromUrl('builtin:covesms', 'covesms.jpg', 'image/jpeg', 'covesms.jpg');
   const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#3a3a40'); g.addColorStop(1, '#17171a'); x.fillStyle = g; x.fillRect(0, 0, 240, 240);
   x.translate(120, 166); x.scale(2.05, 2.05); window.BEAR.star(x, { a: 1.6, t: 0 }); mediaFromUrl('builtin:bear', 'Мишка', 'image/png', c.toDataURL('image/png'));
 }
-const M = id => { const m = id && MEDIA.get(id); return m && m.ready ? m : null; };
+const M = id => { const m = !id ? null : /^gift:/.test(id) ? window.GIFTS?.media(id.slice(5)) : MEDIA.get(id); return m && m.ready ? m : null; }; // 'gift:<id>' — подарок вместо фото
+/* Подарки с родной анимацией: пока она едет, на месте подарка стоит картинка; играть и записывать начинаем, когда всё на месте */
+const cold = () => !!window.GIFTS && P.items.some(i => i.gift && !GIFTS.has(i.gift)), giftFace = () => P.people.some(p => /^gift:/.test(p.avatar || ''));
+let giftQ = 0, giftWait = null, faces = '';
+if (window.GIFTS) GIFTS.onload = () => { cancelAnimationFrame(giftQ); giftQ = requestAnimationFrame(() => { if (!P || !(giftFace() || P.items.some(i => i.gift))) return; if (!playing) draw(); const f = P.people.map(p => M(p.avatar) ? p.avatar : '').join(); if (f !== faces) { faces = f; if (giftFace()) { renderTl(); renderLeft(); renderRight(); } } }); };
 
 /* ---------- звук ---------- */
 let AC = null, master = null, recDest = null, muted = LS.get('cs.muted') || false;
@@ -586,7 +590,7 @@ function blip(kind, at = 0, k = 1, pan = 0) {
 }
 /* что и когда звучит: [время, звук, сила, панорама] */
 function cues(e) {
-  const it = e.it, o = [];
+  const it = e.it, o = e.win && it.sound !== false ? [[e.win.tap, 'tick', 0.45], [e.win.open, 'whoosh', 0.4], [e.win.ok, 'tick', 0.45]] : [];
   if (it.kind === 'login') return it.sound === false ? o : C.LOGIN.cues(it, e.show);
   if (it.kind === 'notify') { const s = it.sound ?? 'notify'; if (s) o.push([e.show, s]); return o; }
   if (it.kind === 'flag' || it.kind === 'nft') {
@@ -744,13 +748,20 @@ function tick(ts) {
 function play() {
   if (!P.items.length) { toast('Сначала добавьте сообщение'); return; }
   audio();
-  if (t >= PL.total - 0.05) t = 0;
+  if (cold()) { // ждём анимацию недолго: без сети ролик всё равно пойдёт, с картинкой
+    if (giftWait) return; const w = giftWait = {}, say = setTimeout(() => giftWait === w && toast('Загружаем подарок…'), 500);
+    return void Promise.race([GIFTS.need(P), sleep(6000)]).then(() => { clearTimeout(say); if (giftWait === w) { start(); } });
+  }
+  start();
+}
+function start() {
+  giftWait = null; if (t >= PL.total - 0.05) t = 0;
   playing = true; lastTs = 0; document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
   $('pIco').innerHTML = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'; $('tPlay').setAttribute('aria-label', 'Пауза');
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
 function stop() {
-  playing = false; cancelAnimationFrame(raf); document.documentElement.classList.remove('ny-still');
+  playing = false; giftWait = null; cancelAnimationFrame(raf); document.documentElement.classList.remove('ny-still');
   $('pIco').innerHTML = '<path d="M7 4.5v15l12.5-7.5z"/>'; $('tPlay').setAttribute('aria-label', 'Играть');
   if (PL) { syncMedia(); draw(); }
 }
@@ -764,7 +775,7 @@ function followHead() {
 
 /* ---------- обновление интерфейса ---------- */
 function refresh(level) {
-  PL = C.plan(P);
+  PL = C.plan(P); if (cold()) GIFTS.need(P);
   if (t > PL.total) t = PL.total;
   draw(); renderTl();
   if (lt === 'script') renderList(); else if (level === 'all') renderLeft();
@@ -877,7 +888,7 @@ function renderList() {
   ul.innerHTML = rows.map(e => `<li data-id="${e.it.id}" class="${e.it.id === sel ? 'on' : ''}"><span class="k" ${e.sys ? '' : `data-cyc="${e.it.id}" title="Нажмите — сменить, кто пишет"`} style="background:${e.sys ? '#7a7a85' : esc(e.p.color)}">${ico(e.it.kind)}</span><span class="tx">${e.sys ? '' : `<b>${esc(e.p.name)}</b>`}${esc(C.preview(e.it)) || '<i>пусто</i>'}</span><span class="tm">${Math.max(0, e.show).toFixed(1)}с</span></li>`).join('') || '<li class="empty" style="display:block">Ничего не найдено</li>';
 }
 function fileBox(path, id, accept, empty) {
-  const m = id && MEDIA.get(id);
+  const m = id && (MEDIA.get(id) || M(id));
   const th = m ? (m.kind === 'img' ? `<img src="${m.url}" alt="">` : m.kind === 'video' ? `<video src="${m.url}" muted preload="metadata"></video>` : ico('music')) : ico('file');
   return `<div class="filebox"><div class="th">${th}</div><span>${m ? esc(m.name) : esc(empty)}</span><button class="btn" data-pick="${path}" data-accept="${accept}">${m ? 'Заменить' : 'Выбрать'}</button>${m ? `<button class="btn del" data-act="clear:${path}" aria-label="Убрать файл" style="width:44px;padding:0">${ico('trash')}</button>` : ''}</div>`;
 }
@@ -1208,7 +1219,7 @@ function renderTl() {
     }
     const es = PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id));
     return `<div class="lane" data-lane="${l.id}">${es.map(e => {
-      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6)) * s), a = (e.show - e.start) * s / w * 100;
+      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6, e.win ? e.win.end - e.show : 0)) * s), a = (e.show - e.start) * s / w * 100;
       return `<button class="blk${e.it.id === sel ? ' on' : ''}" data-id="${e.it.id}" style="left:${x}px;width:${w}px;background:${e.sys ? '#7a7a85' : esc(e.p.color)};--a:${a.toFixed(1)}%" title="${esc(C.preview(e.it))}">${ico(e.it.kind)}<span>${esc(C.preview(e.it))}</span></button>`;
     }).join('')}</div>`;
   }).join('');
@@ -1249,7 +1260,7 @@ function addItem(kind, extra, stay) {
 }
 function select(id, seekTo) {
   sel = id;
-  if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
+  if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.win ? e.win.tap - 0.32 : e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
   if (rt !== 'item') rt = 'item';
   draw(); renderList(); renderRight(); renderTl();
   const b = document.querySelector(`.blk[data-id="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -2050,7 +2061,7 @@ async function drain(enc, k) {
 async function exportVideo(base = 1080, fps = 30) {
   if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
   if (exporting) return;
-  if (!canExact()) { startExport(exportSize(720), 30); return; } // старый браузер — запись в реальном времени
+  if (!canExact()) { if (cold()) { toast('Загружаем подарок…'); await GIFTS.need(P); } startExport(exportSize(720), 30); return; } // старый браузер — запись в реальном времени
   const silent = isSilent();
   stop(); PL = C.plan(P);
   const X = exporting = { exact: true, cancelled: false, hid: false };
@@ -2066,6 +2077,8 @@ async function exportVideo(base = 1080, fps = 30) {
     if (X.cancelled) throw 'cancel';
     if (!vc) throw new Error('кодек H.264 не запустился');
     if (Math.min(...res) < base) toast(`${base}p здесь не поддерживается — собираем в ${Math.min(...res)}p`);
+    if (cold()) { lab('Загружаем подарки…'); if (!await GIFTS.need(P) && !await GIFTS.need(P) && cold()) throw new Error('подарок не загрузился, проверьте интернет'); }
+    if (window.GIFTS) GIFTS.exact = true; // в файле каждый кадр подарка свой, без пропусков
     const total = PL.total, N = Math.max(1, Math.round(total * fps)), sr = 48000;
     let buf = null;
     if (!silent) { lab('Готовим звук…'); buf = await mixAudio(total, sr); if (X.cancelled) throw 'cancel'; }
@@ -2119,7 +2132,7 @@ async function exportVideo(base = 1080, fps = 30) {
   document.removeEventListener('visibilitychange', onVis);
   try { wake && wake.release(); } catch (e) { }
   for (const { m } of vids) m.el.muted = true;
-  exporting = null; t = 0; draw();
+  exporting = null; if (window.GIFTS) GIFTS.exact = false; t = 0; draw();
   if (X.cancelled) { closeDlg(); toast('Запись отменена'); return; }
   if (fail) { failDlg(base, fps, fail, X.hid); return; }
   setLastVideo(blob, ext, info); blob = null;

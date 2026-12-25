@@ -220,7 +220,7 @@
   }
 
   /* ---------- window.GIFTS ---------- */
-  const G = window.GIFTS = { list: [], source: 'none', onload: null }, BY = new Map(), DATA = new Map(), PICS = new Map(), KEEP = new Set(), KEY = 'cs.nft', CALM = matchMedia('(prefers-reduced-motion: reduce)');
+  const G = window.GIFTS = { list: [], source: 'none', onload: null, exact: false }, BY = new Map(), DATA = new Map(), PICS = new Map(), KEEP = new Set(), KEY = 'cs.nft', CALM = matchMedia('(prefers-reduced-motion: reduce)');
   const good = r => !!r && /^[a-z0-9-]{1,80}$/.test(r.id) && (r.kind === 'star' || r.kind === 'nft'), note = r => { if (good(r) && !BY.has(r.id)) BY.set(r.id, r); }, say = () => { if (G.onload) G.onload(); };
   const mem = () => { try { const L = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(L) ? L.filter(good) : []; } catch (e) { return []; } };
   const get = async (u, n) => { try { const r = await fetch(u); if (r.ok) return await r.json(); return null; } catch (e) { if (!n) return null; await new Promise(q => setTimeout(q, 900)); return get(u, n - 1); } };
@@ -235,7 +235,7 @@
     return d.p = get('gifts/' + id + '.json', 1).then(J => { d.a = new Anim(J); d.p = null; say(); return true; }).catch(() => { d.p = null; d.bad = Date.now(); return false; });
   };
   G.media = id => { // картинка: для аватарок, миниатюр и пока анимация ещё едет
-    let m = PICS.get(id); if (!/^[a-z0-9-]{1,80}$/.test(id)) return null; if (m && !(Date.now() - m.bad > 8000)) return m; const el = new Image(); PICS.set(id, m = { el, w: 0, h: 0, url: G.url(id), ready: false, key: 'gift:' + id, gift: true, star: (BY.get(id) || {}).kind === 'star' });
+    let m = PICS.get(id); if (!/^[a-z0-9-]{1,80}$/.test(id)) return null; if (m && !(Date.now() - m.bad > 8000)) return m; const el = new Image(); PICS.set(id, m = { el, w: 0, h: 0, url: G.url(id), ready: false, key: 'gift:' + id, gift: true, kind: 'img', get name() { return (BY.get(id) || {}).name || 'Подарок'; }, get star() { return (BY.get(id) || {}).kind === 'star'; } });
     m.p = new Promise(q => { el.onload = () => { m.w = el.naturalWidth; m.h = el.naturalHeight; m.ready = true; q(true); say(); }; el.onerror = () => { m.bad = Date.now(); q(false); }; }); el.src = m.url; return m;
   };
   const refs = P => [...new Set([...JSON.stringify(P || {}).matchAll(/"gift(?:":"|:)([a-z0-9-]+)"/g)].map(m => m[1]))];
@@ -244,13 +244,13 @@
     const ok = await Promise.all(L.map(async id => { const m = G.media(id), [a] = await Promise.all([G.load(id), m && m.p]); return a; })); return ok.every(Boolean);
   };
 
-  /* кадр подарка в любой холст: середина (cx, cy), сторона size, время в секундах. opt.once — один раз и замирает, opt.fast — для показа на экране: 30 кадров в секунду и готовая картинка кадра */
+  /* кадр подарка в любой холст: середина (cx, cy), сторона size, время в секундах. opt.once — один раз и замирает, opt.fast — для показа на экране: 30 кадров в секунду и готовая картинка кадра; GIFTS.exact = true (запись) это выключает */
   const SPR = new Map();
   G.draw = (c, id, cx, cy, size, t, opt) => {
     const d = DATA.get(id), a = d && d.a, o = opt || {}, q = c.getTransform(), al = c.globalAlpha; if (!(size > 0) || al <= 0) return !!a; if (!a) { if (!d || (!d.p && !(Date.now() - d.bad < 8000))) G.load(id); poster(c, id, cx, cy, size); return false; }
-    let f = Math.max(0, +t || 0) * a.fr; f = o.once ? Math.min(f, a.len - 1) : f % a.len; if (o.fast) f = Math.floor(f / 2) * 2;
+    let f = Math.max(0, +t || 0) * a.fr; f = o.once ? Math.min(f, a.len - 1) : f % a.len; const fast = o.fast && !G.exact; if (fast) f = Math.floor(f / 2) * 2;
     const k = size / a.w, m = mul([q.a, q.b, q.c, q.d, q.e, q.f], [k, 0, 0, k, cx - size / 2, cy - size / 2], new F(6)); c.save(); c.shadowColor = 'transparent';
-    if (o.fast && Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6 && m[0] > 0 && m[3] > 0) {
+    if (fast && Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6 && m[0] > 0 && m[3] > 0) {
       const w = Math.max(1, Math.round(m[0] * a.w)), h = Math.max(1, Math.round(m[3] * a.h)), key = id + w; let s = SPR.get(key); if (s) SPR.delete(key); else { if (SPR.size > 7) { const [k, v] = SPR.entries().next().value; SPR.delete(k); s = v; } else s = { x: document.createElement('canvas').getContext('2d') }; s.x.canvas.width = w; s.x.canvas.height = h; s.f = NaN; } SPR.set(key, s);
       if (s.f !== f || s.a !== a) { s.x.setTransform(1, 0, 0, 1, 0, 0); s.x.clearRect(0, 0, w, h); a.paint(s.x, a.ip + f, [w / a.w, 0, 0, h / a.h, 0, 0], 1); s.f = f; s.a = a; } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(s.x.canvas, Math.round(m[4]), Math.round(m[5]));
     } else a.paint(c, a.ip + f, m, al);
@@ -294,5 +294,5 @@
     let q; try { q = await (await fetch('nft?q=' + encodeURIComponent(id))).json(); } catch (e) { throw new Error('Нет связи. Попробуйте ещё раз'); } if (!good(q)) throw new Error((q && q.error) || 'Такого NFT не нашлось');
     BY.set(q.id, q); if (!G.list.some(x => x.id === q.id)) G.list.unshift(q); try { localStorage.setItem(KEY, JSON.stringify([q].concat(mem().filter(x => x.id !== q.id)).slice(0, 60))); } catch (e) { } return q;
   };
-  G.item = (id, extra) => { const g = BY.get(id); return g ? Object.assign({ gift: id, g: Object.assign({}, g), art: 'avatar', num: '-' }, g.kind === 'star' ? { plain: 1, stars: String(g.stars || '') } : {}, extra) : null; };
+  G.item = (id, extra) => { const g = BY.get(id); return g ? Object.assign({ gift: id, g: Object.assign({}, g), art: 'avatar', num: '-', open: '' }, g.kind === 'star' ? { plain: 1, stars: String(g.stars || '') } : {}, extra) : null; };
 })();
