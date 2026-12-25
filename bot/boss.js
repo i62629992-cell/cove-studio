@@ -2,7 +2,7 @@
 import { DAY, json, dayOf, mark, apiBase, tg, say, getUser, addUser, plan, usd, date, now } from './base.js';
 import { PAY, ways } from './pay.js';
 
-const H3 = 3 * 3600, LIVE = 130, KEEP = 60; // KEEP — сколько дней хранятся посещения (см. scheduled); сутки считаем по Москве; студия отмечается раз в минуту, 130 с тишины — человек ушёл
+const H3 = 3 * 3600, LIVE = 130, KEEP = 60; // KEEP — столько дней посещения хранились раньше, теперь дольше (см. scheduled); старше этого пустой день может значить «стёрто»; сутки считаем по Москве; студия отмечается раз в минуту, 130 с тишины — человек ушёл
 const all = async (env, q, ...a) => (await env.DB.prepare(q).bind(...a).all()).results, one = (env, q, ...a) => env.DB.prepare(q).bind(...a).first(), run = (env, q, ...a) => env.DB.prepare(q).bind(...a).run();
 const set = (env, k, v) => run(env, 'INSERT INTO settings (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2', k, String(v));
 const daysOf = n => { const x = n % 100, y = n % 10; return n + ' ' + (x > 10 && x < 20 ? 'дней' : y === 1 ? 'день' : y > 1 && y < 5 ? 'дня' : 'дней'); };
@@ -126,7 +126,7 @@ const SORT = { last: 'last DESC, u.created DESC, u.id', fresh: 'u.created DESC, 
 async function people(env, q) {
   const t = now(), from = page(q), f = q.get('f') || '', ids = await find(env, q.get('q') || ''), w = [], a = [];
   if (ids) { w.push('u.id IN (SELECT value FROM json_each(?))'); a.push(ids); }
-  if (f === 'on') { w.push('EXISTS (SELECT 1 FROM sessions s WHERE s.uid = u.id AND s.live = 1 AND s.seen > ?)'); a.push(t - LIVE); }
+  if (f === 'on') { w.push('u.id <> ? AND EXISTS (SELECT 1 FROM sessions s WHERE s.uid = u.id AND s.live = 1 AND s.seen > ?)'); a.push(+env.ADMIN_ID, t - LIVE); }
   if (f === 'made') w.push('m.n > 0');
   if (f === 'fresh') { w.push('u.created > ?'); a.push(t - 7 * DAY); }
   if (f === 'paid') { w.push('u.until > ?'); a.push(t); }
@@ -135,7 +135,7 @@ async function people(env, q) {
   const L = await all(env, `SELECT u.id, u.name, u.until, u.created, COALESCE(x.d, 0) last, COALESCE(m.n, 0) made, b.uid IS NOT NULL shut FROM users u LEFT JOIN (SELECT uid, MAX(d) d FROM visits GROUP BY uid) x ON x.uid = u.id LEFT JOIN (SELECT uid, COUNT(*) n FROM videos GROUP BY uid) m ON m.uid = u.id LEFT JOIN bans b ON b.uid = u.id${w.length ? ' WHERE ' + w.join(' AND ') : ''} ORDER BY ${SORT[Object.hasOwn(SORT, q.get('s')) ? q.get('s') : 'last']} LIMIT 41 OFFSET ?`, ...a, from), rows = L.slice(0, 40), dev = new Map();
   for (const s of await all(env, 'SELECT s.uid, s.dev, s.seen, s.live, g.tpl FROM sessions s LEFT JOIN doing g ON g.uid = s.uid WHERE s.uid IN (SELECT value FROM json_each(?)) ORDER BY s.seen DESC LIMIT 2000', JSON.stringify(rows.map(u => u.id)))) if (!dev.has(s.uid)) dev.set(s.uid, s);
   const out = { t, day: dayOf(t), me: +env.ADMIN_ID, more: L.length > 40, rows: rows.map(u => { const s = dev.get(u.id), on = !!(s && s.live && s.seen > t - LIVE); return { ...u, on, dev: s ? s.dev : '', seen: s ? s.seen : 0, ...(on ? { tpl: s.tpl } : {}) }; }) };
-  if (!from) out.n = await one(env, 'SELECT (SELECT COUNT(*) FROM users) "all", (SELECT COUNT(*) FROM sessions WHERE live = 1 AND seen > ?1) "on", (SELECT COUNT(DISTINCT uid) FROM videos) made, (SELECT COUNT(*) FROM users WHERE created > ?2) fresh, (SELECT COUNT(*) FROM users WHERE until > ?3) paid, (SELECT COUNT(*) FROM bans) shut, (SELECT COUNT(*) FROM (SELECT uid FROM sessions WHERE at > ?4 GROUP BY uid HAVING COUNT(*) >= 10)) many', t - LIVE, t - 7 * DAY, t, t - DAY);
+  if (!from) out.n = await one(env, 'SELECT (SELECT COUNT(*) FROM users) "all", (SELECT COUNT(DISTINCT uid) FROM sessions WHERE live = 1 AND seen > ?1 AND uid <> ?5) "on", (SELECT COUNT(DISTINCT uid) FROM videos) made, (SELECT COUNT(*) FROM users WHERE created > ?2) fresh, (SELECT COUNT(*) FROM users WHERE until > ?3) paid, (SELECT COUNT(*) FROM bans) shut, (SELECT COUNT(*) FROM (SELECT uid FROM sessions WHERE at > ?4 GROUP BY uid HAVING COUNT(*) >= 10)) many', t - LIVE, t - 7 * DAY, t, t - DAY, +env.ADMIN_ID);
   return out;
 }
 async function videos(env, q) {
@@ -201,7 +201,7 @@ export async function command(env, b, origin = env.PUBLIC_URL || '') {
   if (b.act === 'answer') {
     const a = await one(env, 'SELECT id, uid FROM asks WHERE id = ?', idOf(b.id)); if (!a) return bad('Этого вопроса уже нет'); if (!text) return bad('Напишите ответ'); if (text.length > 3500) return bad('Слишком длинно: до 3500 знаков');
     try { await say(env, a.uid, 'Ответ от студии:\n\n' + text); } catch (e) { return bad(why(e)); }
-    await run(env, 'UPDATE asks SET answer = ?1, answered = ?2 WHERE id = ?3', text, now(), a.id); return ok();
+    await run(env, "UPDATE asks SET answer = COALESCE(answer || char(10) || char(10), '') || ?1, answered = ?2 WHERE id = ?3", text, now(), a.id); return ok();
   }
   if (b.act === 'skip') { await run(env, 'UPDATE asks SET answered = ?1 WHERE id = ?2 AND answered = 0', now(), idOf(b.id)); return ok(); }
   if (b.act === 'file') {
