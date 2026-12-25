@@ -6,7 +6,7 @@ import { answer, serve } from './gifts.js';
 import { onUpdate, names, PAUSE } from './menu.js';
 export { settle, PAY } from './pay.js';
 const MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
-const OPEN = new Set(['index.html', 's.js', 'studio.css', 'catalog.css', 'covesms.jpg', 'flags.png', 'lot.js']);
+const OPEN = f => /^[\w-]+\.css$/.test(f) || ['index.html', 's.js', 'covesms.jpg', 'flags.png', 'lot.js'].includes(f);
 
 // с чего человек зашёл: модель есть у Android, iPhone сообщает только версию iOS
 function device(ua) {
@@ -160,7 +160,7 @@ export default {
       }
       if (req.method === 'GET' && f.startsWith('gifts/')) return serve(env, uid, f.slice(6), req);
       if (req.method === 'GET' && f === 'nft') return answer(env, uid, url.searchParams.get('q'));
-      if (req.method !== 'GET' || !OPEN.has(f)) return new Response('Не найдено', { status: 404 });
+      if (req.method !== 'GET' || !OPEN(f)) return new Response('Не найдено', { status: 404 });
       const r = await asset(f), h = new Headers(r.headers);
       h.set('cache-control', /html|js$/.test(f) ? 'no-store' : 'private, max-age=600'); h.set('referrer-policy', 'no-referrer'); h.set('x-robots-tag', 'noindex, noai, noimageai'); h.set('x-content-type-options', 'nosniff');
       h.set('cross-origin-resource-policy', 'same-origin'); h.set('content-security-policy', "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org");

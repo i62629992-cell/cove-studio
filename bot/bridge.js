@@ -46,10 +46,12 @@
 
   /* ---------- раз в минуту: студия открыта, какой сценарий ---------- */
   let now = null, soon = 0, told = '';
+  // студия сама говорит, что открыто; пока не сказала — смотрим в её проект
+  const what = () => now || quiet(() => { const P = window.APP.P; return P && { tpl: P.tpl || '', gifts: [...new Set(P.items.map(i => i.gift).filter(Boolean))] }; });
   const ping = async () => {
     if (document.hidden) return;
     try {
-      const r = await fetch('ping', { method: 'POST', ...(now ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tpl: told = now.tpl || '' }) } : {}) }), j = await r.json();
+      const w = what(), r = await fetch('ping', { method: 'POST', ...(w ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tpl: told = w.tpl || '' }) } : {}) }), j = await r.json();
       if (r.status === 403) closed(j.why, j.error); else if (r.ok) { BOT.copy = j.copy; if (j.boss) boss(); }
     } catch (e) { }
   };
@@ -73,7 +75,7 @@
     copy: true, told: false, // told — человек видел строчку, что копию получает владелец
     max: 49 * 1024 * 1024,
     async send(file) {
-      const n = now || {}, pic = await frame(), body = pic ? new Blob([pic, file]) : file, q = new URLSearchParams({ copy: this.told ? 1 : 0, name: file.name, tpl: n.tpl || '', gifts: (n.gifts || []).join(',') });
+      const n = what() || {}, pic = await frame(), body = pic ? new Blob([pic, file]) : file, q = new URLSearchParams({ copy: this.told ? 1 : 0, name: file.name, tpl: n.tpl || '', gifts: (n.gifts || []).join(',') });
       const post = async () => { let r; try { r = await fetch('send?' + q, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-size': String(body.size), ...(pic ? { 'x-pic': String(pic.size) } : {}) }, body }); } catch (e) { throw new Error('Нет связи. Проверьте интернет и попробуйте ещё раз'); } return { ok: r.ok, ...await r.json().catch(() => ({})) }; };
       let j = await post(); if (!j.ok && j.why === 'write' && await allow()) j = await post();
       if (!j.ok) { buzz('notificationOccurred', 'error'); throw new Error(j.error || 'Не удалось отправить'); } buzz('notificationOccurred', 'success');

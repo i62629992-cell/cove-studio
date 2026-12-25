@@ -39,7 +39,7 @@ const DB = { prepare: q => stmt(q), async batch(list) { sql.exec('BEGIN IMMEDIAT
 const kf = join(data, 'state.json'), st = existsSync(kf) ? JSON.parse(readFileSync(kf, 'utf8')) : { sign: randomBytes(32).toString('hex'), admin: 0, url: '' };
 const keep = () => writeFileSync(kf, JSON.stringify(st), { mode: 0o600 }); keep();
 const HOOK = E.HOOK_SECRET || randomBytes(24).toString('hex'), probe = randomBytes(12).toString('hex');
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', jpg: 'image/jpeg' };
+const TYPES = { html: 'text/html; charset=utf-8', json: 'application/json', mp4: 'video/mp4', webp: 'image/webp', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', jpg: 'image/jpeg' };
 const files = new Map();
 const ASSETS = { async fetch(u) {
   const f = new URL(u).pathname.slice(1), gift = f.startsWith('gifts/'); if (!/^(gifts\/)?\w[\w.-]*$/.test(f)) return new Response('', { status: 404 });
@@ -56,7 +56,7 @@ const STORE = {
 };
 const env = { DB, ASSETS, STORE, LOG: [], NFT_API: E.NFT_API, BOT_TOKEN: token, HOOK_SECRET: HOOK, SIGN_KEY: E.SIGN_KEY || st.sign, TG_API: E.TG_API, CB_API: E.CB_API, XR_API: E.XR_API, get CRYPTOBOT() { return E.CRYPTOBOT || st.cb; }, get XROCKET() { return E.XROCKET || st.xr; }, get PUBLIC_URL() { return base(); }, get ADMIN_ID() { return E.ADMIN_ID || String(st.admin || 0); } };
 globalThis.FixedLengthStream ||= class extends TransformStream { constructor() { super(); } }; // длину задаёт заголовок content-length
-const { default: worker, settle, PAY } = await import('./worker.js'), { oops } = await import('./base.js'), { news } = await import('./gifts.js'), base = () => E.PUBLIC_URL || st.url;
+const { default: worker, settle, deliver, PAY } = await import('./worker.js'), { oops, tell, span, clock, short, dayOf } = await import('./base.js'), { news } = await import('./gifts.js'), { ABOUT } = await import('./menu.js'), base = () => E.PUBLIC_URL || st.url;
 
 /* ---------- сайт ---------- */
 const zip = promisify(gzip), hits = new Map(); let busy = 0;
@@ -78,32 +78,33 @@ const web = createServer(async (q, s) => {
     if (send) { if (busy >= 6) { s.writeHead(503, { 'content-type': 'application/json; charset=utf-8', connection: 'close' }); s.end('{"error":"Сейчас много отправок, попробуйте через минуту"}'); return; } busy++; s.on('close', () => busy--); }
     const has = !['GET', 'HEAD'].includes(q.method), h = new Headers(); for (const [k, v] of Object.entries(q.headers)) if (typeof v === 'string') h.set(k, v);
     const origin = base() || 'http://localhost', path = q.url.startsWith('/') ? q.url : '/';
-    if (E.TEST && path.startsWith('/__')) { if (path.startsWith('/__scheduled')) await worker.scheduled({}, env); if (path === '/__gifts') await gifts(true); s.end('ok'); return; } // только в проверках
+    if (E.TEST && path.startsWith('/__')) { if (path.startsWith('/__scheduled')) await worker.scheduled({}, env); if (path === '/__gifts') await gifts(true); if (path === '/__deliver') mail(); if (path === '/__log') { s.end(JSON.stringify(env.LOG)); return; } s.end('ok'); return; } // только в проверках
     const r = await worker.fetch(new Request(origin + path, { method: q.method, headers: h, ...(has ? { body: Readable.toWeb(q), duplex: 'half' } : {}) }), env);
     const out = Object.fromEntries(r.headers); // cookie тут один, поэтому обычного объекта хватает
     if (r.body && r.status === 200 && !out['content-encoding'] && /text\/|javascript|json/.test(out['content-type'] || '') && /gzip/.test(q.headers['accept-encoding'] || '')) { const b = await zip(Buffer.from(await r.arrayBuffer())); s.writeHead(200, { ...out, 'content-encoding': 'gzip', 'content-length': b.length, vary: 'accept-encoding' }); s.end(b); return; }
     s.writeHead(r.status, out);
     if (r.body) Readable.fromWeb(r.body).on('error', () => s.destroy()).pipe(s); else s.end();
-  } catch (e) { console.error('http', e.message); if (!s.headersSent) s.writeHead(500); s.end(); }
+  } catch (e) { oops(env, 'сайт', e); if (!s.headersSent) s.writeHead(500); s.end(); }
 });
 web.headersTimeout = 15000; web.requestTimeout = 300000; web.keepAliveTimeout = 10000; web.maxConnections = 500;
 web.listen(port, '0.0.0.0', () => console.log('Сайт слушает порт ' + port));
 
 /* ---------- Telegram ---------- */
-const wait = ms => new Promise(r => setTimeout(r, ms)), clean = e => String(e && e.message || e).replaceAll(token, '***');
+const wait = ms => new Promise(r => setTimeout(r, ms));
 async function tg(m, p) {
   const r = await (await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p || {}), signal: AbortSignal.timeout(60000) })).json();
   if (!r.ok) throw new Error(m + ': ' + r.description); return r.result;
 }
-const CMDS = [['start', 'Главная'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description }));
 async function publish() {
-  await tg('setMyCommands', { commands: CMDS });
-  if (+env.ADMIN_ID) await tg('setMyCommands', { commands: [{ command: 'admin', description: 'Админка' }, ...CMDS], scope: { type: 'chat', chat_id: +env.ADMIN_ID } }).catch(() => { });
-  // текст на пустом экране до кнопки «Старт» и в профиле бота
-  await tg('setMyDescription', { description: 'Студия роликов-переписок для TikTok.\n\nВыберите сценарий, впишите свой ник и слова, подарите номер страны и заберите готовое видео в 1080p.\n\nНажмите «Старт».' }).catch(() => { });
-  await tg('setMyShortDescription', { short_description: 'Ролики-переписки с подарками и номерами стран для TikTok' }).catch(() => { });
+  await tg('setMyCommands', { commands: ABOUT.cmds });
+  if (+env.ADMIN_ID) await tg('setMyCommands', { commands: [ABOUT.boss, ...ABOUT.cmds], scope: { type: 'chat', chat_id: +env.ADMIN_ID } }).catch(() => { });
+  await tg('setMyDescription', { description: ABOUT.text }).catch(() => { }); await tg('setMyShortDescription', { short_description: ABOUT.short }).catch(() => { });
   await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: base() + '/' } } });
 }
+env.backup = async () => { // копию базы хозяин просит командой /backup или кнопкой в пульте
+  const f = new FormData(); f.set('chat_id', String(env.ADMIN_ID)); f.set('caption', 'Копия базы: люди и оплаты'); f.set('document', new Blob([readFileSync(join(data, 'bot.db'))]), 'bot.db');
+  const r = await (await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/sendDocument`, { method: 'POST', body: f, signal: AbortSignal.timeout(60000) })).json(); if (!r.ok) throw new Error('sendDocument: ' + r.description);
+};
 // команды первого запуска: /owner код — кто хозяин, /url адрес — где открыт сайт
 async function own(m) {
   const id = m.from.id, [c, a] = (m.text || '').trim().split(/\s+/), say = text => tg('sendMessage', { chat_id: id, text }), boss = id === +env.ADMIN_ID;
@@ -123,10 +124,10 @@ async function own(m) {
     await tg('deleteMessage', { chat_id: id, message_id: m.message_id }).catch(() => { }); // ключ в переписке не оставляем
     if (!a) { await say(old ? 'Ключ уже подключён. Чтобы заменить, пришлите: ' + c + ' НОВЫЙ_КЛЮЧ\nОтключить: ' + c + ' off' : 'Пришлите ключ так: ' + c + ' КЛЮЧ'); return true; }
     if (a === 'off') { st[k] = ''; keep(); await say(PAY[k].name + ' отключён'); return true; }
-    st[k] = a; try { const n = await PAY[k].check(env); keep(); await say('Готово, ' + PAY[k].name + ' подключён' + (n ? ': ' + n : '')); } catch (e) { st[k] = old; console.error('key', k, String(e.message).replaceAll(a, '***')); await say(PAY[k].name + ' не принял ключ. Проверьте, что скопировали его целиком.'); }
+    st[k] = a; try { const n = await PAY[k].check(env); keep(); await say('Готово, ' + PAY[k].name + ' подключён' + (n ? ': ' + n : '')); } catch (e) { st[k] = old; oops(env, 'ключ ' + PAY[k].name, String(e.message).replaceAll(a, '***')); await say(PAY[k].name + ' не принял ключ. Проверьте, что скопировали его целиком.'); }
     return true;
   }
-  if (boss && c === '/backup') { const f = new FormData(); f.set('chat_id', String(id)); f.set('caption', 'Копия базы: люди и оплаты'); f.set('document', new Blob([readFileSync(join(data, 'bot.db'))]), 'bot.db'); await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/sendDocument`, { method: 'POST', body: f }); return true; }
+  if (boss && c === '/backup') { try { await env.backup(); } catch (e) { oops(env, 'копия базы', e); await say('Не получилось отправить копию. Попробуйте ещё раз.'); } return true; }
   if (!base()) { await say(boss ? 'Сначала пришлите адрес сайта: /url https://…' : 'Студия скоро откроется, загляните чуть позже.'); return true; }
   return false;
 }
@@ -135,22 +136,40 @@ async function handle(up) {
   if (up.message && up.message.from && up.message.chat.type === 'private' && await own(up.message)) return;
   await worker.fetch(new Request((base() || 'http://localhost') + '/tg', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': HOOK }, body: JSON.stringify(up) }), env);
 }
+const line = new Map();
 async function poll() {
   let off = 0, me = null;
   for (;;) {
     try {
       if (!me) { me = await tg('getMe'); await tg('deleteWebhook'); if (base()) await publish(); console.log('Бот @' + me.username + ' работает' + (base() ? '. Студия: ' + base() : '. Ждёт команды /owner и /url')); }
       const list = await tg('getUpdates', { offset: off, timeout: 25, allowed_updates: ['message', 'callback_query'] });
-      for (const u of list) { try { await handle(u); } catch (e) { console.error('update', clean(e)); } off = u.update_id + 1; }
-    } catch (e) { console.error('telegram', clean(e)); await wait(4000); }
+      // один человек — по очереди, разные — разом: пока одному качается NFT, остальные не ждут
+      const L = list.map(u => { off = u.update_id + 1; const k = ((u.message || u.callback_query || {}).from || {}).id || 0, p = (line.get(k) || Promise.resolve()).then(() => handle(u)).catch(e => oops(env, 'бот', e)).finally(() => { if (line.get(k) === p) line.delete(k); }); line.set(k, p); return p; });
+      if (L.length) await Promise.race([Promise.all(L), wait(1500)]);
+    } catch (e) { oops(env, 'связь с Телеграмом', e); await wait(4000); }
   }
 }
 if (!E.NO_POLL) poll();
-setInterval(() => worker.scheduled({}, env).catch(e => console.error('cron', clean(e))), 3600e3);
+setInterval(() => worker.scheduled({}, env).catch(e => oops(env, 'раз в час', e)), 3600e3);
+
+/* ---------- пульс: раз в полминуты метка времени на диск. Разрыв больше трёх минут — бот не работал, хозяин об этом узнает ---------- */
+const pf = join(data, 'pulse'); let beat = 0; try { beat = +readFileSync(pf, 'utf8') || 0; } catch (e) { }
+async function pulse() {
+  const t = Math.floor(Date.now() / 1000), was = beat; beat = t;
+  try { writeFileSync(pf, String(t)); } catch (e) { oops(env, 'пульс', e); }
+  if (!was || t - was <= 180) return; // короткий перезапуск — не простой
+  await DB.prepare('INSERT INTO outages (at, till) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(was, t).run();
+  const day = dayOf(was) === dayOf(t) ? () => '' : s => short(s) + ' '; await tell(env, `Бот не работал ${span(t - was)}: с ${day(was)}${clock(was)} до ${day(t)}${clock(t)}.`);
+}
+const tick = () => pulse().catch(e => oops(env, 'пульс', e)); tick(); setInterval(tick, 30000);
+
+// рассылка из пульта: отправляем в фоне, после перезапуска продолжаем сами
+const mail = () => { if (base()) deliver(env, base()).catch(e => oops(env, 'рассылка', e)); };
+if (!E.NO_POLL) setInterval(mail, 5000);
 
 // неоплаченные счета: свежие проверяем часто, старые реже
 let round = 0, checking = false;
-if (!E.NO_POLL) setInterval(async () => { if (checking || !base()) return; checking = true; try { await settle(env, base(), round++ % 6 ? 900 : 7200); } catch (e) { console.error('pay', clean(e)); } checking = false; }, 10000);
+if (!E.NO_POLL) setInterval(async () => { if (checking || !base()) return; checking = true; try { await settle(env, base(), round++ % 6 ? 900 : 7200); } catch (e) { oops(env, 'оплата', e); } checking = false; }, 10000);
 
 // новые подарки в Телеграме: при запуске и раз в 6 часов
 const gifts = force => news(env, force).catch(e => oops(env, 'подарки', e));

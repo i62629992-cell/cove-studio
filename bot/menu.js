@@ -135,7 +135,7 @@ async function start(env, origin, id, q) {
 /* ---------- вопросы: человек пишет, хозяин отвечает на сообщение, ответ уходит человеку ---------- */
 const ASK = 'Напишите вопрос одним сообщением. Можно приложить скриншот.', FROM = /^(Ответ|Сообщение) от студии/, HEAD = /^Вопрос(?: (\d+))? · ID (\d+)\n/;
 const KIND = { photo: 'Фото', animation: 'Гифка', video: 'Видео', document: 'Файл', voice: 'Голосовое', video_note: 'Кружок', audio: 'Аудио', sticker: 'Стикер' };
-const inside = m => { const kind = Object.keys(KIND).find(k => m[k]); return kind ? { kind, file: kind === 'photo' ? m.photo.at(-1).file_id : m[kind].file_id, cap: !/note|sticker/.test(kind) } : { kind: null, file: null }; };
+const inside = m => { const kind = Object.keys(KIND).find(k => m[k]); return kind ? { kind, file: kind === 'photo' ? m.photo.at(-1).file_id : m[kind].file_id, cap: !/note|sticker/.test(kind) } : { kind: 'text', file: null }; };
 const waiting = new Map(), albums = new Map(); // кто нажал «Написать нам» (15 минут) и чьи снимки пришли пачкой
 const ask = (env, id) => { if (waiting.size > 5000) waiting.clear(); waiting.set(id, now() + 900); return tg(env, 'sendMessage', { chat_id: id, text: ASK, reply_markup: { force_reply: true, input_field_placeholder: 'Что случилось?' } }); };
 async function question(env, m, text) {
@@ -146,19 +146,28 @@ async function question(env, m, text) {
   if (g) { if (albums.size > 200) albums.clear(); albums.set(g, head + `\n\nК вопросу ${n}`); }
   if (boss) try {
     const full = `${head}\n\n${text || KIND[x.kind] || 'Без текста'}\n\nЧтобы ответить, ответьте на это сообщение.`, one = x.cap && full.length <= 1024;
-    if (!one) await say(env, boss, full); if (x.kind) await tg(env, 'copyMessage', { chat_id: boss, from_chat_id: id, message_id: m.message_id, ...(x.cap ? { caption: one ? full : head } : {}) });
+    if (!one) await say(env, boss, full); if (x.file) await tg(env, 'copyMessage', { chat_id: boss, from_chat_id: id, message_id: m.message_id, ...(x.cap ? { caption: one ? full : head } : {}) });
   } catch (e) { oops(env, 'вопрос', e); } // вопрос уже в базе: хозяин увидит его в пульте
   return say(env, id, 'Передали. Ответ придёт сюда.', [HOME]);
 }
 async function reply(env, m, n, uid) {
   const me = m.from.id, x = inside(m), text = m.text || m.caption || '', head = 'Ответ от студии' + (text ? ':\n\n' + text : ''), kb = [[to('Ответить', 'ask')]];
   try {
-    if (!x.kind) await put(env, 'sendMessage', { chat_id: uid, text: head.slice(0, 4096), link_preview_options: { is_disabled: true } }, kb);
+    if (!x.file) await put(env, 'sendMessage', { chat_id: uid, text: head.slice(0, 4096), link_preview_options: { is_disabled: true } }, kb);
     else { if (!x.cap || head.length > 1024) await say(env, uid, head.slice(0, 4096)); await put(env, 'copyMessage', { chat_id: uid, from_chat_id: me, message_id: m.message_id, ...(x.cap ? { caption: head.length > 1024 ? 'Ответ от студии' : head } : {}) }, kb); }
   } catch (e) { if (e.code !== 403) oops(env, 'ответ', e); return say(env, me, e.code === 403 ? 'Не дошло: человек закрыл бота.' : 'Не отправилось, попробуйте ещё раз.'); }
-  await env.DB.prepare("UPDATE asks SET answer = COALESCE(answer || char(10) || char(10), '') || ?1, answered = ?2 WHERE id = COALESCE(?3, (SELECT MAX(id) FROM asks WHERE uid = ?4 AND answered = 0)) AND uid = ?4").bind(text || KIND[x.kind] || '', now(), n || null, uid).run();
+  const r = await env.DB.prepare("UPDATE asks SET answer = COALESCE(answer || char(10) || char(10), '') || ?1, answered = ?2 WHERE id = COALESCE(?3, (SELECT MAX(id) FROM asks WHERE uid = ?4 AND answered = 0)) AND uid = ?4").bind(text || KIND[x.kind] || '', now(), n || null, uid).run();
+  if (!r.meta.changes) await env.DB.prepare("INSERT INTO asks (uid, at, kind, answer, answered) VALUES (?1, ?2, 'out', ?3, ?2)").bind(uid, now(), text || KIND[x.kind] || '').run(); // вопроса без ответа нет — это новое сообщение от студии
   return say(env, me, 'Ответ отправлен.');
 }
+
+/* ---------- что видно до «Старта» и в профиле бота ---------- */
+export const ABOUT = {
+  cmds: [['start', 'Главная'], ['how', 'Как сделать ролик'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description })),
+  boss: { command: 'admin', description: 'Админка' },
+  text: 'Студия роликов-переписок с подарками, NFT и номерами стран.\n\nВыберите сценарий, впишите свой ник, поменяйте сообщения и подарки. Готовое видео в 1080p придёт сюда, в чат.\n\nПришлите ссылку на NFT, и он появится в вашем ролике.',
+  short: 'Ролики-переписки с подарками, NFT и номерами стран. Готовое видео приходит в чат.'
+};
 
 /* ---------- что пришло от Телеграма ---------- */
 const lately = new Map(); // непонятные сообщения: карточку шлём не чаще раза в 3 секунды

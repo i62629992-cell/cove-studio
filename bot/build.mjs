@@ -6,9 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { minify } from 'terser';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), out = join(here, 'site');
-const JS = ['flags.js', 'art.js', 'bear.js', 'music.js', 'sfx.js', 'numfx.js', 'phonefx.js', 'gifts.js', 'render.js', 'mux.js', 'ny.js', 'catalog.js', 'tour.js', 'app.js']; // порядок как в index.html
+let html = readFileSync(join(root, 'index.html'), 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '');
+// что входит в студию, решает index.html: новый файл в нём попадёт в сборку сам, а чего ещё нет на диске — пропускаем с предупреждением
+const has = f => existsSync(join(root, f)) || (console.warn('! В index.html есть ' + f + ', а файла нет: пропускаю'), false);
+const tags = [...html.matchAll(/<script src="([\w-]+\.js)"><\/script>\n?/g)], JS = tags.map(m => m[1]).filter(has), CSS = [...html.matchAll(/<link rel="stylesheet" href="([\w-]+\.css)">/g)].map(m => m[1]).filter(has);
+if (JS.at(-1) !== 'app.js') throw new Error('В index.html последним должен быть app.js');
+for (const f of ['gifts.js', 'catalog.js', 'catalog.css']) if (existsSync(join(root, f)) && ![...JS, ...CSS].includes(f)) console.warn('! Файл ' + f + ' лежит рядом, но в index.html его нет');
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
-for (const f of ['studio.css', 'catalog.css', 'covesms.jpg', 'flags.png', 'lot.js']) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f));
+for (const f of [...CSS, 'covesms.jpg', 'flags.png', 'lot.js']) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f));
 // картинки бота: обычная лежит рядом, остальное (видео, шаги) — в gifts/_bot, в git этого нет. Отпечаток нужен, чтобы Telegram увидел замену
 const pics = {}; for (const d of [here, join(root, 'gifts', '_bot')]) for (const f of existsSync(d) ? readdirSync(d) : []) if (/^(hello|how\d)\.(jpg|mp4)$/.test(f)) { const b = readFileSync(join(d, f)); pics[f] = createHash('sha1').update(b).digest('hex').slice(0, 10); writeFileSync(join(out, f), b); }
 writeFileSync(join(out, 'pics.json'), JSON.stringify(pics));
@@ -25,8 +30,7 @@ const code = [join(here, 'bridge.js'), ...JS.map(f => join(root, f))].map(f => r
 const min = await minify(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } });
 if (!min.code.includes('cv0000000000000000')) throw new Error('Пропала метка');
 writeFileSync(join(out, 's.js'), min.code);
-let html = readFileSync(join(root, 'index.html'), 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '');
-for (const f of JS) { const t = `<script src="${f}"></script>`; if (!html.includes(t)) throw new Error('В index.html нет ' + f); html = html.replace(t, f === 'app.js' ? '<script src="s.js"></script>' : ''); }
+for (const [t, f] of tags) html = html.replace(t, f === 'app.js' ? '<script src="s.js"></script>\n' : '');
 writeFileSync(join(out, 'index.html'), html);
 // названия сценариев: бот показывает их в чате
 const tpl = Object.fromEntries([...readFileSync(join(root, 'app.js'), 'utf8').matchAll(/\{ id: '([\w-]{2,40})', (?:\w+: [\w.]+, )*name: '((?:[^'\\]|\\.)*)'/g)].map(m => [m[1], m[2].replace(/\\(.)/g, '$1')])); if (!Object.keys(tpl).length) console.warn('! В app.js не нашлись названия сценариев');

@@ -71,6 +71,7 @@ export async function plan(env) {
 export const usd = c => '$' + (c / 100).toFixed(2).replace(/\.00$/, '');
 export const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
 export const days = n => n + ' ' + plural(n, 'день', 'дня', 'дней');
+export const span = s => { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60), d = Math.floor(h / 24), H = n => n + ' ' + plural(n, 'час', 'часа', 'часов'), M = n => n + ' ' + plural(n, 'минуту', 'минуты', 'минут'); return d ? days(d) + (h % 24 ? ' ' + H(h % 24) : '') : h ? H(h) + (m % 60 ? ' ' + M(m % 60) : '') : M(m); }; // не работал… 42 минуты
 const ru = (s, o) => new Date(s * 1000).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', ...o });
 export const date = s => ru(s, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (МСК)';
 export const short = s => ru(s, { day: 'numeric', month: 'short' });
