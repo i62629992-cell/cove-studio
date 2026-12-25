@@ -1219,7 +1219,7 @@ function renderTl() {
     }
     const es = PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id));
     return `<div class="lane" data-lane="${l.id}">${es.map(e => {
-      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6)) * s), a = (e.show - e.start) * s / w * 100;
+      const x = Math.max(0, e.start) * s, w = Math.max(26, (e.show - e.start + Math.max(e.len, 0.6, e.win ? e.win.end - e.show : 0)) * s), a = (e.show - e.start) * s / w * 100;
       return `<button class="blk${e.it.id === sel ? ' on' : ''}" data-id="${e.it.id}" style="left:${x}px;width:${w}px;background:${e.sys ? '#7a7a85' : esc(e.p.color)};--a:${a.toFixed(1)}%" title="${esc(C.preview(e.it))}">${ico(e.it.kind)}<span>${esc(C.preview(e.it))}</span></button>`;
     }).join('')}</div>`;
   }).join('');
@@ -1260,7 +1260,7 @@ function addItem(kind, extra, stay) {
 }
 function select(id, seekTo) {
   sel = id;
-  if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
+  if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.win ? e.win.tap - 0.32 : e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
   if (rt !== 'item') rt = 'item';
   draw(); renderList(); renderRight(); renderTl();
   const b = document.querySelector(`.blk[data-id="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
