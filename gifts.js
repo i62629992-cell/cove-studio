@@ -158,7 +158,7 @@
     box(f, m, B) { const t = this.tr; if (t) { if (t.o.at(f) <= 0) return; m = mul(m, t.at(f), new F(6)); } for (const k of this.L) k.box(f, m, B); }
   }
   class Layer {
-    constructor(l) { this.nm = l.nm; this.ip = l.ip; this.op = l.op; this.st = l.st || 0; this.sr = l.sr || 1; this.tr = new Move(l.ks); this.par = null; this.L = null; this.size = null; this.tt = l.tt || 0; this.mask = null; this.bm = BLEND[l.bm || 0]; this.w = new F(6); this.wf = NaN; this.q = new F(6); }
+    constructor(l) { this.ip = l.ip; this.op = l.op; this.st = l.st || 0; this.sr = l.sr || 1; this.tr = new Move(l.ks); this.par = null; this.L = null; this.size = null; this.tt = l.tt || 0; this.mask = null; this.bm = BLEND[l.bm || 0]; this.w = new F(6); this.wf = NaN; this.q = new F(6); }
     world(f) { if (this.wf !== f) { this.wf = f; const m = this.tr.at(f); this.par ? mul(this.par.world(f), m, this.w) : this.w.set(m); } return this.w; }
     live(f) { return f >= this.ip && f < this.op && this.L && this.L.length > 0; }
     draw(c, f, m, a) {
@@ -198,7 +198,7 @@
       if (l.ty === 0) { const a = (J.assets || []).find(a => a.id === l.refId); if (a && a.layers) { o.L = scene(J, a.layers, T); o.size = [l.w || a.w || J.w, l.h || a.h || J.h]; } }
       else if (l.ty === 4) { const g = group(l.shapes || [], [], T).node; o.L = g ? g.L : []; }
     });
-    LL.forEach((l, i) => { if (!l.td && !(LL[i + 1] && LL[i + 1].tt && l.td !== 0 && l.td) && R[i].L) out.unshift(R[i]); }); return out;
+    LL.forEach((l, i) => { if (!l.td && R[i].L) out.unshift(R[i]); }); return out;
   }
   const ID = [1, 0, 0, 1, 0, 0];
   class Anim { // один подарок
@@ -212,15 +212,87 @@
       if (a < 0.996 || this.fade) return apart(c, B, a, null, (s, at) => { s.save(); this.shot(s, f, at(m)); s.restore(); }); c.save(); this.shot(c, f, m); c.restore();
     }
     shot(c, f, m) { c.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); c.beginPath(); c.rect(0, 0, this.w, this.h); c.clip(); list(c, this.L, f, m, 1); LP = null; }
+    icon(color, px) { // значок узора: силуэт из файла, перекрашенный
+      const I = this.ic = this.ic || { m: new Map() }, key = color + px; if (I.m.has(key)) return I.m.get(key); if (!I.L) { const A = this.J.assets || [], p = this.J.layers.find(l => l.nm === 'Pattern'), q = p && A.find(a => a.id === p.refId), i = q && q.layers.find(l => l.refId), z = i && A.find(a => a.id === i.refId); I.L = z ? scene(this.J, z.layers) : []; }
+      if (!I.L.length) return null; const v = document.createElement('canvas'), x = v.getContext('2d'), n = v.width = v.height = Math.max(4, Math.ceil(px)); list(x, I.L, 0, [n / 512, 0, 0, n / 512, 0, 0], 1); LP = null; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, n, n); if (I.m.size > 40) I.m.clear(); I.m.set(key, v); return v;
+    }
     ground(c, m) { if (!this.back) this.back = scene(this.J, this.J.layers); c.save(); list(c, this.back, 0, m, 1); c.restore(); LP = null; } // фон и узор NFT, неподвижны
   }
 
   /* ---------- window.GIFTS ---------- */
-  const G = window.GIFTS = { list: [], source: 'none', onload: null }, BY = new Map(), DATA = new Map();
+  const G = window.GIFTS = { list: [], source: 'none', onload: null }, BY = new Map(), DATA = new Map(), PICS = new Map(), KEEP = new Set(), KEY = 'cs.nft', CALM = matchMedia('(prefers-reduced-motion: reduce)');
+  const good = r => !!r && /^[a-z0-9-]{1,80}$/.test(r.id) && (r.kind === 'star' || r.kind === 'nft'), note = r => { if (good(r) && !BY.has(r.id)) BY.set(r.id, r); }, say = () => { if (G.onload) G.onload(); };
+  const mem = () => { try { const L = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(L) ? L.filter(good) : []; } catch (e) { return []; } };
+  const get = async (u, n) => { try { const r = await fetch(u); if (r.ok) return await r.json(); return null; } catch (e) { if (!n) return null; await new Promise(q => setTimeout(q, 900)); return get(u, n - 1); } };
+  G.ready = get('gifts/list.json', 1).then(L => { L = Array.isArray(L) ? L.filter(good) : []; if (L.length) G.source = 'file'; const own = L.length ? mem().filter(r => !L.some(q => q.id === r.id)) : []; G.list = own.concat(L); G.list.forEach(note); return G.list; });
   G.get = id => BY.get(id) || null;
-  G.has = id => DATA.has(id) && !!DATA.get(id).a;
-  G.ready = fetch('gifts/list.json').then(r => r.ok ? r.json() : []).catch(() => []).then(L => { G.list = Array.isArray(L) ? L : []; G.list.forEach(g => BY.set(g.id, g)); if (G.list.length) G.source = 'file'; return G.list; });
-  G.load = id => { let d = DATA.get(id); if (!d) DATA.set(id, d = { a: null }); if (!d.p) d.p = fetch('gifts/' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(J => { d.a = new Anim(J); return true; }).catch(() => { d.p = null; return false; }); return d.p; };
-  G._anim = id => DATA.get(id).a;
-  G._frame = (c, id, f, px, full) => { const a = DATA.get(id).a, k = px / a.w, m = [k, 0, 0, k, 0, 0]; if (!full || !a.nft) return a.paint(c, f, m, 1); a.ground(c, m); const s = 0.63; a.paint(c, f, [k * s, 0, 0, k * s, px * (1 - s) / 2, px * (1 - s) / 2], 1); };
+  G.url = id => 'gifts/' + id + '.webp';
+  G.has = id => !!(DATA.get(id) || {}).a;
+  G.dur = id => { const a = (DATA.get(id) || {}).a; return a ? a.len / a.fr : 3; };
+  G.load = id => {
+    if (!/^[a-z0-9-]{1,80}$/.test(id)) return Promise.resolve(false); let d = DATA.get(id) || { a: null, p: null }; DATA.delete(id); DATA.set(id, d); if (d.a || d.p) return d.p || Promise.resolve(true);
+    for (const [k, q] of DATA) { if (DATA.size <= 36) break; if (q.a && !KEEP.has(k)) DATA.delete(k); } // держим в памяти не больше трёх с половиной десятков, подарки открытого ролика не выбрасываем
+    return d.p = get('gifts/' + id + '.json', 1).then(J => { d.a = new Anim(J); d.p = null; say(); return true; }).catch(() => { d.p = null; d.bad = Date.now(); return false; });
+  };
+  G.media = id => { // картинка: для аватарок, миниатюр и пока анимация ещё едет
+    let m = PICS.get(id); if (!/^[a-z0-9-]{1,80}$/.test(id)) return null; if (m && !(Date.now() - m.bad > 8000)) return m; const el = new Image(); PICS.set(id, m = { el, w: 0, h: 0, url: G.url(id), ready: false, key: 'gift:' + id, gift: true, star: (BY.get(id) || {}).kind === 'star' });
+    m.p = new Promise(q => { el.onload = () => { m.w = el.naturalWidth; m.h = el.naturalHeight; m.ready = true; q(true); say(); }; el.onerror = () => { m.bad = Date.now(); q(false); }; }); el.src = m.url; return m;
+  };
+  const refs = P => [...new Set([...JSON.stringify(P || {}).matchAll(/"gift(?:":"|:)([a-z0-9-]+)"/g)].map(m => m[1]))];
+  G.need = async P => { // всё, что нужно ролику: анимации и картинки. false — что-то не загрузилось, вместо анимации будет картинка
+    for (const it of (P && P.items) || []) if (it.gift && it.g) note(Object.assign({}, it.g)); const L = refs(P); KEEP.clear(); L.forEach(id => KEEP.add(id));
+    const ok = await Promise.all(L.map(async id => { const m = G.media(id), [a] = await Promise.all([G.load(id), m && m.p]); return a; })); return ok.every(Boolean);
+  };
+
+  /* кадр подарка в любой холст: середина (cx, cy), сторона size, время в секундах. opt.once — один раз и замирает, opt.fast — для показа на экране: 30 кадров в секунду и готовая картинка кадра */
+  const SPR = new Map();
+  G.draw = (c, id, cx, cy, size, t, opt) => {
+    const d = DATA.get(id), a = d && d.a, o = opt || {}, q = c.getTransform(), al = c.globalAlpha; if (!(size > 0) || al <= 0) return !!a; if (!a) { if (!d || (!d.p && !(Date.now() - d.bad < 8000))) G.load(id); poster(c, id, cx, cy, size); return false; }
+    let f = Math.max(0, +t || 0) * a.fr; f = o.once ? Math.min(f, a.len - 1) : f % a.len; if (o.fast) f = Math.floor(f / 2) * 2;
+    const k = size / a.w, m = mul([q.a, q.b, q.c, q.d, q.e, q.f], [k, 0, 0, k, cx - size / 2, cy - size / 2], new F(6)); c.save(); c.shadowColor = 'transparent';
+    if (o.fast && Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6 && m[0] > 0 && m[3] > 0) {
+      const w = Math.max(1, Math.round(m[0] * a.w)), h = Math.max(1, Math.round(m[3] * a.h)), key = id + w; let s = SPR.get(key); if (s) SPR.delete(key); else { if (SPR.size > 7) { const [k, v] = SPR.entries().next().value; SPR.delete(k); s = v; } else s = { x: document.createElement('canvas').getContext('2d') }; s.x.canvas.width = w; s.x.canvas.height = h; s.f = NaN; } SPR.set(key, s);
+      if (s.f !== f || s.a !== a) { s.x.setTransform(1, 0, 0, 1, 0, 0); s.x.clearRect(0, 0, w, h); a.paint(s.x, a.ip + f, [w / a.w, 0, 0, h / a.h, 0, 0], 1); s.f = f; s.a = a; } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(s.x.canvas, Math.round(m[4]), Math.round(m[5]));
+    } else a.paint(c, a.ip + f, m, al);
+    c.restore(); return true;
+  };
+  function poster(c, id, cx, cy, size) { // пока анимации нет. У NFT картинка вместе с фоном: края растворяем, предмет встаёт на своё место
+    const m = G.media(id); if (!m || !m.ready) return; if ((BY.get(id) || {}).kind !== 'nft') return c.drawImage(m.el, cx - size / 2, cy - size / 2, size, size);
+    if (!m.soft) { const v = m.soft = document.createElement('canvas'), n = v.width = v.height = 480, x = v.getContext('2d'), g = x.createRadialGradient(n / 2, n / 2, n * 0.3, n / 2, n / 2, n * 0.44); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'source-in'; x.drawImage(m.el, 0, 0, n, n); }
+    const w = size / 0.63; c.drawImage(m.soft, cx - w / 2, cy - w / 2, w, w);
+  }
+  // фон NFT с узором из его файла: квадрат w с серединой (cx, cy); нет файла — картинка целиком
+  G.ground = (c, id, cx, cy, w) => { const a = (DATA.get(id) || {}).a, q = c.getTransform(); if (!a || !a.nft) return false; const k = w / a.w; c.save(); a.ground(c, mul([q.a, q.b, q.c, q.d, q.e, q.f], [k, 0, 0, k, cx - w / 2, cy - w / 2], new F(6))); c.restore(); return true; };
+  G.sym = (id, color, px) => { const a = (DATA.get(id) || {}).a; return a && a.nft ? a.icon(color, px) : null; }; // значок узора нужного цвета
+
+  /* живые картинки в интерфейсе: один таймер на всех, 30 кадров в секунду, невидимые стоят */
+  const LIVE = new Map(); let tick = 0, last = 0, turn = 0;
+  const wake = () => { if (!tick && !document.hidden) tick = requestAnimationFrame(beat); }, eye = new IntersectionObserver(E => { E.forEach(e => { const l = LIVE.get(e.target); if (l) l.seen = e.isIntersecting; }); wake(); }, { rootMargin: '40px' });
+  document.addEventListener('visibilitychange', wake); CALM.addEventListener('change', () => { LIVE.forEach(l => { l.done = false; }); wake(); });
+  function beat(now) {
+    tick = 0; if (now - last < 30) return wake(); last = now; const L = [...LIVE.values()].filter(l => l.on && l.seen && !l.done), end = performance.now() + 12; if (!L.length) return;
+    for (let i = 0; i < L.length; i++) { const l = L[(turn + i) % L.length]; frame(l, now); if (performance.now() > end) { turn = (turn + i + 1) % L.length; break; } } wake(); // не успели всех за кадр — остальные рисуются в следующем
+  }
+  function frame(l, now) {
+    const c = l.c, W = c.clientWidth, H = c.clientHeight, z = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(W * z)), h = Math.max(1, Math.round(H * z)); if (!c.isConnected && l.was) return void LIVE.delete(c); l.was = c.isConnected; if (!W) return;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; l.back = null; } const x = l.x, a = (DATA.get(l.id) || {}).a, s = Math.max(w, h), nft = l.bg && (BY.get(l.id) || {}).kind === 'nft';
+    if (!a) { const m = G.media(l.id), d = DATA.get(l.id) || {}; if (!d.p && !(Date.now() - d.bad < 8000)) G.load(l.id); if (m && m.ready && l.pic !== m) { l.pic = m; x.clearRect(0, 0, w, h); nft ? x.drawImage(m.el, (w - s) / 2, (h - s) / 2, s, s) : poster(x, l.id, w / 2, h / 2, Math.min(w, h)); } return; }
+    if (l.t0 === null) l.t0 = now; let f = (now - l.t0) / 1000 * a.fr; if (CALM.matches) { f = 0; l.done = true; } else if (l.once && f >= a.len - 1) { f = a.len - 1; l.done = true; } f %= a.len;
+    x.setTransform(1, 0, 0, 1, 0, 0); if (nft && a.nft) { if (!l.back) { l.back = document.createElement('canvas'); l.back.width = w; l.back.height = h; a.ground(l.back.getContext('2d'), [s / a.w, 0, 0, s / a.h, (w - s) / 2, (h - s) / 2]); } x.drawImage(l.back, 0, 0); } else x.clearRect(0, 0, w, h);
+    const g = nft && a.nft ? s * 0.63 : Math.min(w, h); a.paint(x, a.ip + f, [g / a.w, 0, 0, g / a.h, (w - g) / 2, (h - g) / 2], 1);
+  }
+  G.live = (c, id, opt) => {
+    const o = opt || {}, l = { c, x: c.getContext('2d'), id, bg: !!o.bg, once: !!o.once, on: true, seen: false, t0: null, back: null, pic: null, done: false, was: false }; LIVE.set(c, l); eye.unobserve(c); eye.observe(c); G.media(id); G.load(id).then(() => { l.done = false; wake(); }); wake();
+    return { play() { l.on = true; if (l.done || l.once) { l.t0 = null; l.done = false; } wake(); }, stop() { l.on = false; }, destroy() { l.on = false; if (LIVE.get(c) === l) { LIVE.delete(c); eye.unobserve(c); } } };
+  };
+
+  /* NFT по ссылке или названию с номером */
+  G.byLink = async text => {
+    await G.ready; let s = String(text || '').trim(); const u = /slug=([\w-]+)/i.exec(s); if (u) s = u[1]; else if (s.includes('/')) s = s.replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^.*\//, '');
+    const m = /([a-z][a-z'’. -]*?)[\s#№-]+(\d{1,7})$/i.exec(s.replace(/\.(lottie\.json|json|webp|tgs|jpg)$/i, '')); if (!m) throw new Error('Не вижу здесь NFT. Пример: t.me/nft/PlushPepe-22');
+    const id = m[1].toLowerCase().replace(/[^a-z]/g, '') + '-' + +m[2], r = BY.get(id); if (r) return r; if (!window.COVE_BOT) throw new Error('По ссылке NFT добавляются в студии из бота');
+    let q; try { q = await (await fetch('nft?q=' + encodeURIComponent(id))).json(); } catch (e) { throw new Error('Нет связи. Попробуйте ещё раз'); } if (!good(q)) throw new Error((q && q.error) || 'Такого NFT не нашлось');
+    BY.set(q.id, q); if (!G.list.some(x => x.id === q.id)) G.list.unshift(q); try { localStorage.setItem(KEY, JSON.stringify([q].concat(mem().filter(x => x.id !== q.id)).slice(0, 60))); } catch (e) { } return q;
+  };
+  G.item = (id, extra) => { const g = BY.get(id); return g ? Object.assign({ gift: id, g: Object.assign({}, g), art: 'avatar', num: '-' }, g.kind === 'star' ? { plain: 1, stars: String(g.stars || '') } : {}, extra) : null; };
 })();
