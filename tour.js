@@ -185,7 +185,7 @@
     const noItems = () => !q('#list li[data-id]') && !!q('#cmp');
     return [
       { id: 'script', find: () => q('#projBtn'), enter: script, dlg: true, pad: 2,
-        title: 'Возьмите готовый сценарий', text: 'В этой папке ролики, где в чате дарят номер. Откройте её и нажмите на любой.' },
+        title: 'Возьмите готовый сценарий', text: 'Здесь главное меню: сценарии, подарки и NFT. Откройте и нажмите на любой.' },
       { id: 'profile', find: () => q('#left [data-act="profile"]') || q('[data-act="profile"]'), enter: script, dlg: true, optional: true, pad: 4,
         title: 'Поставьте свой ник и фото', text: () => /@covesms/i.test((q('[data-act="profile"]') || {}).textContent || '') ? 'Сейчас номер дарит @covesms. Нажмите и впишите здесь себя.' : 'Нажмите, чтобы сменить ник и фото того, кто дарит номер.' },
       { id: 'text', enter: script,
@@ -211,7 +211,7 @@
   function start(api) {
     api = api || {}; if (live) live();
     const still = calm(), had = D.activeElement;
-    let list = steps(api); list[0].enter();
+    window.CATALOG?.close(); let list = steps(api); list[0].enter();
     list = list.filter(s => !s.optional || shown(s.find({})));
     call(api, 'stop');
 
@@ -295,7 +295,7 @@
     function loop(now) {
       raf = requestAnimationFrame(loop);
       // открыт лист студии (сценарии, профиль): не мешаем, ждём закрытия
-      if (q('dialog[open]')) { dlgSeen = 1; dlgGone = 0; clearTimeout(timer); timer = 0; if (!root.hidden) root.hidden = true; return; }
+      if (q('dialog[open]') || window.CATALOG?.page) { dlgSeen = 1; dlgGone = 0; clearTimeout(timer); timer = 0; if (!root.hidden) root.hidden = true; return; }
       if (dlgSeen) {
         if (!dlgGone) dlgGone = now; if (now - dlgGone < 260) return;
         const on = list[i].dlg; dlgSeen = dlgGone = 0; root.hidden = false; key = ''; if (on) { next(); return; } focus(tip);
