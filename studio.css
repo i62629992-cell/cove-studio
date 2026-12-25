@@ -120,7 +120,6 @@ input[type=color]{width:44px;height:44px;border:0;border-radius:13px;padding:4px
 .chk input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s var(--e)}
 .chk input:checked{background:var(--link)}
 .chk input:checked::after{transform:translateX(20px)}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;background-size:cover;background-position:center}
 .av.xl{width:104px;height:104px;font-size:42px}
 .swatches{display:flex;align-items:center;margin:0 -14px;padding:0 9px;overflow-x:auto;scrollbar-width:none}
@@ -519,6 +518,8 @@ dialog #toast{position:fixed;bottom:calc(var(--B) + 14px)}
   #app[data-kb=cmp] .lscroll{display:block}
 }
 
+@media (max-height:520px) and (min-width:560px) and (max-width:739px){#tStart{display:none}.transport{gap:0}#clock{margin-left:6px}}
+
 /* ======================================================================
    Компьютер: вкладки и их содержимое слева, ролик по центру, настройки справа, дорожки снизу
    ====================================================================== */
@@ -532,6 +533,9 @@ dialog #toast{position:fixed;bottom:calc(var(--B) + 14px)}
   #right{grid-area:r;border-left:1px solid var(--line)}
   .panel{position:relative;z-index:1;padding-top:12px}
   .swatches{flex-wrap:wrap;overflow:visible}
+  .pc1 .av{width:42px;height:42px}
+  .pc1 input[type=text]{padding:9px 10px;font-size:15px}
+  dialog #toast{top:auto}
   .ny .panel{padding-top:30px}
   .grab{display:none}
   .pad{padding:4px 16px 20px}
