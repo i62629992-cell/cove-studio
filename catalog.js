@@ -218,7 +218,7 @@
   }
   function solo(id) { // короткий ролик: чёрный чат и один подарок
     const A = app(), p = A.blank(), g = id[0] === '+' ? window.FLAGS.list.find(x => x.code === id.slice(1)) : one(id); if (!g) return;
-    Object.assign(p.chat, { theme: 'black', pattern: 'space', format: 'three', outside: '#000000', caption: '', caption2: '', msgTime: '', nftK: 0.8, status: 'в сети', unread: '', endPause: 2.4, startPause: 0.3, typeInput: false }); p.name = g.name; p.silent = true; p.music = null;
+    Object.assign(p.chat, { theme: 'black', pattern: 'space', format: 'three', outside: '#000000', caption: '', caption2: '', msgTime: '', nftK: 0.66, status: 'в сети', unread: '', endPause: 2.4, startPause: 0.3, typeInput: false }); p.name = g.name; p.silent = true; p.music = null;
     A.closeDlg(); close(); A.projects.fresh(p); const f = fields(id); f.who = (S.me ? A.me() : A.hero()).id; const it = A.add('nft', f, true); A.pane('video'); A.select(it.id); A.seek(0); A.toast('Ролик готов, посмотрите'); G()?.need?.(A.P)?.then(() => { A.draw(); A.play(); }).catch(() => { });
   }
 
