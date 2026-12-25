@@ -171,7 +171,7 @@
   const busyP = () => { const P = app().P; return !!(P && P.items.some(i => i.kind !== 'date')); };
   // кто дарит кому и куда положить: одинаково у подарка и у номера
   const giver = () => { const A = app(), me = A.me()?.name || 'Вы'; return `<div class="seg c-who" role="radiogroup" aria-label="Кто дарит">${[[0, A.nick()], [1, me]].map(([k, n]) => `<button type="button" role="radio" aria-checked="${!!k === S.me}" data-c="who:${k}" class="${!!k === S.me ? 'on' : ''}">${A.avatar(k ? A.me()?.avatar : A.hero().avatar, n)}<span>${esc(n)}</span></button>`).join('')}</div>`; };
-  const doit = id => swapIt() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Заменить подарок</button>` : busyP() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Добавить в ролик</button><button type="button" class="btn c-wide" data-c="solo:${esc(id)}">Новый ролик с ним</button>` : `<button type="button" class="btn pri c-wide" data-c="solo:${esc(id)}">Сделать ролик</button>`;
+  const doit = id => swapIt() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Заменить подарок</button>` : busyP() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Добавить в ролик</button><button type="button" class="btn c-wide" data-c="solo:${esc(id)}">Новый ролик</button>` : `<button type="button" class="btn pri c-wide" data-c="solo:${esc(id)}">Сделать ролик</button>`;
   const table = L => `<dl class="c-gt">${L.filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   function giftSheet(g) {
     const nft = g.kind === 'nft', st = n => `${svg(I.star)}${n}`;

@@ -166,9 +166,9 @@ dialog.cat #dlgBody{padding:0}
 .hm-shelf .hm-ar{top:calc(50% + 10px);left:auto}
 .hm-shelf .hm-ar.l{left:calc(50% - 50vw + 14px)}.hm-shelf .hm-ar.r{right:calc(50% - 50vw + 14px)}
 .c-gs .c-des{margin:0 -20px;padding:2px 20px}
-.c-go{display:grid;gap:9px;position:sticky;bottom:0;margin:4px -20px 0;padding:12px 20px calc(16px + var(--sb) + var(--tg-bot,0px));background:var(--pan);z-index:2}
-.c-wide{width:100%;min-height:54px;border-radius:16px;font:650 16.5px var(--uf);transition:transform .12s}
-.c-wide.pri{background:var(--red);border:0;color:#fff}
+.c-go{display:flex;flex-wrap:wrap;gap:9px;position:sticky;bottom:0;margin:4px -20px 0;padding:12px 20px calc(16px + var(--sb) + var(--tg-bot,0px));background:var(--pan);z-index:2}
+.c-wide{flex:1 1 auto;min-height:54px;border-radius:16px;font:650 16.5px var(--uf);transition:transform .12s}
+.c-wide.pri{flex-grow:2;background:var(--red);border:0;color:#fff}
 .c-wide.del{color:var(--hot)}
 .c-hd{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 52px 12px 0;position:relative}
 .c-hd .c-ph{width:58px;height:58px;border-radius:12px}
@@ -204,3 +204,4 @@ dialog.cat #dlgBody{padding:0}
   .c-gg{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:20px 14px}
 }
 @media(prefers-reduced-motion:reduce){#home *,.c-shop *,dialog.cat *{transition:none!important}}
+.c-pm .c-wide{flex-basis:100%}
