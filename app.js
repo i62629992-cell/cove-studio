@@ -359,6 +359,16 @@ const tplSoloIce = () => solo('Крупным планом, лёд', { theme: 'i
 const nftRow = (name, chat, L) => timed(name, Object.assign({ theme: 'black', pattern: 'space', msgTime: '', nftK: 0.8 }, chat), 0.9 + L.length * 2.2, [DAY, ...L.map((x, i) => [i ? 0.1 + i * 2.2 : -0.45, 'nft', '', Object.assign({ design: 'nft', num: '-' }, x)])]);
 const tplNftNum = () => nftRow('NFT-номера', {}, [['JP', 'black'], ['US', 'violet'], ['FR', 'ocean'], ['BR', 'emerald'], ['GB', 'ruby'], ['IT', 'midnight']].map(([country, back]) => ({ country, back })));
 const tplNftOwn = () => nftRow('Свои NFT-подарки', {}, [0, 1, 2, 3].map(() => ({ art: 'avatar', design: '', back: 'auto', own: true })));
+/* Подарки с родной анимацией (папка gifts). Окошко открывается не сразу: сперва видно карточку */
+const giftRow = (name, L, x) => nftRow(name, {}, L.map(id => Object.assign(GIFTS.item(id) || { gift: id }, { design: '', label: '', confetti: false }, x)));
+const giftWinTpl = (name, id) => { const p = giftRow(name, [id], { win: 1, winLen: 3.5, winAt: 1.9 }); p.chat.endPause = 1; return p; };
+const GIFTT = [
+  { id: 'gbear', name: 'Мишка-ангел', desc: 'новый мишка за 50 звёзд, потом открывается окошко подарка', make: () => giftWinTpl('Мишка-ангел', 'g5868290979907241513') },
+  { id: 'gstars', name: 'Подарки за звёзды', desc: 'десять обычных подарков подряд: мишка, сердце, роза, ракета и другие', make: () => giftRow('Подарки за звёзды', ['g5868290979907241513', 'g5170145012310081615', 'g5170250947678437525', 'g5168103777563050263', 'g5170144170496491616', 'g5170314324215857265', 'g5170564780938756245', 'g5168043875654172773', 'g5170690322832818290', 'g5170521118301225164']) },
+  { id: 'gnft', name: 'NFT-подарки', desc: 'шесть NFT, у каждого свой фон и узор', make: () => giftRow('NFT-подарки', ['plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22'], { label: '-' }) },
+  { id: 'gwin', name: 'NFT с окошком', desc: 'Plush Pepe, потом открывается его окошко', make: () => giftWinTpl('NFT с окошком', 'plushpepe-22') },
+];
+const giftTpls = window.GIFTS ? GIFTS.ready.then(L => { if (L.length) TEMPLATES.unshift(...GIFTT.filter(x => !TEMPLATES.includes(x))); }) : Promise.resolve(); // нет папки с подарками — нет и сценариев
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', padB: 19, msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
   ...gifts([['GB', 'Last Christmas 🤍', -0.06], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
 const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam', sendFly: true }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
@@ -913,6 +923,19 @@ function paintDesigns() {
 }
 let dzT = 0;
 function queueDesigns() { cancelAnimationFrame(dzT); dzT = requestAnimationFrame(paintDesigns); }
+/* настройки подарка с родной анимацией (it.gift): сверху сам подарок и окошко, дальше подписи */
+function giftPane(it) {
+  const g = it.g || window.GIFTS?.get(it.gift) || {}, nft = g.kind === 'nft', from = pp(it.who), n = parseInt(it.stars, 10) || 0;
+  let h = `<label class="f">Подарок</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="${esc('gifts/' + it.gift + '.webp')}" alt="" width="64" height="64" style="flex:none;border-radius:16px;background:var(--fill)"><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(g.name || 'Подарок')}</b><small style="color:var(--mut)">${nft ? 'NFT' + (g.num ? ' #' + esc(g.num) : '') : n ? n + ' ' + plural(n, 'звезда', 'звезды', 'звёзд') : 'Обычный подарок'}</small></span></div><button type="button" class="btn" data-act="giftSwap" style="width:100%;margin-bottom:12px">Другой подарок</button>`;
+  h += F.chk('Открыть окошко', 'it.win', !!it.win) + (it.win ? F.range('Сколько держать окошко', 'it.winLen', it.winLen || 3.5, 1, 8, 0.5, ' с') : '');
+  if (nft) h += F.text('Название', 'it.nftName', it.nftName || '', g.name) + F.text('Модель', 'it.model', it.model || '', g.model) + F.text('Фон', 'it.backdrop', it.backdrop || '', g.backdrop) + F.text('Узор', 'it.symbol', it.symbol || '', g.symbol, 'Меняется только подпись. «-» — скрыть строку.');
+  else h += F.text('Цена в звёздах', 'it.stars', it.stars || '', 'Например: 50', 'Обмен посчитается сам. Пусто — без звёзд.') + F.area('Текст на карточке', 'it.note', it.note || '', 'Авто: про профиль и обмен. «-» — скрыть');
+  h += F.text('Надпись над карточкой', 'it.label', it.label || '', 'Авто: кто отправил подарок', 'Пусто — авто. «-» — скрыть.') + F.text('Заголовок', 'it.title', it.title || '', nft ? 'Подарок от ' + (from?.me ? 'Вас' : from?.name || '') : from?.me ? 'Подарок для ' + ((P.people.find(q => !q.me) || {}).name || '') : 'Подарок от ' + (from?.name || ''));
+  if (it.win) h += F.range('Когда открыть окошко', 'it.winAt', it.winAt || 0.9, 0.5, 6, 0.1, ' с') + (nft ? '' : F.text('Дата в окошке', 'it.winDate', it.winDate || '', '24.12.26 в 23:15', 'Пусто — сегодня.'));
+  h += F.text('Кнопка', 'it.btn', it.btn || '', 'Посмотреть', '«-» — скрыть кнопку');
+  if (nft) h += F.text('Номер NFT', 'it.num', it.num === '-' ? '' : it.num || '', g.num ? '#' + g.num : '', 'Пусто — без номера.') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
+  return h + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 1, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
+}
 function renderRight() {
   queueDesigns();
   [...$('rtabs').children].forEach(b => b.classList.toggle('on', b.dataset.rt === rt));
@@ -964,8 +987,8 @@ function renderRight() {
   if (k === 'nft') {
     const isNum = /^num:/.test(it.art || '');
     const arts = [['avatar', 'Аватар отправителя (медальон)'], ['num:strip', 'Номер страны с флагом'], ['phone', 'NFT-номер +888 (карточка с номером)'], ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
-    h += F.sel('Предмет', 'it.art', it.art || 'planet', arts);
-    if (isNum) {
+    h += it.gift ? giftPane(it) : F.sel('Предмет', 'it.art', it.art || 'planet', arts);
+    if (it.gift) { /* всё уже в giftPane */ } else if (isNum) {
       h += `<label class="f">Дизайн</label><div class="designs">${Object.entries(C.DESIGNS).sort((a, b) => TOPD.indexOf(b[0]) - TOPD.indexOf(a[0])).map(([k2, n]) => `<button type="button" data-design="${k2}" class="${(it.design || 'strip') === k2 ? 'on' : ''}"><canvas></canvas>${n}</button>`).join('')}</div>`;
       if (nums().length > 1) h += `<button class="btn" data-act="sameDesign" style="width:100%;margin-top:8px">Такой дизайн всем номерам</button>`;
       h += F.chk('Фон чата под номер', 'chat.matchBg', P.chat.matchBg !== false, MATCH[it.design] ? 'Фон чата станет похож на этот номер.' : '');
@@ -1098,12 +1121,13 @@ function phoneChat(R, st) {
 /* сообщение на телефоне: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
   num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
+  gift: ['Подарок', 'Открыть окошко', 'Сколько держать окошко', 'Цена в звёздах', 'Текст на карточке', 'Название', 'Модель', 'Фон', 'Узор'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
 function phoneItem(R, it, st) {
   const pad = R.firstElementChild, kids = [...pad.children], tail = kids.filter(n => n.matches('.row') && n.querySelector('[data-act=up],[data-act=del]')), secs = [[]]; let f = null;
   kids.forEach(n => { if (tail.includes(n)) return; if (n.tagName === 'H3') { secs.push([]); secs[secs.length - 1].name = n.firstChild.textContent; f = null; if (secs.length === 2) secs[1].head = n; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
-  const main = secs[1] || [], M2 = MAIN[it.kind === 'nft' && /^num:/.test(it.art || '') ? 'num' : it.kind], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x));
+  const main = secs[1] || [], M2 = MAIN[it.gift ? 'gift' : it.kind === 'nft' && /^num:/.test(it.art || '') ? 'num' : it.kind], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x));
   const box = document.createElement('div'); box.className = 'pad mset'; box.append(main.head); top.forEach(x => box.append(...x.n));
   const g = document.createElement('div'); g.className = 'mg'; const fold = (n, ic, col, L) => { if (!L.length) return; const d = document.createElement('details'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary class="mrow">${sq(ic, col)}<span>${n}</span>${ico('next')}</summary>`; const b = document.createElement('div'); b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
   fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', '#66727f', rest); fold('Пауза и время', 'clock', '#3a7dc0', secs.find(x => x.name === 'Тайминг') || []); fold('Эффект и реакция', 'star', '#cf7a26', secs.find(x => x.name === 'Оформление') || []);
@@ -1429,6 +1453,7 @@ function handleAct(e) {
   else if (a === 'del') { change(() => P.items.splice(i, 1)); sel = P.items[Math.min(i, P.items.length - 1)]?.id || null; refresh('all'); toast('Удалено · Ctrl+Z — вернуть'); }
   else if (a === 'songText') songText();
   else if (a === 'giftPics') giftDlg();
+  else if (a === 'giftSwap') { window.APP.swap = sel; typeof giftsTab === 'function' ? pane('gifts') : window.CATALOG?.gifts?.(); } // витрина заменит подарок у этого сообщения
   else if (a === 'plainAll') { const it = cur(), n = ownGifts().length; change(() => ownGifts().forEach(i => { i.plain = it.plain; i.stars = it.stars; i.label = it.label; })); toast('Готово, карточек: ' + n); }
   else if (a === 'sameDesign') { const it = cur(); change(() => { nums().forEach(i => { i.design = it.design; i.move = it.move; i.back = it.back; }); matchBg(); }); toast('Дизайн поставлен всем номерам'); }
   else if (a === 'profile') profile();
@@ -1729,6 +1754,7 @@ function songText() {
 const tplPics = new Map();
 function tplPic(x) {
   const p = x.make('nft'); fix(p); const c = document.createElement('canvas'); c.width = c.height = 168; const g = c.getContext('2d'), T = C.THEMES[p.chat.theme] || C.THEMES.black, gr = g.createLinearGradient(0, 0, 60, 168); gr.addColorStop(0, T.wall[1]); gr.addColorStop(1, T.wall[2]); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
+  const one = p.items.find(i => i.gift); if (one && window.GIFTS && !GIFTS.has(one.gift)) GIFTS.load(one.gift).then(ok => { if (ok) g.drawImage(tplPic(x), 0, 0); }); // анимация доедет — картинка обновится
   const it = p.items.find(i => i.kind === 'nft') || { id: 'x', kind: 'nft', art: 'num:strip', country: p.items.find(i => i.kind === 'flag' || i.country)?.country || 'US', back: 'auto', num: '-' };
   C.nftThumb(g, 168, 168, p, it, p.people.find(q => q.id === it.who) || p.people[0], it.design || (/^num:/.test(it.art || '') ? 'strip' : undefined), M); return c;
 }
@@ -1737,7 +1763,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['gbear', 'gstars', 'gnft', 'gwin', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>
@@ -2232,6 +2258,7 @@ const ro2 = new ResizeObserver(() => P && renderTl()); ro2.observe($('tscroll'))
 
 /* ---------- чем пользуются другие файлы студии (catalog.js) ---------- */
 window.APP = {
+  swap: null, // id сообщения, у которого витрина меняет подарок
   $, esc, uid, ico, plural, fmt, mob, LS, C, M, toast, tap: () => window.COVE_BOT?.tap?.(),
   get P() { return P; }, get PL() { return PL || (PL = C.plan(P)); }, get pid() { return pid; }, get t() { return t; }, get playing() { return playing; },
   change, draw, cur, select, seek, play, stop, pane, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
@@ -2243,7 +2270,7 @@ window.APP = {
 async function boot(hot) {
   // файлы
   const recs = await Promise.race([dbDo('readonly', s => s.getAll()), new Promise(r => setTimeout(() => r([]), 3000))]) || [];
-  recs.forEach(mediaFromRec);
+  recs.forEach(mediaFromRec); await Promise.race([giftTpls, sleep(2500)]);
   try { await Promise.all(['400', '500', '600', '700', '800'].map(w => document.fonts.load(w + ' 20px Inter'))); document.fonts.addEventListener('loadingdone', () => { PL = null; draw(); }); } catch (e) { }
   if (hot && hot.P) { pid = hot.pid || uid('pr'); P = hot.P; fix(P); sel = hot.sel; t = hot.t || 0; save(true); all(); }
   else {
