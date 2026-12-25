@@ -91,10 +91,10 @@ async function live(env) {
     // у посещений нет времени, но строки лежат по порядку прихода: последний, чей вход точно был до этого часа, — граница
     one(env, `SELECT (SELECT COUNT(*) FROM visits WHERE d = ?1 AND rowid <= (SELECT MAX(v.rowid) FROM visits v JOIN sessions s ON s.uid = v.uid AND s.at BETWEEN ?2 AND ?3 WHERE v.d = ?1)) today,
       (SELECT COUNT(*) FROM users WHERE created >= ?2 + 86400) fresh, (SELECT COUNT(*) FROM users WHERE created >= ?2 AND created < ?2 + 86400) freshY, (SELECT COUNT(*) FROM users WHERE created >= ?2 AND created <= ?3) freshT`, d - 1, d0 - DAY, ago),
-    all(env, 'SELECT s.uid, s.dev, u.name, g.tpl, g.uid IS NOT NULL busy FROM sessions s LEFT JOIN users u ON u.id = s.uid LEFT JOIN doing g ON g.uid = s.uid WHERE s.live = 1 AND s.seen > ? ORDER BY s.at DESC LIMIT 200', t - LIVE),
+    all(env, 'SELECT s.uid, s.dev, u.name, g.tpl, g.uid IS NOT NULL busy FROM sessions s LEFT JOIN users u ON u.id = s.uid LEFT JOIN doing g ON g.uid = s.uid WHERE s.live = 1 AND s.seen > ?1 AND s.uid <> ?2 ORDER BY s.at DESC LIMIT 200', t - LIVE, +env.ADMIN_ID),
     one(env, 'SELECT id, at, text, btn, total, sent, failed, state FROM posts WHERE state = 1 ORDER BY id DESC LIMIT 1'),
     one(env, 'SELECT id FROM videos ORDER BY at DESC, id DESC LIMIT 1')]);
-  const who = list.length ? null : await one(env, 'SELECT s.uid, s.seen, u.name FROM sessions s LEFT JOIN users u ON u.id = s.uid ORDER BY s.seen DESC LIMIT 1');
+  const who = list.length ? null : await one(env, 'SELECT s.uid, s.seen, u.name FROM sessions s LEFT JOIN users u ON u.id = s.uid WHERE s.uid <> ? ORDER BY s.seen DESC LIMIT 1', +env.ADMIN_ID);
   return { t, day: d, me: +env.ADMIN_ID, on: list.length, online: list.slice(0, 60), recent: who, users: n.users, videos: n.videos, today: n.today, made: n.made, fresh: before.fresh, was: { today: [before.today, n.todayY], fresh: [before.freshT, before.freshY], made: [n.madeT, n.madeY] }, asks: n.asks, lastAsk: n.lastAsk, lastVid: vid1 ? vid1.id : '', pause: +n.pause === 1, post };
 }
 
