@@ -104,8 +104,8 @@ h3:first-child{margin-top:0}
 label.f{display:block;font-weight:600;font-size:14px;color:var(--ink2);margin:16px 0 6px}
 label.f:first-child{margin-top:0}
 label.f output{float:right;color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
-input[type=text],input[type=number],textarea,select{width:100%;font-size:16px;border:1px solid transparent;background:var(--fill);border-radius:13px;padding:9px 13px;min-height:44px;transition:border-color .15s;-webkit-appearance:none;appearance:none}
-input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{outline:none;border-color:var(--link)}
+input[type=text],input[type=search],input[type=number],textarea,select{width:100%;font-size:16px;border:1px solid transparent;background:var(--fill);border-radius:13px;padding:9px 13px;min-height:44px;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+input[type=text]:focus,input[type=search]:focus,input[type=number]:focus,textarea:focus,select:focus{outline:none;border-color:var(--link)}
 select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8a99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px}
 select option{background:var(--pan);color:var(--ink)}
 textarea{min-height:88px;resize:vertical;line-height:1.4}
@@ -700,3 +700,15 @@ dialog #toast{position:fixed;bottom:calc(var(--B) + 14px)}
 .tour-mini .tour-p,.tour-mini .tour-skip,.tour-mini .tour-back{display:none}
 .tour-mini .tour-h{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.wl-root,.wl-phone,.tour-tip,.tour-tip.tour-in,.tour-tip.tour-nudge{animation:none}}
+/* все настройки: кнопка сверху «Вида», поиск, фильтр тем по цвету */
+.wt.allset{flex-direction:row;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.wt.allset>svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--link)}
+.wt.allset>svg:last-child{width:18px;height:18px;color:var(--mut)}
+.wt.allset>span{flex:1;min-width:0}
+#allq{width:100%;margin:0 0 4px}
+.mg.all{margin-top:12px}
+.mbody .gone{display:none!important}
+.hues{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hues::-webkit-scrollbar{display:none}
+.hues button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:var(--fill);color:var(--ink);font-size:14.5px;font-weight:550;white-space:nowrap}
+.hues button.on{background:var(--ink);color:var(--pan)}

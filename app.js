@@ -43,6 +43,7 @@ I.pen = '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.
 I.film = '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>';
 I.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; I.help = '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>'; I.moon = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'; I.bars = '<path d="M5 20v-7M12 20V5M19 20v-10"/>';
 I.send = '<path d="M12 19V5M6 11l6-6 6 6"/>'; I.share = '<path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'; I.plane = '<path d="M20.5 4 3.5 11l5.5 2 2 6.5 3-4.5 4.5 3.5z"/><path d="m9 13 11.5-9"/>'; I.save = '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>';
+I.undo = '<path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>'; I.set = '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>';
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
 const KINDS = { nft: 'Подарок', num: 'Номер', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Сообщение', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Флаг в коробке', date: 'Дата', poll: 'Опрос', block: 'Блокировка', lyric: 'Строчка песни', login: 'Ввод номера' };
 const kindOf = i => i.kind === 'nft' && /^num:/.test(i.art || '') ? 'num' : i.kind, flagOf = c => window.FLAGS.list.find(f => f.code === c);
@@ -373,13 +374,13 @@ const solo = (name, chat, list, o) => timed(name, Object.assign({ hideUi: true, 
 const tplSolo = () => solo('Крупным планом, сердца', { theme: 'noir', zoom: 1.35 }, ['US', 'FR', 'JP', 'IT', 'GB'], { back: 'soot' });
 const tplSoloIce = () => solo('Крупным планом, лёд', { theme: 'iceberg', zoom: 1.12 }, ['FI', 'JP', 'CA', 'SE', 'NO'], { design: 'ice', move: 'live' });
 /* Коллекционные карточки: номера стран и подарки, каждая на своём фоне */
-const nftRow = (name, chat, L) => timed(name, Object.assign({ theme: 'black', pattern: 'space', msgTime: '', nftK: 0.66 }, chat), 0.9 + L.length * 2.2, [DAY, ...L.map((x, i) => [i ? 0.1 + i * 2.2 : -0.45, 'nft', '', Object.assign({ design: 'nft', num: '-' }, x)])]);
+const nftRow = (name, chat, L) => timed(name, Object.assign({ theme: 'black', pattern: 'space', msgTime: '', nftK: 0.8 }, chat), 0.9 + L.length * 2.2, [DAY, ...L.map((x, i) => [i ? 0.1 + i * 2.2 : -0.45, 'nft', '', Object.assign({ design: 'nft', num: '-' }, x)])]);
 const tplNftNum = () => nftRow('NFT-номера', {}, [['JP', 'black'], ['US', 'violet'], ['FR', 'ocean'], ['BR', 'emerald'], ['GB', 'ruby'], ['IT', 'midnight']].map(([country, back]) => ({ country, back })));
 const tplNftOwn = () => nftRow('Свои NFT-подарки', {}, [0, 1, 2, 3].map(() => ({ art: 'avatar', design: '', back: 'auto', own: true })));
 /* Подарки с родной анимацией (папка gifts) */
 const giftRow = (name, L, x) => nftRow(name, {}, L.map(id => Object.assign(GIFTS.item(id) || { gift: id }, { design: '', label: '', confetti: false }, x)));
 /* Ролики @CoveShopApp: подарки на матовых карточках. Слова песни человек вставляет сам — строчек здесь нет */
-const ANGEL = 'g5868290979907241513', shop = (name, chat, end, rows) => { const p = timed(name, Object.assign({ title: '@CoveShopApp', frost: true, glide: true, slide: 0.5, padB: 15, nftK: 0.66 }, chat), end, rows), h = p.people.find(x => !x.me); h.name = '@CoveShopApp'; p.shop = true; return p; };
+const ANGEL = 'g5868290979907241513', shop = (name, chat, end, rows) => { const p = timed(name, Object.assign({ title: '@CoveShopApp', frost: true, glide: true, slide: 0.5, padB: 15, nftK: 0.8 }, chat), end, rows), h = p.people.find(x => !x.me); h.name = '@CoveShopApp'; p.shop = true; return p; };
 const angel = (t, o) => [t, 'nft', '', Object.assign(GIFTS.item(ANGEL) || { gift: ANGEL }, { design: '', label: '', title: 'Подарок', btn: 'Посмотреть', late: true }, o)];
 const tplShop1 = () => shop('1001 мишка', { theme: 'air', pattern: 'doodle', unread: 422, giftIcon: true, capTop: true, caption: 'Похоже он не понял просьбу про 1001 нового мишку...' }, 7.97, [[-0.45, '996'], [1.08, '997'], [2.25, '998'], [3.41, '999'], [4.51, '1000'], [5.68, '1001 ❤️']].map(([t, line]) => angel(t, { line })));
 const tplShop2 = () => shop('Я тя лю', { theme: 'berry', pattern: 'doodle', hideUi: true, padB: 8, capTop: true, caption: 'я тя лю' }, 12.3, [[-0.48, 'text', 'me', { text: 'йоу', time: '20:12' }], ...[-0.45, 3.6, 7.74].map(t => angel(t, { line: '', sing: true }))]);
@@ -387,12 +388,16 @@ const tplShop3 = () => shop('Мишки в космосе', { theme: 'cosmos', p
 const tplShop4 = () => { const p = shop('Подарок с условием', { theme: 'eve', pattern: 'snow', unread: 12, giftIcon: true, msgTime: '23:41', typeInput: true, padB: 12 }, 16, [DAY, [-0.45, 'choice', '', { picks: 'gift:winterwreath-88,gift:gingercookie-101,gift:candycane-22', nums: '-,-,-', text: 'забирай любой, но только один', late: true }],
   ...[['me', 1.9, 1.1, 'а все три можно?'], ['', 3.3, 1, 'неа, один'], ['me', 5.1, 1.2, 'тогда печеньку'], ['', 6.7, 1.2, 'стой, есть вариант получше'], ['', 7.9, 0.8, 'но с одним условием'], ['me', 9.3, 0.8, 'с каким?'], ['', 10.5, 0.8, 'сначала забери']].map(([who, t, act, text]) => [t, 'text', who, { text, act }]),
   [11.5, 'nft', '', Object.assign(GIFTS.item('holidaydrink-7') || { gift: 'holidaydrink-7' }, { design: '', label: '' })], [16.1, 'text', 'me', { text: 'а условие какое??', act: 1.9 }]]); p.items.forEach(i => { if (i.kind === 'text' && i.who === p.people[0].id) delete i.act; }); return p; }; // мои слова набираются со скоростью из настроек
+const tplGive = () => { const p = timed('Передача NFT', { theme: 'sapphire', pattern: 'doodle', title: '', status: 'в сети', glide: true, slide: 0.5, nftK: 0.8, typeInput: true, msgTime: '21:07', rightIcon: 'mic', giftIcon: true, padB: 12, confetti: 'tint' }, 12, [DAY, [-0.45, 'text', '', { text: 'ну и что ты мне подаришь', late: true }], [2, 'text', 'me', { text: 'сейчас увидишь' }],
+  [6, 'nft', 'me', Object.assign(GIFTS.item('plushpepe-22') || { gift: 'plushpepe-22' }, { design: '', label: '', num: '-', pass: true })], [8, 'text', '', { text: 'СТОП', act: 0.6 }], [9.2, 'text', '', { text: 'это правда мне??', act: 0.8 }], [11, 'text', 'me', { text: 'с наступающим' }]]);
+  const o = p.people.find(x => !x.me); o.name = 'Лучший друг'; o.avatar = null; o.color = '#7a5cf0'; o.nick = ''; const L = p.items, me = p.people[0].id; L.forEach(i => { if (i.kind === 'text' && i.who === me) delete i.act; }); L.forEach((i, n) => { if (n > 1) i.gap = i.kind === 'nft' ? 0.5 : i.who === me ? 0.7 : n === 5 ? 1.7 : 0.5; }); p.chat.endPause = 1.6; return p; };
 const GIFTT = [
   { id: 'gbear', name: 'Мишка-ангел', desc: 'новый мишка за 50 звёзд', make: () => { const p = giftRow('Мишка-ангел', ['g5868290979907241513']); p.chat.endPause += 2.4; return p; } },
   { id: 'shop1', name: '1001 мишка', desc: 'мишки-ангелы со счётом от 996 до 1001, надпись сверху', make: tplShop1 },
   { id: 'shop2', name: 'Я тя лю', desc: 'три мишки под песню на розово-фиолетовом фоне', make: tplShop2 },
   { id: 'shop3', name: 'Мишки в космосе', desc: 'пять мишек под песню на чёрном фоне', make: tplShop3 },
   { id: 'shop4', name: 'Подарок с условием', desc: 'три NFT на выбор, а дарят другой, концовка обрывается на вопросе', make: tplShop4 },
+  { id: 'gpass', name: 'Передача NFT', desc: 'вы передаёте NFT другу: окно «кому» и карточка в чате', make: tplGive },
   { id: 'gstars', name: 'Подарки за звёзды', desc: 'десять обычных подарков подряд: мишка, сердце, роза, ракета и другие', make: () => giftRow('Подарки за звёзды', ['g5868290979907241513', 'g5170145012310081615', 'g5170250947678437525', 'g5168103777563050263', 'g5170144170496491616', 'g5170314324215857265', 'g5170564780938756245', 'g5168043875654172773', 'g5170690322832818290', 'g5170521118301225164']) },
   { id: 'gnft', name: 'NFT-подарки', desc: 'шесть NFT, у каждого свой фон и узор', make: () => giftRow('NFT-подарки', ['plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22'], { label: '-' }) },
 ];
@@ -940,6 +945,8 @@ const F = {
   text: (lab, path, v, ph, hint) => `<label class="f" for="f_${path}">${lab}</label><input type="text" id="f_${path}" data-f="${path}" value="${esc(v)}" placeholder="${esc(ph || '')}">${hint ? `<p class="hint">${hint}</p>` : ''}`,
   area: (lab, path, v, ph) => `<label class="f" for="f_${path}">${lab}</label><textarea id="f_${path}" data-f="${path}" placeholder="${esc(ph || '')}">${esc(v)}</textarea>`,
   range: (lab, path, v, min, max, step, unit) => `<label class="f" for="f_${path}">${lab}<output>${(+v).toFixed(step < 1 ? 1 : 0)}${unit || ''}</output></label><input type="range" id="f_${path}" data-f="${path}" data-unit="${unit || ''}" min="${min}" max="${max}" step="${step}" value="${esc(v)}">`,
+  pct: (lab, path, v, min, max) => F.range(lab, path, v, min, max, 0.05, '%%').replace(/<output>.*?<\/output>/, `<output>${Math.round(v * 100)}%</output>`),
+  inv: (lab, path, off, hint) => F.chk(lab, path, !off, hint).replace('data-re="1"', 'data-re="1" data-inv="1"'),
   chk: (lab, path, v, hint) => `<label class="chk">${lab}<input type="checkbox" data-f="${path}" data-re="1" ${v ? 'checked' : ''}></label>${hint ? `<p class="hint" style="margin-top:-4px">${hint}</p>` : ''}`,
   sel: (lab, path, v, opts) => `<label class="f" for="f_${path}">${lab}</label><select id="f_${path}" data-f="${path}" data-re="1">${opts.map(([k, l]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`,
   seg: (lab, path, v, opts) => `${lab ? `<label class="f">${lab}</label>` : ''}<div class="seg">${opts.map(([k, l]) => `<button data-set="${path}" data-val="${esc(k)}" class="${String(v) === String(k) ? 'on' : ''}">${l}</button>`).join('')}</div>`,
@@ -959,6 +966,7 @@ function queueDesigns() { cancelAnimationFrame(dzT); dzT = requestAnimationFrame
 function giftPane(it) {
   const g = it.g || window.GIFTS?.get(it.gift) || {}, nft = g.kind === 'nft', from = pp(it.who), n = parseInt(it.stars, 10) || 0;
   let h = `<label class="f">Подарок</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="${esc('gifts/' + it.gift + '.webp')}" alt="" width="64" height="64" style="flex:none;border-radius:16px;background:var(--fill)"><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(g.name || 'Подарок')}</b><small style="color:var(--mut)">${nft ? 'NFT' + (g.num ? ' #' + esc(g.num) : '') : n ? n + ' ' + plural(n, 'звезда', 'звезды', 'звёзд') : 'Обычный подарок'}</small></span></div><button type="button" class="btn" data-act="giftSwap" style="width:100%;margin-bottom:12px">Другой подарок</button>`;
+  if (nft) h += F.chk(from?.me ? 'Показать передачу' : 'Подарок передали', 'it.pass', !!it.pass, from?.me ? 'Перед карточкой всплывёт окно: подарок, аватарка получателя и кнопка «Передать».' : 'Над карточкой будет «передал(а)» вместо «отправил(а)».') + (from?.me && it.pass ? F.range('Сколько держать окно передачи', 'it.passLen', it.passLen || 3.2, 2, 8, 0.2, ' с') : '') + (g.c ? `<button type="button" class="btn w" data-act="bgGift" style="margin-bottom:12px">${ico('star')}Фон чата в цвет подарка</button>` : '');
   h += F.chk('Открыть окошко', 'it.win', !!it.win) + (it.win ? F.range('Сколько держать окошко', 'it.winLen', it.winLen || 3.5, 1, 8, 0.5, ' с') : '');
   if (nft) h += F.text('Название', 'it.nftName', it.nftName || '', g.name) + F.text('Модель', 'it.model', it.model || '', g.model) + F.text('Фон', 'it.backdrop', it.backdrop || '', g.backdrop) + F.text('Узор', 'it.symbol', it.symbol || '', g.symbol, 'Меняется только подпись. «-» — скрыть строку.');
   else h += F.text('Цена в звёздах', 'it.stars', it.stars || '', 'Например: 50', 'Обмен посчитается сам. Пусто — без звёзд.') + F.area('Текст на карточке', 'it.note', it.note || '', 'Авто: про профиль и обмен. «-» — скрыть');
@@ -968,12 +976,12 @@ function giftPane(it) {
   h += F.text('Кнопка на карточке', 'it.btn', it.btn === '-' ? '' : it.btn || '', 'Без кнопки', 'Пусто — кнопки нет.');
   if (nft) h += F.text('Номер NFT', 'it.num', it.num === '-' ? '' : it.num || '', g.num ? '#' + g.num : '', 'Пусто — без номера.') + F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'подарок', '«-» — без ленточки') + F.text('Цена (ценник со звездой)', 'it.price', it.price || '', 'Например: 2500', 'Пусто — без ценника.');
   if (!nft && P.chat.frost) h += F.text('Ленточка в углу', 'it.ribbon', it.ribbon || '', 'Без ленточки');
-  return h + F.chk('Матовые карточки во всём ролике', 'chat.frost', !!P.chat.frost, nft ? '' : 'Фон чата мягко просвечивает.') + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 0.8, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
+  return h + F.chk('Матовые карточки во всём ролике', 'chat.frost', !!P.chat.frost, nft ? '' : 'Фон чата мягко просвечивает.') + F.pct('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 0.8, 0.5, 1.2) + `<button type="button" class="btn w" data-act="look:gift" style="margin:4px 0 12px">${ico('set')}Все настройки подарков</button>` + F.chk('Анимация один раз', 'it.once', !!it.once, 'Подарок сыграет и замрёт.');
 }
 function renderRight() {
   const R = $('rbody'), it = cur(), y = R.scrollTop;
   if (mob() && !sheet || sheet === 'item' && !it) { R.dataset.it = R.innerHTML = ''; return; } // лист закрыт — не тратим время
-  if (sheet === 'look') { $('rttl').textContent = LOOKS[look][0]; $('rsub').textContent = ''; R.innerHTML = `<div class="pad">${LOOKS[look][1]()}</div>`; const same = R.dataset.it === look; R.dataset.it = look; R.scrollTop = same ? y : 0; return; }
+  if (sheet === 'look') { $('rttl').textContent = LOOKS[look][0]; $('rsub').textContent = ''; const same = R.dataset.it === look; if (!same) allQ = ''; R.innerHTML = `<div class="pad">${LOOKS[look][1]()}</div>`; R.dataset.it = look; if (look === 'all') allFind(); R.scrollTop = same ? y : 0; return; }
   queueDesigns();
   $('rttl').textContent = it ? KINDS[kindOf(it)] : 'Настройки'; $('rsub').textContent = it ? P.items.indexOf(it) + 1 + ' из ' + P.items.length : '';
   if (!it) { R.dataset.it = ''; R.innerHTML = '<div class="empty"><b>Ничего не выбрано</b>Нажмите на сообщение в чате, на дорожке или прямо в ролике.</div>'; return; }
@@ -1044,7 +1052,7 @@ function renderRight() {
     } else {
     if (it.art === 'phone') h += F.text('Номер телефона', 'it.phone', it.phone || '', '+888 0 777 7777', 'Код страны отдельно, потом номер. Например +1 202 555 0147');
     else h += `<label class="f">Своя картинка подарка</label>` + fileBox('it.media', it.media, 'image/*', 'Не выбрана — рисуем предмет') + (it.own ? '<button class="btn" data-act="giftPics" style="width:100%;margin-top:8px">Загрузить картинки сразу на все карточки</button>' : '');
-    h += F.sel('Фон карточки', 'it.back', it.back || (it.media ? 'auto' : 'black'), Object.entries(C.BACKS).map(([k2, v]) => [k2, k2 === 'auto' && it.media ? 'Цвет подарка' : v[0]])) + (it.media ? '<p class="hint">Если у картинки есть свой фон, карточка возьмёт его.</p>' : '') + F.sel('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 0.8, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.chk('Обычный подарок за звёзды', 'it.plain', !!it.plain, 'Тёмная карточка с подписью. У картинки не должно быть фона.') + (it.own && ownGifts().length > 1 ? '<button class="btn" data-act="plainAll" style="width:100%;margin-bottom:12px">' + (it.plain ? 'Сделать обычными все подарки' : 'Сделать все подарки NFT') + '</button>' : '');
+    h += F.sel('Фон карточки', 'it.back', it.back || (it.media ? 'auto' : 'black'), Object.entries(C.BACKS).map(([k2, v]) => [k2, k2 === 'auto' && it.media ? 'Цвет подарка' : v[0]])) + (it.media ? '<p class="hint">Если у картинки есть свой фон, карточка возьмёт его.</p>' : '') + F.pct('Размер карточек во всём ролике', 'chat.nftK', P.chat.nftK || 0.8, 0.5, 1.2) + F.chk('Обычный подарок за звёзды', 'it.plain', !!it.plain, 'Тёмная карточка с подписью. У картинки не должно быть фона.') + (it.own && ownGifts().length > 1 ? '<button class="btn" data-act="plainAll" style="width:100%;margin-bottom:12px">' + (it.plain ? 'Сделать обычными все подарки' : 'Сделать все подарки NFT') + '</button>' : '');
     if (it.plain) h += F.text('Цена в звёздах', 'it.stars', it.stars || '', 'Например: 50', 'Обмен посчитается сам: 15 → 13, 25 → 21, 50 → 43, 100 → 85. Пусто — без звёзд.') + F.area('Текст на карточке', 'it.note', it.note || '', 'Авто: про профиль и обмен. «-» — скрыть');
     h += F.text('Надпись над карточкой', 'it.label', it.label || '', 'Авто: «… отправил(а) вам уникальный коллекционный подарок»', 'Пусто — авто. «-» — скрыть.');
     h += F.text('Заголовок', 'it.title', it.title || '', 'Подарок от ' + (pp(it.who)?.name || ''));
@@ -1131,15 +1139,21 @@ function renderRight() {
   const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; foldItem(R, it, same ? dl : undefined); R.scrollTop = same ? y : 0;
 }
 /* ---------- «Вид»: разделы настроек чата ---------- */
-const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+const NEWT = ['morning', 'apricot', 'matcha', 'powder', 'graphite', 'cocoa', 'lagoon', 'amber', 'cherry', 'ruby', 'emerald', 'amethyst', 'sapphire', 'noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+/* цвет темы — по её фону: для кнопок-фильтров и для «фона в цвет подарка» */
+const HUES = [['', 'Все'], ['red', 'Красные'], ['pink', 'Розовые'], ['warm', 'Жёлтые и оранжевые'], ['green', 'Зелёные'], ['cyan', 'Голубые'], ['blue', 'Синие'], ['violet', 'Фиолетовые'], ['mono', 'Чёрные, серые, белые']]; let hueF = '';
+function hsvOf(L) { const c = [0, 0, 0]; L.forEach(h => { let x = h.slice(1); if (x.length === 3) x = [...x].map(q => q + q).join(''); const n = parseInt(x, 16); c[0] += n >> 16 & 255; c[1] += n >> 8 & 255; c[2] += n & 255; }); const [r, g, b] = c.map(v => v / L.length / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; return { h: d ? ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360 : 0, s: hi ? d / hi : 0, v: hi, d }; }
+function hueName({ h, d }) { return d < 0.075 ? 'mono' : h < 14 || h >= 345 ? 'red' : h < 64 ? 'warm' : h < 168 ? 'green' : h < 206 ? 'cyan' : h < 242 ? 'blue' : h < 290 ? 'violet' : 'pink'; }
+const themeHue = v => hueName(hsvOf(v.wall.slice(1).filter(c => /^#/.test(c))));
+const GIFTBG = { red: 'ruby', pink: 'cherry', warm: 'amber', green: 'emerald', cyan: 'lagoon', blue: 'sapphire', violet: 'amethyst', mono: 'graphite' };
 function themeBtns(cls) {
   const c = P.chat, wall = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`, b = (k, bg, o, m, n) => `<button type="button" data-theme="${k}" class="${c.theme === k ? 'on' : ''}" aria-pressed="${c.theme === k}"><i style="background:${bg};--o:${o};--m:${m}"></i>${n}</button>`;
-  return `<div class="themes ${cls || ''}">${Object.entries(C.THEMES).sort((x, y) => NEWT.indexOf(y[0]) - NEWT.indexOf(x[0])).map(([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n)).join('')}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
+  return `<div class="themes ${cls || ''}">${Object.entries(C.THEMES).filter(([k, v]) => cls || !hueF || c.theme === k || themeHue(v) === hueF).sort((x, y) => NEWT.indexOf(y[0]) - NEWT.indexOf(x[0])).map(([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n)).join('')}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
 }
 const zoomSeg = () => F.seg('Масштаб чата', 'chat.zoom', +P.chat.zoom || 1, C.ZOOMS);
 const LOOKS = {
   theme: ['Тема чата', () => { const c = P.chat;
-    return themeBtns() + (c.theme !== 'custom' ? '' : `<label class="f">Свои цвета</label><div class="cols">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}">${l}</label>`).join('')}</div>` + F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"')); }],
+    return `<div class="hues">${HUES.map(([k, n]) => `<button type="button" data-act="hue:${k}" class="${hueF === k ? 'on' : ''}" aria-pressed="${hueF === k}">${n}</button>`).join('')}</div>` + themeBtns() + (c.theme !== 'custom' ? '' : `<label class="f">Свои цвета</label><div class="cols">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}">${l}</label>`).join('')}</div>` + F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"')); }],
   back: ['Фон и узор', () => { const c = P.chat;
     return F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)])
       + (c.pattern === 'sym' ? F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква') : '') + F.chk('Падающий снег', 'chat.snow', !!c.snow)
@@ -1152,8 +1166,15 @@ const LOOKS = {
       + (['square', 'portrait', 'three'].includes(k) ? F.chk('Показать телефон в центре', 'chat.device', !!c.device) : '')
       + (k !== 'tiktok' && k !== 'wide' ? F.text('Текст над чатом', 'chat.caption', c.caption || '', 'Например: когда выиграл в розыгрыше') + (c.caption ? F.chk('Надпись сразу под шапкой', 'chat.capTop', !!c.capTop) : '') : '')
       + (aspect()[0] === 9 ? `<label class="chk">Показать, где кнопки TikTok<input type="checkbox" data-act="safe" ${safe ? 'checked' : ''}></label><p class="hint">Видно только здесь, в готовом ролике этого нет.</p>` : ''); }],
-  size: ['Размер карточек', () => { const c = P.chat;
-    return F.seg('Подарки и номера', 'chat.nftK', c.nftK || 0.8, [[1, 'Большие'], [0.8, 'Как в чате'], [0.66, 'Маленькие']]) + F.seg('Текст сообщений', 'chat.fontSize', c.fontSize, [[13, 'Мелкий'], [14.5, 'Средний'], [16, 'Крупный'], [18, 'Очень крупный']]) + F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]) + zoomSeg(); }],
+  size: ['Размеры', () => { const c = P.chat;
+    return F.pct('Карточки подарков и номеров', 'chat.nftK', c.nftK || 0.8, 0.5, 1.2) + F.pct('Подарок на карточке', 'chat.artK', c.artK || 1, 0.6, 1.3) + F.pct('Подписи на карточке', 'chat.txtK', c.txtK || 1, 0.7, 1.4)
+      + F.range('Текст сообщений', 'chat.fontSize', c.fontSize || 15, 12, 22, 0.5, '') + F.pct('Ширина длинных сообщений', 'chat.textW', c.textW || 0.78, 0.5, 0.9) + F.seg('Шапка и поле ввода', 'chat.uiSize', c.uiSize === 'l' ? 'l' : 'm', [['m', 'Компактные'], ['l', 'Крупные']]) + zoomSeg() + RESET('size'); }],
+  gift: ['Подарки и NFT', () => { const c = P.chat, cf = c.confetti || '';
+    return F.seg('Как появляется подарок', 'chat.giftIn', c.giftIn || 'soft', [['soft', 'Мягко'], ['flash', 'Со вспышкой'], ['calm', 'Просто стоит']])
+      + F.seg('Конфетти', 'chat.confetti', cf, [['', 'Звёзды'], ['round', 'Кружочки'], ['tint', 'В цвет подарка'], ['off', 'Нет']]) + (cf === 'off' ? '' : F.pct('Сколько конфетти', 'chat.confK', c.confK || 1, 0.2, 2) + F.chk('Конфетти за карточкой', 'chat.confBack', c.confBack ?? true, 'Слова на карточке остаются видны.'))
+      + F.seg('Строка над карточкой', 'chat.giftWord', c.giftWord || '', [['', 'Отправил(а)'], ['pass', 'Передал(а)']]) + F.inv('Показывать строку над карточкой', 'chat.noHead', !!c.noHead) + F.inv('Ленточка в углу', 'chat.noRibbon', !!c.noRibbon) + F.inv('Модель, фон и узор на NFT', 'chat.noAttrs', !!c.noAttrs) + F.inv('Тёмная рамка вокруг NFT', 'chat.noFrame', !!c.noFrame)
+      + F.seg('Кнопка «Посмотреть»', 'chat.btns', c.noBtn ? 'none' : c.btns || '', [['', 'Как у карточки'], ['all', 'У всех'], ['none', 'Ни у кого']])
+      + F.pct('Яркость узора на NFT', 'chat.patA', c.patA ?? 1, 0, 2) + F.chk('Матовые карточки', 'chat.frost', !!c.frost, 'У обычных подарков мягко просвечивает фон чата.') + F.chk('Прошлая карточка бледнеет', 'chat.dimPrev', c.dimPrev ?? !!c.capTop) + RESET('gift'); }],
   head: ['Шапка чата', () => { const c = P.chat, others = P.people.filter(p => !p.me);
     return F.seg('', 'chat.type', c.type || 'personal', [['personal', 'Личный чат'], ['group', 'Группа']]) + (c.type === 'group' ? F.text('Название группы', 'chat.groupName', c.groupName || '') + F.text('Подпись под названием', 'chat.groupStatus', c.groupStatus || '', P.people.length + ' участников', 'Пусто — число участников')
       : F.sel('Собеседник в шапке', 'chat.head', c.head || others[0]?.id, P.people.map(p => [p.id, p.name])) + F.text('Имя в шапке', 'chat.title', c.title || '', pp(c.head)?.name || '', 'Пусто — имя собеседника') + F.text('Статус', 'chat.status', c.status || '', 'в сети') + F.chk('Значок-звезда у имени', 'chat.verified', c.verified) + F.text('Эмодзи после имени', 'chat.badge', c.badge || '', 'Например: 👑 🔥 🎄')) + F.range('Непрочитанные у стрелки «назад»', 'chat.unread', c.unread || 0, 0, 99, 1, ''); }],
@@ -1163,7 +1184,8 @@ const LOOKS = {
       + F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Видно, что переписка постановочная. Пусто — без метки.') + F.chk('Только сообщения, без шапки и поля ввода', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый подарок встаёт на место прошлого.'); }],
   msgs: ['Сообщения', () => { const c = P.chat;
     return F.seg('Появление', 'chat.appear', c.appear || 'slide', [['slide', 'Выезжает'], ['fade', 'Плавно'], ['pop', 'С зумом']]) + ((c.appear || 'slide') === 'slide' ? F.chk('Мягкий выезд', 'chat.glide', !!c.glide, 'Карточки трогаются и останавливаются плавно.') : '') + F.chk('Время и галочки', 'chat.showTime', c.showTime) + (c.showTime ? F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Дальше время меняется там, где вы его зададите.') : '')
-      + F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true) + F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false) + (c.typeInput !== false ? F.range('Скорость набора', 'chat.cps', c.cps || 12, 4, 40, 1, ' симв/с') : ''); }],
+      + F.chk('«печатает…» в шапке', 'chat.typing', c.typing !== false) + F.chk('Пузырь с точками в чате', 'chat.dots', c.dots === true) + F.chk('Мои сообщения набираются в поле ввода', 'chat.typeInput', c.typeInput !== false) + (c.typeInput !== false ? F.range('Скорость набора', 'chat.cps', c.cps || 12, 4, 40, 1, ' симв/с') + F.seg('Как набирают', 'chat.typeVar', c.typeVar ?? 1, [[0, 'Ровно'], [1, 'Живо'], [1.8, 'С заминками']]) : '')
+      + ((c.appear || 'slide') === 'slide' ? F.range('За сколько выезжает карточка', 'chat.slide', +c.slide || (c.glide ? 0.5 : 0.42), 0.2, 1.4, 0.1, ' с') : '') + F.pct('Как долго собеседник печатает', 'chat.typeK', c.typeK || 1, 0.4, 2.5) + RESET('msgs'); }],
   over: ['Видео поверх чата', () => { const o = P.over;
     return fileBox('over.id', o?.id, 'video/*,image/*', 'Не выбрано') + (!o ? '<p class="hint">Окошко с вашим видео стоит поверх переписки, а сообщения можно расставить ему в такт.</p>' : F.seg('Форма окошка', 'over.shape', o.shape || 'round', [['round', 'Квадрат'], ['circle', 'Круг'], ['src', 'Как в файле']]) + F.range('Размер', 'over.w', o.w || 0.42, 0.15, 1, 0.05, '') + (o.dur ? F.chk('Звук этого видео', 'over.sound', o.sound !== false) + F.chk('Ролик не короче этого видео', 'over.fit', o.fit !== false) : '') + '<p class="hint">Окошко двигается пальцем прямо в ролике, белый уголок меняет размер.</p>')
       + `<button type="button" class="btn w" data-act="beat">${ico('tap')}Сообщения в такт</button>`; }],
@@ -1175,15 +1197,27 @@ const LOOKS = {
     return F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с') + F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false)
       + F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!o.on) + (o.on ? F.text('Ник в поиске', 'chat.outro.text', o.text || '', c.title || '@covesms') + F.text('Надпись', 'chat.outro.title', o.title || '', 'Найди в поиске', '«-» — без надписи') + F.range('Длительность концовки', 'chat.outro.len', o.len || 3, 1.5, 8, 0.5, ' с') : ''); }],
 };
+/* «Вернуть как было»: убирает свои значения раздела */
+const RKEYS = { size: ['nftK', 'artK', 'txtK', 'fontSize', 'textW', 'uiSize', 'zoom'], gift: ['giftIn', 'confetti', 'confK', 'confBack', 'giftWord', 'noHead', 'noRibbon', 'noAttrs', 'noFrame', 'btns', 'noBtn', 'patA', 'frost', 'dimPrev'], msgs: ['cps', 'typeVar', 'slide', 'typeK', 'glide', 'appear', 'typing', 'dots', 'typeInput'] };
+const BACK0 = () => { const T = TEMPLATES.find(x => x.id === P.tpl); try { return T ? T.make('nft').chat : {}; } catch (e) { return {}; } }; // как было в сценарии
+function RESET(k) { return `<button type="button" class="btn w" data-act="setBack:${k}" style="margin-top:14px">${ico('undo')}Вернуть как было</button>`; }
+const ALL = ['size', 'gift', 'msgs', 'theme', 'back', 'head', 'phone', 'frame', 'snd', 'time', 'over']; let allQ = '';
+LOOKS.all = ['Все настройки', () => `<input type="search" id="allq" value="${esc(allQ)}" placeholder="Найти: размер, конфетти, снег…" aria-label="Найти настройку" autocomplete="off"><div class="mg all">${ALL.map(k => `<details data-fold="all:${k}" ${opened.has('all:' + k) ? 'open' : ''}><summary><span>${LOOKS[k][0]}</span>${ico('next')}</summary><div class="mbody">${LOOKS[k][1]()}</div></details>`).join('')}</div><p class="hint" id="allno" hidden>Такой настройки нет. Попробуйте другое слово.</p>`];
+function allFind() { // поиск: остаются только подходящие строки, разделы с ними раскрыты
+  const box = document.querySelector('.mg.all'); if (!box) return; const q = allQ.trim().toLowerCase().replace(/ё/g, 'е'), has = s => s.toLowerCase().replace(/ё/g, 'е').includes(q); let any = 0;
+  box.querySelectorAll(':scope>details').forEach(d => { const whole = !q || has(d.querySelector('summary span').textContent), kids = [...d.querySelector('.mbody').children]; let on = whole, n = 0; kids.forEach(x => { if (x.tagName === 'LABEL') on = whole || has(x.textContent); else if (x.classList.contains('btn') || x.classList.contains('frames') || x.classList.contains('hues') || x.classList.contains('themes')) on = whole; x.classList.toggle('gone', !on); if (on) n++; }); d.hidden = !n; if (n) any++; if (q) d.open = true; else d.open = opened.has(d.dataset.fold); });
+  $('allno').hidden = !!any;
+}
 /* плитки «Вида»: на каждой кусочек этого же ролика */
 const barsSvg = on => `<svg viewBox="0 0 120 40" class="wv" aria-hidden="true">${[8, 15, 24, 12, 30, 20, 34, 16, 26, 10, 22, 32, 14, 24, 9].map((h, i) => `<path d="M${8 + i * 7.4} ${20 - h / 2}v${h}" ${on ? '' : 'opacity=".35"'}/>`).join('')}</svg>`;
 function lookLeft(L, x) {
   const c = P.chat, m = P.music, T = C.theme(P), song = songItems().length, z = +c.zoom || 1, o = P.over && MEDIA.get(P.over.id);
   const name = m ? (m.preset ? presetName(m.preset) : MEDIA.get(m.id)?.name || 'Свой файл') : 'Без музыки', tile = (act, v, n, sub, cls) => `<button type="button" class="wt ${cls || ''}" data-act="${act}"><span class="v">${v}</span><span class="n"><b>${n}</b><small>${esc(sub || '')}</small></span></button>`, cvs = k => `<canvas data-v="${k}"></canvas>`;
-  L.innerHTML = `<div class="pad"><div class="wg"><div class="wt w2"><div class="top"><b>Тема</b><button type="button" class="lnk" data-act="look:theme">Все</button></div>${themeBtns('strip')}</div>
+  L.innerHTML = `<div class="pad"><div class="wg"><button type="button" class="wt w2 allset" data-act="look:all">${ico('set')}<span><b>Все настройки</b><small>Размеры, подарки, набор текста, фон, звук</small></span>${ico('next')}</button><div class="wt w2"><div class="top"><b>Тема</b><button type="button" class="lnk" data-act="look:theme">Все</button></div>${themeBtns('strip')}</div>
   ${tile('look:back', cvs('wall'), 'Фон и узор', c.chroma ? 'Хромакей' : c.wallImage ? 'Своё фото' : c.snow ? 'Снег' : c.pattern ? C.PATS[c.pattern === true ? 'dots' : c.pattern] : 'Без узора')}
   ${tile('look:frame', cvs('frame'), 'Формат', FR[fmtKey()][2] + (z > 1 ? ', ' + (C.ZOOMS.find(q => q[0] === z)?.[1] || '').toLowerCase() : ''))}
-  ${tile('look:size', cvs('size'), 'Размер карточек', { 1: 'Большие', 0.8: 'Как в чате', 0.66: 'Маленькие' }[c.nftK || 0.8])}
+  ${tile('look:gift', cvs('gift'), 'Подарки и NFT', { soft: 'Появляются мягко', flash: 'Со вспышкой', calm: 'Просто стоят' }[c.giftIn || 'soft'])}
+  ${tile('look:size', cvs('size'), 'Размеры', 'Карточки ' + Math.round((c.nftK || 0.8) * 100) + '%')}
   ${tile('look:head', cvs('head'), 'Шапка чата', c.type === 'group' ? 'Группа' : c.title || 'Личный чат')}
   ${tile('look:snd', barsSvg(m), 'Музыка и звуки', name)}
   ${tile('beat', ico('tap'), 'Сообщения в такт', 'Нажимайте под музыку')}
@@ -1213,7 +1247,7 @@ function paintLook() {
 /* сообщение: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
   num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
-  gift: ['Подарок', 'Открыть окошко', 'Сколько держать окошко', 'Цена в звёздах', 'Текст на карточке', 'Название', 'Модель', 'Фон', 'Узор'],
+  gift: ['Подарок', 'Показать передачу', 'Сколько держать окно передачи', 'Подарок передали', 'Открыть окошко', 'Сколько держать окошко', 'Цена в звёздах', 'Текст на карточке', 'Название', 'Модель', 'Фон', 'Узор'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
 function foldItem(R, it, st) {
@@ -1377,6 +1411,8 @@ function setPath(path, v) {
   const parts = path.split('.');
   let obj;
   if (parts[0] === 'it' && /^pick\d$/.test(parts[1])) { const it = cur(), a = String(it.picks || 'stocking,lamp,crystal').split(','); a[+parts[1][4]] = v; it.picks = a.slice(0, 3).filter(Boolean).join(','); return; }
+  if (path === 'chat.btns') P.chat.noBtn = false;
+  if (path === 'chat.glide' && v && +P.chat.slide < 0.5) P.chat.slide = 0.5;
   if (path === 'chat.matchBg') { const c = P.chat; c.matchBg = v; if (v) matchBg(); else if (c.bgWas) { if (c.theme === c.bgAuto) Object.assign(c, c.bgWas); delete c.bgWas; delete c.bgAuto; } return; }
   if (path === 'chat.fmt') { if (v === 'tiktok') { P.chat.format = 'vertical'; P.chat.frame = 'tiktok'; } else { P.chat.format = v; P.chat.frame = 'full'; } return; }
   if (parts[0] === 'it') obj = cur();
@@ -1484,7 +1520,7 @@ R0.addEventListener('click', e => {
   const s = e.target.closest('[data-set]'); if (s) { let v = s.dataset.val; if (/^\d+(\.\d+)?$/.test(v)) v = +v; change(() => setPath(s.dataset.set, v)); if (s.dataset.set === 'it.move') showMove(); return; }
   handleAct(e);
 });
-R0.addEventListener('input', handleInput);
+R0.addEventListener('input', e => { if (e.target.id === 'allq') { allQ = e.target.value; allFind(); return; } handleInput(e); });
 R0.addEventListener('change', handleChange);
 $('tl').addEventListener('click', e => { if (e.target.closest('[data-act],[data-pick]')) { handleAct(e); return; } const mu = e.target.closest('[data-mus],[data-ov]'); if (mu) openLook(mu.dataset.ov ? 'over' : 'snd'); });
 
@@ -1497,7 +1533,7 @@ function handleInput(e) {
   const el = e.target, f = el.dataset.f; if (!f || el.type === 'checkbox' || el.tagName === 'SELECT') return;
   const v = readVal(el);
   change(() => setPath(f, v), f + ':' + (f.startsWith('it.') ? sel : ''), 'soft');
-  if (el.type === 'range') { const o = el.previousElementSibling && el.previousElementSibling.querySelector('output'); if (o) o.textContent = (+v).toFixed(el.step < 1 ? 1 : 0) + (el.dataset.unit || ''); }
+  if (el.type === 'range') { const o = el.previousElementSibling && el.previousElementSibling.querySelector('output'); if (o) o.textContent = el.dataset.unit === '%%' ? Math.round(v * 100) + '%' : (+v).toFixed(el.step < 1 ? 1 : 0) + (el.dataset.unit || ''); }
 }
 function handleChange(e) {
   const el = e.target, f = el.dataset.f; if (!f) return;
@@ -1516,6 +1552,9 @@ function handleAct(e) {
   const [a, arg] = b.dataset.act.split(/:(.*)/s);
   const it = cur(), i = P.items.indexOf(it);
   if (a === 'look') openLook(arg);
+  else if (a === 'hue') { hueF = arg; const x = R0.querySelector('.hues')?.scrollLeft; renderRight(); const h = R0.querySelector('.hues'); if (h) h.scrollLeft = x; }
+  else if (a === 'setBack') { change(() => { const d = BACK0(); RKEYS[arg].forEach(k => { if (d[k] === undefined) delete P.chat[k]; else P.chat[k] = d[k]; }); }); renderRight(); toast('Вернул как было'); }
+  else if (a === 'bgGift') { const g = it && (it.g || GIFTS.get(it.gift)); if (g?.c) { const k = GIFTBG[hueName(hsvOf([g.c[0], g.c[1]]))]; change(() => { setTheme(P.chat, k); P.chat.matchBg = false; }); toast('Фон: ' + C.THEMES[k].n); } }
   else if (a === 'up' && i > 0) change(() => { P.items.splice(i, 1); P.items.splice(i - 1, 0, it); });
   else if (a === 'down' && i < P.items.length - 1) change(() => { P.items.splice(i, 1); P.items.splice(i + 1, 0, it); });
   else if (a === 'dup') dupItem();

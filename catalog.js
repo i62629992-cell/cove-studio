@@ -79,7 +79,7 @@
   /* ---------- главное меню ---------- */
   const NEW = 'g5868290979907241513', FEAT = [NEW, 'plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22', 'scaredcat-88', 'bondedring-22', 'snowglobe-7'];
   const NFT = 'plushpepe-22', WALL = ['shop1', 'nftnum', 'dream', 'soloice', 'gnft', 'xmas', 'bearsun', 'ice', 'spamwar'];
-  const GROUPS = [['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
+  const GROUPS = [['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gpass', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
   const tpls = k => { const T = app().TEMPLATES, all = GROUPS.flatMap(g => g[2] || []), g = GROUPS.find(q => q[0] === k); return !g ? GROUPS.flatMap(q => tpls(q[0])) : g[2] ? g[2].map(id => T.find(x => x.id === id)).filter(Boolean) : T.filter(x => !all.includes(x.id)); };
   const when = at => { const d = new Date(at), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((day(n) - day(d)) / 864e5), t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return k === 0 ? 'сегодня, ' + t : k === 1 ? 'вчера, ' + t : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
   const shot = (k, w, cls) => `<span class="c-ph${cls ? ' ' + cls : ''}" data-shot="${esc(k)}" data-w="${w}"></span>`;
@@ -218,7 +218,7 @@
   }
   function solo(id) { // короткий ролик: чёрный чат и один подарок
     const A = app(), p = A.blank(), g = id[0] === '+' ? window.FLAGS.list.find(x => x.code === id.slice(1)) : one(id); if (!g) return;
-    Object.assign(p.chat, { theme: 'black', pattern: 'space', format: 'three', outside: '#000000', caption: '', caption2: '', msgTime: '', nftK: 0.66, status: 'в сети', unread: '', endPause: 2.4, startPause: 0.3, typeInput: false }); p.name = g.name; p.silent = true; p.music = null;
+    Object.assign(p.chat, { theme: 'black', pattern: 'space', format: 'three', outside: '#000000', caption: '', caption2: '', msgTime: '', nftK: 0.8, status: 'в сети', unread: '', endPause: 2.4, startPause: 0.3, typeInput: false }); p.name = g.name; p.silent = true; p.music = null;
     A.closeDlg(); close(); A.projects.fresh(p); const f = fields(id); f.who = (S.me ? A.me() : A.hero()).id; const it = A.add('nft', f, true); A.pane('video'); A.select(it.id); A.seek(0); A.toast('Ролик готов, посмотрите'); G()?.need?.(A.P)?.then(() => { A.draw(); A.play(); }).catch(() => { });
   }
 
