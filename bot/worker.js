@@ -1,7 +1,7 @@
 // Бот + вход в студию. Секреты: BOT_TOKEN, HOOK_SECRET, SIGN_KEY, ADMIN_ID, ключи оплаты CRYPTOBOT и XROCKET
 import { DAY, enc, json, hmac, hex, same, dayOf, rnd, mark, keyOf, cookie, apiBase, tg, say, getUser, addUser, plan, usd, date, nameOf, short, mb, now } from './base.js';
 import { PAY, ways, order, settle, buy } from './pay.js';
-import { admin, board, command, watch } from './boss.js';
+import { admin, desk } from './boss.js';
 export { settle, PAY } from './pay.js';
 const MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
 const OPEN = new Set(['index.html', 's.js', 'studio.css', 'catalog.css', 'covesms.jpg', 'flags.png', 'lot.js']);
@@ -158,11 +158,7 @@ export default {
     if (ad) {
       const boss = +env.ADMIN_ID && await whoIs(env, req) === +env.ADMIN_ID, f = ad[1]; if (!boss) return f ? json({ error: 'Откройте админку из бота' }, 403) : Response.redirect(url.origin + '/', 302);
       if (f === undefined) return Response.redirect(url.origin + '/admin/', 302);
-      if (req.method === 'POST') { if (req.headers.get('origin') !== url.origin) return json({ error: 'Нельзя' }, 403); if (f === 'do') { const b = await req.json().catch(() => null); return b && typeof b === 'object' ? command(env, b) : json({ error: 'Пустой запрос' }, 400); } return new Response('Не найдено', { status: 404 }); }
-      if (f === 'data') return json(await board(env));
-      const v = /^v\/([0-9a-f]{16})$/.exec(f); if (v) return watch(env, v[1]);
-      if (f) return new Response('Не найдено', { status: 404 });
-      return new Response((await asset('admin.html')).body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'content-security-policy': "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org" } });
+      return desk(env, req, url, f);
     }
     if (path === '/api/enter' && req.method === 'POST') {
       const user = await readInit(env, await req.text());
