@@ -548,8 +548,8 @@ mediaFromUrl('builtin:covesms', 'covesms.jpg', 'image/jpeg', 'covesms.jpg');
 const M = id => { const m = !id ? null : /^gift:/.test(id) ? window.GIFTS?.media(id.slice(5)) : MEDIA.get(id); return m && m.ready ? m : null; }; // 'gift:<id>' — подарок вместо фото
 /* Подарки с родной анимацией: пока она едет, на месте подарка стоит картинка; играть и записывать начинаем, когда всё на месте */
 const cold = () => !!window.GIFTS && P.items.some(i => i.gift && !GIFTS.has(i.gift)), giftFace = () => P.people.some(p => /^gift:/.test(p.avatar || ''));
-let giftQ = 0, giftWait = null;
-if (window.GIFTS) GIFTS.onload = () => { cancelAnimationFrame(giftQ); giftQ = requestAnimationFrame(() => { if (!P || !(giftFace() || P.items.some(i => i.gift))) return; if (!playing) draw(); if (giftFace()) { renderTl(); if (lt === 'people') renderLeft(); } }); };
+let giftQ = 0, giftWait = null, faces = '';
+if (window.GIFTS) GIFTS.onload = () => { cancelAnimationFrame(giftQ); giftQ = requestAnimationFrame(() => { if (!P || !(giftFace() || P.items.some(i => i.gift))) return; if (!playing) draw(); const f = P.people.map(p => M(p.avatar) ? p.avatar : '').join(); if (f !== faces) { faces = f; if (giftFace()) { renderTl(); renderLeft(); renderRight(); } } }); };
 
 /* ---------- звук ---------- */
 let AC = null, master = null, recDest = null, muted = LS.get('cs.muted') || false;
