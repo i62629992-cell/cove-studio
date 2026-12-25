@@ -522,7 +522,7 @@ function hist(from, to) {
   if (!cur()) { sel = first(); if (!sel && sheet === 'item') sheetOff(); }
   save(); all(); toast(from === undo ? 'Отменено' : 'Возвращено');
 }
-const cur = () => P.items.find(i => i.id === sel), first = () => mob() ? null : P.items[0]?.id || null; // на телефоне без выбора: рамка на кадре мешает смотреть
+const cur = () => P.items.find(i => i.id === sel), first = () => mob() ? null : (P.items.find(i => i.kind !== 'date') || P.items[0])?.id || null; // на телефоне без выбора: рамка на кадре мешает смотреть
 const pp = id => P.people.find(p => p.id === id);
 const meP = () => P.people.find(p => p.me) || P.people[0];
 
@@ -842,7 +842,7 @@ const avOf = p => `<span class="av" style="background-color:${esc(p.color)};${M(
 function picOf(i) {
   const m = i.media && M(i.media), k = kindOf(i);
   if (m && m.kind === 'img') return `<img src="${esc(m.url)}" alt="">`;
-  if (i.gift && window.GIFTS?.has?.(i.gift)) return `<img class="${i.g?.kind === 'nft' ? '' : 'cl'}" src="${esc(GIFTS.url(i.gift))}" alt="" loading="lazy">`;
+  if (i.gift && window.GIFTS?.url) return `<img class="${i.g?.kind === 'nft' ? '' : 'cl'}" src="${esc(GIFTS.url(i.gift))}" alt="" loading="lazy">`;
   return i.country && ['num', 'flag', 'notify', 'lyric', 'login'].includes(k) ? flagPic(i.country) : '';
 }
 
@@ -893,8 +893,9 @@ function renderList() {
 function peopleLeft(L) {
   const F2 = [...MEDIA.values()].filter(m => !m.builtin && !m.gift);
   L.innerHTML = `<div class="pad">${profCard()}<h3>Кто в чате</h3>${P.people.map(p => `<div class="card"><div class="pc1"><button type="button" data-pick="person.${p.id}.avatar" data-accept="image/*" title="Сменить фото" aria-label="Сменить фото: ${esc(p.name)}">${avOf(p)}<i>${ico('photo')}</i></button><input type="text" data-f="person.${p.id}.name" value="${esc(p.name)}" maxlength="60" aria-label="Имя"><label class="you" title="Сообщения справа">Это вы<input type="radio" name="meP" data-me="${p.id}" ${p.me ? 'checked' : ''}></label></div>
-    <div class="swatches">${COLORS.map(c => `<button type="button" data-pcol="${p.id}" data-col="${c}" style="--c:${c}" class="${p.color === c ? 'on' : ''}" aria-label="Цвет ${c}"><i></i></button>`).join('')}<input type="color" data-f="person.${p.id}.color" value="${esc(p.color)}" aria-label="Свой цвет" title="Свой цвет"></div>
-    <details data-fold="p${p.id}" ${opened.has('p' + p.id) ? 'open' : ''}><summary><span>Ещё</span>${ico('next')}</summary><div class="row"><label class="f" style="margin:0" for="bub${p.id}">Цвет сообщений</label><input type="color" id="bub${p.id}" data-f="person.${p.id}.bubble" value="${esc(p.bubble || '#ffffff')}" style="flex:none"><button type="button" class="btn" data-act="bubReset:${p.id}" ${p.bubble ? '' : 'disabled'}>Как в теме</button></div>
+    <div class="swatches">${COLORS.map(c => `<button type="button" data-pcol="${p.id}" data-col="${c}" style="--c:${c}" class="${p.color === c ? 'on' : ''}" aria-label="Цвет ${c}"><i></i></button>`).join('')}</div>
+    <details data-fold="p${p.id}" ${opened.has('p' + p.id) ? 'open' : ''}><summary><span>Ещё</span>${ico('next')}</summary><div class="row"><label class="f" style="margin:0" for="col${p.id}">Свой цвет</label><input type="color" id="col${p.id}" data-f="person.${p.id}.color" value="${esc(p.color)}" style="flex:none"></div>
+    <div class="row"><label class="f" style="margin:0" for="bub${p.id}">Цвет сообщений</label><input type="color" id="bub${p.id}" data-f="person.${p.id}.bubble" value="${esc(p.bubble || '#ffffff')}" style="flex:none"><button type="button" class="btn" data-act="bubReset:${p.id}" ${p.bubble ? '' : 'disabled'}>Как в теме</button></div>
     ${p.avatar ? `<button type="button" class="btn del" data-act="clear:person.${p.id}.avatar">Убрать фото</button>` : ''}${P.people.length > 2 ? `<button type="button" class="btn del" data-act="delPerson:${p.id}">Убрать из чата</button>` : ''}</details></div>`).join('')}
   <button type="button" class="btn w" data-act="addPerson">${ico('userPlus')}Добавить человека</button>
   <h3>Файлы</h3>${F2.length ? '' : '<p class="hint">Фото, видео и звуки для ролика. Хранятся только на этом устройстве.</p>'}<button type="button" class="btn w" data-act="upload">${ico('plus')}Загрузить файлы</button>
@@ -1233,7 +1234,7 @@ function renderTl() {
   $('lanes').innerHTML = L.map(l => {
     if (l.id === '_ov') return `<div class="lane">${bar('data-ov="1"', 'film', MEDIA.get(P.over.id).name)}</div>`;
     if (l.id === '_mus') { const mu = P.music && (P.music.preset ? { name: presetName(P.music.preset) } : MEDIA.get(P.music.id)); return `<div class="lane">${mu ? bar('data-mus="1"', 'music', mu.name) : `<button type="button" class="addmus" data-act="musPreset">${ico('plus')}Музыка</button><button type="button" class="addmus" data-pick="music.id" data-accept="audio/*,video/*">${ico('plus')}Свой файл</button>`}</div>`; }
-    return `<div class="lane">${PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id)).map(e => { const i = e.it, n = brief(i), pic = i.kind === 'text' ? '' : picOf(i); return `<button type="button" class="blk${e.sys ? ' flat' : ''}${i.id === sel ? ' on' : ''}" data-id="${i.id}"${e.sys ? '' : ` style="--c:${esc(laneC(e.p.color))}"`} title="${esc(n)}"><i>${pic || (i.kind === 'text' ? '' : ico(kindOf(i)))}<span>${esc(n || 'пусто')}</span></i><b class="h l"></b>${tailOf(i) ? '<b class="h r"></b>' : ''}</button>`; }).join('')}</div>`;
+    return `<div class="lane">${PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id)).map(e => { const i = e.it, n = brief(i), pic = i.kind === 'text' ? '' : picOf(i); return `<button type="button" class="blk${e.sys ? ' flat' : ''}${i.id === sel ? ' on' : ''}" data-id="${i.id}"${e.sys ? '' : ` style="--c:${esc(laneC(e.p.color))}"`} title="${esc(n)}" data-n="${esc(n)}"><i>${pic || (i.kind === 'text' ? '' : ico(kindOf(i)))}<span>${esc(n || 'пусто')}</span></i><b class="h l"></b>${tailOf(i) ? '<b class="h r"></b>' : ''}</button>`; }).join('')}</div>`;
   }).join('');
   placeTl(); tsc.scrollTop = y;
   if (!P.items.length) $('tl').insertAdjacentHTML('beforeend', `<div class="first"><span>Добавьте первое сообщение</span><button type="button" class="btn pri" data-act="write">${ico('text')}Написать</button></div>`);
@@ -1248,7 +1249,7 @@ function placeTl() {
   $('ruler').innerHTML = r; $('endMark').style.left = PL.total * s + 'px';
   document.querySelectorAll('#lanes .lane').forEach(l => {
     const B = [...l.querySelectorAll('.blk[data-id]')], X = B.map(b => Math.max(0, by.get(b.dataset.id)?.start || 0) * s);
-    B.forEach((b, i) => { const e = by.get(b.dataset.id); if (!e) return; const w = spanOf(e) * s, free = i + 1 < B.length ? X[i + 1] - X[i] - 2 : 1e6, q = Math.max(26, Math.min(Math.max(w, 44), Math.max(free, 26))); b.style.left = X[i] + 'px'; b.style.width = q + 'px'; b.style.setProperty('--a', clamp((e.show - e.start) * s / q * 100, 0, 100).toFixed(1) + '%'); });
+    B.forEach((b, i) => { const e = by.get(b.dataset.id); if (!e) return; const w = spanOf(e) * s, free = i + 1 < B.length ? X[i + 1] - X[i] - 2 : 1e6, q = Math.max(26, Math.min(Math.max(w, 44), Math.max(free, 26))); b.style.left = X[i] + 'px'; b.style.width = q + 'px'; b.classList.toggle('out', q < 84 && free - q > 70); b.style.setProperty('--f', Math.min(free - q - 14, 150) + 'px'); b.style.setProperty('--a', clamp((e.show - e.start) * s / q * 100, 0, 100).toFixed(1) + '%'); });
   });
   const ov = document.querySelector('#lanes [data-ov]'), mu = document.querySelector('#lanes [data-mus]'), ml = P.music && !P.music.preset && MEDIA.get(P.music.id)?.dur;
   if (ov) ov.style.width = Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s + 'px'; if (mu) mu.style.width = (ml ? Math.max(0.5, Math.min(PL.total, ml - (+P.music.off || 0))) : PL.total) * s + 'px';
@@ -1783,7 +1784,7 @@ dlg.addEventListener('close', () => { appEl.append($('toast')); dlgB.querySelect
 dlg.addEventListener('click', e => { if (e.target === dlg && !exporting) closeDlg(); });
 dlg.addEventListener('cancel', e => { if (exporting) e.preventDefault(); });
 $('dlgX').onclick = () => { closeDlg(); LS.set('cs.welcomed', 1); };
-const mlRow = (d, i, n, sub, c) => `<button type="button" class="${c || ''}" data-d="${d}">${ico(i)}<span>${n}</span>${sub === undefined ? '' : `<small>${sub}</small>`}</button>`;
+const mlRow = (d, i, n, sub, c) => `<button type="button" class="${c || ''}" data-d="${d}">${i[0] === '<' ? i : ico(i)}<span>${n}</span>${sub === undefined ? '' : `<small>${sub}</small>`}</button>`;
 /* название ролика и всё, что делают с роликом целиком */
 function docSheet() {
   openSheet(`<label class="f" for="docIn">Название</label><input type="text" id="docIn" value="${esc(P.name || '')}" maxlength="60" autocomplete="off" enterkeyhint="done">
@@ -2002,7 +2003,7 @@ function exportDlg(again) {
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), fresh = lastVideo && lastVideo.key === vKey();
   if (fresh && again !== true || again === false && lastVideo) { doneDlg(); return; }
   const Q = [['1080', 'Обычное'], ['1080x60', 'Плавное'], ['720', 'Быстрее']], q = Q.some(x => x[0] === LS.get('cs.quality')) ? LS.get('cs.quality') : '1080', [w, h] = exportSize(!exact || q === '720' ? 720 : 1080);
-  openDlg(`<h2>Скачать видео</h2>${can ? `<div class="ml">${mlRow('format', 'film', 'Формат', FR[fmtKey()][2])}</div>
+  openDlg(`<h2>Скачать видео</h2>${can ? `<div class="ml">${mlRow('format', frameIco(fmtKey()), 'Формат', FR[fmtKey()][2])}</div>
   ${exact ? `<label class="f">Качество</label><div class="seg xq">${Q.map(([k, n]) => `<button type="button" data-d="xq:${k}" class="${k === q ? 'on' : ''}" aria-pressed="${k === q}">${n}</button>`).join('')}</div>` : ''}
   <p class="hint">${w}×${h}, ${exact && q === '1080x60' ? 60 : 30} кадров в секунду, длина ${clk(PL.total)}.${exact && q === '1080x60' ? ' Собирается дольше, файл больше.' : ''}</p>
   <label class="chk">Без звука<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
