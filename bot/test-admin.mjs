@@ -17,7 +17,7 @@ const pics = E.PICS && existsSync(E.PICS) ? readdirSync(E.PICS).filter(f => f.en
 const fake = createServer((q, s) => { const b = []; q.on('data', d => b.push(d)).on('end', () => {
   const end = (o, c = 200) => { s.statusCode = c; s.setHeader('content-type', 'application/json'); s.end(JSON.stringify(o)); };
   if (q.url.startsWith('/file/')) { // файлы: картинка ролика — по имени сценария, если для снимков дали папку с кадрами
-    const f = decodeURIComponent(q.url.split('/').pop()), m = /^T([\w-]*)-(\d)/.exec(f), l = m ? pics.filter(x => x.startsWith(m[1] + '-')) : [];
+    const f = decodeURIComponent(q.url.split('/').pop()), m = /^T(\w+)-(\d)-/.exec(f), l = m ? pics.filter(x => x.startsWith(m[1] + '-')) : [];
     if (/\.mp4$/.test(f)) { s.setHeader('content-type', 'application/octet-stream'); return s.end(CLIP); }
     return s.end(l.length ? readFileSync(join(E.PICS, l[+m[2] % l.length])) : pics.length && /^P/.test(f) ? readFileSync(join(E.PICS, 'pink-58.jpg')) : PIX);
   }
