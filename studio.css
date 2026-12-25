@@ -339,7 +339,7 @@ dialog{border:0;padding:0;background:var(--pan);color:var(--ink);overflow:hidden
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(4,6,9,.62)}
 #dlgX{position:absolute;right:8px;top:8px;z-index:3;color:var(--mut)}
-.busy #dlgX{display:none}
+.busy #dlgX,.cat #dlgX{display:none}
 #dlgBody{overflow:auto;overflow-x:hidden;flex:1;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:none}
 #dlgBody h2{padding-right:40px}
 #dlgBody p{margin:0 0 12px;color:var(--mut)}
