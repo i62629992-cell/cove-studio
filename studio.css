@@ -406,6 +406,7 @@ kbd{justify-self:start;background:var(--fill);border-radius:7px;padding:3px 8px;
 .rec{text-align:center}
 .rec canvas,.rec video{display:block;margin:0 auto 14px;max-width:100%;max-height:min(46vh,420px);border-radius:16px;background:#000}
 .rec h2{padding:0!important}
+.rec .row{margin-top:14px}
 .pct{font:600 40px/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:6px}
 .pct i{font-style:normal;font-size:24px;color:var(--mut)}
 .prog{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:14px 0}
