@@ -79,7 +79,7 @@
   /* ---------- главное меню ---------- */
   const NEW = 'g5868290979907241513', FEAT = [NEW, 'plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22', 'scaredcat-88', 'bondedring-22', 'snowglobe-7'];
   const NFT = 'plushpepe-22', WALL = ['gbear', 'nftnum', 'dream', 'soloice', 'gnft', 'xmas', 'bearsun', 'ice', 'spamwar'];
-  const GROUPS = [['gift', 'Подарки и NFT', ['gbear', 'gwin', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
+  const GROUPS = [['gift', 'Подарки и NFT', ['gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
   const tpls = k => { const T = app().TEMPLATES, all = GROUPS.flatMap(g => g[2] || []), g = GROUPS.find(q => q[0] === k); return !g ? GROUPS.flatMap(q => tpls(q[0])) : g[2] ? g[2].map(id => T.find(x => x.id === id)).filter(Boolean) : T.filter(x => !all.includes(x.id)); };
   const when = at => { const d = new Date(at), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((day(n) - day(d)) / 864e5), t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return k === 0 ? 'сегодня, ' + t : k === 1 ? 'вчера, ' + t : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
   const shot = (k, w, cls) => `<span class="c-ph${cls ? ' ' + cls : ''}" data-shot="${esc(k)}" data-w="${w}"></span>`;
@@ -137,7 +137,7 @@
   const POP = ['JP', 'US', 'FR', 'GB', 'DE', 'IT', 'FI', 'BR', 'CA', 'KR', 'TR', 'ES', 'AE', 'CN', 'CH', 'SE', 'NO', 'GR'], TAIL = ['RU', 'KZ', 'UA'];
   const lands = () => { const L = window.FLAGS.list, f = c => L.find(x => x.code === c); return [...POP.map(f).filter(Boolean), ...L.filter(x => !POP.includes(x.code) && !TAIL.includes(x.code) && x.dial), ...TAIL.map(f).filter(Boolean)]; };
   const DES = { bow: 'Сердце', heart: 'Сердце малое', ice: 'Лёд', angelheart: 'Мишка и сердце', angel: 'Мишка-ангел', nft: 'Коллекция', globe: 'Снежный шар', holo: 'Голограмма', gift: 'Подарок', strip: 'Полоска', card: 'Карточка', full: 'Весь флаг' };
-  const S = { tab: 'all', q: '', des: 'bow', songs: 'all', win: true, me: false, end: 'nft' };
+  const S = { tab: 'all', q: '', des: 'bow', songs: 'all', me: false, end: 'nft' };
   const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
   const numIt = (c, d) => ({ id: 'x' + c, kind: 'nft', art: 'num:strip', country: c, back: 'auto', num: '-', design: d });
   function thumb(cv, code, des, w, h) { const k = Math.min(3, window.devicePixelRatio || 1); w = w || cv.clientWidth; h = h || cv.clientHeight; if (!w) return; cv.width = Math.round(w * k); cv.height = Math.round(h * k); const P = app().P; try { C().nftThumb(cv.getContext('2d'), cv.width, cv.height, P, numIt(code, des), app().hero(), des, app().M); } catch (e) { console.warn(e); } }
@@ -177,7 +177,7 @@
     const nft = g.kind === 'nft', st = n => `${svg(I.star)}${n}`;
     sheet(`<div class="c-gs"><div class="c-top">${nft ? '' : bk(SKY, ['star'], { s: 22, y: 0.5 })}${pic(g.id, 1)}${X}</div><h2>${esc(g.name)}</h2>
     ${table(nft ? [['Модель', esc(g.model)], ['Фон', esc(g.backdrop)], ['Узор', esc(g.symbol)]] : [['Стоимость', st(g.stars)], ['Обмен', st(g.back)]])}
-    <h3>Кто дарит</h3>${giver()}<label class="chk">Открыть окошко подарка<input type="checkbox" data-w="win" ${S.win ? 'checked' : ''}></label><div class="c-go">${doit(g.id)}</div></div>`);
+    <h3>Кто дарит</h3>${giver()}<div class="c-go">${doit(g.id)}</div></div>`);
     if (nft) DD.querySelector('.c-gp').classList.add('c-full');
   }
   function numSheet(code) {
@@ -208,7 +208,7 @@
   function rename(id, v) { const A = app(), L = A.LS; if (id === A.pid) A.change(() => { A.P.name = v; }); else { const d = L.get('cs.p.' + id); if (!d) return; d.name = v; L.set('cs.p.' + id, d); } L.set('cs.index', L.get('cs.index').map(x => x.id === id ? Object.assign(x, { name: v }) : x)); }
 
   /* ---------- подарок или номер уходит в ролик ---------- */
-  const fields = id => id[0] === '+' ? { art: 'num:strip', country: id.slice(1), design: S.des, back: 'auto', num: '-', open: '', move: S.des === 'ice' ? 'live' : undefined } : Object.assign({ open: '' }, G().item(id, S.win ? { win: 1, winAt: 1.9 } : {}));
+  const fields = id => id[0] === '+' ? { art: 'num:strip', country: id.slice(1), design: S.des, back: 'auto', num: '-', open: '', move: S.des === 'ice' ? 'live' : undefined } : Object.assign({ open: '' }, G().item(id));
   const drop = ['gift', 'g', 'plain', 'own', 'once', 'winDate', 'win', 'winLen', 'winAt', 'art', 'country', 'countryName', 'design', 'move', 'media', 'nftName', 'model', 'backdrop', 'symbol', 'stars', 'line', 'line2', 'title', 'back', 'num', 'price']; // прежний подарок уходит вместе со своими подписями
   function put(id) {
     const A = app(), f = fields(id), it = swapIt(); Object.keys(f).forEach(k => f[k] === undefined && delete f[k]); f.who = (S.me ? A.me() : A.hero()).id;
@@ -237,7 +237,6 @@
   };
   const PAGE = (p, arg) => { const y = H.querySelector('.c-chips')?.scrollLeft || 0; go(p, arg, true); H.scrollTop = 0; const c = H.querySelector('.c-chips'); if (c) c.scrollLeft = y; };
   document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b || !app()) return; const [a, arg] = b.dataset.c.split(/:(.*)/s); if (ACT[a]) { tap(); ACT[a](arg, b); } });
-  document.addEventListener('change', e => { if (e.target.dataset?.w === 'win') S.win = e.target.checked; });
   let ft = 0; document.addEventListener('input', e => { if (!e.target.classList?.contains('c-in')) return; const b = e.target.closest('.c-shop, #gbody'); S.q = e.target.value; e.target.closest('.c-sf').querySelector('button').hidden = !S.q; clearTimeout(ft); ft = setTimeout(() => list(b), 160); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && page && !dl.open) { e.preventDefault(); up(); } });
   let rw = 0, rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (page && H.clientWidth !== rw && !(document.activeElement && H.contains(document.activeElement) && document.activeElement.matches('input'))) { rw = H.clientWidth; go(page, page === 'songs' ? S.songs : undefined, true); } }, 180); });
