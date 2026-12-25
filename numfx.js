@@ -75,7 +75,7 @@ window.NUMFX = h => {
     text(c, o) {
       const cut = (s, y, px, wt, mw) => { txt(c, s, 127, y + 1.1, mw, px, wt, 'rgba(255,255,255,0.95)'); txt(c, s, 127, y, mw, px, wt, NAVY); };
       cut(o.code, 181, 40, 900, 210); cut(o.name, 212, 19.5, 800, 218); if (o.num) txt(c, o.num, 127, 20, 80, 11.5, 800, '#0d4a75');
-      if (o.line) songLine(c, o.line, 127, 244, 216, 14.5, NAVY); else { c.strokeStyle = 'rgba(7,48,79,0.75)'; c.lineWidth = 1.3; c.lineCap = 'round'; c.save(); c.translate(127, 243); for (let i = 0; i < 6; i++) { c.rotate(PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 9); c.moveTo(-2.6, 7.4); c.lineTo(0, 5); c.lineTo(2.6, 7.4); c.stroke(); } c.restore(); c.beginPath(); c.moveTo(66, 243); c.lineTo(110, 243); c.moveTo(144, 243); c.lineTo(188, 243); c.stroke(); }
+      if (o.line) songLine(c, o.line, 127, 244, 216, 14.5, NAVY, 3); else { c.strokeStyle = 'rgba(7,48,79,0.75)'; c.lineWidth = 1.3; c.lineCap = 'round'; c.save(); c.translate(127, 243); for (let i = 0; i < 6; i++) { c.rotate(PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 9); c.moveTo(-2.6, 7.4); c.lineTo(0, 5); c.lineTo(2.6, 7.4); c.stroke(); } c.restore(); c.beginPath(); c.moveTo(66, 243); c.lineTo(110, 243); c.moveTo(144, 243); c.lineTo(188, 243); c.stroke(); }
     },
   };
 

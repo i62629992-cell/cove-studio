@@ -351,6 +351,10 @@ const tplDream = () => timed('Ты приснился мне', { theme: 'meadow'
   ...gifts([['US', '', 0.2], ['FR', '', 2.07], ['JP', '', 3.67], ['BR', '', 5.3], ['IT', '', 7.6], ['CA', '', 9.07]], { back: 'leaf', sing: true })]);
 const tplDreamIce = () => timed('Ты приснился мне, лёд', { theme: 'iceberg', pattern: '', msgTime: '22:46', rightIcon: 'cam' }, 10.9, [DAY, [-0.48, 'text', 'me', { text: 'Ты приснился мне..', sing: true }],
   ...gifts([['FI', '', 0.2], ['JP', '', 2.07], ['CA', '', 3.67], ['SE', '', 5.3], ['NO', '', 7.6], ['US', '', 9.07]], { design: 'ice', move: 'live', sing: true })]);
+/* Одна карточка крупным планом: номера сменяют друг друга на месте, без шапки и поля ввода */
+const solo = (name, chat, list, o) => timed(name, Object.assign({ hideUi: true, solo: true, appear: 'instant', pattern: '' }, chat), 18.97, [DAY, ...gifts([-0.02, 2.9, 6, 12.03, 15.27].map((t, i) => [list[i], '', t]), Object.assign({ sing: true }, o)).map((r, i) => (i || (r[3].late = true), r))]);
+const tplSolo = () => solo('Крупным планом, сердца', { theme: 'noir', zoom: 1.35 }, ['US', 'FR', 'JP', 'IT', 'GB'], { back: 'soot' });
+const tplSoloIce = () => solo('Крупным планом, лёд', { theme: 'iceberg', zoom: 1.12 }, ['FI', 'JP', 'CA', 'SE', 'NO'], { design: 'ice', move: 'live' });
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', padB: 19, msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
   ...gifts([['GB', 'Last Christmas 🤍', -0.06], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
 const tplFresh = () => timed('Новый номер вышел', { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', rightIcon: 'cam', sendFly: true }, 9.03, [DAY, [-0.49, 'text', 'me', { text: 'Привет, НОВЫЙ НОМЕР ВЫШЕЛ' }], [-0.48, 'text', 'me', { text: 'Можно мне номер пожалуйста?' }], [-0.47, 'text', '', { text: 'Ого реально' }],
@@ -366,6 +370,8 @@ const tplSpam = () => timed('Это спам', { theme: 'dusk', pattern: '', wal
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
 const TEMPLATES = [
+  { id: 'solo', name: 'Крупным планом, сердца', desc: 'одна большая карточка на чёрно-белом фоне, номера сменяются на месте', make: tplSolo },
+  { id: 'soloice', name: 'Крупным планом, лёд', desc: 'то же, но глыбы льда на ледяном фоне', make: tplSoloIce },
   { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
   { id: 'dreamice', name: 'Ты приснился мне, лёд', desc: 'то же, но номера в живом льду: глыба и флаг двигаются', make: tplDreamIce },
   { id: 'xmas', name: 'Last Christmas', desc: 'семь сердец со снегом на светлом фоне', make: tplXmas },
@@ -1088,7 +1094,7 @@ function phoneItem(R, it, st) {
 }
 $('rbody').addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
 MOB.addEventListener?.('change', () => { if (P) { renderLeft(); renderRight(); } });
-const NEWT = ['dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
 function chatPanel() {
   const c = P.chat, others = P.people.filter(p => !p.me), Tm = C.THEMES;
   let h = `<div class="pad">${profCard()}<h3>Тема чата</h3><div class="themes">${Object.entries(Tm).sort((a, b) => NEWT.indexOf(b[0]) - NEWT.indexOf(a[0])).map(([k, v]) => `<button data-theme="${k}" class="${c.theme === k ? 'on' : ''}"><i style="background:${v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}
@@ -1131,7 +1137,7 @@ function chatPanel() {
   h += F.chk('Значок подарка в поле ввода', 'chat.giftIcon', c.giftIcon !== false);
   h += F.chk('Размытие под шапкой', 'chat.topBlur', c.topBlur !== false, 'Сообщения мягко тают в дымке, когда уезжают вверх.');
   h += F.text('Метка под шапкой', 'chat.staged', c.staged || '', 'инсценировка', 'Маленькая плашка слева: сразу видно, что переписка постановочная. Пусто — без метки.');
-  h += F.chk('Только сообщения (без шапки и поля ввода)', 'chat.hideUi', c.hideUi);
+  h += F.chk('Только сообщения (без шапки и поля ввода)', 'chat.hideUi', c.hideUi) + F.chk('Одна карточка на экране', 'chat.solo', !!c.solo, 'Новый номер встаёт на место прошлого, без прокрутки.');
 
   h += `<h3>Сообщения</h3>` + F.chk('Время и галочки у сообщений', 'chat.showTime', c.showTime, 'Выключено — пузыри без времени.');
   if (c.showTime) h += F.text('Время первого сообщения', 'chat.msgTime', c.msgTime, '23:44', 'Потом время меняется только там, где вы его зададите.');
@@ -1688,7 +1694,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<div class="phead"><h2>Сценарии</h2><button type="button" class="lnk" data-d="close">Закрыть</button></div>

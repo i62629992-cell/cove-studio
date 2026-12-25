@@ -38,6 +38,7 @@
   THEMES.snowfall = mk('black', { n: 'Снегопад', wall: ['l', '#05070b', '#111823'], pat: 'snow', snow: 1 });
   THEMES.frost = mk('ice', { n: 'Лёд', wall: ['m', '#8ccbf0', '#1f6aa8', '#e2f6ff', '#17507f'], pat: 'snow', me: '#d3efff', accent: '#1b7fc4', pill: 'rgba(12,58,98,0.8)' });
   THEMES.iceberg = mk('ice', { n: 'Ледяной', wall: ['i', '#8fd4ea', '#4fa9d4', '#2c80b6', '#17598f'], me: '#d6efff', ink: '#0a2238', gInk: '#0a2238', status: '#0a2238', oTime: '#5f778b', mTime: '#3f6c90', gSub: '#155f9b', link: '#1261a8', tick: '#1261a8', accent: '#1163ad', quote: '#1261a8', glass: 'rgba(232,247,255,0.88)', gLine: 'rgba(255,255,255,0.7)', pill: 'rgba(12,64,108,0.8)', inputInk: '#44657d' });
+  THEMES.noir = mk('black', { n: 'Чёрно-белый', wall: ['n', '#0b0b0b', '#f4f2ee'], banner: '#1a1a19', soft: 1, gloss: 0, me: '#2b2b2a', meInk: '#ffffff', mTime: '#b5b4b2', other: '#f3f2ef', ink: '#121211', oTime: '#676665', link: '#6a6968', tick: '#999896', accent: '#8a8987', quote: '#6a6968', glass: 'rgba(16,16,16,0.92)', gLine: 'rgba(255,255,255,0.16)', gInk: '#ffffff', gSub: '#bab9b7', status: '#ffffff', pill: 'rgba(20,20,20,0.88)', pillInk: '#ffffff', inputInk: '#b1b0ae' });
   THEMES.gold = mk('black', { n: 'Золото', wall: ['m', '#2a1d07', '#0b0803', '#6b4a12', '#1c1204'], other: '#2b2110', me: '#b98a2c', meInk: '#1b1202', mTime: '#5b420f', tick: '#3b2a06', link: '#f1c65c', accent: '#dba93a', gSub: '#d8b461', glass: 'rgba(30,22,9,0.86)', gLine: 'rgba(240,200,110,0.2)', pill: 'rgba(66,48,16,0.82)', quote: '#f1c65c', banner: '#2b2110' });
   const flat = (n, wall, ac, pill, ink) => mk('pink', { n, wall: ['l', wall, wall], me: ink[1], meInk: ink[0], ink: ink[0], gInk: ink[0], status: ink[0], accent: ac, link: ac, tick: ac, quote: ac, gSub: ac, mTime: ink[2], pill });
   THEMES.sky = flat('Голубой', '#bfe0fa', '#1f7fd0', 'rgba(96,150,196,0.88)', ['#0f1b26', '#e6f4ff', '#6d9cc2']);
@@ -753,7 +754,7 @@
   const artName = id => id === 'phone' ? 'Номер' : id === 'avatar' ? 'Аватар' : id && id.startsWith('flag:') ? ((window.FLAGS.list.find(f => f.code === id.slice(5)) || {}).name || 'Флаг') : ((window.ART && ART.list.find(a => a.id === id)) || {}).name || 'Подарок';
   const artColor = id => id === 'avatar' || id === 'phone' ? '#e8b64a' : id && id.startsWith('flag:') ? window.FLAGS.main(id.slice(5)) : ((window.ART && ART.list.find(a => a.id === id)) || {}).color || '#6c5cff';
   /* Фоны коллекционных подарков */
-  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], coal: ['Графит', '#3a3a3d', '#242426'], leaf: ['Зелёное стекло', '#6f9a48', '#4d7532'], mist: ['Зимнее стекло', '#8894a0', '#69757f'], berry: ['Ягодное стекло', '#b23fa6', '#7f2482'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
+  const BACKS = { glass: ['Стекло', '#2a4a9c', '#101c5c'], smoke: ['Дымка', '#7d7d82', '#4e4e53'], coal: ['Графит', '#3a3a3d', '#242426'], soot: ['Чёрный дым', '#6f6b6b', '#171213'], leaf: ['Зелёное стекло', '#6f9a48', '#4d7532'], mist: ['Зимнее стекло', '#8894a0', '#69757f'], berry: ['Ягодное стекло', '#b23fa6', '#7f2482'], skyb: ['Небесный', '#4f7fc0', '#2c5290'], lilac: ['Сиреневый', '#9565c2', '#613d8c'], clay: ['Глина', '#b4615e', '#7d3f43'], sea: ['Морской', '#2f8c74', '#1c5c4e'], amber: ['Янтарь', '#c2873c', '#7e5220'], black: ['Чёрный', '#26272c', '#050506'], onyx: ['Оникс', '#3a3b42', '#111216'], midnight: ['Полночь', '#22345a', '#0a1122'], violet: ['Фиалка', '#5b3fa0', '#160c2e'], emerald: ['Изумруд', '#1f7a5a', '#06231a'], ruby: ['Рубин', '#a3233f', '#2a0711'], gold: ['Золото', '#b0862a', '#2c1e05'], ocean: ['Океан', '#1e6fa8', '#04192c'], pink: ['Розовый', '#c04f8e', '#2e0b20'], lagoon: ['Лагуна', '#4fb3a6', '#1f6f78'], indigo: ['Индиго', '#8a6bf0', '#3b3a9c'], coral: ['Коралл', '#ff9a7a', '#b8405a'], sky: ['Небо', '#7cc4f5', '#2c62b0'], lime: ['Лайм', '#a6d56a', '#3d7a3a'], auto: ['Цвет флага', '#4a6fb5', '#16264a'] };
   const backOf = (id, cc) => { if (id !== 'auto') return BACKS[id] || BACKS.black; const c = cc ? window.FLAGS.main(cc) : '#4a6fb5'; return ['Цвет флага', tone(c, 0.12), tone(c, -0.6)]; };
   function ribbon(ctx, x, y, w, text, col, u) {
     if (!text) return;
@@ -883,16 +884,17 @@
   /* Дизайны номера. Размеры — в условных точках (умножаются на u). fill — что под флагом (один раз, из спрайта),
      flag — [x, y, ширина], over — стекло и блики поверх флага, text — надписи после открытия. */
   // строчка под номером: до двух строк, чтобы влезала целиком — шрифт уменьшаем
-  function songLine(c, s, cx, y, maxW, px, col) {
-    if (!s) return; let ls = wrap(c, s, maxW, font(px, 600)); while (ls.length > 2 && px > 9) { px -= 0.5; ls = wrap(c, s, maxW, font(px, 600)); }
+  function songLine(c, s, cx, y, maxW, px, col, max) { // max = 3: длинный текст ложится в три строки, а не мельчает
+    if (!s) return; let ls = wrap(c, s, maxW, font(px, 600)); const P0 = px; while (ls.length > 2 && px > (max ? 11.5 : 9)) { px -= 0.5; ls = wrap(c, s, maxW, font(px, 600)); }
+    if (max && ls.length > 2) for (px = Math.min(P0, 13); px > 8; px -= 0.5) { ls = wrap(c, s, maxW, font(px, 600)); if (ls.length <= max) break; }
     for (let w = maxW - 6; ls.length === 2 && w > maxW * 0.5; w -= 6) { const q = wrap(c, s, w, font(px, 600)); if (q.length > 2) break; ls = q; } // ровные строки без одинокого слова
-    ls = ls.slice(0, 2); c.font = font(px, 600); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle';
+    ls = ls.slice(0, max || 2); c.font = font(px, 600); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle';
     ls.forEach((l, i) => c.fillText(l.segs.map(g => g.s).join('').trim(), cx, y + (i - (ls.length - 1) / 2) * px * 1.28));
   }
   function heartPath(c, s) { c.beginPath(); c.moveTo(0, -0.24 * s); c.bezierCurveTo(-0.1 * s, -0.5 * s, -0.56 * s, -0.5 * s, -0.54 * s, -0.08 * s); c.bezierCurveTo(-0.52 * s, 0.2 * s, -0.16 * s, 0.34 * s, 0, 0.52 * s); c.bezierCurveTo(0.16 * s, 0.34 * s, 0.52 * s, 0.2 * s, 0.54 * s, -0.08 * s); c.bezierCurveTo(0.56 * s, -0.5 * s, 0.1 * s, -0.5 * s, 0, -0.24 * s); c.closePath(); }
   // сердце из флага, которое на глазах перевязывают золотой лентой
-  function bowHeart(ctx, cc, s, a, t) {
-    const inn = back(clamp(a / 0.45, 0, 1)), band = ease((a - 0.4) / 0.5), knot = back(clamp((a - 0.8) / 0.45, 0, 1)), squeeze = 1 - 0.06 * Math.sin(clamp((a - 0.75) / 0.4, 0, 1) * Math.PI);
+  function bowHeart(ctx, cc, s, a, t, still) { // still: сердце сразу на месте, только лёгкий толчок
+    const inn = still ? 0.9 + 0.1 * back(clamp(a / 0.3, 0, 1)) : back(clamp(a / 0.45, 0, 1)), band = ease((a - 0.4) / 0.5), knot = back(clamp((a - 0.8) / 0.45, 0, 1)), squeeze = 1 - 0.06 * Math.sin(clamp((a - 0.75) / 0.4, 0, 1) * Math.PI);
     ctx.save(); ctx.rotate(Math.sin(t * 1.5) * 0.035); ctx.scale(inn * squeeze, inn * (2 - squeeze));
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 7; ctx.fillStyle = '#222'; heartPath(ctx, s); ctx.fill(); ctx.restore();
     ctx.save(); heartPath(ctx, s); ctx.clip(); window.FLAGS.draw(ctx, cc, -0.7 * s, -0.5 * s, 1.4 * s, 1.05 * s);
@@ -916,10 +918,11 @@
     ctx.restore();
   }
   // карточка-подарок: рамка, мягкий свет за флагом, снежинки по углам, ленточка и кнопка
-  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)', 'Зелёное стекло': 'rgba(102,137,66,0.88)', 'Зимнее стекло': 'rgba(130,141,146,0.88)', 'Ягодное стекло': 'rgba(118,12,98,0.4)' };
+  const SHEER = { Стекло: 'rgba(8,20,92,0.42)', Дымка: 'rgba(38,38,42,0.44)', Графит: 'rgba(36,36,38,0.95)', 'Зелёное стекло': 'rgba(102,137,66,0.88)', 'Зимнее стекло': 'rgba(130,141,146,0.88)', 'Ягодное стекло': 'rgba(118,12,98,0.4)', 'Чёрный дым': '#171213' };
+  function sheer(c, o, w, h) { let f = SHEER[o.bk[0]]; if (o.bk[0] === 'Чёрный дым') { f = c.createLinearGradient(w * 0.2, h * 0.92, w * 1.02, -h * 0.04); [['#0e0a0b', 0], ['#171213', 0.42], ['#332d2e', 0.68], ['#7a7576', 1]].forEach(([k, v]) => f.addColorStop(v, k)); } c.fillStyle = f; c.fillRect(0, 0, w, h); }
   function giftBack(c, o, w, h, fy) {
     if (SHEER[o.bk[0]]) { // полупрозрачная карточка: цвет берёт у обоев
-      c.fillStyle = SHEER[o.bk[0]]; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
+      sheer(c, o, w, h); const q = c.createRadialGradient(w / 2, fy, 0, w / 2, fy, w * 0.6); q.addColorStop(0, 'rgba(255,255,255,0.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); if (o.ribbon) ribbon(c, 0, 0, w, o.ribbon, 'rgba(5,10,60,0.6)', 1.2); return;
     }
     c.fillStyle = '#3c3f47'; c.fillRect(0, 0, w, h); c.save(); rr(c, 4, 4, w - 8, h - 8, 22); c.clip(); const g = c.createRadialGradient(w / 2, fy + 14, 0, w / 2, fy + 30, w * 0.78); g.addColorStop(0, tone(o.bk[1], 0.1)); g.addColorStop(0.5, o.bk[1]); g.addColorStop(1, o.bk[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); o.pic(c);
     c.strokeStyle = tone(o.bk[2], -0.35); c.lineCap = 'round';
@@ -928,7 +931,7 @@
     c.restore();
   }
   function giftBtn(c, o, cx, cy, t, sm) {
-    if (!o.btn) return; const bw = sm ? 124 : 136, bh = sm ? 32 : 36; c.fillStyle = 'rgba(0,0,0,0.17)'; rr(c, cx - bw / 2, cy - bh / 2, bw, bh, bh / 2); c.fill(); txt(c, o.btn, cx, cy + 0.5, bw - 16, sm ? 14.2 : 16, 700, '#fff'); c.fillStyle = '#fff';
+    if (!o.btn) return; const bw = sm ? 124 : 136, bh = sm ? 32 : 36; c.fillStyle = o.bk[0] === 'Чёрный дым' ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.17)'; rr(c, cx - bw / 2, cy - bh / 2, bw, bh, bh / 2); c.fill(); txt(c, o.btn, cx, cy + 0.5, bw - 16, sm ? 14.2 : 16, 700, '#fff'); c.fillStyle = '#fff';
     const al = c.globalAlpha; for (let i = 0; i < (sm ? 4 : 12); i++) { const p = (t * 0.45 + i * 0.381) % 1, x = cx + ((i * 0.618) % 1 - 0.5) * (bw - 8), y = cy + ((i * 0.37) % 1 - 0.5) * 32 - p * 5; c.globalAlpha = al * Math.sin(p * Math.PI) * 0.9; sparkle(c, x, y, 1.4 + (i % 3) * 0.6); } c.globalAlpha = al;
   }
   const NUMD = {
@@ -939,7 +942,7 @@
     // без строчки название и кнопка сдвигаются к центру
     bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290, 90); },
       text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 - e * 9, t); }, stars: [] },
-    heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more; if (SHEER[o.bk[0]]) { c.fillStyle = SHEER[o.bk[0]]; c.fillRect(0, 0, 212, H); } else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
+    heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more; if (SHEER[o.bk[0]]) sheer(c, o, 212, H); else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
       text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 106, 149.5, 190, 16.5, 700, '#fff'); c.font = font(12.6, 500); c.fillStyle = 'rgba(255,255,255,0.96)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 106, 168.5 + i * 15.5)); giftBtn(c, o, 106, 204 + o.more, t, 1); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
       text(c, o) { txt(c, o.name, 92, 149, 160, 19, 800, '#fff'); txt(c, o.code + (o.num ? '  ·  ' + o.num : ''), 92, 173, 160, 13.5, 600, 'rgba(255,255,255,0.75)'); }, stars: [[26, 28], [158, 122], [160, 26]] },
@@ -970,7 +973,8 @@
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   function numDesign(ctx, e, env, d) {
     const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: it.btn === '-' ? '' : (it.btn || 'Посмотреть'), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
-    if (d.grow) { o.rows = o.line ? wrap(ctx, o.line, 186, font(12.6, 500)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : []; o.more = o.rows.length ? (o.rows.length - 1) * 15.5 : -18; d = Object.assign({}, d, { h: d.h + o.more }); }
+    if (d.grow) { const cut = w => wrap(ctx, o.line, w, font(12.6, 500)).slice(0, 6).map(l => l.segs.map(g => g.s).join('').trim()); o.rows = o.line ? cut(186) : []; for (let w = 180, n = o.rows.length; n > 1 && [...o.rows[n - 1]].length < 4 && w > 110; w -= 6) { const q = cut(w); if (q.length > n) break; o.rows = q; } // смайлик не остаётся один на строке
+      o.more = o.rows.length ? (o.rows.length - 1) * 15.5 : -18; d = Object.assign({}, d, { h: d.h + o.more }); }
     const W = d.w * u, H = d.h * u, headH = lab ? (lab.length * 17 + 14) * u : o.label ? 33 * u : 0, bgM = it.media && M(it.media), pat = it.pat || 'code';
     o.pattern = c => numPattern(c, 0, 0, d.w, d.h, 1, pat, o.code);
     o.pic = c => { if (bgM) { cover(c, bgM.el, bgM.w, bgM.h, 0, 0, d.w, d.h); c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(0, 0, d.w, d.h); } };
@@ -995,7 +999,7 @@
       ctx.save();
       if (d.ball) { ctx.beginPath(); ctx.arc(x + d.ball[0] * u, py + d.ball[1] * u, d.ball[2] * u, 0, 7); ctx.clip(); } else if (!d.bare) { rr(ctx, x, py, W, H, d.r * u); ctx.clip(); }
       openFx(ctx, e, env, fx, cy, cy + 38 * u, 66 * u, { x, y: py, w: W, h: H, noHalo: 1, noShine: d.noShine || it.design === 'clean' }, (sc, al) => {
-        ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (typeof d.art === 'function') { ctx.scale(u, u); d.art(ctx, o, open ? t - e.reveal : t - e.show, t); } else if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t); }
+        ctx.save(); ctx.globalAlpha *= al; ctx.translate(fx, cy); if (it.design !== 'full') ctx.scale(sc, sc); if (typeof d.art === 'function') { ctx.scale(u, u); d.art(ctx, o, open ? t - e.reveal : t - e.show, t); } else if (d.art) { ctx.scale(u, u); bowHeart(ctx, o.cc, d.flag[2], open ? t - e.reveal : t - e.show, t, env.P.chat.solo); }
         else if (d.flat) { const fh = fw * 0.66, R = 7 * u; sprite(ctx, ['nflat', o.cc, fw].join('|'), -fw / 2, -fh / 2, fw, fh, Math.ceil(16 * u), c => { c.save(); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 12 * u; c.shadowOffsetY = 4 * u; c.fillStyle = '#222'; rr(c, -fw / 2, -fh / 2, fw, fh, R); c.fill(); c.restore(); c.save(); rr(c, -fw / 2, -fh / 2, fw, fh, R); c.clip(); window.FLAGS.draw(c, o.cc, -fw / 2, -fh / 2, fw, fh); c.restore(); }); } else cloth(ctx, o.cc, 0, 0, fw, t); ctx.restore();
       });
       if (d.ball) { ctx.fillStyle = '#fff'; for (let i = 0; i < 30; i++) { const a = (i * 0.618) % 1, v = (i * 0.37 + t * (0.05 + (i % 5) * 0.012)) % 1; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(x + (10 + a * 176 + Math.sin(t + i) * 4) * u, py + v * 184 * u, (1 + (i % 4) * 0.5) * u, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
@@ -1729,6 +1733,300 @@
     for (let i = 0; i < cr.gl.length; i++) { const [gx, gy, s, w, ph] = cr.gl[i], d = (gx + gy * K - x) / 34, v = Math.max(0, Math.sin(t * w + ph)), a = Math.min(1, (on ? Math.exp(-d * d) * 0.9 : 0) + v * v * v * v * 0.7); if (a < 0.02) continue; const z = s * (0.6 + a * 0.4); ctx.globalAlpha = a; ctx.drawImage(sp, gx - z / 2, gy - z / 2, z, z); }
     ctx.restore();
   }
+  /* ---------- чёрно-белая готика ----------
+     Гравюра: лилия, меч, стрельчатое окно, рваная бумага. Всё считается кодом, картинок нет. Рисуется один раз в слой 'wall',
+     каждый кадр сверху только блик на клинке, лепестки и пепел (noirLife). Единица длины та же, что у льда. */
+  let noirA = null, noirB = null;
+  const noirBar = P => !P.chat.hideUi && P.chat.statusBar !== false; // есть строка с часами — верх бумаги темнее, белые значки читаются
+  const nG = (v, a) => { v = clamp(v, 0, 1); return `rgba(${Math.round(v * 255)},${Math.round(v * 252.5)},${Math.round(v * 248)},${a === undefined ? 1 : +a.toFixed(3)})`; };
+  const nS = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const nLin = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); for (const [k, v, a] of st) g.addColorStop(k, nG(v, a)); return g; };
+  const nRad = (c, x, y, r0, r1, st) => { const g = c.createRadialGradient(x, y, r0, x, y, r1); for (const [k, v, a] of st) g.addColorStop(k, nG(v, a)); return g; };
+  // гладкая кривая через точки, n отрезков на пролёт
+  function nSpl(p, n) {
+    const o = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; o.push(b.map((_, k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); } }
+    o.push(p[p.length - 1]); return o;
+  }
+  // штрих резца: линия, у которой в каждой точке своя полуширина w[i]
+  const nQ = new Float64Array(2048);
+  function nCut(g, p, w) {
+    const n = p.length, f = typeof w === 'function', ar = !f && w.length; for (let i = 0; i < n; i++) { const a = p[i ? i - 1 : 0], b = p[i < n - 1 ? i + 1 : i], x = b[0] - a[0], y = b[1] - a[1], k = (f ? w(i / (n - 1)) : ar ? w[i] : w) / (Math.sqrt(x * x + y * y) || 1), X = p[i][0], Y = p[i][1]; if (i) g.lineTo(X - y * k, Y + x * k); else g.moveTo(X - y * k, Y + x * k); nQ[i * 2] = X + y * k; nQ[i * 2 + 1] = Y - x * k; }
+    for (let i = n - 1; i >= 0; i--) g.lineTo(nQ[i * 2], nQ[i * 2 + 1]); g.closePath();
+  }
+  /* Поверхность в тоне: сетка n × m вершин с тоном в каждой → плавная заливка в мелкий холст → на место через вырезку по силуэту.
+     Край чёткий (путь), внутри нет ни полос, ни ступенек. ord — порядок плиток от дальних к ближним. */
+  const NB = 320; let nBuf = null, nImg = null;
+  function nShade(c, X, Y, T, n, m, sil, ord, res) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let a = 0; a < n * m; a++) { x0 = Math.min(x0, X[a]); x1 = Math.max(x1, X[a]); y0 = Math.min(y0, Y[a]); y1 = Math.max(y1, Y[a]); }
+    const z = Math.min(res, (NB - 9) / Math.max(x1 - x0, y1 - y0, 0.01)), ox = x0 * z - 4, oy = y0 * z - 4, w = Math.min(NB, Math.ceil((x1 - x0) * z) + 9), h = Math.min(NB, Math.ceil((y1 - y0) * z) + 9); if (!nBuf) nBuf = [new Float32Array(NB * NB), new Float32Array(NB * NB)];
+    let B = nBuf[0], D = nBuf[1]; B.fill(-1, 0, w * h);
+    const tri = (p, q, r) => {
+      const ax = X[p] * z - ox, ay = Y[p] * z - oy, bx = X[q] * z - ox, by = Y[q] * z - oy, cx = X[r] * z - ox, cy = Y[r] * z - oy, d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(d) < 1e-6) return;
+      const u0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), u1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) + 0.5)), v0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), v1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) + 0.5)), e = -0.02, tp = T[p], tq = T[q] - tp, tr = T[r] - tp;
+      for (let y = v0; y <= v1; y++) for (let x = u0; x <= u1; x++) { const k = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / d, l = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / d; if (k >= e && l >= e && k + l <= 1 - e) B[y * w + x] = tp + tq * k + tr * l; }
+    };
+    const quad = a => { tri(a, a + 1, a + m + 1); tri(a, a + m + 1, a + m); }; if (ord) ord.forEach(quad); else for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) quad(i * m + j);
+    for (let it = 0; it < 4; it++) { for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) { let v = B[o]; if (v < 0) { let k = 0, q = 0, e; if (x && (e = B[o - 1]) >= 0) { q += e; k++; } if (x < w - 1 && (e = B[o + 1]) >= 0) { q += e; k++; } if (y && (e = B[o - w]) >= 0) { q += e; k++; } if (y < h - 1 && (e = B[o + w]) >= 0) { q += e; k++; } if (k) v = q / k; } D[o] = v; } [B, D] = [D, B]; }
+    if (!noirA) { noirA = document.createElement('canvas'); noirA.width = noirA.height = NB; nImg = noirA.getContext('2d').createImageData(NB, NB); } const d = nImg.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = B[y * w + x], o = (y * NB + x) * 4, t = v < 0 ? 0 : v > 1 ? 255 : v * 255; d[o] = t; d[o + 1] = t * 0.99; d[o + 2] = t * 0.973; d[o + 3] = v < 0 ? 0 : 255; }
+    noirA.getContext('2d').putImageData(nImg, 0, 0, 0, 0, w, h); c.save(); if (sil) c.clip(sil); c.drawImage(noirA, 0.5, 0.5, w - 1, h - 1, (ox + 0.5) / z + 0.5 / z, (oy + 0.5) / z + 0.5 / z, (w - 1) / z, (h - 1) / z); c.restore();
+  }
+  // точёное тело вдоль кривой: r(s) — радиус, sh(nx, ny, nz, s, a) — тон по нормали, bump(s, a) — добавка к наклону (витки проволоки)
+  function nTube(c, p, r, sh, m, bump) {
+    const n = p.length, X = [], Y = [], T = [], sil = new Path2D(); let len = 0; for (let i = 1; i < n; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L, s = i / (n - 1), R = r(s), s0 = (r(Math.min(1, s + 0.01)) - r(Math.max(0, s - 0.01))) / 0.02 / len;
+      for (let k = 0; k < m; k++) { const an = (k / (m - 1) * 2 - 1) * 1.5, sa = Math.sin(an), ca = Math.cos(an), sl = s0 + (bump ? bump(s, an) : 0), h = 1 / Math.hypot(1, sl); X.push(p[i][0] - ty * R * sa); Y.push(p[i][1] + tx * R * sa); T.push(sh((-ty * sa - tx * sl) * h, (tx * sa - ty * sl) * h, ca * h, s, an)); } }
+    for (let i = 0; i < n; i++) i ? sil.lineTo(X[i * m], Y[i * m]) : sil.moveTo(X[0], Y[0]); for (let i = n - 1; i >= 0; i--) sil.lineTo(X[i * m + m - 1], Y[i * m + m - 1]); sil.closePath();
+    nShade(c, X, Y, T, n, m, sil, null, 3.2); return sil;
+  }
+  // чеканка: рельеф в полярной сетке, rho(φ) — контур, hf(k, φ) — высота
+  function nRelief(c, x, y, rho, hf, st, n, m, sx) {
+    const X = [], Y = [], T = [], Z = [], sil = new Path2D(); sx = sx || 1;
+    for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const f = i / n * Math.PI * 2, k = j / (m - 1), r = rho(f) * k; X.push(x + Math.cos(f) * r * sx); Y.push(y + Math.sin(f) * r); Z.push(hf(k, f)); }
+    for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, i0 = ((i - 1 + n) % n) * m + j, i1 = ((i + 1) % n) * m + j, j0 = i * m + Math.max(0, j - 1), j1 = i * m + Math.min(m - 1, j + 1), ax = X[i1] - X[i0], ay = Y[i1] - Y[i0], az = Z[i1] - Z[i0], bx = X[j1] - X[j0], by = Y[j1] - Y[j0], bz = Z[j1] - Z[j0]; let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax; const L = Math.hypot(nx, ny, nz); if (L < 1e-9) { nx = ny = 0; nz = 1; } else { const s = nz < 0 ? -1 : 1; nx *= s / L; ny *= s / L; nz *= s / L; } T.push(st(nx, ny, nz)); }
+    for (let i = 0; i < n; i++) { const a = i * m + m - 1; i ? sil.lineTo(X[a], Y[a]) : sil.moveTo(X[a], Y[a]); } sil.closePath(); nShade(c, X, Y, T, n + 1, m, sil, null, 3.4); return sil;
+  }
+  // места главных предметов: считаются от углов, поэтому кадр любой формы собирается сам
+  function noirGeo(S) {
+    const q = Math.sqrt(S.w * S.h / 202800), W = S.w / q, H = S.h / q, k = clamp(Math.min(W, H) / 390, 0.86, 1.1);
+    return { q, W, H, k, fl: [W * 0.075 + 40 * k, H * 0.05 + 54 * k], sw: [W - 60 * k, H - 42 - H * 0.1], sa: 2.13, sk: k * 1.12 };
+  }
+  /* --- лилия --- лепесток — изогнутая поверхность: середина выходит из горла и отгибается назад, края волнистые */
+  function nPetalF(o, ax, cx, cy) {
+    const n = 48, C = [[0, 0, 0]], TH = []; for (let i = 0; i <= n; i++) { const u = i / n, th = o.t0 + (o.t1 - o.t0) * Math.pow(u, o.tp || 1); TH.push(th); if (i < n) { const p = C[i]; C.push([p[0] + Math.sin(th) * o.L / n, p[1] + Math.cos(th) * o.L / n]); } }
+    const [ex, ey, ez] = ax; // оси цветка на экране
+    return (u, v) => {
+      const f = clamp(u, 0, 1) * n, i = Math.min(n - 1, f | 0), k = f - i, r = C[i][0] + (C[i + 1][0] - C[i][0]) * k, h = C[i][1] + (C[i + 1][1] - C[i][1]) * k, th = TH[i] + (TH[i + 1] - TH[i]) * k, a = o.az + (o.bend || 0) * u * u, ca = Math.cos(a), sa = Math.sin(a), av = Math.abs(v);
+      const w = o.w * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(0.075 + 0.925 * u, o.wp || 0.86))), 0.92) * (1 + 0.035 * Math.sin(u * 23 + o.ph) * av), kp = (o.cup || 0) * (1 - u * 0.4) + (o.roll || 0) * u, z = kp * v;
+      let lat = Math.abs(kp) < 1e-3 ? w * v : w * Math.sin(z) / kp, off = Math.abs(kp) < 1e-3 ? 0 : w * (1 - Math.cos(z)) / kp;
+      off += w * 0.16 * (1 - Math.exp(-av * 5)) * (1 - u * 0.5) + o.ruf * w * Math.pow(av, 2.4) * Math.sin(o.fr * u * 6.283 + o.ph + (v > 0 ? 2.1 : 0)) * nS(0.1, 0.35, u) * nS(1.02, 0.8, u);
+      const tw = (o.tw || 0) * u * u, l2 = lat * Math.cos(tw) - off * Math.sin(tw), o2 = lat * Math.sin(tw) + off * Math.cos(tw), R = r - Math.cos(th) * o2, Hh = h + Math.sin(th) * o2, x = ca * R - sa * l2, y = sa * R + ca * l2;
+      const X = ex[0] * x + ey[0] * y + ez[0] * Hh, Y = ex[1] * x + ey[1] * y + ez[1] * Hh, Z = ex[2] * x + ey[2] * y + ez[2] * Hh, p = 620 / (620 - Z); return [cx + X * p, cy + Y * p, Z];
+    };
+  }
+  function nPetal(c, f, o, R, sc) {
+    const nu = o.nu || 30, nv = o.nv || 12, m = nv + 1, N = (nu + 1) * m, X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), T = new Float32Array(N), F = new Float32Array(N), lx = 0.5, ly = -0.52, lz = 0.69;
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const p = f(i / nu, j / nv * 2 - 1), a = i * m + j; X[a] = p[0]; Y[a] = p[1]; Z[a] = p[2]; }
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const a = i * m + j, i0 = Math.max(0, i - 1) * m + j, i1 = Math.min(nu, i + 1) * m + j, j0 = i * m + Math.max(0, j - 1), j1 = i * m + Math.min(nv, j + 1), ax = X[i1] - X[i0], ay = Y[i1] - Y[i0], az = Z[i1] - Z[i0], bx = X[j1] - X[j0], by = Y[j1] - Y[j0], bz = Z[j1] - Z[j0];
+      let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const L = Math.hypot(nx, ny, nz) || 1, u = i / nu, v = Math.abs(j / nv * 2 - 1); nx /= L; ny /= L; nz /= L; F[a] = nz; const s = nz < 0 ? -1 : 1, d = (nx * lx + ny * ly + nz * lz) * s;
+      T[a] = o.dark ? 0.035 + 0.62 * Math.pow(Math.max(0, d * 0.8 + 0.12), 1.7) : (0.045 + 0.9 * Math.pow(Math.max(0, d * 0.86 + 0.12), 1.45) * (s < 0 ? 0.72 : 1)) * (0.16 + 0.84 * nS(0, o.ao || 0.42, u)) * (1 - 0.35 * Math.exp(-v * 9) * (1 - u * 0.6)) + 0.05 * v * v;
+    }
+    // силуэт — все плитки одним путём, обход в одну сторону; порядок — от дальних к ближним
+    const sil = new Path2D(), ord = []; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * m + j, q = [a, a + 1, a + m + 1, a + m]; ord.push(a); let A = 0, gx = 0, gy = 0; for (let k = 0; k < 4; k++) { const p = q[k], r = q[k + 1 & 3]; A += X[p] * Y[r] - X[r] * Y[p]; gx += X[p] / 4; gy += Y[p] / 4; } if (A < 0) q.reverse(); q.forEach((p, k) => { const dx = X[p] - gx, dy = Y[p] - gy, L = Math.hypot(dx, dy) || 1, x = X[p] + dx / L * 0.12, y = Y[p] + dy / L * 0.12; k ? sil.lineTo(x, y) : sil.moveTo(x, y); }); sil.closePath(); }
+    let sl = sil; if (F.every(v => v > 0.02)) { sl = new Path2D(); for (let i = 0; i <= nu; i++) i ? sl.lineTo(X[i * m], Y[i * m]) : sl.moveTo(X[0], Y[0]); for (let i = nu; i >= 0; i--) sl.lineTo(X[i * m + nv], Y[i * m + nv]); sl.closePath(); } const rim = new Path2D(); for (const j of [0, nv]) for (let i = 0; i <= nu; i++) i ? rim.lineTo(X[i * m + j], Y[i * m + j]) : rim.moveTo(X[j], Y[j]);
+    ord.sort((a, b) => Z[a] + Z[a + m + 1] - Z[b] - Z[b + m + 1]);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let a = 0; a < N; a++) { x0 = Math.min(x0, X[a]); x1 = Math.max(x1, X[a]); y0 = Math.min(y0, Y[a]); y1 = Math.max(y1, Y[a]); }
+    x0 -= 14; y0 -= 14;
+    // мягкая тень на то, что ниже
+    if (!o.dark) nSoft(c, x0, y0, x1 - x0 + 14, y1 - y0 + 22, 0.17, 0.3, [[-3, 0], [-8, 4], [1, 6], [-6, 9]], b => b.fill(sl));
+    c.strokeStyle = nG(0.02, 0.9); c.lineWidth = 1.5; c.lineJoin = 'round'; c.stroke(rim);
+    c.save(); c.clip(sl); nShade(c, X, Y, T, nu + 1, m, null, ord, 1.3);
+    // штрихи вдоль лепестка: белый толще на свету, чёрный — в тени, шаг берём по экрану
+    const at = (A, u, v) => { const x = clamp(u, 0, 1) * nu, y = (clamp(v, -1, 1) + 1) / 2 * nv, i = Math.min(nu - 1, x | 0), j = Math.min(nv - 1, y | 0), a = x - i, b = y - j, p = i * m + j; return (A[p] * (1 - b) + A[p + 1] * b) * (1 - a) + (A[p + m] * (1 - b) + A[p + m + 1] * b) * a; };
+    const NL = o.nl || 46, Wp = new Path2D(), Bp = new Path2D(), dv = 2 / NL, ends = [[0.02, 1], [0.3, 0.86], [0.13, 0.95], [0.42, 0.78]];
+    for (let j = 0; j < NL; j++) for (const bl of [0, 1]) {
+      const v0 = -1 + (j + (bl ? 0.96 : 0.46) + (R() - 0.5) * 0.22) * dv, [s, e] = ends[(j + bl * 2) & 3], u0 = s + R() * 0.06, u1 = e - R() * 0.07, n = 26; let P = [], Q = []; const flush = () => { if (P.length > 2) nCut(bl ? Bp : Wp, P, Q); P = []; Q = []; };
+      for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n, v = v0 + Math.sin(u * 9 + j) * 0.004, fz = at(F, u, v); if (fz * (o.back ? -1 : 1) < 0.04) { flush(); continue; } const x = at(X, u, v), y = at(Y, u, v), sp = Math.hypot(at(X, u, v + dv / 2) - at(X, u, v - dv / 2), at(Y, u, v + dv / 2) - at(Y, u, v - dv / 2)), t = at(T, u, v), k = i / n, tp = Math.min(1, k * 7, (1 - k) * 6), h = sp * (bl ? 0.3 * clamp((0.72 - t) / 0.6, 0, 1) : 0.3 * clamp((t - 0.1) / 0.7, 0, 1)) * tp; P.push([x, y]); Q.push(Math.min(0.55, h)); }
+      flush();
+    }
+    c.fillStyle = nG(1, o.dark ? 0.34 : 0.5); c.fill(Wp); c.fillStyle = nG(0, 0.62); c.fill(Bp);
+    // средняя жилка: борозда и свет по её краю
+    { const M = [[], [], []], w = [[], [], []]; for (let i = 0; i <= 40; i++) { const u = 0.03 + i / 40 * 0.93; if (at(F, u, 0) * (o.back ? -1 : 1) < 0.03) continue; const t = at(T, u, 0.1), tp = Math.pow(1 - i / 40, 0.7) * sc; [[-0.012, 0.75], [0.05, 0.5], [-0.075, 0.42]].forEach(([v, a], k) => { M[k].push([at(X, u, v), at(Y, u, v)]); w[k].push(a * tp * (k ? 0.4 + t : 1)); }); } if (M[0].length > 3) [[0, 0, 0.7], [1, 1, 0.55], [2, 1, 0.3]].forEach(([k, v, a]) => { const g = new Path2D(); nCut(g, M[k], w[k]); c.fillStyle = nG(v, a * (o.dark && v ? 0.5 : 1)); c.fill(g); }); }
+    if (o.dots) { const d = new Path2D(), h = new Path2D(), el = (g, x, y, a, b, r) => { g.moveTo(x + Math.cos(r) * a, y + Math.sin(r) * a); g.ellipse(x, y, a, b, r, 0, 6.2832); }; for (let i = 0; i < o.dots; i++) { const u = 0.1 + Math.pow(R(), 1.25) * 0.5, v = (R() - 0.5) * 1.5 * (1 - u * 0.75), x = at(X, u, v), y = at(Y, u, v), s = (0.55 + R() * 0.95) * sc * (1.15 - u * 0.8), f = at(F, u, v); if (f < 0.12) continue; const an = Math.atan2(at(Y, u + 0.02, v) - at(Y, u - 0.02, v), at(X, u + 0.02, v) - at(X, u - 0.02, v)); el(d, x, y, s * 1.35, s * clamp(f * 0.9 + 0.1, 0.35, 0.9), an); if (at(T, u, v) > 0.25) el(h, x + 0.35, y - 0.4, s * 0.5, s * 0.22, an); } c.fillStyle = nG(0.02, 0.86); c.fill(d); c.fillStyle = nG(1, 0.32); c.fill(h); }
+    // светлая кромка
+    const E = new Path2D(); for (const s of [-1, 1]) { const P = [], Q = []; for (let i = 0; i <= 50; i++) { const u = 0.08 + i / 50 * 0.92, v = s * 0.975; P.push([at(X, u, v), at(Y, u, v)]); Q.push((0.12 + 0.5 * at(T, u, v)) * (0.55 + 0.45 * Math.sin(u * 17 + s + o.ph)) * sc * Math.min(1, i / 8, (51 - i) / 5)); } nCut(E, P, Q); }
+    c.fillStyle = nG(1, o.dark ? 0.45 : 0.85); c.fill(E); c.restore();
+    return sl;
+  }
+  function noirLily(c, x, y, k, tilt, rot, R) {
+    const l = Math.hypot(tilt[0], tilt[1], 1), ez = [tilt[0] / l, tilt[1] / l, 1 / l], a = [1, 0, -ez[0] / ez[2]], la = Math.hypot(...a), ex = a.map(v => v / la), ey = [ez[1] * ex[2] - ez[2] * ex[1], ez[2] * ex[0] - ez[0] * ex[2], ez[0] * ex[1] - ez[1] * ex[0]], ax = [ex, ey, ez];
+    const P = []; for (let i = 0; i < 3; i++) P.push({ az: rot + i * 2.094 + [0.05, -0.08, 0.06][i], L: 158 * k, w: 23 * k, t0: 0.42, t1: [2.25, 2.0, 2.15][i], tp: 0.9, cup: 0.5, roll: -0.5, ruf: 0.12, fr: 1.6, ph: i * 2.2, wp: 0.8, bend: [0.16, -0.14, 0.12][i], nl: 34, tw: [0.2, -0.25, 0.15][i], dots: 26 });
+    for (let i = 0; i < 3; i++) P.push({ az: rot + 1.047 + i * 2.094 + [0, 0.06, -0.05][i], L: 152 * k, w: 41 * k, t0: 0.36, t1: [2.0, 2.2, 1.9][i], tp: 0.85, cup: 0.42, roll: -0.75, ruf: 0.27, fr: 2.3, ph: 1 + i * 1.7, wp: 0.86, bend: [-0.12, 0.16, 0.1][i], nl: 54, tw: [-0.16, 0.2, 0.14][i], dots: 70 });
+    const vis = q => Math.cos(q.az) * ez[0] + Math.sin(q.az) * ez[1];
+    P.slice(0, 3).sort((a, b) => vis(a) - vis(b)).concat(P.slice(3).sort((a, b) => vis(a) - vis(b))).forEach(q => nPetal(c, nPetalF(q, ax, x, y), q, R, k));
+    // горло
+    c.fillStyle = nRad(c, x + ez[0] * 14 * k, y + ez[1] * 14 * k, 0, 26 * k, [[0, 0, 0.75], [0.5, 0, 0.4], [1, 0, 0]]); c.beginPath(); c.arc(x + ez[0] * 14 * k, y + ez[1] * 14 * k, 26 * k, 0, 7); c.fill();
+    // тычинки и пестик
+    const pr = (r, a, h) => { const x1 = Math.cos(a) * r, y1 = Math.sin(a) * r, X = ex[0] * x1 + ey[0] * y1 + ez[0] * h, Y = ex[1] * x1 + ey[1] * y1 + ez[1] * h, Z = ex[2] * x1 + ey[2] * y1 + ez[2] * h, p = 620 / (620 - Z); return [x + X * p, y + Y * p]; };
+    const vel = (nx, ny, nz) => 0.05 + 0.3 * Math.pow(Math.max(0, nx * 0.5 - ny * 0.55 + nz * 0.4), 2.2) + 0.45 * Math.pow(Math.max(0, nx * 0.6 - ny * 0.75 + nz * 0.2), 9), silk = (nx, ny, nz, s) => (0.1 + 0.86 * Math.max(0, nx * 0.5 - ny * 0.5 + nz * 0.62)) * (0.3 + 0.7 * nS(0, 0.45, s));
+    const st = []; for (let i = 0; i < 6; i++) { const a = rot + 0.5 + i * 1.047 + (R() - 0.5) * 0.3, sp = (26 + R() * 12) * k, h = (104 + R() * 12) * k; st.push({ a, p: Array.from({ length: 19 }, (_, j) => { const s = j / 18; return pr(3 * k + sp * Math.pow(s, 1.9), a + s * 0.12, h * s * (1 - 0.1 * s * s)); }) }); }
+    st.sort((a, b) => a.p[18][1] - b.p[18][1]);
+    const gA = q => { const e = q.p[q.p.length - 1], b = q.p[q.p.length - 4], an = Math.atan2(e[1] - b[1], e[0] - b[0]), d = q.a + 1.57 + q.tw, D = [Math.cos(d) * ex[0] + Math.sin(d) * ey[0] + ez[0] * 0.3, Math.cos(d) * ex[1] + Math.sin(d) * ey[1] + ez[1] * 0.3], l = 12.5 * k; q.D = D; q.A = Array.from({ length: 17 }, (_, j) => { const s = j / 8 - 1; return [e[0] + D[0] * l * s - Math.cos(an) * s * s * 3.4 * k, e[1] + D[1] * l * s - Math.sin(an) * s * s * 3.4 * k]; }); }; for (const q of st) { q.tw = (R() - 0.5) * 0.9; gA(q); }
+    st.push({ pi: 1, p: Array.from({ length: 21 }, (_, j) => { const s = j / 20; return pr((5 * s + 17 * s * s) * k, rot + 0.5 + 1.1 * s, 126 * k * s); }) });
+    nSoft(c, x - 40 * k, y - 40 * k, 150 * k, 150 * k, 0.6, 0.26, [[-5, 8], [-6, 9.4], [-4, 6.8]].map(v => [v[0] * k, v[1] * k]), b => { const g = new Path2D(); for (const q of st) { nCut(g, q.p.slice(5), s => (1.5 + s * 0.6) * k * Math.min(1, s * 4)); if (q.A) nCut(g, q.A, () => 3 * k); } b.fill(g); });
+    for (const q of st) {
+      c.strokeStyle = nG(0, 0.8); c.lineWidth = (q.pi ? 5 : 3.4) * k; c.lineCap = 'round'; c.beginPath(); q.p.slice(4).forEach((v, i) => i ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); c.stroke();
+      nTube(c, q.p, s => (q.pi ? 1.7 + 0.5 * s : 1.25 - 0.45 * s) * k, silk, 7);
+      const e = q.p[q.p.length - 1], b = q.p[q.p.length - 4], an = Math.atan2(e[1] - b[1], e[0] - b[0]);
+      if (q.pi) { const rh = f => (5 + 0.95 * Math.cos(3 * f + 0.6)) * k, g = new Path2D(); g.arc(e[0], e[1], 6.3 * k, 0, 7); c.fillStyle = nRad(c, e[0], e[1], 4 * k, 6.6 * k, [[0, 0, 0.7], [1, 0, 0]]); c.fill(g); nRelief(c, e[0], e[1], rh, (z, f) => k * (2.6 * Math.sqrt(1.001 - z * z * 0.96) - 1.2 * nBell(Math.abs(Math.sin(1.5 * f + 0.3)), 1, 0.3) * z * (1.2 - z)), (nx, ny, nz) => 0.07 + 0.72 * Math.pow(Math.max(0, nx * 0.5 - ny * 0.52 + nz * 0.69), 1.6), 54, 12); continue; }
+      const { A, D } = q, rad = s => (0.5 + 2.9 * Math.pow(Math.sin(Math.PI * (0.05 + s * 0.9)), 0.55)) * k;
+      const g = new Path2D(); nCut(g, A, s => rad(s) + 0.9 * k); c.fillStyle = nG(0, 0.9); c.fill(g); nTube(c, A, rad, vel, 9);
+      c.fillStyle = nG(0.9, 0.5); c.beginPath(); for (let i = 0; i < 34; i++) { const s = R(), p = A[Math.min(16, s * 16 | 0)], r = rad(s) * (R() * 1.5 - 0.75), al = Math.hypot(D[0], D[1]) || 1, x = p[0] - D[1] / al * r, y = p[1] + D[0] / al * r, z = (0.15 + R() * 0.2) * k; c.moveTo(x + z, y); c.arc(x, y, z, 0, 7); } c.fill();
+    }
+  }
+  /* --- меч --- локальные оси: x — к острию, y — поперёк, ноль — середина крестовины */
+  // полированная сталь: тон берём из отражения — светлое окно справа сверху, тёмный горизонт, слабый отсвет слева
+  const nSteel = rot => { const cs = Math.cos(rot), sn = Math.sin(rot); return (a, b, nz) => { const nx = a * cs - b * sn, ny = a * sn + b * cs, rx = 2 * nz * nx, ry = 2 * nz * ny, e = rx * 0.55 - ry * 0.7 + (2 * nz * nz - 1) * 0.16; return 0.035 + 0.93 * nS(0.4, 0.74, e) + 0.24 * nS(-0.25, 0.15, e) * nS(0.46, 0.2, e) + 0.45 * nS(0.55, 0.95, -rx * 0.8 + ry * 0.45); }; };
+  const nHw = x => 10.4 - x * 0.012, nBell = (s, c, w) => Math.exp(-(s - c) * (s - c) / (w * w));
+  // резьба: тёмная линия и свет по нижнему краю
+  const nGrave = (c, f, w, a) => { for (const [d, v, al] of [[0.42, 1, 0.55], [0, 0, 0.88]]) { c.save(); c.translate(d * -0.7, d * -0.9); const g = new Path2D(); f((p, q) => nCut(g, p, s => (typeof q === 'function' ? q(s) : q) * w)); c.fillStyle = nG(v, al * (a || 1)); c.fill(g); c.restore(); } };
+  // завиток: спираль с листьями
+  const nScroll = (cut, x, y, r, a, d) => { const p = []; for (let i = 0; i <= 22; i++) { const t = i / 22, q = r * (1 - t * 0.82), b = a + d * t * 8.2; p.push([x + Math.cos(b) * q, y + Math.sin(b) * q]); } cut(p, s => 0.22 + 0.5 * Math.sin(Math.PI * Math.min(1, s * 1.1)) * (1 - s * 0.5)); const e = p[22]; cut([[e[0] - 0.5, e[1]], [e[0], e[1]], [e[0] + 0.5, e[1]]], 0.75); for (const [k, l] of [[4, 0.62], [9, 0.45]]) { const b = a + d * k / 22 * 8.2, q = p[k]; cut([q, [q[0] + Math.cos(b + d * 0.5) * r * l * 0.6, q[1] + Math.sin(b + d * 0.5) * r * l * 0.6], [q[0] + Math.cos(b + d * 0.9) * r * l, q[1] + Math.sin(b + d * 0.9) * r * l]], s => 0.85 * Math.sin(Math.PI * Math.min(1, s * 0.9 + 0.1))); } };
+  function noirSword(c, G, R) {
+    const st = nSteel(G.sa), L = 330; c.save(); c.translate(G.sw[0], G.sw[1]); c.rotate(G.sa); c.scale(G.sk, G.sk);
+    const band = (a, b, f, x0) => { x0 = x0 || 0; c.beginPath(); c.moveTo(x0, a(x0)); c.lineTo(L, a(L)); c.lineTo(L, b(L)); c.lineTo(x0, b(x0)); c.closePath(); c.fillStyle = f; c.fill(); }, refl = (base, amp, ph) => { const g = []; for (let i = 0; i <= 30; i++) { const x = i / 30; g.push([x, base + amp * (Math.sin(x * 23 + ph) * 0.55 + Math.sin(x * 9.3 + ph * 2) * 0.45)]); } return nLin(c, 0, 0, L, 0, g); };
+    c.fillStyle = nG(0.015); c.beginPath(); c.moveTo(0, -nHw(0) - 0.8); c.lineTo(L, -nHw(L) - 0.8); c.lineTo(L, nHw(L) + 0.8); c.lineTo(0, nHw(0) + 0.8); c.fill();
+    // грани клинка: заточка, плоскость, дол, плоскость, заточка
+    band(x => -nHw(x), x => -nHw(x) + 2.5, refl(0.3, 0.14, 1)); band(x => -nHw(x) + 2.5, () => 0, refl(0.2, 0.09, 2.2)); band(() => 0, x => nHw(x) - 2.5, refl(0.55, 0.2, 0.3)); band(x => nHw(x) - 2.5, x => nHw(x), refl(0.9, 0.1, 4));
+    { c.save(); c.beginPath(); c.rect(0, -nHw(0) + 2.5, L, nHw(0) * 2 - 5); c.clip(); for (const [x, w, v, a] of [[30, 16, 1, 0.3], [52, 7, 0, 0.3], [66, 20, 1, 0.34], [98, 12, 0, 0.34], [118, 26, 1, 0.36], [150, 14, 0, 0.3], [178, 22, 1, 0.3], [214, 18, 0, 0.3]]) { c.save(); c.transform(1, 0, 0.55, 1, x, 0); c.fillStyle = nLin(c, 0, 0, w, 0, [[0, v, 0], [0.16, v, a], [0.55, v, a * 0.6], [1, v, 0]]); c.fillRect(0, -11, w, 22); c.restore(); } c.restore(); }
+    const g = new Path2D(), g2 = new Path2D(); for (let i = 0; i < 46; i++) { const y = (R() * 2 - 1) * 7.6, x = R() * 250, l = 20 + R() * 70; nCut(R() < 0.5 ? g : g2, [[x, y], [x + l / 2, y], [x + l, y]], s => 0.13 * Math.sin(Math.PI * s)); } c.fillStyle = nG(1, 0.35); c.fill(g); c.fillStyle = nG(0, 0.5); c.fill(g2);
+    // дол начинается за гравировкой стрельчатым концом
+    { const f0 = 90, p = new Path2D(); p.moveTo(f0 - 9, 0); p.quadraticCurveTo(f0 - 3, -3, f0 + 5, -3.1); p.lineTo(L, -2.7); p.lineTo(L, 2.7); p.lineTo(f0 + 5, 3.1); p.quadraticCurveTo(f0 - 3, 3, f0 - 9, 0); c.fillStyle = nLin(c, 0, -3.1, 0, 3.1, [[0, 0.9], [0.14, 0.62], [0.45, 0.2], [0.8, 0.035], [1, 0.02]]); c.fill(p); c.strokeStyle = nG(1, 0.55); c.lineWidth = 0.3; c.stroke(p); }
+    c.strokeStyle = nG(1, 0.8); c.lineWidth = 0.32; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, s * (nHw(0) - 2.5)); c.lineTo(L, s * (nHw(L) - 2.5)); c.stroke(); } c.strokeStyle = nG(1, 0.95); c.lineWidth = 0.4; c.beginPath(); c.moveTo(0, nHw(0)); c.lineTo(L, nHw(L)); c.stroke();
+    // гравировка у крестовины: рамка с острым верхом и бегущий завиток
+    nGrave(c, cut => {
+      for (const s of [-1, 1]) cut([[26, s * 7], [44, s * 7], [62, s * 6.8], [70, s * 5], [75, s * 2.2], [79, 0]], 0.28);
+      for (const s of [-1, 1]) { const v = []; for (let i = 0; i <= 60; i++) { const x = 22 + i * 0.86; v.push([x, s * Math.sin((x - 22) / 12.9 * Math.PI) * 4.6 * (1 - i / 60 * 0.18)]); } let g = []; v.forEach((p, i) => { const n = Math.round((p[0] - 22) / 12.9), gap = Math.abs(p[0] - 22 - n * 12.9) < 1.15 && (n % 2 ? s > 0 : s < 0); if (gap) { if (g.length > 3) cut(g, 0.46); g = []; } else g.push(p); }); if (g.length > 3) cut(g, 0.46); }
+      for (let i = 0; i < 4; i++) { const x = 28.45 + i * 12.9; for (let j = 0; j < 4; j++) { const a = j * 1.5708 + 0.785, q = r => [x + Math.cos(a) * r * 1.25, Math.sin(a) * r]; cut([q(0.5), q(1.5), q(2.7)], s => 0.62 * Math.sin(Math.PI * (0.15 + s * 0.8))); } }
+    }, 0.85);
+    // тень гарды на клинке
+    c.fillStyle = nLin(c, 5, 0, 24, 0, [[0, 0, 0.8], [1, 0, 0]]); c.fillRect(0, -nHw(0), 26, nHw(0) * 2);
+    // рукоять: витая проволока
+    const tp = []; for (let i = 0; i <= 150; i++) tp.push([-7 - i / 150 * 50, 0]); const gr = s => 4.3 + 1.5 * Math.sin(Math.PI * Math.pow(s, 0.85)) + 0.2 * nBell(s, 0.5, 0.05);
+    const tw = (s, a) => s * 23 * 6.283 + a * 1.5, gs = nTube(c, tp, gr, (x, y, z, s, a) => { const h = Math.sin(tw(s, a)); return clamp(st(x, y, z) * 0.8 + 0.03, 0, 0.9) * (0.12 + 0.88 * nS(-0.95, 0.1, h)); }, 13, (s, a) => 0.95 * Math.cos(tw(s, a)));
+    c.fillStyle = nLin(c, 0, -6, 0, 6, [[0, 0, 0.72], [0.35, 0, 0.12], [0.7, 0, 0], [1, 0, 0.5]]); c.fill(gs);
+    const col = (x0, x1, f, m) => nTube(c, Array.from({ length: 34 }, (_, i) => [x0 + (x1 - x0) * i / 33, 0]), f, st, m || 15);
+    col(-13.5, -5, s => 5.2 + 1.5 * nBell(s, 0.2, 0.14) + 2.4 * nBell(s, 0.78, 0.2)); col(-33.5, -30, s => 5.7 + 1.1 * Math.sin(Math.PI * s)); col(-62, -53, s => 5 + 1.8 * nBell(s, 0.75, 0.15) + 1.6 * nBell(s, 0.2, 0.2));
+    // навершие: диск с розой, как круглое окно
+    const px = -73; { const pf = k => 1.5 * nS(1, 0.93, k) + 2.6 * nBell(k, 0.84, 0.1) + 0.9 * nBell(k, 0.62, 0.05) + 2.4 * nBell(k, 0, 0.17); c.fillStyle = nG(0.02); c.beginPath(); c.arc(px, 0, 14.4, 0, 7); c.fill(); nRelief(c, px, 0, () => 13.8, (k, f) => pf(k) + 1.5 * nBell(k, 0.4, 0.16) * Math.pow(Math.abs(Math.cos(f * 4)), 0.7), st, 72, 30);
+      nGrave(c, cut => { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.3927, q = r => [px + Math.cos(a) * r, Math.sin(a) * r]; cut([q(2.8), q(5), q(8)], s => 0.35 - s * 0.1); } for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; cut([[px + Math.cos(a) * 9.9, Math.sin(a) * 9.9], [px + Math.cos(a) * 10.5, Math.sin(a) * 10.5]], 0.3); } }, 0.9); col(-91, -86, s => 2.2 + 1.5 * Math.sin(Math.PI * s), 11); }
+    // крестовина: точёные плечи, кольца, трилистники на концах
+    for (const s of [-1, 1]) {
+      const p = nSpl([[0, 6 * s], [-1.6, 20 * s], [0.4, 36 * s], [8, 50 * s]], 26), f = u => 3.9 - 1.5 * u + 1.7 * nBell(u, 0.14, 0.035) + 1.5 * nBell(u, 0.47, 0.055) + 0.8 * nBell(u, 0.38, 0.018) + 0.8 * nBell(u, 0.56, 0.018) + 1.7 * nBell(u, 0.93, 0.035); c.strokeStyle = nG(0.01, 0.9); const o = new Path2D(); nCut(o, p, u => f(u) + 0.8); c.fillStyle = nG(0.01, 0.95); c.fill(o);
+      const e = p[p.length - 1], b = p[p.length - 6], an = Math.atan2(e[1] - b[1], e[0] - b[0]), lobe = (da, l, w, cv) => { const q = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = an + da + cv * t * t; q.push(i ? [q[i - 1][0] + Math.cos(a) * l / 26, q[i - 1][1] + Math.sin(a) * l / 26] : [e[0] + Math.cos(an) * 1.5, e[1] + Math.sin(an) * 1.5]); } const r = t => 0.25 + w * Math.pow(Math.sin(Math.PI * Math.pow(0.1 + t * 0.9, 0.72)), 1.2), g = new Path2D(); nCut(g, q, t => r(t) + 0.8); c.fillStyle = nG(0.01, 0.95); c.fill(g); nTube(c, q, r, st, 13); nGrave(c, cut => cut(q.slice(5, 23), t => 0.4 * Math.sin(Math.PI * t)), 1); };
+      lobe(-1.05, 15, 2.9, -2.5); lobe(1.05, 15, 2.9, 2.5); lobe(0, 17, 3.9, 0.1 * s); nTube(c, p, f, st, 15);
+      nGrave(c, cut => { for (let i = 0; i < 5; i++) { const q = p[Math.round((0.2 + i * 0.035) * 78)]; cut([[q[0] - 2.4, q[1] + s * 1.4], [q[0], q[1]], [q[0] + 2.4, q[1] + s * 1.4]], 0.3); const v = p[Math.round((0.66 + i * 0.04) * 78)]; cut([[v[0] - 2.2, v[1] - s * 1.2], [v[0], v[1]], [v[0] + 2.2, v[1] - s * 1.2]], 0.3); } }, 0.9);
+    }
+    // язычок на клинок и средник с камнем
+    { const p = new Path2D(); p.moveTo(2, -8.4); p.bezierCurveTo(12, -8.6, 13, -5, 18, -3.4); p.quadraticCurveTo(21, -2, 27, 0); p.quadraticCurveTo(21, 2, 18, 3.4); p.bezierCurveTo(13, 5, 12, 8.6, 2, 8.4); p.closePath(); c.fillStyle = nG(0, 0.6); c.save(); c.translate(0.6, -1); c.fill(p); c.restore(); c.fillStyle = nLin(c, 0, -8, 0, 8, [[0, 0.1], [0.3, 0.3], [0.5, 0.2], [0.52, 0.72], [0.8, 0.95], [1, 0.5]]); c.fill(p); c.strokeStyle = nG(0, 0.85); c.lineWidth = 0.5; c.stroke(p); nGrave(c, cut => { cut([[6, 0], [15, 0], [25, 0]], s => 0.4 * (1 - s)); for (const s of [-1, 1]) nScroll(cut, 10, s * 4, 2.4, s * 2.6, s); }, 0.8); }
+    c.fillStyle = nG(0.01); c.beginPath(); c.ellipse(0, 0, 9.6, 12.2, 0, 0, 7); c.fill();
+    nRelief(c, 0, 0, f => 11.4 * (1 + 0.045 * Math.cos(f * 4)), (k, f) => 2.6 * nBell(k, 0.86, 0.12) + 1.3 * nBell(k, 0.72, 0.09) * (0.55 + 0.45 * Math.cos(f * 22)) + 0.9 * nBell(k, 0.56, 0.05), st, 110, 24, 0.79);
+    c.save(); c.scale(0.79, 1); c.fillStyle = nG(0.01); c.beginPath(); c.arc(0, 0, 6.4, 0, 7); c.fill(); const lx = Math.cos(G.sa), ly = -Math.sin(G.sa), dx = 0.5 * lx - -0.6 * ly, dy = 0.5 * ly + -0.6 * lx; c.fillStyle = nRad(c, -dx * 3.4, -dy * 3.4, 0, 9, [[0, 0.6], [0.35, 0.2], [0.8, 0.02], [1, 0.02]]); c.beginPath(); c.arc(0, 0, 5.7, 0, 7); c.fill(); c.fillStyle = nG(1, 0.95); c.beginPath(); c.ellipse(dx * 2.9, dy * 2.9, 1.5, 0.8, Math.atan2(dy, dx) + 1.57, 0, 7); c.fill(); c.restore();
+    c.restore();
+  }
+  /* --- ветки с шипами --- */
+  function nBriar(c, p, r0, r1, R, o) {
+    const n = p.length, br = o.br, rr2 = s => (r0 + (r1 - r0) * s) * (1 + 0.07 * Math.sin(s * 47) + 0.05 * Math.sin(s * 113)), bark = (nx, ny, nz, s) => 0.025 + br * Math.pow(Math.max(0, nx * 0.45 - ny * 0.62 + nz * 0.5), 1.7) * (0.8 + 0.2 * Math.sin(s * 83)); let sd = R() < 0.5 ? 1 : -1, len = 0, nx = 5 + R() * 8;
+    const thorn = (i, l) => {
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L, nx = -ty * sd, ny = tx * sd, r = rr2(i / n) * 0.6, q = (u, v) => [p[i][0] + tx * u + nx * v, p[i][1] + ty * u + ny * v], A = q(-l * 0.46, r), B = q(l * 0.4, r), C = q(-l * 0.34, r + l), m1 = q(-l * 0.22, r + l * 0.34), m2 = q(l * 0.06, r + l * 0.3), M = q(-l * 0.04, r), up = nx * 0.45 - ny * 0.62 + (tx * 0.45 - ty * 0.62) * 0.7 > 0, face = (P, m, v) => { c.beginPath(); c.moveTo(P[0], P[1]); c.quadraticCurveTo(m[0], m[1], C[0], C[1]); c.quadraticCurveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2, M[0], M[1]); c.closePath(); c.fillStyle = nG(v); c.fill(); };
+      c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(m1[0], m1[1], C[0], C[1]); c.quadraticCurveTo(m2[0], m2[1], B[0], B[1]); c.closePath(); c.strokeStyle = c.fillStyle = nG(0.03); c.lineWidth = 0.6; c.stroke(); c.fill(); face(A, m1, 0.03 + br * (up ? 0.12 : 0.72)); face(B, m2, 0.03 + br * (up ? 0.72 : 0.12)); sd = R() < 0.75 ? -sd : sd;
+    };
+    for (let i = 1; i < n - 2; i++) { len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (len > nx) { thorn(i, o.th * (0.5 + R() * 0.75) * (1 - 0.4 * i / n)); nx = len + o.gap * (0.4 + R() * 1.3); } }
+    const g = new Path2D(); nCut(g, p, s => rr2(s) + 0.45); c.fillStyle = nG(0.015, 0.9); c.fill(g); nTube(c, p, rr2, bark, 7);
+  }
+  // лист розы: мелкий зубчик, половины разного тона, жилки до края
+  function nLeafR(c, x, y, a, l, w, R, br) {
+    c.save(); c.translate(x, y); c.rotate(a); const N = 11, H = u => w * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.74))), 0.9), cv = u => l * 0.07 * Math.sin(u * 3), lit = Math.cos(a) * 0.7 + Math.sin(a) * 0.7;
+    for (const s of [-1, 1]) {
+      const p = new Path2D(); p.moveTo(0, 0); for (let i = 1; i <= N; i++) { const u0 = (i - 1) / N, u = i / N, h = H(u - 0.35 / N); p.quadraticCurveTo(l * (u0 + 0.35 / N), cv(u0) + s * (H(u0) + w * 0.1), l * (u + 0.012), cv(u) + s * (i < N ? h + w * 0.05 : 0)); if (i < N) p.lineTo(l * (u - 0.012), cv(u) + s * (H(u) - w * 0.02)); } for (let i = N; i >= 0; i--) p.lineTo(l * i / N, cv(i / N)); p.closePath();
+      const t = br * (0.62 + 0.5 * s * lit); c.fillStyle = nLin(c, 0, 0, 0, s * w, [[0, t * 0.3], [0.45, t], [1, t * 0.5]]); c.fill(p); c.strokeStyle = nG(0.015, 0.9); c.lineWidth = 0.45; c.stroke(p);
+      const g = new Path2D(); for (let i = 1; i < N - 1; i++) { const u = i / N, e = u + 0.8 / N; nCut(g, [[l * u, cv(u)], [l * (u + 0.35 / N), cv(u) + s * H(u) * 0.5], [l * e, cv(e) + s * H(e) * 0.93]], q => 0.24 * (1 - q * 0.75)); } c.fillStyle = nG(1, 0.16 + 0.75 * t); c.fill(g);
+    }
+    const g = new Path2D(); nCut(g, [[-l * 0.1, 0], [0, 0], [l * 0.3, cv(0.3)], [l * 0.6, cv(0.6)], [l, cv(1)]], s => 0.5 * (1 - s * 0.85)); c.fillStyle = nG(0.62, 0.9); c.fill(g); c.restore();
+  }
+  /* --- фон: дым, окно, бумага --- */
+  const nNoise = R => { const g = new Float32Array(4096); for (let i = 0; i < 4096; i++) g[i] = R(); const ns = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), v = (i, j) => g[((j & 63) << 6) | (i & 63)]; return (v(xi, yi) * (1 - a) + v(xi + 1, yi) * a) * (1 - b) + (v(xi, yi + 1) * (1 - a) + v(xi + 1, yi + 1) * a) * b; }; return (x, y) => ns(x, y) * 0.53 + ns(x * 2.1 + 7, y * 2.1 + 3) * 0.29 + ns(x * 4.3 + 1, y * 4.3 + 9) * 0.18; };
+  function nField(c, W, H, cell, f) { const n = Math.ceil(W / cell), m = Math.ceil(H / cell); noirB = fitCanvas(noirB, n, m); const g = noirB.getContext('2d'), im = g.createImageData(n, m); for (let j = 0, o = 0; j < m; j++) for (let i = 0; i < n; i++, o += 4) { const [v, a] = f(i / (n - 1) * W, j / (m - 1) * H); im.data[o] = v * 255; im.data[o + 1] = v * 252.5; im.data[o + 2] = v * 248; im.data[o + 3] = a * 255; } g.putImageData(im, 0, 0); c.drawImage(noirB, 0.5, 0.5, n - 1, m - 1, 0, 0, W, H); }
+  // мягкая тень: рисуем мелко со сдвигами и растягиваем
+  function nSoft(c, x0, y0, w, h, z, a, off, f) { const n = Math.ceil(w * z) + 2, m = Math.ceil(h * z) + 2; noirB = fitCanvas(noirB, n, m); const b = noirB.getContext('2d'); b.fillStyle = b.strokeStyle = `rgba(0,0,0,${a})`; for (const [dx, dy] of off) { b.setTransform(z, 0, 0, z, (dx - x0) * z + 1, (dy - y0) * z + 1); f(b); } c.imageSmoothingQuality = 'high'; c.drawImage(noirB, 1, 1, n - 2, m - 2, x0, y0, (n - 2) / z, (m - 2) / z); c.imageSmoothingQuality = 'low'; }
+  // лопасти готического узора: дуги окружностей C сходятся остриями внутрь
+  function nFoil(p, C, a0, a1) {
+    const n = C.length, ring = a0 === undefined, mx = C.reduce((s, v) => s + v[0], 0) / n, my = C.reduce((s, v) => s + v[1], 0) / n, X = (A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy), k = (d * d + A[2] * A[2] - B[2] * B[2]) / (2 * d), h = Math.sqrt(Math.max(0, A[2] * A[2] - k * k)), px = A[0] + dx * k / d, py = A[1] + dy * k / d, u = [px - dy * h / d, py + dx * h / d], v = [px + dy * h / d, py - dx * h / d]; return Math.hypot(u[0] - mx, u[1] - my) < Math.hypot(v[0] - mx, v[1] - my) ? u : v; };
+    C.forEach((A, i) => { const s = i || ring ? X(C[(i - 1 + n) % n], A) : null, e = i < n - 1 || ring ? X(A, C[(i + 1) % n]) : null, b = s ? Math.atan2(s[1] - A[1], s[0] - A[0]) : a0; const f = e ? Math.atan2(e[1] - A[1], e[0] - A[0]) : a1, PP = Math.PI * 2; p.arc(A[0], A[1], A[2], b, b + ((f - b) % PP + PP) % PP); }); if (ring) p.closePath();
+  }
+  // стрельчатое окно в руинах: камень — один путь несколькими слоями (тень, свет по ребру, тело, желобок) и штрихи резца поперёк
+  function noirWindow(c, G, R, nz) {
+    const { H, k } = G, cx = 27 * k, hw = 62 * k, y0 = H * 0.5 + 44, base = H + 20, w2 = hw / 2, sy = y0 + 30 * k, r4 = 20 * k, oy = y0 - 33 * k;
+    const arch = (p, x, w, sy, b) => { p.moveTo(x - w, b); p.lineTo(x - w, sy); p.arc(x + w, sy, w * 2, Math.PI, Math.PI * 4 / 3); p.arc(x - w, sy, w * 2, Math.PI * 5 / 3, Math.PI * 2); p.lineTo(x + w, b); }, head = (p, x) => { const w = w2 * 0.97; p.moveTo(x - w, base); p.lineTo(x - w, sy + w * 0.35); nFoil(p, [[x - w * 0.56, sy, w * 0.43], [x, sy - w * 0.74, w * 0.53], [x + w * 0.56, sy, w * 0.43]], Math.PI, Math.PI * 2); p.lineTo(x + w, base); };
+    const out = new Path2D(), bars = new Path2D(), cusp = new Path2D(), q4 = new Path2D(); arch(out, cx, hw, y0, base); for (const s of [-1, 1]) { arch(bars, cx + s * w2, w2, sy, base); head(cusp, cx + s * w2); } nFoil(q4, [0, 1, 2, 3].map(i => [cx + Math.cos(i * 1.5708 - 1.5708) * r4 * 0.5, oy + Math.sin(i * 1.5708 - 1.5708) * r4 * 0.5, r4 * 0.47]));
+    c.save(); c.clip(out);
+    // свет за окном: луна в тумане, стёкла в свинце, часть выбита
+    c.fillStyle = nG(0.1); c.fillRect(cx - hw, y0 - hw * 2, hw * 2, base); c.fillStyle = nRad(c, cx + 14 * k, y0 + 6 * k, 0, 150 * k, [[0, 0.6], [0.16, 0.44], [0.45, 0.24], [1, 0.05]]); c.fillRect(cx - hw, y0 - hw * 2, hw * 2, base);
+    const dx = 8.6 * k, dy = 12.5 * k, dia = (i, j) => { const x = cx + (i + (j & 1) * 0.5) * dx, y = y0 - hw * 1.8 + j * dy * 0.5; c.moveTo(x, y - dy / 2); c.lineTo(x + dx / 2, y); c.lineTo(x, y + dy / 2); c.lineTo(x - dx / 2, y); c.closePath(); };
+    for (const [v, a, n] of [[0, 0.16, 90], [1, 0.07, 80], [0, 0.5, 34], [0.02, 0.92, 26]]) { c.fillStyle = nG(v, a); c.beginPath(); for (let i = 0; i < n; i++) dia(Math.round((R() - 0.5) * 15), R() * 78 | 0); c.fill(); }
+    c.strokeStyle = nG(0.02, 0.62); c.lineWidth = 0.42; c.beginPath(); for (let j = 0; j < 90; j++) for (let i = -8; i < 8; i++) if ((i * 7 + j * 13) % 11) dia(i, j); c.stroke();
+    // камень между дугами
+    for (const s of [-1, 1]) { const g = new Path2D(); arch(g, cx + s * w2, w2, sy, base); head(g, cx + s * w2); c.fillStyle = nG(0.085); c.fill(g, 'evenodd'); c.save(); c.clip(g, 'evenodd'); c.strokeStyle = nG(0.55, 0.2); c.lineWidth = 0.35; c.beginPath(); for (let y = sy - w2 * 2; y < sy + w2; y += 1.7) { c.moveTo(cx + s * w2 - w2, y + 9); c.lineTo(cx + s * w2 + w2, y - 9); } c.stroke(); c.restore(); }
+    { const g = new Path2D(); g.arc(cx, oy, r4, 0, 7); g.closePath(); g.addPath(q4); c.fillStyle = nG(0.085); c.fill(g, 'evenodd'); }
+    c.restore();
+    const stone = (p, w, v) => { c.lineJoin = 'round'; c.lineCap = 'butt'; for (const [dx, dy, lw, t, a, d] of [[-1.3, 1.5, w + 1.4, 0, 0.75], [0.6, -0.7, w, v * 2.6, 1], [0, 0, w, v, 1], [-0.3, 0.35, w * 0.8, 0, 0.42, [0.35, 1.25]], [-0.25, 0.3, w * 0.4, v * 0.25, 1], [0.3, -0.35, w * 0.16, v * 1.9, 1], [0, 0, w, 0, 0.2, [0.3, 2.9]]]) { c.save(); c.translate(dx * k, dy * k); c.strokeStyle = nG(t, a); c.lineWidth = lw * k; if (d) c.setLineDash(d); c.stroke(p); c.restore(); } };
+    stone(cusp, 1.7, 0.2); stone(q4, 1.7, 0.2); { const o = new Path2D(); o.arc(cx, oy, r4, 0, 7); stone(o, 3.6, 0.22); } stone(bars, 4.4, 0.22); stone(out, 10, 0.24);
+  }
+  const nPoly = (p, g) => { g = g || new Path2D(); p.forEach((v, i) => i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); return g; };
+  // рваная бумага: лист с мягкой тенью у края, под ним шероховатая сердцевина и редкие волокна
+  function noirPaper(c, G, R, nz) {
+    const { W, H } = G, E = [[0.585, -0.03], [0.64, 0.06], [0.69, 0.15], [0.765, 0.235], [0.81, 0.34], [0.785, 0.45], [0.845, 0.55], [0.815, 0.655], [0.875, 0.745], [0.93, 0.82], [1.04, 0.885]].map(p => [p[0] * W, p[1] * H]), t = iceLine(R, E, 0.24, 6), N = t.length;
+    const off = d => t.map((p, i) => { const a = t[Math.max(0, i - 5)], b = t[Math.min(N - 1, i + 5)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = d(i); return [p[0] + (b[1] - a[1]) / L * -q, p[1] - (b[0] - a[0]) / L * -q]; }), shut = p => { const g = nPoly(p); g.lineTo(W * 1.1, H * 0.9); g.lineTo(W * 1.1, -20); g.closePath(); return g; };
+    const wd = i => 0.9 + 9 * Math.pow(nS(0.34, 0.8, nz(i * 0.028, 4)), 1.3) + 2.2 * nz(i * 0.21, 9), und = iceLine(R, off(i => wd(i)).filter((_, i) => i % 3 === 0), 0.5, 2), U = shut(und), P = shut(t);
+    nSoft(c, W * 0.5, -10, W * 0.52, H, 0.2, 0.3, [[-3, 2], [-6, 5], [-9, 7]], b => b.fill(U));
+    // сердцевина разрыва
+    c.save(); c.clip(U); c.fillStyle = nG(0.7); c.fillRect(0, 0, W, H); const g1 = new Path2D(), g2 = new Path2D(); for (let i = 2; i < N - 2; i++) for (let j = 0; j < 2; j++) { const p = t[i], q = R() * 9, a = Math.atan2(t[i + 2][1] - t[i - 2][1], t[i + 2][0] - t[i - 2][0]) + 1.571 + (R() - 0.5) * 2.2, l = 0.5 + R() * 1.5, x = p[0] + Math.cos(a) * q, y = p[1] + Math.sin(a) * q; nCut(R() < 0.5 ? g1 : g2, [[x, y], [x + Math.cos(a + 0.4) * l, y + Math.sin(a + 0.4) * l], [x + Math.cos(a + 0.9) * l * 1.6, y + Math.sin(a + 0.9) * l * 1.6]], s => 0.2 * (1 - s)); } c.fillStyle = nG(0.96, 0.6); c.fill(g1); c.fillStyle = nG(0.38, 0.42); c.fill(g2); c.restore();
+    const hair = new Path2D(); for (let i = 0; i < und.length - 1; i += 2) if (R() < 0.4) { const p = und[i], a = R() * 6.28, l = 0.7 + R() * R() * 3.4; nCut(hair, [p, [p[0] + Math.cos(a) * l * 0.6, p[1] + Math.sin(a) * l * 0.6], [p[0] + Math.cos(a + 0.7) * l, p[1] + Math.sin(a + 0.7) * l]], s => 0.13 * (1 - s * 0.6)); } c.fillStyle = nG(0.85, 0.55); c.fill(hair);
+    // лист: у края тень, дальше лёгкие облака тона
+    const ex = new Float32Array(Math.ceil(H) + 2).fill(W * 1.1); for (let i = 1; i < N; i++) { const a = t[i - 1], b = t[i], y0 = Math.max(0, Math.floor(Math.min(a[1], b[1]))), y1 = Math.min(H + 1, Math.ceil(Math.max(a[1], b[1]))); for (let y = y0; y <= y1; y++) ex[y] = Math.min(ex[y], a[0] + (b[0] - a[0]) * clamp((y - a[1]) / ((b[1] - a[1]) || 1), 0, 1)); }
+    c.save(); c.clip(P); nField(c, W, H, 3.6, (x, y) => { let e = 1e9; if (x < ex[clamp(Math.round(y), 0, Math.floor(H))] - 24) return [0.7, 1]; for (const d of [-14, -7, 0, 7, 14]) { const j = clamp(Math.round(y + d), 0, Math.floor(H)), q = Math.hypot(x - ex[j], d); if (x > ex[j] - 2 && q < e) e = q; } return [0.972 - 0.1 * nS(0.42, 0.85, nz(x / 78 + 9, y / 60 + 2)) - 0.05 * nz(x / 17, y / 17) - 0.3 * Math.exp(-e / 5) - 0.1 * Math.exp(-e / 26), 1]; }); c.restore();
+    c.strokeStyle = nG(1, 0.95); c.lineWidth = 0.55; c.lineJoin = 'round'; c.stroke(nPoly(t));
+    return P;
+  }
+  // сухая кисть: щетинки вдоль кривой; краска ложится пятнами по шуму и редеет к концу и к краям
+  function nBrush(c, p, w, v, a, R, nz) { const g = new Path2D(), n = Math.round(w / 0.62), N = p.length, z0 = R() * 40; for (let j = 0; j < n; j++) { const f = j / (n - 1), ed = Math.abs(f - 0.5) * 2, o = (f - 0.5) * w + (R() - 0.5) * 0.7, dn = R() * 0.16, wd = 0.14 + R() * R() * 0.75; let P = [], Q = []; const flush = () => { if (P.length > 2) { Q[0] = 0.04; Q[Q.length - 1] = 0.04; nCut(g, P, Q); } P = []; Q = []; }; for (let i = 0; i < N; i++) { const s = i / (N - 1), h = nz(f * 9 + z0, s * 5 + z0) + dn - 0.34 - 0.5 * Math.pow(s, 2.2) - 0.42 * ed * ed * ed - 0.5 * nS(0.1, 0, s) * R(); if (h < 0) { flush(); continue; } const A = p[Math.max(0, i - 1)], B = p[Math.min(N - 1, i + 1)], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; P.push([p[i][0] - (B[1] - A[1]) / L * o, p[i][1] + (B[0] - A[0]) / L * o]); Q.push(wd * Math.min(1, 0.25 + h * 4)); } flush(); } c.fillStyle = nG(v, a); c.fill(g); }
+  // брызги туши: много мелких, единицы крупных, дальние вытянуты по полёту
+  function nSplat(c, x, y, a, sp, d, n, v, R) { const g = new Path2D(); for (let i = 0; i < n; i++) { const b = a + (R() - 0.5) * sp, l = d * (0.15 + Math.pow(R(), 0.8)), r = 0.2 + Math.pow(R(), 6) * 1.7, px = x + Math.cos(b) * l, py = y + Math.sin(b) * l; g.moveTo(px + r, py); g.ellipse(px, py, r * (1 + R() * 0.3 * l / d), r * 0.94, b, 0, 7); } c.fillStyle = nG(v, 0.92); c.fill(g); }
+  // лист лилии: длинная лодочка, лежит в плоскости кадра и чуть скручена
+  const nLeafF = (x, y, az, L, w, bd) => (u, v) => { const a = az + bd * u * u, q = L * u * (1 - 0.06 * u), h = w * Math.pow(Math.sin(Math.PI * Math.pow(0.1 + 0.9 * u, 0.7)), 0.8), t = 0.5 * Math.sin(u * 4 + az), l = h * v * Math.cos(t); return [x + Math.cos(a) * q - Math.sin(a) * l, y + Math.sin(a) * q + Math.cos(a) * l, h * v * Math.sin(t) + h * 0.55 * Math.abs(v) + 30 * Math.sin(u * 3)]; };
+  // опавший лепесток: чаша с волнистым краем; wd — ширина в долях длины, tl — наклон к зрителю
+  function nFallen(c, x, y, L, a, wd, tl, R) { const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tl), st = Math.sin(tl); nPetal(c, (u, v) => { const h = L * wd * Math.pow(Math.sin(Math.PI * Math.pow(0.05 + 0.95 * u, 1.05)), 0.8), k = 1.05 - 0.55 * u, X = (u - 0.5) * L * 0.96, Y = h * Math.sin(k * v) / k + L * 0.1 * Math.sin(u * 3), Z = h * (1 - Math.cos(k * v)) / k + L * 0.1 * Math.cos(u * 4.4 + 0.6) + h * 0.13 * Math.pow(Math.abs(v), 3) * Math.sin(u * 12 + v * 1.4), Y2 = Y * ct - Z * st; return [x + ca * X - sa * Y2, y + sa * X + ca * Y2, Z * ct + Y * st]; }, { nl: Math.round(L * wd * 1.7), ph: a, ao: 0.22, nu: 24, nv: 10 }, R, L / 150); }
+  function noirWall(ctx, S, bar) {
+    const G = noirGeo(S), { q, W, H, k } = G, R = rnd(4021), nz = nNoise(R);
+    ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.fillStyle = nG(0.045); ctx.fillRect(S.x, S.y, S.w, S.h); ctx.translate(S.x, S.y); ctx.scale(q, q);
+    const smoke = (x, y, s) => { const u = x * 0.8 + y * 0.6, v = y * 0.8 - x * 0.6, a = nz(u / 120 + 2, v / 90 + 5), b = nz(u / 100 + 20, v / 130 + 1); return nz(u / 130 + a * 2.4 + s, v / 100 + b * 2.4); };
+    const air = (x, y) => { const d = Math.hypot((x - W * 0.5) / W, (y - H * 0.47) / H), m = smoke(x, y, 0), r = 1 - Math.abs(2 * nz(x / 88 + m * 2.2, y / 120 - m * 1.6) - 1); return 0.03 + (0.012 + 0.26 * nS(0.17, 0.6, d)) * (0.85 * nS(0.38, 0.72, m) + 0.35 * r * r * r * r * nS(0.3, 0.6, m)); };
+    nField(ctx, W, H, 5, (x, y) => [air(x, y), 1]);
+    noirWindow(ctx, G, R, nz);
+    nField(ctx, Math.min(W, 150 * k), H, 5, (x, y) => [air(x, y), clamp(nS(66 * k, 116 * k, x + (nz(x / 60, y / 90 + 4) - 0.5) * 44) + nS(0.45, 0.8, smoke(x, y, 3)) * 0.55 + nS(H - 90, H + 6, y) * 0.75, 0, 1)]);
+    for (const [p, w, v, a] of [[[[0.6, -0.04], [0.65, 0.12], [0.735, 0.26], [0.77, 0.42], [0.765, 0.56]], 46, 0.5, 0.5], [[[0.7, 0.2], [0.775, 0.36], [0.78, 0.54], [0.8, 0.72], [0.87, 0.86]], 40, 0.62, 0.55], [[[0.82, 0.62], [0.835, 0.74], [0.9, 0.84], [1.04, 0.92]], 34, 0.7, 0.6]]) nBrush(ctx, nSpl(p.map(v => [v[0] * W, v[1] * H]), 15), w * k, v, a, R, nz);
+    noirPaper(ctx, G, R, nz);
+    // шипы на белом
+    const X = (x, y) => [W - x * k, y * H], twig = (x, y, a, l, br) => { const e = [x + Math.cos(a) * l * 0.45, y + Math.sin(a) * l * 0.45], g = new Path2D(); nCut(g, [[x, y], e, [x + Math.cos(a) * l * 0.7, y + Math.sin(a) * l * 0.7]], 0.6 * k); ctx.fillStyle = nG(0.03); ctx.fill(g); const m = f => [x + Math.cos(a) * l * f, y + Math.sin(a) * l * f]; nLeafR(ctx, ...m(0.42), a - 1.0, l * 0.66, l * 0.21, R, br); nLeafR(ctx, ...m(0.42), a + 0.9, l * 0.64, l * 0.2, R, br); nLeafR(ctx, ...m(0.68), a + 0.05, l * 0.92, l * 0.27, R, br * 1.15); };
+    const st = nSpl([X(16, -0.03), X(33, 0.05), X(31, 0.125), X(16, 0.2), X(19, 0.29), X(8, 0.37), X(14, 0.455), X(4, 0.52), X(-12, 0.56)], 14), sd = nSpl([st[36], X(52, 0.17), X(70, 0.15), X(90, 0.165)], 14), o = { th: 10.5 * k, gap: 15 * k, br: 0.3 };
+    twig(st[22][0], st[22][1], 0.2, 40 * k, 0.34); twig(st[50][0], st[50][1], 2.45, 46 * k, 0.34); twig(st[86][0], st[86][1], 2.7, 40 * k, 0.34); nBriar(ctx, sd, 1.6 * k, 0.7 * k, R, { th: 7.5 * k, gap: 12 * k, br: 0.3 }); twig(sd[42][0], sd[42][1], 2.95, 32 * k, 0.32); nBriar(ctx, st, 3.1 * k, 1.5 * k, R, o);
+    nSplat(ctx, W * 0.86, H * 0.72, -2.2, 1.6, 90 * k, 46, 0.03, R); nSplat(ctx, W * 0.72, H * 0.17, 2.6, 1.8, 60 * k, 30, 0.9, R);
+    // низ: ветка шиповника тянется от окна к мечу и обвивает клинок; под ней опавшие лепестки
+    const Y = (x, y) => [x * W, H - y * k]; nFallen(ctx, W * 0.29, H - 27 * k, 84 * k, -0.3, 0.25, 0.42, R); nFallen(ctx, W * 0.52, H - 15 * k, 60 * k, 2.85, 0.23, -0.3, R);
+    const lo = nSpl([Y(-0.03, 86), Y(0.06, 60), Y(0.16, 56), Y(0.25, 70), Y(0.33, 66), Y(0.42, 44), Y(0.53, 45), Y(0.62, 54), Y(0.72, 40), Y(0.82, 30), Y(0.91, 38), Y(1.03, 20)], 14), ol = { th: 10 * k, gap: 15 * k, br: 0.85 };
+    twig(lo[20][0], lo[20][1], -1.2, 44 * k, 0.5); twig(lo[58][0], lo[58][1], 1.0, 36 * k, 0.46); twig(lo[86][0], lo[86][1], -0.9, 34 * k, 0.5); twig(lo[136][0], lo[136][1], 0.75, 32 * k, 0.46); nBriar(ctx, lo, 2.6 * k, 1.3 * k, R, ol);
+    { const [x, y] = G.sw, s = G.sk; nSoft(ctx, x - 105, y - 115, 210, 215, 0.42, 0.105, [[-5, 5], [-8, 8], [-11, 11], [-6, 10], [-10, 6], [-3, 8], [-8, 3], [-13, 9]], b => { const cs = Math.cos(G.sa) * s, sn = Math.sin(G.sa) * s, m = (u, v) => [x + cs * u - sn * v, y + sn * u + cs * v]; b.lineCap = 'round'; b.lineWidth = 12 * s; b.beginPath(); b.moveTo(...m(0, 0)); b.lineTo(...m(-60, 0)); b.stroke(); b.lineWidth = 8 * s; b.beginPath(); b.moveTo(...m(16, -60)); b.quadraticCurveTo(...m(-14, 0), ...m(16, 60)); b.stroke(); b.beginPath(); b.arc(...m(-73, 0), 14 * s, 0, 7); b.fill(); b.lineWidth = 20 * s; b.lineCap = 'butt'; b.beginPath(); b.moveTo(...m(0, 0)); b.lineTo(...m(200, 0)); b.stroke(); }); }
+    noirSword(ctx, G, R);
+    for (const [az, L, w, bd] of [[0.75, 172, 11, 0.25], [1.75, 178, 12, -0.2], [-0.12, 150, 10, 0.2]]) nPetal(ctx, nLeafF(G.fl[0], G.fl[1], az, L * k, w * k, bd), { dark: 1, ao: 0.3, nl: 16, ph: az, nu: 24, nv: 8 }, R, k);
+    noirLily(ctx, G.fl[0], G.fl[1], k, [0.42, 0.34], 0.35, R);
+    // под строкой с часами — копоть сверху: белые цифры и значки читаются и над лилией, и над бумагой
+    if (bar) { const h = 50 * S.w / 390 / q; nField(ctx, W, h * 2.1, 3, (x, y) => [0.03, 0.93 * nS(h * 2, h * 1.02, y + (nz(x / 34, y / 26 + 7) - 0.5) * h * 0.7)]); }
+    ctx.restore();
+  }
+  // живой слой: мягкий блик раз в девять секунд проходит по клинку, падают редкие лепестки, плывёт пепел. Зависит только от t.
+  // У самого верха лепестки и пепел прозрачные: там часы и значки
+  function noirLife(ctx, S, t) {
+    const G = noirGeo(S), { q, W, H, k } = G, R = rnd(611), e = S.w / 390 / q, md = (v, m) => ((v % m) + m) % m; ctx.save(); ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip(); ctx.translate(S.x, S.y); ctx.scale(q, q);
+    const p = md(t + 2.2, 9) / 3.6;
+    if (p < 1) { // сталь светлеет сама (overlay), поверх — узкая мягкая полоса; чернёная гравировка остаётся тёмной
+      const x = 4 + 158 * p, a = Math.pow(Math.sin(Math.PI * p), 0.7), bar = (w, v, op) => { const g = ctx.createLinearGradient(x - w, 0, x + w, 0); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(255,253,248,${(v * a * Math.pow(Math.sin(Math.PI * i / 8), 2)).toFixed(3)})`); ctx.globalCompositeOperation = op; ctx.fillStyle = g; ctx.fillRect(x - w, -11, w * 2, 22); };
+      ctx.save(); ctx.translate(G.sw[0], G.sw[1]); ctx.rotate(G.sa); ctx.scale(G.sk, G.sk); ctx.beginPath(); ctx.moveTo(27, 0); ctx.lineTo(18, -nHw(18)); ctx.lineTo(260, -nHw(260)); ctx.lineTo(260, nHw(260)); ctx.lineTo(18, nHw(18)); ctx.closePath(); ctx.clip(); ctx.transform(1, 0, 0.5, 1, 0, 0); bar(34, 0.95, 'overlay'); bar(15, 0.34, 'source-over'); ctx.restore();
+    }
+    ctx.fillStyle = nG(0.6); for (let i = 0; i < 26; i++) { const d = 0.35 + R() * 0.65, x = md(R() * W + t * 2.2 * d + Math.sin(t * 0.5 + i * 2) * 5 * d, W + 10) - 5, y = md(R() * H - t * 7 * d, H + 10) - 5; ctx.globalAlpha = (0.16 + 0.34 * d) * nS(36 * e, 84 * e, y); ctx.beginPath(); ctx.arc(x, y, 0.35 + 0.65 * d, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 4; i++) { const sp = layer('spr', 'noirPetal|' + i % 3, 160, 160, c => { c.scale(1.6, 1.6); nFallen(c, 50, 50, 80, 0.6 + i, [0.36, 0.3, 0.4][i % 3], [0.3, -0.35, 0.1][i % 3], rnd(31 + i)); }), v = 13 + R() * 7, ph = R() * 6.28, y = md(R() * (H + 60) + t * v, H + 60) - 30, x = [0.1, 0.92, 0.36, 0.7][i] * W + Math.sin(t * 0.55 + ph) * 16 + Math.sin(t * 0.23 + ph * 2) * 10, z = (24 + R() * 10) * k; ctx.save(); ctx.globalAlpha = 0.95 * nS(36 * e, 84 * e, y); ctx.translate(x, y); ctx.rotate(ph + Math.sin(t * 0.6 + ph) * 0.9 + t * 0.12); ctx.scale(1, 0.72 + 0.28 * Math.sin(t * 0.7 + ph * 3)); ctx.drawImage(sp, -z / 2, -z / 2, z, z); ctx.restore(); }
+    ctx.restore();
+  }
   function wallpaper(ctx, S, T, P, M) {
     const w = T.wall;
     if (P.chat.chroma) { ctx.fillStyle = P.chat.chroma === 'blue' ? '#0047bb' : '#00b140'; ctx.fillRect(S.x, S.y, S.w, S.h); return; }
@@ -1736,6 +2034,7 @@
     if (m && cover(ctx, m.el, m.w, m.h, S.x, S.y, S.w, S.h)) return;
     if (w[0] === 'g') { softWall(ctx, S, w.slice(1), P.chat.wallMove ? wallPhase : 0); if (P.chat.pattern) pattern(ctx, S, T, P); return; }
     if (w[0] === 'i') { iceWall(ctx, S, w.slice(1)); if (P.chat.pattern) pattern(ctx, S, T, P); return; }
+    if (w[0] === 'n') { noirWall(ctx, S, noirBar(P)); if (P.chat.pattern) pattern(ctx, S, T, P); return; }
     let g;
     if (w[0] === 'r') { g = ctx.createRadialGradient(S.x + S.w * 0.55, S.y + S.h * 0.32, 0, S.x + S.w * 0.5, S.y + S.h * 0.45, S.h * 0.75); g.addColorStop(0, w[1]); g.addColorStop(0.45, w[2]); g.addColorStop(1, w[3]); }
     else { g = ctx.createLinearGradient(S.x, S.y, S.x + S.w * 0.3, S.y + S.h); g.addColorStop(0, w[1]); g.addColorStop(1, w[2]); }
@@ -1835,7 +2134,7 @@
     if (P.chat.chroma || (P.chat.wallMove && T.wall[0] === 'g')) return null;
     const m = P.chat.wallImage && M(P.chat.wallImage);
     if (m && m.el && m.el.tagName === 'VIDEO') return null;
-    return [S.x, S.y, S.w, S.h, T.wall.join(), m ? P.chat.wallImage + ':' + m.w + 'x' + m.h : '', P.chat.pattern, P.chat.patSym, T.ink].join('|');
+    return [S.x, S.y, S.w, S.h, T.wall.join(), m ? P.chat.wallImage + ':' + m.w + 'x' + m.h : '', P.chat.pattern, P.chat.patSym, T.ink, T.wall[0] === 'n' && noirBar(P)].join('|');
   }
   function wallCached(ctx, S, T, P, M) {
     const key = wallKey(S, T, P, M);
@@ -2058,13 +2357,13 @@
     }
     // заливка вокруг экрана не видна, если непрозрачные обои закрывают весь кадр — не тратим на неё время
     const covered = !L.r && !sx && !sy && S.x === 0 && S.y === 0 && S.w === W && S.h === H && (P.chat.chroma || (!P.chat.wallImage && T.wall.slice(1).every(c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))));
-    const icy = T.wall[0] === 'i' && !P.chat.chroma && !P.chat.wallImage; // живой слой льда поверх обоев из кэша
-    if (S.wall) { wallCached(ctx, S.wall, T, P, M); if (icy) iceLife(ctx, S.wall, t); }
+    const icy = !P.chat.chroma && !P.chat.wallImage && { i: iceLife, n: noirLife }[T.wall[0]]; // живой слой (лёд, чёрно-белый) поверх обоев из кэша
+    if (S.wall) { wallCached(ctx, S.wall, T, P, M); if (icy) icy(ctx, S.wall, t); }
     else if (!L.phone && !covered) { ctx.fillStyle = P.chat.outside || '#000'; ctx.fillRect(0, 0, W, H); }
     ctx.save(); ctx.beginPath(); if (L.r) rr(ctx, S.x, S.y, S.w, S.h, L.r); else ctx.rect(S.x, S.y, S.w, S.h); ctx.clip();
     ctx.translate(sx, sy);
     wallCached(ctx, S.wall || S, T, P, M);
-    if (icy) iceLife(ctx, S.wall || S, t);
+    if (icy) icy(ctx, S.wall || S, t);
 
     const others = P.people.filter(p => !p.me);
     const group = P.chat.type === 'group';
@@ -2097,6 +2396,7 @@
       // сам блок (замеры текста) строим лениво — только для тех, что попадут на экран
       blocks.push({ e: ee, b: null, gapTop: e.it.design === 'heart' && e.it.label === '-' ? 16 * u : prev && prev.it && prev.it.design === 'heart' ? 8 * u : same(prev, e) ? 3 * u : 9 * u });
     }
+    const solo = P.chat.solo ? blocks.filter(r => r.e.it && (r.e.it.kind === 'nft' || r.e.it.kind === 'flag')).pop() : null; if (solo) blocks.splice(0, blocks.length, solo); // «одна карточка»: новая встаёт на место прошлой
     const blk = r => r.b || (r.b = block(ctx, r.e, env));
     if (act && (act.actKind === 'typing') && P.chat.dots === true) {
       const dp = act.p;
@@ -2109,13 +2409,13 @@
     const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : SL; // свои сообщения из поля встают быстрее карточек
     const avatarCol = group ? 40 * u : 0;
     const SL = +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
-    const last = blocks[blocks.length - 1];
-    if (last) {
+    const last = blocks[blocks.length - 1]; if (solo) bottom = S.y + (S.h + blk(solo).h) / 2;
+    if (last && !solo) {
       // сообщения подряд складываются: быстрая очередь едет плавно, без скачков
       if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = ease((t - blocks[i].e.show) / inT(blocks[i].e)); if (k >= 1) { if (flyOn(P, blocks[i].e)) continue; break; } bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
     }
     let spd = 0, main = null; // насколько уехал чат за кадр
-    if (P.chat.blur && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= SL + 0.03) break; const d = inT(blocks[i].e); if (first && blocks[i].e.it === first.it && flyOn(P, first)) continue; spd += (ease(a / d) - ease((a - 1 / 30) / d)) * (blk(blocks[i]).h + blocks[i].gapTop); }
+    if (P.chat.blur && !solo && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= SL + 0.03) break; const d = inT(blocks[i].e); if (first && blocks[i].e.it === first.it && flyOn(P, first)) continue; spd += (ease(a / d) - ease((a - 1 / 30) / d)) * (blk(blocks[i]).h + blocks[i].gapTop); }
     if (spd > 7 * u || melt < 1) { main = ctx; blurC = fitCanvas(blurC, W, H); ctx = blurC.getContext('2d'); blocks.forEach(r => { if (!r.e.dots) r.b = null; }); }
     ctx.save();
     const clipTop = hideUi ? S.y : topY + 6 * u * UK + 52 * u * UK + 6 * u;
@@ -2143,7 +2443,7 @@
         ctx.globalAlpha = clamp(k * 1.4, 0, 1);
         ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.translate(-ox, -oy);
       } else if (k < 1 && P.chat.appear === 'fade') ctx.globalAlpha = k;
-      else if (age < SL && !e.dots && !flyOn(P, e)) { const pr = clamp(age / SL, 0, 1); ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); }
+      else if (age < SL && !solo && !e.dots && !flyOn(P, e)) { const pr = clamp(age / SL, 0, 1); ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); }
       if (first && e.it === wipe.it) ctx.globalAlpha *= clamp((t - first.show - 0.04) / 0.07, 0, 1);
       if (!hideUi && !haze) { const vis = (y + b.h - clipTop) / b.h, fm = b.h > 140 * u ? clamp((y + b.h - clipTop - 40 * u) / (50 * u), 0, 1) : clamp((vis - 0.62) / 0.33, 0, 1); if (fm < 1) ctx.globalAlpha *= fm * fm; if (fm <= 0) { ctx.restore(); bottom = y - blocks[i].gapTop * keep; continue; } }
       if (opt.sel && e.it && e.it.id === opt.sel && opt.showSel) { ctx.save(); ctx.strokeStyle = 'rgba(255,90,54,0.95)'; ctx.lineWidth = 3 * u; ctx.setLineDash([8 * u, 6 * u]); rr(ctx, x - 5 * u, y - 5 * u, b.w + 10 * u, b.h + 10 * u, 20 * u); ctx.stroke(); ctx.restore(); }
@@ -2163,7 +2463,7 @@
     if (P.chat.snow && P.chat.snow !== 'dark') snowfall(ctx, S, t, u);
     if (haze && under) veil(ctx, S, T, P, M, u, clipTop + 30 * u);
     if (S.wall && under) { // старая карточка тает у верхней полосы, а не обрезается по линейке
-      const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); if (icy) iceLife(c, S.wall, t); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };
+      const fw = Math.ceil(S.w), fh = Math.ceil(46 * u), wk = wallKey(S.wall, T, P, M), paintF = c => { c.save(); c.translate(-S.x, -S.y); c.beginPath(); c.rect(S.x, S.y, fw, fh); c.clip(); wallCached(c, S.wall, T, P, M); if (icy) icy(c, S.wall, t); c.restore(); c.globalCompositeOperation = 'destination-in'; const g = c.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, fw, fh); c.globalCompositeOperation = 'source-over'; };
       if (icy) { iceF = fitCanvas(iceF, fw, fh); paintF(iceF.getContext('2d')); ctx.drawImage(iceF, S.x, S.y); } // отсвет идёт и по этой полоске, поэтому без кэша
       else if (wk !== null) ctx.drawImage(layer('fadeTop', [wk, fw, fh, S.y].join('|'), fw, fh, paintF), S.x, S.y);
     }
