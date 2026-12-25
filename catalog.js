@@ -120,7 +120,7 @@
     if (p === 'home') { if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); shelf(H.querySelector('.hm-show')); }
     window.COVE_BOT?.back?.(p === 'home' ? null : up); // на главной «назад» закрывает студию сам Телеграм
   }
-  function close() { if (!page) return; sleep(H); jobs = jobs.filter(j => !H.contains(j.el)); page = ''; back = []; H.hidden = true; H.innerHTML = ''; document.documentElement.classList.remove('menu'); window.COVE_BOT?.back?.(() => CAT.home()); }
+  function close() { if (!page) return; const A = app(); if (A) A.swap = null; sleep(H); jobs = jobs.filter(j => !H.contains(j.el)); page = ''; back = []; H.hidden = true; H.innerHTML = ''; document.documentElement.classList.remove('menu'); window.COVE_BOT?.back?.(() => CAT.home()); }
   const up = () => { if ($('dlg').open) return app().closeDlg(); const p = back.pop(); p ? go(p, undefined, true) : page === 'home' ? close() : go('home', undefined, true); };
   // живой только подарок, который сейчас посередине полки
   function shelf(el) {
