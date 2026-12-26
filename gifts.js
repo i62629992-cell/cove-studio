@@ -226,11 +226,11 @@
   const get = async (u, n) => { try { const r = await fetch(u); if (r.ok) return await r.json(); return null; } catch (e) { if (!n) return null; await new Promise(q => setTimeout(q, 900)); return get(u, n - 1); } };
   G.ready = get('gifts/list.json', 1).then(L => { L = Array.isArray(L) ? L.filter(good) : []; if (L.length) G.source = 'file'; const own = L.length ? mem().filter(r => !L.some(q => q.id === r.id)) : []; G.list = own.concat(L); G.list.forEach(note); return G.list; });
   // наборы NFT: по названию подарка или по фону. GIFTS.SETS — список, GIFTS.set('ny') — подарки набора
-  G.SETS = [{ id: 'ny', name: 'Новый год', n: /^(Candy Cane|Ginger Cookie|Holiday Drink|Jingle Bells|Santa Hat|Sleigh Bell|Snow Globe|Snow Mittens|Spiced Wine|Winter Wreath|Xmas Stocking|Party Sparkler|Hex Pot|Jolly Chimp|Ice Cream)$/ }, { id: 'black', name: 'Чёрные', b: /^Black$/ }, { id: 'onyx', name: 'Оникс', b: /^Onyx Black$/ },
+  G.SETS = [{ id: 'ny', name: 'Новый год', n: /^(Candy Cane|Ginger Cookie|Holiday Drink|Jingle Bells|Santa Hat|Sleigh Bell|Snow Globe|Snow Mittens|Spiced Wine|Winter Wreath|Xmas Stocking|Party Sparkler)$/ }, { id: 'black', name: 'Чёрные', b: /^Black$/ }, { id: 'onyx', name: 'Оникс', b: /^Onyx Black$/ },
     { id: 'gold', name: 'Золотые', b: /^(Pure Gold|Satin Gold|Mustard|Amber|Old Gold)$/ }, { id: 'pink', name: 'Розовые', b: /^(Raspberry|Rosewood|Fandango|Hot Pink|Mystic Pearl|Burgundy|Strawberry|Pastel Pink|Carmine)$/ }, { id: 'red', name: 'Красные', b: /^(Fire Engine|Tomato|Coral Red|Persimmon|Orange|Carrot Juice)$/ },
     { id: 'violet', name: 'Фиолетовые', b: /^(Electric Purple|Purple|Grape|Lavender|Dark Lilac|English Violet|Cyberpunk|Electric Indigo|Indigo Dye)$/ }, { id: 'ice', name: 'Ледяные', b: /^(Sky Blue|Silver Blue|Pacific Cyan|Aquamarine|Turquoise|Azure Blue|French Blue|Celtic Blue|Cobalt Blue|Neon Blue|Marine Blue|Navy Blue|Pacific Green|Moonstone)$/ },
     { id: 'green', name: 'Зелёные', b: /^(Malachite|Shamrock Green|Mint Green|Pine Green|Emerald|Pistachio|Khaki Green|Gunship Green|Light Olive|Lemongrass|Tactical Pine|Hunter Green|Camo Green|Jade Green|Ranger Green|Rifle Green)$/ }];
-  G.inSet = (g, id) => { const q = G.SETS.find(x => x.id === id); return !!(q && g && g.kind === 'nft' && ((q.n && q.n.test(g.name)) || (q.b && q.b.test(g.backdrop || '')))); };
+  G.inSet = (g, id) => { const q = G.SETS.find(x => x.id === id); return !!(q && g && g.kind === 'nft' && ((q.n && q.n.test(g.name)) || (q.b && q.b.test(g.backdrop || '')) || (id === 'ny' && g.ny))); };
   G.set = id => G.list.filter(g => G.inSet(g, id));
   G.get = id => BY.get(id) || null;
   G.url = id => 'gifts/' + id + '.webp';
