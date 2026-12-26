@@ -11,7 +11,7 @@
     back: '<path d="m14.5 5-7 7 7 7"/>', next: '<path d="m9.5 5 7 7-7 7"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', help: '<path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.2-1.5 2.4"/><path d="M12 17.6v.1"/><circle cx="12" cy="12" r="9"/>',
     film: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', face: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/>',
     snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>', moon: '<path d="M20 14.3A8.3 8.3 0 1 1 9.7 4 6.6 6.6 0 0 0 20 14.3z"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
-    cam: '<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13" r="3.4"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', dots: '<path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', win: '<rect x="4" y="9.5" width="16" height="11" rx="3"/><path d="M8 5.5h8M10 2.5h4"/>', star: '<path d="M12 2.8l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 16.9 6.4 20l1.3-6.3L3 9.4l6.3-.8z" fill="#ffc23c" stroke="none"/>'
+    cam: '<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13" r="3.4"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', dots: '<path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', win: '<rect x="4" y="9.5" width="16" height="11" rx="3"/><path d="M8 5.5h8M10 2.5h4"/>', eye: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.2 9.5"/>', star: '<path d="M12 2.8l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 16.9 6.4 20l1.3-6.3L3 9.4l6.3-.8z" fill="#ffc23c" stroke="none"/>'
   };
 
   /* ---------- «коллекционный фон»: круглый градиент и бледные значки кругами ---------- */
@@ -30,19 +30,10 @@
     for (let r = o.r || s0 * 3.1, i = 0; r < R + s0; r += gap, i++) { const n = Math.max(6, Math.round(2 * Math.PI * r / (gap * 1.15))), z = s0 * (1 - Math.min(0.4, i * 0.06)); x.globalAlpha = 0.5 * Math.pow(Math.max(0, 1 - r / (R + 70)), 0.8);
       for (let j = 0; j < n; j++) { const a = (j + (i % 2) / 2) / n * Math.PI * 2 - Math.PI / 2, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r; if (px < -s0 || py < -s0 || px > w + s0 || py > h + s0) continue; glyph(x, sym[(i + j) % sym.length], px, py, z, 0); } }
   }
-  // фон меню: те же значки россыпью, едва видны
-  let dood = '';
-  function doodle() {
-    if (dood) return dood; const c = document.createElement('canvas'), x = c.getContext('2d'), N = 260; c.width = c.height = N * 2; x.scale(2, 2); x.strokeStyle = '#8d97a6'; x.lineWidth = 1.4; x.lineJoin = 'round';
-    let s = 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647, L = ['star', 'heart', 'moon', 'chat', 'play'];
-    for (let i = 0; i < 16; i++) { const px = (i % 4 + 0.5 + (R() - 0.5) * 0.5) * N / 4, py = ((i / 4 | 0) + 0.5 + (R() - 0.5) * 0.5) * N / 4, z = 17 + R() * 9; x.save(); x.translate(px, py); x.rotate((R() - 0.5) * 0.9); x.scale(z / 24, z / 24); x.translate(-12, -12); if (P2) x.stroke(P2[L[(i * 3 + (i / 4 | 0)) % 5]]); x.restore(); }
-    try { dood = `url(${c.toDataURL('image/png')})`; } catch (e) { dood = 'none'; } return dood;
-  }
-
   /* ---------- картинки подарков: сразу неподвижная, живая — только у тех, что на экране ---------- */
   const SKY = ['#78a9dc', '#2c5e9b', '#173f70'];
   const one = id => G()?.get(id) || null, sub = g => g.kind === 'nft' ? g.model : `${g.stars} ${app().plural(g.stars, 'звезда', 'звезды', 'звёзд')}`;
-  const pic = (id, live) => `<span class="c-gp" data-gp="${esc(id)}"${live ? ' data-live' : ''}><img src="${esc(G().url(id))}" alt="" decoding="async"></span>`;
+  const pic = (id, live) => `<span class="c-gp" data-gp="${esc(id)}"${live ? ' data-live' : ''}><img src="${esc(G().url(id))}" alt="" loading="${live ? 'eager' : 'lazy'}" decoding="async"></span>`;
   let alive = [];
   function sleep(root) { alive = alive.filter(a => root && !root.contains(a.el) ? true : (a.h.destroy(), false)); }
   async function wake(root) {
@@ -59,15 +50,16 @@
   function run() { const j = jobs.shift(); if (!j) { busy = false; return; } if (j.el.isConnected) try { j.f(j.el); } catch (e) { console.warn(e); } setTimeout(() => requestAnimationFrame(run), 0); }
   const later = (el, f) => { jobs.push({ el, f }); if (!busy) { busy = true; requestAnimationFrame(run); } };
   const size = P => { const f = C().FORMATS[P.chat.format] || C().FORMATS.vertical; return f[1] / f[0]; };
-  function still(P, w, at) { // последний кадр: всё уже показано, конфетти улеглось; у роликов с затемнением — чуть раньше
-    const pl = C().plan(P), L = pl.list.filter(e => e.it.kind === 'nft'), e = L[L.length - 1], t = at || Math.max(e ? Math.min(pl.total - 0.05, e.reveal + 0.9) : 0, pl.total - (P.chat.fadeOut !== false || P.chat.outro?.on ? 0.75 + (P.chat.outro?.on ? P.chat.outro.len || 3 : 0) : 0.05)), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, t, { media: app().M, plan: pl }); c._len = pl.total; return c;
-  }
+  const drops = pl => pl.list.filter(e => e.it.kind === 'nft').map(e => e.reveal);
+  // последний кадр: всё уже показано, конфетти улеглось; у роликов с затемнением — чуть раньше
+  const peak = (P, pl, at) => { const e = drops(pl).pop(); return at || Math.max(e === undefined ? 0 : Math.min(pl.total - 0.05, e + 0.9), pl.total - (P.chat.fadeOut !== false || P.chat.outro?.on ? 0.75 + (P.chat.outro?.on ? P.chat.outro.len || 3 : 0) : 0.05)); };
+  function still(P, w, at) { const pl = C().plan(P), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, peak(P, pl, at), { media: app().M, plan: pl }); c._len = pl.total; return c; }
   const make = (x, end) => { const P = app().mine(x.make(end || 'nft')); app().fix(P); return P; };
   function fill(root) {
     root.querySelectorAll('[data-shot]').forEach(el => later(el, async () => {
       const [k, id] = el.dataset.shot.split(/:(.*)/s), w = +el.dataset.w || 300, key = k + id + w + (k === 'p' ? (app().projects.list().find(x => x.id === id) || {}).at : ''); el.removeAttribute('data-shot');
       let c = shots.get(key); if (!c) { const P = k === 't' ? make(app().TEMPLATES.find(x => x.id === id)) : app().projects.load(id); if (!P) return; app().fix(P); if (G()?.need) await Promise.race([G().need(P).catch(() => { }), new Promise(r => setTimeout(r, 2500))]); c = still(P, w, k === 't' && (app().TEMPLATES.find(x => x.id === id) || {}).shot); shots.set(key, c); if (shots.size > 80) shots.delete(shots.keys().next().value); }
-      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); el.prepend(o); el.classList.add('on'); const b = el.querySelector('i.c-len'); if (b) b.textContent = app().fmt(c._len).slice(1, 5);
+      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); el.prepend(o); el.classList.add('on'); const b = (el.closest('button') || el).querySelector('.c-len'); if (b) b.textContent = app().fmt(c._len).slice(1, 5);
     }));
   }
   function movie(cv, P) { // ролик играет прямо в окне
@@ -76,95 +68,155 @@
     raf = requestAnimationFrame(go); return { destroy: () => cancelAnimationFrame(raf) };
   }
 
+  /* ---------- живые обложки: карточки на экране играют по очереди лучшие 2–3 секунды, не больше двух сразу ----------
+     Прокрутка, открытое окно, скрытая страница — стоп. Слабое устройство и «меньше движения» — только картинки. */
+  const LV = { len: 2.6, hold: 1.3, max: 2, seen: new Set(), on: [], kit: new Map(), n: new Map(), raf: 0, tm: 0, i: 0, last: 0, gap: 17, ms: 5, k: 0, off: (navigator.hardwareConcurrency || 4) < 3 || (navigator.deviceMemory || 4) < 3 || !!navigator.connection?.saveData };
+  const lens = new IntersectionObserver(L => { L.forEach(e => e.intersectionRatio > 0.6 ? LV.seen.add(e.target) : LV.seen.delete(e.target)); rest(); }, { threshold: [0, 0.65] });
+  const free = () => page && !LV.off && !calm.matches && !dl.open && !document.hidden;
+  function rest() { clearTimeout(LV.tm); if (LV.raf) cancelAnimationFrame(LV.raf); LV.raf = 0; LV.tm = setTimeout(cast, 420); } // что-то движется: замираем и ждём тишины
+  function hush() { clearTimeout(LV.tm); cancelAnimationFrame(LV.raf); LV.raf = 0; lens.disconnect(); LV.seen.clear(); LV.on = []; }
+  function drop1(c) { LV.on = LV.on.filter(x => x !== c); if (!c.cv) return; c.cv.classList.remove('in'); setTimeout(() => c.cv.remove(), 280); }
+  async function kit(id) { // сценарий, его расписание и отрезок, где подарков больше всего
+    let q = LV.kit.get(id); if (q) return q; const x = app().TEMPLATES.find(z => z.id === id), P = make(x), ids = [...new Set(P.items.map(i => i.gift).filter(Boolean))];
+    if (G()?.load) await Promise.race([Promise.all(ids.map(i => G().load(i))), new Promise(r => setTimeout(r, 2500))]);
+    const pl = C().plan(P), R = drops(pl), s = peak(P, pl, x.shot); let to = s, m = -1;
+    for (const c of x.shot ? [s] : [...R.map(r => Math.min(pl.total - 0.1, r + 0.9)), s]) { const k = R.filter(r => r > c - LV.len + 0.2 && r < c - 0.2).length; if (k >= m) { m = k; to = c; } }
+    LV.kit.set(id, q = { P, pl, from: Math.max(0, to - LV.len) }); if (LV.kit.size > 12) LV.kit.delete(LV.kit.keys().next().value); return q;
+  }
+  function cast() { // кто играет следующим: кого показывали реже
+    if (!free()) return; if (busy) { LV.tm = setTimeout(cast, 300); return; }
+    LV.on.slice().forEach(c => { if (!LV.seen.has(c.el) || !c.el.isConnected) drop1(c); });
+    const L = [...LV.seen].filter(el => el.isConnected && el.classList.contains('on') && !LV.on.some(c => c.el === el)).sort((a, b) => (LV.n.get(a.dataset.tpl) || 0) - (LV.n.get(b.dataset.tpl) || 0) || (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+    while (LV.on.length < LV.max && L.length) { const el = L.shift(), id = el.dataset.tpl, c = { el, t: 0, last: 0 }; LV.n.set(id, (LV.n.get(id) || 0) + 1); LV.on.push(c);
+      kit(id).then(q => { if (!LV.on.includes(c) || !el.isConnected) return; const cv = c.cv = document.createElement('canvas'); cv.className = 'c-lv'; cv.width = 330; cv.height = Math.round(330 * size(q.P)); el.append(cv); c.q = q; c.x = cv.getContext('2d'); spin(); }).catch(e => { console.warn(e); drop1(c); }); }
+    spin();
+  }
+  const spin = () => { if (!LV.raf && free() && LV.on.some(c => c.q)) { LV.last = 0; LV.raf = requestAnimationFrame(tick); } };
+  function tick(n) { // за один кадр экрана рисуем одну обложку, вторую — в следующий
+    LV.raf = 0; const R = LV.on.filter(c => c.q); if (!free() || !R.length) return; LV.raf = requestAnimationFrame(tick);
+    if (LV.last) LV.gap += (Math.min(150, n - LV.last) - LV.gap) * 0.08; else R.forEach(c => { c.last = 0; }); LV.last = n; const c = R[LV.i++ % R.length]; if (c.last && n - c.last < 30) return;
+    c.t += c.last ? Math.min(0.1, (n - c.last) / 1000) : 0; c.last = n; if (c.t > LV.len + LV.hold) { drop1(c); cast(); return; } if (c.end) return;
+    const s = performance.now(); try { C().render(c.x, c.q.P, c.q.from + Math.min(c.t, LV.len), { media: app().M, plan: c.q.pl }); } catch (e) { console.warn(e); drop1(c); return; } c.end = c.t >= LV.len; c.cv.classList.add('in');
+    LV.ms += (performance.now() - s - LV.ms) * 0.08; if (++LV.k < 24) return; // устройство не успевает: сначала одна обложка вместо двух, потом ни одной
+    if (LV.ms > 22 || LV.gap > 60) { LV.off = true; LV.on.slice().forEach(drop1); } else if (LV.max > 1 && (LV.ms > 11 || LV.gap > 30)) { LV.max = 1; LV.on.slice(1).forEach(drop1); LV.k = 0; LV.gap = 17; }
+  }
+  document.addEventListener('visibilitychange', rest); H.addEventListener('scroll', rest, { passive: true, capture: true });
+
   /* ---------- главное меню ---------- */
-  const NEW = 'g5868290979907241513', FEAT = [NEW, 'toybear-235', 'plushpepe-22', 'toybear-233', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22', 'scaredcat-88', 'bondedring-22', 'snowglobe-7'];
-  const NFT = 'plushpepe-22', WALL = ['smayi', 'sgold', 'swhy', 'soloice', 'gnft', 'xmas', 'bearsun', 'ice', 'spamwar'];
+  const NEW = 'g5868290979907241513';
   const FRESH = ['smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b'], GROUPS = [['bear', 'Новинки', FRESH], ['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gpass', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
   const tpls = k => { const T = app().TEMPLATES, all = GROUPS.flatMap(g => g[2] || []), g = GROUPS.find(q => q[0] === k); return !g ? GROUPS.flatMap(q => tpls(q[0])) : g[2] ? g[2].map(id => T.find(x => x.id === id)).filter(Boolean) : T.filter(x => !all.includes(x.id)); };
   const when = at => { const d = new Date(at), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((day(n) - day(d)) / 864e5), t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return k === 0 ? 'сегодня, ' + t : k === 1 ? 'вчера, ' + t : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
-  const shot = (k, w, cls) => `<span class="c-ph${cls ? ' ' + cls : ''}" data-shot="${esc(k)}" data-w="${w}"></span>`;
+  const shot = (k, w, cls, x) => `<span class="c-ph${cls ? ' ' + cls : ''}" data-shot="${esc(k)}" data-w="${w}">${x || ''}</span>`;
+  const song = (x, tag) => `<button type="button" data-c="song:${x.id}">${shot('t:' + x.id, 330, 'c-fr', tag && FRESH.includes(x.id) ? '<i class="c-new">Новый</i>' : '').replace('data-shot', `data-tpl="${x.id}" data-shot`)}<b>${esc(x.name)}</b><small class="c-len"></small></button>`;
   const row = (c, i, name, val) => `<button type="button" class="hm-r" data-c="${c}">${svg(I[i])}<span>${name}</span>${val === undefined ? svg(I.next) : val}</button>`;
   const sw = on => `<i class="c-sw${on ? ' on' : ''}"></i>`;
-  const show = g => `<button type="button" class="c-sc${g.kind === 'star' ? ' c-st' : ''}" data-c="gift:${esc(g.id)}">${g.kind === 'star' ? bk(SKY, ['star'], { y: 0.44 }) : ''}${pic(g.id)}<span class="c-sn"><b>${esc(g.name)}</b><small>${g.kind === 'star' ? svg(I.star) : ''}${esc(sub(g))}</small></span>${g.id === NEW ? '<i class="c-new">Новый</i>' : ''}</button>`;
+  const count = (n, w) => n + ' ' + app().plural(n, ...w), GW = ['подарок', 'подарка', 'подарков'], SW = ['сценарий', 'сценария', 'сценариев'];
+  const head = (t, c, n) => `<div class="hm-h"><h2>${t}</h2>${c ? `<button type="button" class="lnk" data-c="${c}">${n || 'Все'}</button>` : ''}</div>`;
+  const rail = (cls, h) => `<div class="hm-rail"><div class="hm-sh ${cls}">${h}</div><button type="button" class="hm-ar l" data-c="roll:-1" aria-label="Назад" disabled>${svg(I.back)}</button><button type="button" class="hm-ar r" data-c="roll:1" aria-label="Вперёд">${svg(I.next)}</button></div>`;
+  // подборки сценариев: чей кадр на обложке и какая его часть видна
+  const FACE = { gift: ['shop1', 85], num: ['solo', 48], song: ['xmas', 88], chat: ['cove', 54] };
+  // полка подарков: виды и наборы, на каждой карточке подарок оттуда
+  function kinds() {
+    const L = G()?.list || [], st = L.filter(g => g.kind === 'star'), nf = L.filter(g => g.kind === 'nft'), used = new Set(), bear = one(NEW); if (!L.length) return '';
+    const face = Q => { const g = Q.find(g => !used.has(g.name) && g.name !== 'Toy Bear') || Q[0]; used.add(g.name); return g; }, card = (c, g, n, s, x) => `<button type="button" class="c-gi${g.kind === 'star' ? ' c-st' : ''}" data-c="${c}">${pic(g.id)}<b>${esc(n)}</b><small>${s}</small>${x || ''}</button>`;
+    return (bear ? card('gift:' + NEW, bear, bear.name, sub(bear), '<i class="c-new">Новый</i>') : '') + (st.length > 1 ? card('shop:star', st.find(g => g.id !== NEW), 'За звёзды', count(st.length, GW)) : '') + (nf.length ? card('shop:nft', face(nf), 'Все NFT', count(nf.length, GW)) : '')
+      + `<button type="button" class="c-gi c-nu" data-c="shop:num"><canvas data-num="JP"></canvas><b>Номера</b><small>${count(window.FLAGS.list.length, ['страна', 'страны', 'стран'])}</small></button>` + sets().map(q => card('shop:nft:' + q.id, face(q.L), q.name, count(q.L.length, GW))).join('');
+  }
+  // авторитм и инструменты живут в своих файлах: нет функции — нет и кнопки
+  const TOOL = [['RHYTHM.open', 'tap', 'Подарки в такт'], ['TOOLS.variant', 'swap', 'Ещё вариант'], ['TOOLS.pack', 'copy', 'Пачка роликов'], ['TOOLS.checkDlg', 'eye', 'Проверка'], ['TOOLS.cover', 'photo', 'Обложка'], ['TOOLS.style', 'brush', 'Свой стиль']];
+  const fnOf = k => { const [o, f] = k.split('.'), x = window[o]; return x && typeof x[f] === 'function' ? x[f].bind(x) : null; };
   const bar = (title, x) => `<div class="hm-bar"><button type="button" class="hm-ib" data-c="back" aria-label="Назад">${svg(I.back)}</button><h1>${title}</h1>${x || '<i class="hm-ib"></i>'}</div>`;
   const PAGES = {
     home() {
-      const A = app(), L = G()?.list || [], F = FEAT.map(one).filter(Boolean), nft = L.filter(g => g.kind === 'nft').length, n = A.projects.list().length, dark = document.documentElement.classList.contains('dark'), P = A.P, h = A.hero();
+      const A = app(), n = A.projects.list().length, dark = document.documentElement.classList.contains('dark'), P = A.P, h = A.hero(), K = kinds(), T = TOOL.filter(t => fnOf(t[0]));
       return `<div class="hm"><div class="hm-top"><b class="hm-logo">Cove</b><i class="c-gap"></i><button type="button" class="hm-ib" data-c="help" aria-label="Как сделать ролик">${svg(I.help)}</button><button type="button" class="hm-me" data-c="me">${A.avatar(h.avatar, A.nick())}<span>${esc(A.nick())}</span></button></div>
-      ${F.length ? `<div class="hm-shelf"><div class="hm-show">${F.map(show).join('')}</div><button type="button" class="hm-ar l" data-c="roll:-1" aria-label="Предыдущий подарок" disabled>${svg(I.back)}</button><button type="button" class="hm-ar r" data-c="roll:1" aria-label="Следующий подарок">${svg(I.next)}</button></div>` : ''}
-      <div class="hm-cols"><div class="hm-a">
-      ${P && P.items.length ? `<button type="button" class="hm-last" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span><i class="c-play">${svg(I.play)}</i></button>` : ''}
-      <div class="hm-tiles"><button type="button" class="c-tl c-songs" data-c="songs"><span class="c-wall">${WALL.filter(id => A.TEMPLATES.some(x => x.id === id)).map(id => shot('t:' + id, 200)).join('')}</span><span class="c-tn"><b>Сценарии</b><small>${A.TEMPLATES.length} готовых</small></span></button>
-      ${nft ? `<button type="button" class="c-tl" data-c="shop:nft">${bk((one(NFT) || {}).c || SKY, ['star', 'heart', 'moon'], { s: 19, y: 0.42 })}<canvas class="c-na" data-bare="${NFT}"></canvas><span class="c-tn"><b>NFT</b><small>${nft} ${A.plural(nft, 'подарок', 'подарка', 'подарков')}</small></span></button>` : ''}
-      <button type="button" class="c-tl c-num" data-c="shop:num">${bk(['#58b98f', '#1c6a4e', '#0c4231'], ['+81', '+1', '+44', '+49', '+33', '+39', '+358'], { s: 26, y: 0.42 })}<canvas class="c-na" data-num="JP"></canvas><span class="c-tn"><b>Номера</b><small>${window.FLAGS.list.length} стран</small></span></button></div></div>
-      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('blank', 'plus', 'Ролик с нуля')}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div></div></div>`;
+      <div class="hm-first"><button type="button" class="hm-make" data-c="make">${svg(I.plus)}Сделать ролик</button>
+      ${P && P.items.length ? `<button type="button" class="hm-last" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span>${svg(I.next)}</button>` : ''}</div>
+      ${head('Новинки', 'songs:bear')}${rail('c-fs', tpls('bear').map(x => song(x)).join(''))}
+      ${head('Подборки', 'songs:all', 'Все ' + A.TEMPLATES.length)}<div class="c-sg c-gr">${GROUPS.filter(g => FACE[g[0]]).map(([k, t]) => { const L = tpls(k), x = L.find(q => q.id === FACE[k][0]) || L[0]; return x ? `<button type="button" data-c="songs:${k}" style="--y:${FACE[k][1]}%">${shot('t:' + x.id, 330, 'c-fr')}<b>${t}</b><small>${count(L.length, SW)}</small></button>` : ''; }).join('')}</div>
+      ${K ? head('Подарки', 'shop:all') + rail('c-gsh', K) : ''}
+      ${T.length ? `${head('Инструменты')}<div class="c-tools">${T.map(([k, i, t]) => `<button type="button" data-c="tool:${k}">${I[i] ? svg(I[i]) : A.ico(i)}<span>${t}</span></button>`).join('')}</div>` : ''}
+      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div></div>`;
     },
     songs(tab) {
       const k = tab || S.songs; S.songs = k;
       return `<div class="hm">${bar('Сценарии')}<div class="c-chips">${[['all', 'Все'], ...GROUPS].map(([id, n]) => `<button type="button" data-c="songs:${id}" class="${id === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="c-sg">${tpls(k === 'all' ? '' : k).map(x => `<button type="button" data-c="song:${x.id}">${shot('t:' + x.id, 330, 'c-fr').replace('</span>', `<i class="c-len"></i>${FRESH.includes(x.id) ? '<i class="c-new">Новый</i>' : ''}</span>`)}<b>${esc(x.name)}</b></button>`).join('')}</div></div>`;
+      <div class="c-sg">${tpls(k === 'all' ? '' : k).map(x => song(x, 1)).join('')}</div></div>`;
     },
     mine() {
       const L = app().projects.list();
-      return `<div class="hm">${bar('Мои ролики')}<div class="c-sg"><button type="button" class="c-nw" data-c="blank"><span class="c-ph c-fr">${svg(I.plus)}</span><b>Новый ролик</b></button>${L.map(x => `<div class="c-pj"><button type="button" data-c="proj:${esc(x.id)}">${shot('p:' + x.id, 330, 'c-fr').replace('</span>', '<i class="c-len"></i></span>')}<b>${esc(x.name || 'Без названия')}</b><small>${when(x.at)}</small></button><button type="button" class="c-more" data-c="pjm:${esc(x.id)}" aria-label="Что сделать с роликом">${svg(I.dots)}</button></div>`).join('')}</div><p class="hm-note">Ролики хранятся на этом устройстве.</p></div>`;
+      return `<div class="hm">${bar('Мои ролики')}<div class="c-sg"><button type="button" class="c-nw" data-c="blank"><span class="c-ph c-fr">${svg(I.plus)}</span><b>Новый ролик</b></button>${L.map(x => `<div class="c-pj"><button type="button" data-c="proj:${esc(x.id)}">${shot('p:' + x.id, 330, 'c-fr')}<b>${esc(x.name || 'Без названия')}</b><small>${when(x.at)}<i class="c-len"></i></small></button><button type="button" class="c-more" data-c="pjm:${esc(x.id)}" aria-label="Что сделать с роликом">${svg(I.dots)}</button></div>`).join('')}</div><p class="hm-note">Ролики хранятся на этом устройстве.</p></div>`;
     },
     shop: () => `<div class="hm">${bar('Подарки')}<div class="c-shop"></div></div>`
   };
   let page = '', back = [], keep = {};
   const see = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { see.unobserve(e.target); fill({ querySelectorAll: () => [e.target] }); } }), { rootMargin: '260px' });
   function go(p, arg, isBack) {
-    if (page) keep[page] = H.scrollTop; sleep(H); jobs = jobs.filter(j => !H.contains(j.el));
-    if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.style.setProperty('--dood', doodle()); H.innerHTML = PAGES[p](arg);
-    H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('canvas[data-bare]').forEach(bare);
+    if (page) keep[page] = H.scrollTop; sleep(H); hush(); jobs = jobs.filter(j => !H.contains(j.el));
+    if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.innerHTML = PAGES[p](arg);
+    H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('[data-tpl]').forEach(el => lens.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('.hm-sh').forEach(shelf);
     if (p === 'shop') shop(H.querySelector('.c-shop'), arg);
-    if (p === 'home') { if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); shelf(H.querySelector('.hm-show')); }
+    if (p === 'home') { faceUp(0); if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); }
     window.COVE_BOT?.back?.(p === 'home' ? null : up); // на главной «назад» закрывает студию сам Телеграм
   }
-  function close() { if (!page) return; const A = app(); if (A) A.swap = null; sleep(H); jobs = jobs.filter(j => !H.contains(j.el)); page = ''; back = []; H.hidden = true; H.innerHTML = ''; document.documentElement.classList.remove('menu'); window.COVE_BOT?.back?.(() => CAT.home()); }
+  function faceUp(n) { // фото в шапке могло ещё не загрузиться
+    const h = page === 'home' && app().hero(), a = h && h.avatar && H.querySelector('.hm-me .av'); if (!a || a.style.backgroundImage) return; if (app().M(h.avatar)) a.outerHTML = app().avatar(h.avatar, app().nick()); else if (n < 25) setTimeout(faceUp, 200, n + 1);
+  }
+  function close() { if (!page) return; const A = app(); if (A) A.swap = null; sleep(H); hush(); jobs = jobs.filter(j => !H.contains(j.el)); page = ''; back = []; H.hidden = true; H.innerHTML = ''; document.documentElement.classList.remove('menu'); window.COVE_BOT?.back?.(() => CAT.home()); }
   const up = () => { if ($('dlg').open) return app().closeDlg(); const p = back.pop(); p ? go(p, undefined, true) : page === 'home' ? close() : go('home', undefined, true); };
-  // живой только подарок, который сейчас посередине полки
-  function shelf(el) {
-    if (!el) return; let tm = 0, cur = null; const pick = () => { const m = el.scrollLeft + 16; let b = null, d = 1e9; for (const c of el.children) { const q = Math.abs(c.offsetLeft - m); if (q < d) { d = q; b = c; } } if (b === cur || !el.isConnected) return; if (cur) { const g = cur.querySelector('.c-gp'); sleep(cur); g.classList.remove('on'); g.querySelector('canvas')?.remove(); } cur = b; b.querySelector('.c-gp').setAttribute('data-live', ''); wake(b); };
-    const [l, r] = el.parentNode.querySelectorAll('.hm-ar'), ends = () => { l.disabled = el.scrollLeft < 8; r.disabled = el.scrollLeft > el.scrollWidth - el.clientWidth - 8; }; el.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(pick, 140); ends(); }, { passive: true }); pick(); ends();
+  function shelf(el) { // стрелки полки для мыши
+    const [l, r] = el.parentNode.querySelectorAll('.hm-ar'), ends = () => { l.disabled = el.scrollLeft < 8; r.disabled = el.scrollLeft > el.scrollWidth - el.clientWidth - 8; }; el.addEventListener('scroll', ends, { passive: true }); ends();
   }
-  async function bare(cv) { // подарок без своего фона
-    const id = cv.dataset.bare, g = one(id); if (!g) return; let ok = false; try { ok = await G().load(id); } catch (e) { } if (!cv.isConnected || !cv.clientWidth) return;
-    const k = Math.min(3, window.devicePixelRatio || 1), w = cv.width = cv.clientWidth * k, h = cv.height = cv.clientHeight * k; G().draw(cv.getContext('2d'), id, w * 0.56, h * 0.47, Math.min(w, h) * 0.9, Math.max(0, (G().dur(id) || 3) - 0.05));
-  }
-  function num(cv) { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, x = cv.getContext('2d'); if (!w) return; const f = () => { cv.width = w * k; cv.height = h * k; x.setTransform(k, 0, 0, k, w * k / 2, h * k / 2); C().numArt(x, cv.dataset.num, Math.min(w, h) * 0.8, 0); }; f(); window.FLAGS.onready(f); }
+  function num(cv) { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, x = cv.getContext('2d'); if (!w) return; const f = () => { cv.width = w * k; cv.height = h * k; x.setTransform(k, 0, 0, k, w * k / 2, h * k / 2); C().numArt(x, cv.dataset.num, Math.min(w, h) * 0.86, 0); }; f(); window.FLAGS.onready(f); }
 
   /* ---------- витрина подарков ---------- */
   const POP = ['JP', 'US', 'FR', 'GB', 'DE', 'IT', 'FI', 'BR', 'CA', 'KR', 'TR', 'ES', 'AE', 'CN', 'CH', 'SE', 'NO', 'GR'], TAIL = ['RU', 'KZ', 'UA'];
   const lands = () => { const L = window.FLAGS.list, f = c => L.find(x => x.code === c); return [...POP.map(f).filter(Boolean), ...L.filter(x => !POP.includes(x.code) && !TAIL.includes(x.code) && x.dial), ...TAIL.map(f).filter(Boolean)]; };
   const DES = { bow: 'Сердце', heart: 'Сердце малое', ice: 'Лёд', angelheart: 'Мишка и сердце', angel: 'Мишка-ангел', nft: 'Коллекция', globe: 'Снежный шар', holo: 'Голограмма', gift: 'Подарок', strip: 'Полоска', card: 'Карточка', full: 'Весь флаг' };
-  const S = { tab: 'all', q: '', des: 'bow', songs: 'all', me: false, end: 'nft' };
+  const S = { tab: 'all', q: '', set: '', pick: null, des: 'bow', songs: 'all', me: false, end: 'nft' };
   const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
+  // наборы NFT: пустые не показываем. Кружок — цвет набора
+  const DOT = { ny: '#d8433f', black: '#1b1d20', onyx: '#4d5254', gold: '#dab345', pink: '#e27c9a', red: '#e5533f', violet: '#9a6be0', ice: '#58a6dc', green: '#5fae62' };
+  const sets = () => (G()?.SETS || []).map(q => ({ id: q.id, name: q.name, L: G().set(q.id) })).filter(q => q.L.length).map(q => Object.assign(q, { c: DOT[q.id] || q.L[0].c?.[0] || '#7a8494' }));
+  const setRow = n => { const Q = sets(), b = (id, t, k, c) => `<button type="button" data-c="set:${id}" class="${S.set === id ? 'on' : ''}" aria-pressed="${S.set === id}">${c ? `<i style="background:${esc(c)}"></i>` : ''}${esc(t)}<em>${k}</em></button>`; return Q.length ? `<div class="c-chips c-sets">${b('', 'Все', n)}${Q.map(q => b(q.id, q.name, q.L.length, q.c)).join('')}</div>` : ''; };
   const numIt = (c, d) => ({ id: 'x' + c, kind: 'nft', art: 'num:strip', country: c, back: 'auto', num: '-', design: d });
   function thumb(cv, code, des, w, h) { const k = Math.min(3, window.devicePixelRatio || 1); w = w || cv.clientWidth; h = h || cv.clientHeight; if (!w) return; cv.width = Math.round(w * k); cv.height = Math.round(h * k); const P = app().P; try { C().nftThumb(cv.getContext('2d'), cv.width, cv.height, P, numIt(code, des), app().hero(), des, app().M); } catch (e) { console.warn(e); } }
   const cards = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { cards.unobserve(e.target); later(e.target, el => thumb(el, el.dataset.card, el.dataset.des)); } }), { rootMargin: '200px' });
-  function shop(el, tab) {
-    if (tab) { S.tab = tab; S.q = ''; } sleep(el);
+  function shop(el, tab) { // tab — раздел или раздел:набор
+    if (tab) { [S.tab, S.set = ''] = tab.split(':'); S.q = ''; } sleep(el);
     el.innerHTML = `<label class="c-sf">${svg(I.find)}<input type="text" class="c-in" value="${esc(S.q)}" placeholder="Название или ссылка на NFT" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Найти подарок"><button type="button" class="hm-ib" data-c="wipe" aria-label="Очистить" ${S.q ? '' : 'hidden'}>${svg(I.close)}</button></label>
-    <div class="c-chips">${[['all', 'Все'], ['star', 'За звёзды'], ['nft', 'NFT'], ['num', 'Номера']].map(([k, n]) => `<button type="button" data-c="tab:${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="c-sb"></div>`;
+    <div class="c-chips">${[['all', 'Все'], ['star', 'За звёзды'], ['nft', 'NFT'], ['num', 'Номера']].map(([k, n]) => `<button type="button" data-c="tab:${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="c-sb"></div><div class="c-go c-pick" hidden></div>`;
     list(el);
   }
   const LINK = /t\.me\/nft\/|nft\.fragment\.com|^[\p{L}\d' .-]{3,40}\s*#\s*\d{1,7}$|^[a-z]{3,40}-\d{1,7}$/iu;
   function list(el) {
-    const b = el.querySelector('.c-sb'), q = S.q.trim().toLowerCase(), L = G()?.list || [], hit = g => !q || (g.name + ' ' + (g.model || '') + ' ' + (g.emoji || '')).toLowerCase().includes(q), st = L.filter(g => g.kind === 'star' && hit(g)), nf = L.filter(g => g.kind === 'nft' && hit(g)), nm = lands().filter(f => !q || (f.name + ' +' + f.dial).toLowerCase().includes(q)); sleep(b);
-    const sec = (t, h, n) => h ? `${S.tab === 'all' ? `<h2>${t}${n ? `<button type="button" class="lnk" data-c="tab:${n}">Все</button>` : ''}</h2>` : ''}${h}` : '', all = S.tab === 'all' && !q;
+    const b = el.querySelector('.c-sb'), q = S.q.trim().toLowerCase(), x0 = q ? S.set = '' : b.querySelector('.c-sets')?.scrollLeft || 0, L = G()?.list || [], hit = g => !q || (g.name + ' ' + (g.model || '') + ' ' + (g.emoji || '')).toLowerCase().includes(q), st = L.filter(g => g.kind === 'star' && hit(g)), nfA = L.filter(g => g.kind === 'nft' && hit(g)), nf = S.tab === 'nft' && S.set ? nfA.filter(g => G().inSet(g, S.set)) : nfA, nm = lands().filter(f => !q || (f.name + ' +' + f.dial).toLowerCase().includes(q)); sleep(b);
+    const sec = (t, h, n, x) => h ? `${S.tab === 'all' ? `<h2>${t}${n ? `<button type="button" class="lnk" data-c="tab:${n}">Все</button>` : ''}</h2>` : ''}${x || ''}${h}` : '', all = S.tab === 'all' && !q;
     const link = LINK.test(S.q.trim()) ? `<button type="button" class="hm-r c-one" data-c="link">${svg(I.find)}<span>Найти этот NFT</span>${svg(I.next)}</button>` : '';
-    let h = link;
+    const many = S.tab === 'num' ? nm.length : (S.tab === 'nft' ? 0 : st.length) + (S.tab === 'star' ? 0 : nf.length), top = !many ? '' : `<div class="c-cnt"><span>${S.tab === 'num' ? count(many, ['страна', 'страны', 'стран']) : count(many, GW)}</span><button type="button" class="lnk" data-c="many"></button></div>`;
+    let h = link + (S.tab === 'nft' && !q ? setRow(nfA.length) : '') + top;
     if (S.tab === 'all' || S.tab === 'star') h += sec('За звёзды', st.length ? `<div class="c-gg">${st.map(cell).join('')}</div>` : '', '');
-    if (S.tab === 'all' || S.tab === 'nft') h += sec('NFT', nf.length ? `<div class="c-gg">${(all ? nf.slice(0, 12) : nf).map(cell).join('')}</div>` : '', all && nf.length > 12 ? 'nft' : '');
+    if (S.tab === 'all' || S.tab === 'nft') h += sec('NFT', nf.length ? `<div class="c-gg">${(all ? nf.slice(0, 12) : nf).map(cell).join('')}</div>` : '', all && nf.length > 12 ? 'nft' : '', all ? setRow(nf.length) : '');
     if (S.tab === 'num') h += `<div class="c-des">${Object.keys(DES).filter(d => C().DESIGNS[d]).map(d => `<button type="button" data-c="des:${d}" class="${S.des === d ? 'on' : ''}"><canvas data-card="JP" data-des="${d}"></canvas><span>${DES[d]}</span></button>`).join('')}</div>`;
     if (S.tab === 'num' || S.tab === 'all') h += sec('Номера стран', nm.length ? `<div class="c-gg c-nums">${(all ? nm.slice(0, 9) : nm).map(f => `<button type="button" class="c-gi c-nu" data-c="num:${f.code}"><canvas data-card="${f.code}" data-des="${S.des}"></canvas><b>${esc(f.name)}</b><small>+${esc(f.dial)}</small></button>`).join('')}</div>` : '', all ? 'num' : '');
-    b.innerHTML = h || `<p class="c-none">Ничего не нашлось. NFT можно добавить по ссылке вида t.me/nft/PlushPepe-22</p>`; b.querySelectorAll('canvas[data-card]').forEach(c => cards.observe(c));
+    b.innerHTML = h || `<p class="c-none">Ничего не нашлось. NFT можно добавить по ссылке вида t.me/nft/PlushPepe-22</p>`; b.querySelectorAll('canvas[data-card]').forEach(c => cards.observe(c)); const r = b.querySelector('.c-sets'); if (r) { r.scrollLeft = x0; const o = r.querySelector('.on'), d = o.offsetLeft - r.offsetLeft; if (d < r.scrollLeft || d + o.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = d - 60; } marks(el);
   }
+
+  /* выбор нескольких: отметки ставим на месте, список не перерисовываем */
+  const keyOf = b => { const [a, id] = b.dataset.c.split(/:(.*)/s); return a === 'num' ? '+' + id : id; };
+  function marks(el) {
+    const on = !!S.pick && !app().swap, L = on ? [...S.pick] : [], bar = el.querySelector('.c-pick'), t = el.querySelector('.c-cnt'); el.classList.toggle('c-many', on);
+    el.querySelectorAll('.c-gi').forEach(b => { let i = b.querySelector('.c-n'); const n = L.indexOf(keyOf(b)); if (on && !i) b.append(i = document.createElement('i')); if (i) { i.className = 'c-n' + (n >= 0 ? ' on' : ''); i.textContent = n >= 0 ? n + 1 : ''; if (!on) i.remove(); } on ? b.setAttribute('aria-pressed', n >= 0) : b.removeAttribute('aria-pressed'); });
+    if (t) { t.lastChild.hidden = !!app().swap; t.lastChild.textContent = on ? 'Отмена' : 'Выбрать несколько'; t.firstChild.dataset.n ??= t.firstChild.textContent; t.firstChild.textContent = on ? 'Выбрано: ' + L.length : t.firstChild.dataset.n; }
+    bar.hidden = !L.length; bar.innerHTML = !L.length ? '' : busyP() ? `<button type="button" class="btn pri c-wide" data-c="putAll">Добавить в ролик · ${L.length}</button><button type="button" class="btn c-wide" data-c="putAll:new">Новый ролик</button>` : `<button type="button" class="btn pri c-wide" data-c="putAll:new">Сделать ролик · ${L.length}</button>`;
+  }
+  function mark(b) { const id = keyOf(b), Q = S.pick; if (Q.has(id)) Q.delete(id); else if (Q.size > 9) return app().toast('За раз можно добавить десять'); else Q.add(id); marks(b.closest('.c-shop')); }
 
   /* ---------- окна: подарок, номер, сценарий, ролик ---------- */
   const dl = $('dlg'); let film = null;
   const tidy = () => { sleep(DD); film?.destroy(); film = null; dl.classList.remove('cat'); };
-  dl.addEventListener('close', () => { if (!dl.open) tidy(); }); // событие приходит позже, к этому времени может быть открыто новое окно
+  dl.addEventListener('close', () => { if (!dl.open) { tidy(); rest(); } }); // событие приходит позже, к этому времени может быть открыто новое окно
   function sheet(html) { if (dl.open) tidy(); app().dlg(html); dl.classList.add('cat'); DD.tabIndex = -1; DD.focus({ preventScroll: true }); DD.scrollTop = 0; paintBk(DD); wake(DD); }
   const X = `<button type="button" class="hm-ib c-x" data-d="close" aria-label="Закрыть">${svg(I.close)}</button>`;
   const swapIt = () => { const A = app(); return (A.swap && A.P?.items.find(i => i.id === A.swap)) || null; };
@@ -186,6 +238,10 @@
     <h3>Вид карточки</h3><div class="c-des">${Object.keys(DES).filter(d => C().DESIGNS[d]).map(d => `<button type="button" data-c="look:${code}:${d}" class="${S.des === d ? 'on' : ''}"><canvas data-des="${d}"></canvas><span>${DES[d]}</span></button>`).join('')}</div>
     <h3>Кто дарит</h3>${giver()}<div class="c-go">${doit('+' + code)}</div></div>`);
     thumb(DD.querySelector('.c-big'), code, S.des); DD.querySelectorAll('.c-des canvas').forEach(c => later(c, el => thumb(el, code, el.dataset.des))); DD.querySelector('.c-des .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  function makeSheet() { // с чего начать
+    const A = app(), b = (c, i, n, s) => `<button type="button" class="c-mk" data-c="${c}"><i>${I[i] ? svg(I[i]) : A.ico(i)}</i><span><b>${n}</b><small>${s}</small></span>${svg(I.next)}</button>`;
+    sheet(`<div class="c-gs"><div class="c-hd"><b>С чего начнём</b>${X}</div><div class="c-mks">${b('songs:all', 'film', 'Готовый сценарий', count(A.TEMPLATES.length, ['ролик', 'ролика', 'роликов']) + ', впишете свой ник')}${fnOf('RHYTHM.spam') ? b('tool:RHYTHM.spam', 'text', 'Конструктор спама', 'Одно сообщение много раз подряд') : ''}${b('blank', 'pen', 'С нуля', 'Пустой чат, всё напишете сами')}</div></div>`);
   }
   function songSheet(id) {
     const A = app(), x = A.TEMPLATES.find(q => q.id === id); if (!x) return; const P = make(x, S.end), n = C().plan(P).total;
@@ -216,21 +272,27 @@
     if (it) { A.swap = null; A.change(() => { drop.forEach(k => delete it[k]); Object.assign(it, f); }); } else r = A.add('nft', f, true);
     A.pane('video'); A.select(r.id, true); A.toast(it ? 'Подарок заменён' : 'Добавлено в ролик'); G()?.need?.(A.P)?.then(() => A.draw()).catch(() => { });
   }
-  function solo(id) { // короткий ролик: чёрный чат и один подарок
-    const A = app(), p = A.blank(), g = id[0] === '+' ? window.FLAGS.list.find(x => x.code === id.slice(1)) : one(id); if (!g) return;
+  function solo(id) { // короткий ролик: чёрный чат и один подарок (или несколько подряд)
+    const A = app(), p = A.blank(), L = [].concat(id), g = L[0][0] === '+' ? window.FLAGS.list.find(x => x.code === L[0].slice(1)) : one(L[0]); if (!g) return;
     Object.assign(p.chat, { theme: 'black', pattern: 'space', format: 'three', outside: '#000000', caption: '', caption2: '', msgTime: '', nftK: 0.8, status: 'в сети', unread: '', endPause: 2.4, startPause: 0.3, typeInput: false }); p.name = g.name; p.silent = true; p.music = null;
-    A.closeDlg(); close(); A.projects.fresh(p); const f = fields(id); f.who = (S.me ? A.me() : A.hero()).id; const it = A.add('nft', f, true); A.pane('video'); A.select(it.id); A.seek(0); A.toast('Ролик готов, посмотрите'); G()?.need?.(A.P)?.then(() => { A.draw(); A.play(); }).catch(() => { });
+    A.closeDlg(); close(); A.projects.fresh(p); const it = L.map(x => { const f = fields(x); f.who = (S.me && !L[1] ? A.me() : A.hero()).id; return A.add('nft', f, true); })[0]; A.pane('video'); A.select(it.id); A.seek(0); A.toast('Ролик готов, посмотрите'); G()?.need?.(A.P)?.then(() => { A.draw(); A.play(); }).catch(() => { });
+  }
+  function putAll(fresh, b) {
+    const A = app(), L = [...S.pick]; S.pick = null; marks(b.closest('.c-shop')); if (fresh) return solo(L);
+    A.closeDlg(); close(); const r = A.addMany(L.map(id => { const f = fields(id); Object.keys(f).forEach(k => f[k] === undefined && delete f[k]); f.who = A.hero().id; return f; }));
+    A.pane('video'); A.select(r[0].id, true); A.toast('Добавлено в ролик: ' + r.length); G()?.need?.(A.P)?.then(() => A.draw()).catch(() => { });
   }
 
   /* ---------- нажатия ---------- */
   const ACT = {
-    back: up, edit: close, roll: d => { const el = H.querySelector('.hm-show'), w = el.children[1].offsetLeft - el.children[0].offsetLeft; el.scrollBy({ left: d * w * 2, behavior: calm.matches ? 'auto' : 'smooth' }); }, help: () => app().help(), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().projects.fresh(); close(); app().pane('script'); },
-    songs: k => page === 'songs' ? (PAGE('songs', k)) : go('songs', k), shop: k => go('shop', k),
+    back: up, edit: close, make: makeSheet, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam') { close(); app().pane('video'); } f(); }, help: () => app().help(), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
+    songs: k => { app().closeDlg(); page === 'songs' ? PAGE('songs', k) : go('songs', k); }, shop: k => go('shop', k),
     ny: el => { window.NY.set(!window.NY.on); go('home', undefined, true); }, dark: () => { const d = !document.documentElement.classList.contains('dark'); app().LS.set('cs.ui', d ? 'dark' : 'light'); app().theme(d); go('home', undefined, true); },
     song: songSheet, end: a => { const [id, k] = a.split(':'); S.end = k; songSheet(id); }, use: id => { app().closeDlg(); close(); app().tpl(id, S.end); app().pane('video'); },
     proj: id => { app().closeDlg(); close(); if (id !== app().pid) app().projects.open(id); }, pjm: id => projSheet(id), ask: id => projSheet(id, true), copy: id => { app().closeDlg(); app().projects.copy(id); if (page === 'mine') go('mine', undefined, true); }, kill: id => { app().closeDlg(); app().projects.remove(id); app().toast('Ролик удалён'); if (page === 'mine') go('mine', undefined, true); },
-    tab: (k, el) => { const b = el.closest('.c-shop, #gbody'); S.tab = k; shop(b); b.scrollTop = 0; if (H.contains(b)) H.scrollTop = 0; }, wipe: (_, el) => { S.q = ''; shop(el.closest('.c-shop, #gbody')); }, des: (d, el) => { S.des = d; list(el.closest('.c-shop, #gbody')); },
-    gift: id => { const g = one(id); if (g) giftSheet(g); }, num: numSheet, look: a => { const [c, d] = a.split(':'), y = DD.querySelector('.c-des').scrollLeft; S.des = d; DD.querySelectorAll('.c-des button').forEach(b => b.classList.toggle('on', b.dataset.c.endsWith(':' + d))); thumb(DD.querySelector('.c-big'), c, d); DD.querySelector('.c-des').scrollLeft = y; },
+    putAll, many: (_, b) => { S.pick = S.pick ? null : new Set(); marks(b.closest('.c-shop')); }, set: (k, el) => { const b = el.closest('.c-shop'), was = S.tab; S.tab = 'nft'; S.set = k; was === 'nft' ? list(b) : shop(b); if (was !== 'nft') { b.scrollTop = 0; if (H.contains(b)) H.scrollTop = 0; } },
+    tab: (k, el) => { const b = el.closest('.c-shop, #gbody'); S.tab = k; S.set = ''; shop(b); b.scrollTop = 0; if (H.contains(b)) H.scrollTop = 0; }, wipe: (_, el) => { S.q = ''; shop(el.closest('.c-shop, #gbody')); }, des: (d, el) => { S.des = d; list(el.closest('.c-shop, #gbody')); },
+    gift: (id, b) => { const g = one(id); if (S.pick && !app().swap && b.closest('.c-shop')) mark(b); else if (g) giftSheet(g); }, num: (c, b) => { S.pick && !app().swap && b.closest('.c-shop') ? mark(b) : numSheet(c); }, look: a => { const [c, d] = a.split(':'), y = DD.querySelector('.c-des').scrollLeft; S.des = d; DD.querySelectorAll('.c-des button').forEach(b => b.classList.toggle('on', b.dataset.c.endsWith(':' + d))); thumb(DD.querySelector('.c-big'), c, d); DD.querySelector('.c-des').scrollLeft = y; },
     who: k => { S.me = k === '1'; DD.querySelectorAll('.c-who button').forEach(b => { const on = b.dataset.c === 'who:' + k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
     face: k => { const f = faceTo; faceTo = null; f?.(k === 'none' ? null : k); },
     put, solo, link: async (_, el) => { if (el.disabled) return; el.disabled = true; el.querySelector('span').textContent = 'Ищу…'; try { const g = await G().byLink(S.q.trim()); giftSheet(g); } catch (e) { app().toast(e.message || 'Такой NFT не нашёлся'); } el.disabled = false; el.querySelector('span').textContent = 'Найти этот NFT'; }
@@ -245,8 +307,8 @@
   const CAT = window.CATALOG = {
     backdrop, get page() { return page; }, close, home: () => { back = []; go('home', undefined, true); rw = H.clientWidth; }, songs: k => { go('songs', k); }, mine: () => go('mine'),
     gifts(el) { if (el) { el.classList.add('c-shop'); shop(el); } else go('shop'); },
-    face, sleep: el => sleep(el),
-    start() { CAT.open(window.COVE_BOT?.go); G()?.ready?.then?.(() => { if (page === 'home' && !H.querySelector('.hm-show')) go('home', undefined, true); }); }, // студия загрузилась // вкладка с витриной ушла с экрана
+    face, sleep: el => sleep(el), sync: el => { if (el.querySelector('.c-pick')) marks(el); }, // sync — у витрины сменился режим замены
+    start() { CAT.open(window.COVE_BOT?.go); G()?.ready?.then?.(() => { if (page === 'home' && !H.querySelector('.c-gsh')) go('home', undefined, true); }); }, // студия загрузилась // вкладка с витриной ушла с экрана
     // с чем открыли студию из бота: home gifts nft nums songs mine new tpl:<id> gift:<id> num:<код>
     open(w) { const [a, arg] = String(w || 'home').split(/:(.*)/s); CAT.home(); if (a === 'gifts') go('shop', 'all'); else if (a === 'nft') go('shop', 'nft'); else if (a === 'nums') go('shop', 'num'); else if (a === 'songs') go('songs'); else if (a === 'mine') go('mine'); else if (a === 'new') ACT.blank(); else if (a === 'tpl') { go('songs'); songSheet(arg); } else if (a === 'num') { go('shop', 'num'); numSheet(arg); } else if (a === 'gift') { const f = one(arg) ? Promise.resolve(one(arg)) : G()?.byLink?.(arg); f?.then(g => { go('shop', g.kind === 'nft' ? 'nft' : 'star'); giftSheet(g); }).catch(() => { }); } }
   };
