@@ -240,7 +240,7 @@
 
   /* ---------- конструктор спама ---------- */
   // наборы номеров: id, название, дизайн карточки. Страны без тех, что нельзя ставить в готовые ролики
-  const NUMS = [['numbow', 'Номера', 'bow'], ['numice', 'Номера во льду', 'ice'], ['numbear', 'Мишки с флагом', 'angelheart']], LAND = ['JP', 'US', 'FR', 'KR', 'BR', 'GB', 'IT', 'CA', 'DE', 'ES', 'SE', 'AE', 'FI', 'TR', 'CH', 'MX', 'NO', 'CN'], numOf = id => NUMS.find(q => q[0] === id);
+  const NUMS = [['numbow', 'Номера', 'bow'], ['numice', 'Номера во льду', 'ice'], ['numbear', 'Мишки с флагом', 'angelheart']], LAND = ['JP', 'US', 'FR', 'KR', 'BR', 'GB', 'IT', 'CA', 'DE', 'ES', 'SE', 'AE', 'FI', 'TR', 'PL', 'MX', 'NO', 'CN'], numOf = id => NUMS.find(q => q[0] === id);
   const lands = (n, seed) => { const L = LAND.slice(); if (seed > 1) for (let i = L.length - 1, x = seed * 7919; i > 0; i--) { x = (x * 1103515245 + 12345) % 2147483648; const j = x % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, n); };
   const numTiles = cur => NUMS.map(([id, name, d]) => `<button type="button" data-r="set:${id}" class="${id === cur ? 'on' : ''}" aria-pressed="${id === cur}"><i>${LAND.slice(0, 3).map(c => `<canvas data-n="${d}:${c}"></canvas>`).join('')}</i>${name}</button>`).join('');
   const numPics = () => document.querySelectorAll('.rh-z canvas[data-n]').forEach(c => { const [d, cc] = c.dataset.n.split(':'), k = Math.min(3, devicePixelRatio || 1), P = A().blank(); A().fix(P); c.width = c.height = 40 * k; P.chat.theme = 'black'; window.CHAT.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'n', kind: 'nft', art: 'num:strip', country: cc, back: 'auto', num: '-' }, P.people.find(x => !x.me) || P.people[0], d, A().M); });
