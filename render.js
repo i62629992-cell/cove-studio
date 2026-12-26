@@ -61,6 +61,7 @@
   THEMES.lagoon = deepHue('Бирюза', ['#3fcfca', '#07454f', '#22b0b4', '#0c6470'], '#0c525c', '#16a3aa', '#b6f5f0', '4,60,68', 'doodle');
   THEMES.cherry = deepHue('Вишня', ['#d63d7c', '#2f0722', '#b0235f', '#5c1040'], '#4e1037', '#cf3673', '#ffbdd8', '52,6,36', 'rings');
   THEMES.cocoa = deepHue('Какао', ['#b07f58', '#2c1911', '#8f6040', '#4a2c1d'], '#44291b', '#a8734b', '#f2d3b5', '48,28,18', 'doodle');
+  THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', '');
   THEMES.graphite = deepHue('Графит', ['#768196', '#14171e', '#525c6e', '#262c38'], '#2b313d', '#5b6880', '#cdd8ea', '22,26,34', 'dots');
   THEMES.powder = paleHue('Пудра', ['#fde3e4', '#f2a8c0', '#fbd0d9', '#e9b2d2'], '#fff1f5', '#2b1220', '#c8407c', '176,92,128', 'hearts');
   THEMES.matcha = paleHue('Матча', ['#eef6d2', '#9fcb93', '#d6e9b8', '#8cc0a0'], '#f1fbdf', '#16240f', '#3f8a3a', '86,130,84', 'doodle');
@@ -490,6 +491,7 @@
         const k = clamp((t - e.show) / 0.5, 0, 1), bounce = 1 + Math.sin(k * Math.PI) * 0.08;
         ctx.save(); ctx.translate(x + sz / 2, y + sz / 2); ctx.scale(bounce, bounce);
         if (m) { const s = Math.min(sz / m.w, sz / m.h); try { ctx.drawImage(m.el, -m.w * s / 2, -m.h * s / 2, m.w * s, m.h * s); } catch (er) { } }
+        else if (FACE[it.emoji]) { ctx.scale(sz / 200, sz / 200); FACE[it.emoji](ctx, Math.max(0, t - e.show)); }
         else emoji(ctx, it.emoji || '😎', sz * 0.78, 0, sz * 0.04, 'middle');
         ctx.restore();
         timeAt(x + sz, y + sz + 18 * u, true);
@@ -1497,6 +1499,29 @@
   function boom(ctx, S, a, e, P, u) { // конфетти подарка: chat.confetti — вид, chat.confK — сколько
     const v = P.chat.confetti, k = clamp(+P.chat.confK || 1, 0.2, 2); if (v === 'off') return; if (v !== 'round' && v !== 'tint') return jets(ctx, S, a, hash(e.it.id), u, k);
     const g = v === 'tint' ? giftOf(e.it) : null, c = g && g.c && g.c.length > 2 ? [rich(g.c[0], 1.2, 1.25), rich(g.c[1], 1.2, 1.2), tone(g.c[0], 0.5), '#ffffff'] : v === 'tint' ? ['#ffd35c', '#ffb02e', '#fff1c4', '#ffffff'] : null; jetsRound(ctx, S, a, hash(e.it.id), u, k, c);
+  }
+  /* Живые смайлики-стикеры: нарисованы здесь, поэтому одинаковы на любом телефоне. Размер — 200 на 200, центр в нуле */
+  function ball(c) { const g = c.createRadialGradient(-22, -34, 8, 0, 4, 88); g.addColorStop(0, '#fff3a0'); g.addColorStop(0.55, '#ffd23c'); g.addColorStop(1, '#f39a1b'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 80, 0, 7); c.fill(); c.lineCap = 'round'; c.lineJoin = 'round'; }
+  function drop(c, x, y, s) { if (s <= 0) return; c.save(); c.translate(x, y); c.scale(s, s); const g = c.createLinearGradient(0, -20, 0, 18); g.addColorStop(0, '#c9f1ff'); g.addColorStop(1, '#2f9bea'); c.fillStyle = g; c.beginPath(); c.moveTo(0, -24); c.bezierCurveTo(5, -10, 14, -3, 14, 7); c.arc(0, 7, 14, 0, Math.PI); c.bezierCurveTo(-14, -3, -5, -10, 0, -24); c.fill(); c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.ellipse(-5, 7, 3, 6, 0.3, 0, 7); c.fill(); c.restore(); }
+  const FACE = {
+    '😢': (c, a) => { const q = a % 2.4 / 2.4, sob = Math.sin(a * 5.2) * 1.6, shut = q > 0.62 && q < 0.76 ? 0.12 : 1; c.save(); c.translate(0, sob); c.rotate(Math.sin(a * 1.6) * 0.05); ball(c); c.strokeStyle = c.fillStyle = '#5b3310'; c.lineWidth = 7;
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 20, -40 - sob); c.quadraticCurveTo(s * 34, -38, s * 48, -26); c.stroke(); c.beginPath(); c.ellipse(s * 29, -7, 9.5, 14 * shut, 0, 0, 7); c.fill(); if (shut === 1) { c.save(); c.fillStyle = '#fff'; c.beginPath(); c.arc(s * 29 - 3, -12, 3.6, 0, 7); c.fill(); c.restore(); } }
+      c.lineWidth = 7.5; c.beginPath(); c.moveTo(-22, 44 + sob); c.quadraticCurveTo(0, 24, 22, 44 + sob); c.stroke(); const f = Math.max(0, q - 0.3) / 0.7; drop(c, -33 - f * 5, 16 + f * f * 78, Math.min(1, q / 0.25) * (f > 0.86 ? (1 - f) / 0.14 : 1)); c.restore(); },
+    '🤣': (c, a) => { const h = Math.abs(Math.sin(a * 9)); c.save(); c.rotate(-0.2 + Math.sin(a * 4.5) * 0.14); c.translate(0, -h * 7); ball(c); c.strokeStyle = '#5b3310'; c.lineWidth = 7.5;
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 46, -28); c.lineTo(s * 20, -17); c.lineTo(s * 46, -5); c.stroke(); }
+      c.save(); c.beginPath(); c.moveTo(-46, 8); c.quadraticCurveTo(0, 17, 46, 8); c.bezierCurveTo(46, 44 + h * 14, 22, 60 + h * 10, 0, 60 + h * 10); c.bezierCurveTo(-22, 60 + h * 10, -46, 44 + h * 14, -46, 8); c.closePath(); c.fillStyle = '#6b1f16'; c.fill(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-50, 0, 100, 23); c.fillStyle = '#f0566a'; c.beginPath(); c.ellipse(0, 66 + h * 8, 28, 22, 0, 0, 7); c.fill(); c.restore();
+      for (const s of [-1, 1]) { c.save(); c.translate(s * (62 + h * 9), -2 - h * 5); c.rotate(-s * 1.9); drop(c, 0, 0, 0.85 + h * 0.35); c.restore(); } c.restore(); },
+  };
+  const LOLS = [['ХА', '#ff7a1a'], ['ЛОЛ', '#2f7bff'], ['ХА', '#22c04a'], ['ЛОЛ', '#f0324a'], ['ХА', '#a13cf0']];
+  function laughs(ctx, S, a, seed, u) { // взрыв смеха: лица и надутые слова вылетают от стикера справа и разлетаются по чату
+    if (a > 2.3) return; const r = rnd(seed + 9), x0 = S.x + S.w * 0.76, y0 = S.y + S.h * 0.62, end = clamp((2.3 - a) / 0.35, 0, 1);
+    if (a < 0.3) { const k = a / 0.3, R = (30 + 130 * ease(k)) * u; ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(x0, y0); ctx.fillStyle = '#fff6c4'; ctx.beginPath(); for (let i = 0; i < 28; i++) { const q = i / 28 * Math.PI * 2, d = i % 2 ? R : R * 0.55; ctx.lineTo(Math.cos(q) * d, Math.sin(q) * d); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+    for (let i = 0; i < 62; i++) { const big = i < 22, an = r() * Math.PI * 2, far = 0.15 + r() * 0.85, k = 1 - Math.exp(-(big ? 3.2 : 4.6) * a), spin = (r() - 0.5) * 5, sz = (big ? 34 + r() * 22 : 3 + r() * 4) * u, dl = r() * 0.4, tx = S.x + S.w * (0.06 + r() * 0.88), x = x0 + (tx - x0) * k + Math.cos(an) * 14 * u * k, y = y0 + Math.sin(an) * S.h * 0.36 * far * k + S.h * 0.11 * a * a * (0.4 + dl);
+      ctx.save(); ctx.globalAlpha = end * (big ? clamp((2.05 - dl - a) / 0.25, 0, 1) : 1); ctx.translate(x, y); ctx.rotate(big ? Math.sin(a * 3 + spin) * 0.45 : a * spin * 2); const pop = big ? back(clamp(a / 0.32, 0, 1)) : 1; ctx.scale(pop, pop);
+      if (!big) { ctx.fillStyle = JET[i % JET.length]; ctx.fillRect(-sz / 2, -sz / 3, sz, sz * 0.66); }
+      else if (i % 2) { ctx.scale(sz / 170, sz / 170); FACE['🤣'](ctx, a + i); }
+      else { const [w, col] = LOLS[(i >> 1) % 5]; ctx.font = font(sz * 0.62, 900); if ('letterSpacing' in ctx) ctx.letterSpacing = sz * 0.05 + 'px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = sz * 0.22; ctx.strokeStyle = tone(col, -0.28); ctx.strokeText(w, 0, sz * 0.03); ctx.fillStyle = tone(col, 0.12); ctx.fillText(w, 0, 0); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; }
+      ctx.restore(); }
   }
   function jetsRound(ctx, S, a, seed, u, many = 1, cols = null) { // кружочки и хлопья: вылетают с двух сторон вверх, потом сыплются
     a -= 0.12; if (a < 0 || a > 2.5) return; const r = rnd(seed), C = cols || ['#1484ff', '#ff7a35', '#3fc46c', '#c072da']; ctx.save(); ctx.globalAlpha = a > 2.1 ? (2.5 - a) / 0.4 : 1;
@@ -2552,6 +2577,7 @@
   }
   // пустой чат после очистки
   const WIPE = 0.22, WIPE_OUT = 0.11; // старые сообщения перетекают в пустой чат; карточка пустого чата тает с первым сообщением
+  let EMPTYG = ''; // подарок вместо котёнка (chat.emptyGift)
   function emptyFade(ctx, S, T, u, a, cy, k) { // целой картинкой: иначе сквозь полупрозрачную карточку видны слои рисунка
     if (k >= 1) { emptyChat(ctx, S, T, u, a, cy); return; } if (k <= 0) return;
     blurC = fitCanvas(blurC, ctx.canvas.width, ctx.canvas.height); emptyChat(blurC.getContext('2d'), S, T, u, a, cy); ctx.save(); ctx.globalAlpha = k; ctx.drawImage(blurC, 0, 0); ctx.restore();
@@ -2559,7 +2585,7 @@
   function emptyChat(ctx, S, T, u, a, cy) {
     const w = 246 * u, h = 200 * u, x = S.x + S.w / 2; ctx.save(); ctx.translate(x, cy - 14 * u); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 22 * u); ctx.fill();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText('Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u);
-    ctx.save(); ctx.translate(0, 34 * u); ctx.scale(u, u); kitten(ctx, a); ctx.restore();
+    ctx.save(); ctx.translate(0, 34 * u); ctx.scale(u, u); if (EMPTYG && window.GIFTS && GIFTS.has(EMPTYG)) GIFTS.draw(ctx, EMPTYG, 0, 0, 118, a, { fast: true }); else kitten(ctx, a); ctx.restore();
     ctx.restore();
   }
   // свой рисованный котёнок в рамке: моргает и смотрит в кадр
@@ -2655,7 +2681,7 @@
         for (let i = 0; i < 3; i++) { const a = 0.35 + 0.65 * Math.max(0, Math.sin((t - act.start) * 7 - i * 0.9)); ctx.fillStyle = T.oTime; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x + 19 * u + i * 14 * u, y + 20 * u, 4 * u, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       } }, gapTop: 9 * u });
     }
-    if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
+    EMPTYG = P.chat.emptyGift || ''; if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
     const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : SL; // свои сообщения из поля встают быстрее карточек
     const avatarCol = group ? 40 * u : 0;
     const SL = P.chat.glide ? (+P.chat.slide >= 0.3 ? +P.chat.slide : 0.5) : +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
@@ -2767,6 +2793,7 @@
       }
       if (fx === 'confetti' && a >= 0) jets(ctx, S, a, hash(e.it.id) + 5, u);
       if (fx === 'hearts' && a >= 0) hearts(ctx, S, a, hash(e.it.id), u);
+      if (fx === 'laugh' && a >= 0) laughs(ctx, S, a, hash(e.it.id), u);
       if (fx === 'gifts' && a >= 0) giftRain(ctx, S, a, hash(e.it.id), u);
       if (fx === 'flash' && a >= 0 && a < 0.45) { ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * (1 - a / 0.45)) + ')'; ctx.fillRect(S.x, S.y, S.w, S.h); }
     }

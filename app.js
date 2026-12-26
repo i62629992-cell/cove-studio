@@ -62,7 +62,7 @@ function brief(i) {
   return KINDS[k] || '';
 }
 const TOPD = ['bow', 'angelheart', 'angel', 'heart', 'ice', 'nft']; // эти дизайны номера в меню первые (с конца)
-const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска']];
+const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска'], ['laugh', 'Взрыв смеха']];
 const MOB = matchMedia('(max-width:900px),(max-height:520px) and (min-width:560px)'); // те же условия, что в studio.css
 const mob = () => MOB.matches;
 const COLORS = ['#2f8cf2', '#ff5a36', '#1fa463', '#8a5cf6', '#e0a100', '#e5407a', '#14a3b8', '#3a3a40'];
@@ -388,6 +388,20 @@ const tplShop3 = () => shop('Мишки в космосе', { theme: 'cosmos', p
 const tplShop4 = () => { const p = shop('Подарок с условием', { theme: 'eve', pattern: 'snow', unread: 12, giftIcon: true, msgTime: '23:41', typeInput: true, padB: 12 }, 16, [DAY, [-0.45, 'choice', '', { picks: 'gift:winterwreath-88,gift:gingercookie-101,gift:candycane-22', nums: '-,-,-', text: 'забирай любой, но только один', late: true }],
   ...[['me', 1.9, 1.1, 'а все три можно?'], ['', 3.3, 1, 'неа, один'], ['me', 5.1, 1.2, 'тогда печеньку'], ['', 6.7, 1.2, 'стой, есть вариант получше'], ['', 7.9, 0.8, 'но с одним условием'], ['me', 9.3, 0.8, 'с каким?'], ['', 10.5, 0.8, 'сначала забери']].map(([who, t, act, text]) => [t, 'text', who, { text, act }]),
   [11.5, 'nft', '', Object.assign(GIFTS.item('holidaydrink-7') || { gift: 'holidaydrink-7' }, { design: '', label: '' })], [16.1, 'text', 'me', { text: 'а условие какое??', act: 1.9 }]]); p.items.forEach(i => { if (i.kind === 'text' && i.who === p.people[0].id) delete i.act; }); return p; }; // мои слова набираются со скоростью из настроек
+/* Мишки @CoveShopApp под ритм: времена стоят на ударах музыки образцов */
+const TB = n => 'toybear-' + n, toy = (t, n, o) => [t, 'nft', '', Object.assign(GIFTS.item(TB(n)) || { gift: TB(n) }, { design: '', label: '' }, o)];
+const typedAct = (rows, from) => { let cur = from; return rows.map(r => { const x = r[3]; if (r[1] === 'text' && r[2] === 'me' && !x.act && r[0] > 0) x.act = +(r[0] - Math.max(cur, x.from ?? cur) - 0.12).toFixed(3); cur = Math.max(cur, r[0]); return r; }); }; // свой текст набирается до самого удара
+const tplShop4B = () => { const p = tplShop4(); p.name = 'Подарок с условием, мишки'; p.items.forEach(i => { if (i.kind === 'choice') i.picks = 'gift:toybear-233,gift:gingercookie-101,gift:toybear-331'; if (i.kind === 'nft') Object.assign(i, toy(0, 248)[3]); }); return p; };
+const tplBug = () => shop('Новый баг', { theme: 'fuchsia', pattern: '', giftIcon: false, msgTime: '22:53', typeInput: true, padB: 12, nftK: 0.86, confetti: 'round' }, 12.9, [DAY, [-0.49, 'text', 'me', { text: 'Видел новый баг?' }], [-0.48, 'text', '', { text: 'какой?' }],
+  ...typedAct([[3.18, 'text', 'me', { text: '/soft @CoveShopApp gift random bg=black', from: 0.3 }], toy(3.76, 154), [5.77, 'text', '', { text: 'не понял😱', act: 0.7 }], [9.81, 'text', 'me', { text: '/soft @CoveShopApp gift redo model=random', time: '22:54', from: 6.35 }], toy(10.38, 235)], 0)]);
+const tplMore = () => { const end = [toy(9.26, 311), toy(9.4, 184), toy(9.54, 117), toy(9.68, 331), toy(9.82, 214), toy(9.97, 233), toy(10.12, 267)], n = 10; end.forEach((r, i) => r[3].confetti = i === end.length - 1);
+  return shop('А можно ещё', { theme: 'berry', pattern: 'doodle', giftIcon: false, unread: 114, msgTime: '16:32', typeInput: true, padB: 12, blur: true, glide: false, slide: 0.42, confetti: 'round' }, 12.6, [DAY, [-0.45, 'sticker', 'me', { emoji: '🤣', fx: 'laugh', late: true, act: 0 }],
+    ...typedAct([[1.07, 'text', 'me', { text: 'нищий', status: 'смотрит на 🤣' }], ...Array.from({ length: n }, (_, i) => angel(+(3.21 + i * 0.143).toFixed(3), Object.assign({ line: '', confetti: i === n - 1 }, i ? {} : { status: 'в сети' }))), [5.54, 'text', 'me', { text: 'АХРИНЕТТТ', time: '16:33' }], [6.41, 'text', 'me', { text: 'А МОЖНО ЕЩЁ' }], [7.49, 'text', 'me', { text: 'ПОЖАЛУЙСТА' }], [8.35, 'text', '', { text: '))))', act: 0.45 }], ...end], 0)]); };
+const tplSpamBear = () => { const p = tplSpam(), h = p.people.find(x => !x.me); p.name = 'Спам мишками'; p.shop = true; h.name = '@CoveShopApp'; Object.assign(p.chat, { title: '@CoveShopApp', frost: true, nftK: 0.8, emptyGift: ANGEL });
+  p.items = p.items.map(i => i.kind !== 'nft' ? i : Object.assign({ id: i.id, kind: 'nft', who: i.who, gap: i.gap, act: i.act, hold: 0, confetti: i.confetti }, i.confLen ? { confLen: i.confLen } : {}, angel(0, { line: '' })[3], { late: false })); return p; };
+const tplSix = () => shop('Шесть мишек под ритм', { theme: 'orange', pattern: '', giftIcon: true, nftK: 0.92 }, 11.7, [DAY, ...[[0.14, 214], [2.39, 117], [4.09, 233], [5.78, 184], [7.47, 331], [9.16, 248]].map(([t, n], i) => toy(t, n, i ? {} : { late: true }))]);
+const tplOhNo = () => shop('Ой, случайно', { theme: 'deep', pattern: 'snow', giftIcon: true, msgTime: '13:24', typeInput: true, padB: 12, nftK: 0.86 }, 14, [DAY, toy(-0.49, 301, { confetti: false }), [-0.48, 'text', '', { text: 'ой случайно отправил' }], [1.34, 'sticker', '', { emoji: '😢', act: 0 }], [2.71, 'text', '', { text: 'можешь вернуть?', act: 0.9 }],
+  ...typedAct([[4.08, 'text', 'me', { text: 'Я ДУМАЛ ЭТО МНЕ ((', time: '13:25', from: 2.8 }], [7.5, 'text', 'me', { text: 'ну ладно.. только у меня нету звёзд на передачу' }], [8.87, 'text', 'me', { text: 'можешь закинуть?' }]], 2.71), angel(9.56, { line: '', late: false }), [10.94, 'text', '', { text: 'жду', act: 0.6 }], [11.62, 'block', '', { text: 'Разблокировать', status: 'был(а) недавно' }]]);
 const tplGive = () => { const p = timed('Передача NFT', { theme: 'sapphire', pattern: 'doodle', title: '', status: 'в сети', glide: true, slide: 0.5, nftK: 0.8, typeInput: true, msgTime: '21:07', rightIcon: 'mic', giftIcon: true, padB: 12, confetti: 'tint' }, 12, [DAY, [-0.45, 'text', '', { text: 'ну и что ты мне подаришь', late: true }], [2, 'text', 'me', { text: 'сейчас увидишь' }],
   [6, 'nft', 'me', Object.assign(GIFTS.item('plushpepe-22') || { gift: 'plushpepe-22' }, { design: '', label: '', num: '-', pass: true })], [8, 'text', '', { text: 'СТОП', act: 0.6 }], [9.2, 'text', '', { text: 'это правда мне??', act: 0.8 }], [11, 'text', 'me', { text: 'с наступающим' }]]);
   const o = p.people.find(x => !x.me); o.name = 'Лучший друг'; o.avatar = null; o.color = '#7a5cf0'; o.nick = ''; const L = p.items, me = p.people[0].id; L.forEach(i => { if (i.kind === 'text' && i.who === me) delete i.act; }); L.forEach((i, n) => { if (n > 1) i.gap = i.kind === 'nft' ? 0.5 : i.who === me ? 0.7 : n === 5 ? 1.7 : 0.5; }); p.chat.endPause = 1.6; return p; };
@@ -397,6 +411,12 @@ const GIFTT = [
   { id: 'shop2', name: 'Я тя лю', desc: 'три мишки под песню на розово-фиолетовом фоне', make: tplShop2 },
   { id: 'shop3', name: 'Мишки в космосе', desc: 'пять мишек под песню на чёрном фоне', make: tplShop3 },
   { id: 'shop4', name: 'Подарок с условием', desc: 'три NFT на выбор, а дарят другой, концовка обрывается на вопросе', make: tplShop4 },
+  { id: 'shop4b', name: 'Подарок с условием, мишки', desc: 'то же, но на выбор мишки и печенька, а дарят мишку-ангела', make: tplShop4B },
+  { id: 'sbug', name: 'Новый баг', desc: 'команда в чат, и прилетают NFT-мишки: на чёрном фоне и ангел', make: tplBug },
+  { id: 'smore', name: 'А можно ещё', desc: 'взрыв смеха, лавина мишек-ангелов, а потом NFT-мишки', make: tplMore },
+  { id: 'sspam', name: 'Спам мишками', desc: 'спам в ответ на спам: мишки-ангелы сыплются, чат очищен', make: tplSpamBear },
+  { id: 'ssix', name: 'Шесть мишек под ритм', desc: 'шесть NFT-мишек точно на удары музыки, без текста', make: tplSix },
+  { id: 'soops', name: 'Ой, случайно', desc: 'NFT прислали по ошибке, просят вернуть, в конце «Разблокировать»', make: tplOhNo },
   { id: 'gpass', name: 'Передача NFT', desc: 'вы передаёте NFT другу: окно «кому» и карточка в чате', make: tplGive },
   { id: 'gstars', name: 'Подарки за звёзды', desc: 'десять обычных подарков подряд: мишка, сердце, роза, ракета и другие', make: () => giftRow('Подарки за звёзды', ['g5868290979907241513', 'g5170145012310081615', 'g5170250947678437525', 'g5168103777563050263', 'g5170144170496491616', 'g5170314324215857265', 'g5170564780938756245', 'g5168043875654172773', 'g5170690322832818290', 'g5170521118301225164']) },
   { id: 'gnft', name: 'NFT-подарки', desc: 'шесть NFT, у каждого свой фон и узор', make: () => giftRow('NFT-подарки', ['plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22'], { label: '-' }) },
@@ -1946,7 +1966,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['sspam', 'ssix', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
   openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>

@@ -248,11 +248,11 @@
   const SPR = new Map();
   G.draw = (c, id, cx, cy, size, t, opt) => {
     const d = DATA.get(id), a = d && d.a, o = opt || {}, q = c.getTransform(), al = c.globalAlpha; if (!(size > 0) || al <= 0) return !!a; if (!a) { if (!d || (!d.p && !(Date.now() - d.bad < 8000))) G.load(id); poster(c, id, cx, cy, size); return false; }
-    let f = Math.max(0, +t || 0) * a.fr; f = o.once ? Math.min(f, a.len - 1) : f % a.len; const fast = o.fast && !G.exact; if (fast) f = Math.floor(f / 2) * 2;
+    let f = Math.max(0, +t || 0) * a.fr; f = o.once ? Math.min(f, a.len - 1) : f % a.len; const fast = o.fast && !G.exact, soft = !!(BY.get(id) || {}).soft; if (fast) f = Math.floor(f / 2) * 2;
     const k = size / a.w, m = mul([q.a, q.b, q.c, q.d, q.e, q.f], [k, 0, 0, k, cx - size / 2, cy - size / 2], new F(6)); c.save(); c.shadowColor = 'transparent';
-    if (fast && Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6 && m[0] > 0 && m[3] > 0) {
+    if ((fast || soft) && Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6 && m[0] > 0 && m[3] > 0) {
       const w = Math.max(1, Math.round(m[0] * a.w)), h = Math.max(1, Math.round(m[3] * a.h)), key = id + w; let s = SPR.get(key); if (s) SPR.delete(key); else { if (SPR.size > 7) { const [k, v] = SPR.entries().next().value; SPR.delete(k); s = v; } else s = { x: document.createElement('canvas').getContext('2d') }; s.x.canvas.width = w; s.x.canvas.height = h; s.f = NaN; } SPR.set(key, s);
-      if (s.f !== f || s.a !== a) { s.x.setTransform(1, 0, 0, 1, 0, 0); s.x.clearRect(0, 0, w, h); a.paint(s.x, a.ip + f, [w / a.w, 0, 0, h / a.h, 0, 0], 1); s.f = f; s.a = a; } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(s.x.canvas, Math.round(m[4]), Math.round(m[5]));
+      if (s.f !== f || s.a !== a) { s.x.setTransform(1, 0, 0, 1, 0, 0); s.x.clearRect(0, 0, w, h); a.paint(s.x, a.ip + f, [w / a.w, 0, 0, h / a.h, 0, 0], 1); if (soft) { const g = s.x.createLinearGradient(0, 0, 0, h * 0.09); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.45)'); g.addColorStop(1, '#000'); s.x.save(); s.x.setTransform(1, 0, 0, 1, 0, 0); s.x.globalAlpha = 1; s.x.globalCompositeOperation = 'destination-in'; s.x.fillStyle = g; s.x.fillRect(0, 0, w, h); s.x.restore(); } s.f = f; s.a = a; } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(s.x.canvas, Math.round(m[4]), Math.round(m[5]));
     } else a.paint(c, a.ip + f, m, al);
     c.restore(); return true;
   };
