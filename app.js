@@ -543,7 +543,7 @@ function openProject(id, data) {
   stop();
   pid = id; P = data || LS.get('cs.p.' + id) || demo();
   fix(P); window.GIFTS?.need(P);
-  undo = []; redo = []; mk = null; t = 0; sel = first();
+  undo = []; redo = []; mk = null; t = 0; sel = first(); runIds.clear(); listRun.clear(); if (zoomWas) { PPS = zoomWas; zoomWas = 0; }
   sheetOff(); save(true); all();
 }
 // у некоторых тем свой узор и снег: ставим вместе с темой, а при смене темы убираем
@@ -929,7 +929,7 @@ function chatLeft(L) {
   const v = $('cmp')?.value || '';
   L.innerHTML = `<div class="lhd pc"><b>Чат</b><small id="cnt"></small></div>
   <div class="lscroll scroll"><label class="search">${ico('search')}<input type="text" id="q" placeholder="Найти сообщение" aria-label="Найти сообщение" enterkeyhint="search"></label><ul id="list"></ul></div>
-  <div class="composer"><div class="who" id="whoRow" role="group" aria-label="Кто пишет"></div><div class="after" id="after" hidden></div>
+  <div class="composer"><div class="wrow"><div class="who" id="whoRow" role="group" aria-label="Кто пишет"></div><button type="button" class="lnk" id="after" data-act="toEnd" title="Писать в конец чата" hidden>В конец</button></div>
     <div class="crow"><button class="cplus" type="button" data-act="plus" title="Подарок, номер, фото и другое" aria-label="Добавить подарок, номер, фото и другое">${ico('plus')}</button><textarea id="cmp" rows="1" placeholder="Сообщение" aria-label="Текст сообщения" enterkeyhint="send"></textarea><button class="send" type="button" id="cmpSend" title="Отправить · Enter" aria-label="Отправить">${ico('send')}</button></div></div>`;
   $('q').value = q; $('cmp').value = v; cmpFit(); renderList();
 }
@@ -941,23 +941,26 @@ function renderWho() {
   const w = $('whoRow'); if (!w) return; const cw = writer(), x = w.scrollLeft;
   w.innerHTML = P.people.map(p => `<button type="button" data-writer="${p.id}" class="${p.id === cw.id ? 'on' : ''}" aria-pressed="${p.id === cw.id}" title="${p.me ? 'Справа, это вы' : 'Слева'}">${avOf(p)}<span>${esc(p.name)}</span></button>`).join('') + `<button type="button" class="plus" data-act="addPerson" title="Добавить человека" aria-label="Добавить человека">${ico('userPlus')}</button>`; w.scrollLeft = x;
   // новое встаёт после выбранного: если выбрано не последнее, говорим об этом
-  const i = P.items.findIndex(z => z.id === sel), on = i >= 0 && i < P.items.length - 1, a = $('after'); a.hidden = !on; a.innerHTML = on ? `<span>Встанет после «${esc(brief(P.items[i]).slice(0, 40))}»</span><button type="button" class="lnk" data-act="toEnd">В конец</button>` : '';
+  const i = P.items.findIndex(z => z.id === sel), on = i >= 0 && i < P.items.length - 1, b = on ? brief(P.items[i]) : ''; $('after').hidden = !on; $('after').textContent = mob() ? 'В конец' : 'Писать в конец чата'; $('cmp').placeholder = on && mob() ? `После «${b.length > 12 ? b.slice(0, 11).trim() + '…' : b}»` : 'Сообщение';
 }
 function setWriter(id) { writerId = id; LS.set('cs.writer', id); renderWho(); }
 function sendCmp() {
   const ta = $('cmp'), text = ta.value.trim(); if (!text) { ta.focus(); return; }
   addItem('text', { who: writer().id, text }, true); ta.value = ''; cmpFit(); ta.focus();
 }
-let listOld = false; // список правили, пока его не видно
+let listOld = false; const listRun = new Set(); // список правили, пока его не видно; раскрытые в списке пачки
+const idsOf = li => (li.dataset.ids || li.dataset.id).split(' ');
 function renderList() {
   const ul = $('list'); if (!ul) return; if (mob() && sheet) { listOld = true; return; } listOld = false;
   renderWho();
   const qq = q.trim().toLowerCase(), all = P.items.length, L = qq ? PL.list.filter(e => (brief(e.it) + ' ' + (C.preview(e.it) || '') + ' ' + (e.p.name || '')).toLowerCase().includes(qq)) : PL.list;
   $('cnt').textContent = all ? all + ' · ' + clk(PL.total) : ''; ul.previousElementSibling.hidden = all < 8 && !q;
   if (!all) { ul.innerHTML = `<li class="empty"><b>Чат пустой</b>Напишите первое сообщение внизу. Подарок, номер или фото — кнопка «+».</li>`; return; }
+  const R = qq ? [] : runs(), inRun = new Map(R.flatMap(r => { const open = r.some(i => listRun.has(i.id)); return r.map((i, n) => [i.id, n ? open ? undefined : null : { r, open }]); })), arrow = (u, i) => `<button type="button" class="rn${u.open ? ' op' : ''}" data-run="${i.id}" aria-expanded="${u.open}" aria-label="${u.open ? 'Свернуть' : 'Показать все'}">×${u.r.length}${ico('down')}</button>`;
   ul.innerHTML = L.map(e => {
-    const i = e.it, k = kindOf(i), pic = picOf(i), sub = [e.sys ? '' : esc(e.p.name), k === 'text' ? '' : KINDS[k], clk(e.show)].filter(Boolean).join(' · ');
-    return `<li data-id="${i.id}" class="${i.id === sel ? 'on' : ''}"><span class="bin" aria-hidden="true">${ico('trash')}Удалить</span><div class="rw">${e.sys ? `<span class="wh"><i>${ico(i.kind)}</i></span>` : `<button type="button" class="wh" data-cyc="${i.id}" title="Сменить, кто пишет" aria-label="Пишет ${esc(e.p.name)}. Сменить">${avOf(e.p)}</button>`}<button type="button" class="bd"><span>${esc(brief(i)) || '<em>пусто</em>'}</span><small>${sub}</small></button>${pic ? `<span class="pic">${pic}</span>` : ''}<span class="grip" title="Перетащить">${ico('grip')}</span></div></li>`;
+    const u = inRun.get(e.it.id); if (u === null) return ''; const ids = u && !u.open ? u.r.map(x => x.id) : null, hit = ids ? ids.includes(sel) : e.it.id === sel;
+    const i = e.it, k = kindOf(i), pic = picOf(i), sub = [e.sys || u && pic ? '' : esc(e.p.name), k === 'text' ? '' : KINDS[k], clk(e.show)].filter(Boolean).join(' · ');
+    return `<li data-id="${i.id}"${ids ? ` data-ids="${ids.join(' ')}"` : ''} class="${hit ? 'on' : ''}"><span class="bin" aria-hidden="true">${ico('trash')}Удалить</span><div class="rw">${e.sys ? `<span class="wh"><i>${ico(i.kind)}</i></span>` : `<button type="button" class="wh" data-cyc="${i.id}" title="Сменить, кто пишет" aria-label="Пишет ${esc(e.p.name)}. Сменить">${avOf(e.p)}</button>`}<button type="button" class="bd"><span>${esc(brief(i)) || '<em>пусто</em>'}</span><small>${sub}</small></button>${u ? arrow(u, i) : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="grip" title="Перетащить">${ico('grip')}</span></div></li>`;
   }).join('') || '<li class="empty">Ничего не нашлось</li>';
 }
 
@@ -1198,16 +1201,21 @@ const NEWT = ['magenta', 'haze', 'iris', 'dawn', 'morning', 'apricot', 'matcha',
 const HUES = [['', 'Все'], ['red', 'Красные'], ['pink', 'Розовые'], ['warm', 'Жёлтые и оранжевые'], ['green', 'Зелёные'], ['cyan', 'Голубые'], ['blue', 'Синие'], ['violet', 'Фиолетовые'], ['mono', 'Чёрные, серые, белые']]; let hueF = '';
 function hsvOf(L) { const c = [0, 0, 0]; L.forEach(h => { let x = h.slice(1); if (x.length === 3) x = [...x].map(q => q + q).join(''); const n = parseInt(x, 16); c[0] += n >> 16 & 255; c[1] += n >> 8 & 255; c[2] += n & 255; }); const [r, g, b] = c.map(v => v / L.length / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; return { h: d ? ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360 : 0, s: hi ? d / hi : 0, v: hi, d }; }
 function hueName({ h, d }) { return d < 0.075 ? 'mono' : h < 14 || h >= 345 ? 'red' : h < 64 ? 'warm' : h < 168 ? 'green' : h < 206 ? 'cyan' : h < 242 ? 'blue' : h < 290 ? 'violet' : 'pink'; }
+const isTone = k => /^tone/.test(k), hues = () => Object.keys(C.THEMES).some(isTone) ? [HUES[0], ['tone', 'Один стиль'], ...HUES.slice(1)] : HUES;
 const themeHue = v => hueName(hsvOf(v.wall.slice(1).filter(c => /^#/.test(c))));
 const GIFTBG = { red: 'ruby', pink: 'cherry', warm: 'amber', green: 'emerald', cyan: 'lagoon', blue: 'sapphire', violet: 'amethyst', mono: 'graphite' };
 function themeBtns(cls) {
-  const c = P.chat, wall = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`, b = (k, bg, o, m, n) => `<button type="button" data-theme="${k}" class="${c.theme === k ? 'on' : ''}" aria-pressed="${c.theme === k}"><i style="background:${bg};--o:${o};--m:${m}"></i>${n}</button>`;
-  return `<div class="themes ${cls || ''}">${Object.entries(C.THEMES).filter(([k, v]) => cls || !hueF || c.theme === k || themeHue(v) === hueF).sort((x, y) => NEWT.indexOf(y[0]) - NEWT.indexOf(x[0])).map(([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n)).join('')}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
+  const c = P.chat, wall = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`, b = (k, bg, o, m, n) => `<button type="button" data-theme="${k}" class="${c.theme === k ? 'on' : ''}" aria-pressed="${c.theme === k}"><i style="background:${bg};--o:${o};--m:${m}"></i><span>${n}</span></button>`;
+  // похожие рядом: сначала «Один стиль», дальше по цвету, внутри — от светлых к тёмным
+  const lum = v => hsvOf(v.wall.slice(1).filter(x => /^#/.test(x))).v, E = Object.entries(C.THEMES), G = hues().slice(1).map(([h, n]) => [h, n, E.filter(([k, v]) => h === 'tone' ? isTone(k) : !isTone(k) && themeHue(v) === h)]).filter(g => g[2].length), one = ([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n);
+  if (!G.some(g => g[0] === hueF)) hueF = '';
+  if (!cls && !hueF) for (let i = 0; i < G.length - 1; i++) if (G[i][0] !== 'tone' && G[i][2].length < 3) { G[i + 1][1] = G[i][1] + ' и ' + G[i + 1][1].toLowerCase(); G[i + 1][2].unshift(...G[i][2]); G.splice(i--, 1); }
+  return `<div class="themes ${cls || ''}">${G.filter(g => cls || !hueF || g[0] === hueF).map(([h, n, L]) => (cls || hueF ? '' : `<h4>${n}</h4>`) + (h === 'tone' ? L : L.sort((x, y) => lum(y[1]) - lum(x[1]))).map(one).join('')).join('')}${cls || hueF ? '' : '<h4>Свои</h4>'}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
 }
 const zoomSeg = () => F.seg('Масштаб чата', 'chat.zoom', +P.chat.zoom || 1, C.ZOOMS);
 const LOOKS = {
   theme: ['Тема чата', () => { const c = P.chat;
-    return `<div class="hues">${HUES.map(([k, n]) => `<button type="button" data-act="hue:${k}" class="${hueF === k ? 'on' : ''}" aria-pressed="${hueF === k}">${n}</button>`).join('')}</div>` + themeBtns() + (c.theme !== 'custom' ? '' : `<label class="f">Свои цвета</label><div class="cols">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}">${l}</label>`).join('')}</div>` + F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"')); }],
+    return `<div class="hues">${hues().map(([k, n]) => `<button type="button" data-act="hue:${k}" class="${hueF === k ? 'on' : ''}" aria-pressed="${hueF === k}">${n}</button>`).join('')}</div>` + themeBtns() + (c.theme !== 'custom' ? '' : `<label class="f">Свои цвета</label><div class="cols">${[['wallA', 'Фон 1'], ['wallB', 'Фон 2'], ['other', 'Слева'], ['me', 'Справа'], ['accent', 'Акцент']].map(([k, l]) => `<label><input type="color" data-f="custom.${k}" value="${esc(c.custom[k])}">${l}</label>`).join('')}</div>` + F.chk('Тёмный текст и панели', 'custom.dark', c.custom.dark ? 0 : 1, '').replace('data-re="1"', 'data-re="1" data-inv="1"')); }],
   back: ['Фон и узор', () => { const c = P.chat;
     return F.sel('Узор поверх фона', 'chat.pattern', c.pattern === true ? 'dots' : (c.pattern || ''), [['', 'Без узора'], ...Object.entries(C.PATS)])
       + (c.pattern === 'sym' ? F.text('Символ или эмодзи для узора', 'chat.patSym', c.patSym || '', '✦', 'Например: 🎄 ❄ ⭐ $ или буква') : '') + F.chk('Падающий снег', 'chat.snow', !!c.snow)
@@ -1268,7 +1276,7 @@ const barsSvg = on => `<svg viewBox="0 0 120 40" class="wv" aria-hidden="true">$
 function lookLeft(L, x) {
   const c = P.chat, m = P.music, T = C.theme(P), song = songItems().length, z = +c.zoom || 1, o = P.over && MEDIA.get(P.over.id);
   const name = m ? (m.preset ? presetName(m.preset) : MEDIA.get(m.id)?.name || 'Свой файл') : 'Без музыки', tile = (act, v, n, sub, cls) => `<button type="button" class="wt ${cls || ''}" data-act="${act}"><span class="v">${v}</span><span class="n"><b>${n}</b><small>${esc(sub || '')}</small></span></button>`, cvs = k => `<canvas data-v="${k}"></canvas>`;
-  L.innerHTML = `<div class="pad"><div class="wg"><button type="button" class="wt w2 allset" data-act="look:all">${ico('set')}<span><b>Все настройки</b><small>Размеры, подарки, набор текста, фон, звук</small></span>${ico('next')}</button><div class="wt w2"><div class="top"><b>Тема</b><button type="button" class="lnk" data-act="look:theme">Все</button></div>${themeBtns('strip')}</div>
+  L.innerHTML = `<div class="pad"><div class="wg"><button type="button" class="wt w2 allset" data-act="look:all">${ico('set')}<span><b>Все настройки</b><small>Размеры, подарки, текст, фон, звук</small></span>${ico('next')}</button><div class="wt w2"><div class="top"><b>Тема</b><button type="button" class="lnk" data-act="look:theme">Все</button></div>${themeBtns('strip')}</div>
   ${tile('look:back', cvs('wall'), 'Фон и узор', c.chroma ? 'Хромакей' : c.wallImage ? 'Своё фото' : c.snow ? 'Снег' : c.pattern ? C.PATS[c.pattern === true ? 'dots' : c.pattern] : 'Без узора')}
   ${tile('look:frame', cvs('frame'), 'Формат', FR[fmtKey()][2] + (z > 1 ? ', ' + (C.ZOOMS.find(q => q[0] === z)?.[1] || '').toLowerCase() : ''))}
   ${tile('look:gift', cvs('gift'), 'Подарки и NFT', { soft: 'Появляются мягко', flash: 'Со вспышкой', calm: 'Просто стоят' }[c.giftIn || 'soft'])}
@@ -1317,7 +1325,16 @@ function foldItem(R, it, st) {
   const ds = box.querySelector('.designs'); if (ds && mob()) { ds.classList.add('strip'); const on = ds.querySelector('.on'); ds.scrollLeft = st !== undefined ? st : on ? on.offsetLeft - 60 : 0; }
 }
 for (const id of ['lbody', 'rbody']) $(id).addEventListener('toggle', e => { const n = e.target.dataset?.fold; if (n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
+/* Спам: три и больше одинаковых сообщения подряд от одного человека. На дорожке и в списке это один блок «ТЕКСТ ×16»; [[сообщение, …], …] */
+const twin = i => i.who + '|' + i.kind + '|' + brief(i).toLowerCase() + '|' + (i.gift || i.media || i.country || '') + '|' + (i.design || '');
+function runs() {
+  const out = []; let k = null, L = []; const end = () => { if (L.length > 2) out.push(L); };
+  for (const i of P.items) { const q = SYS.includes(i.kind) ? null : twin(i); if (q && q === k) L.push(i); else { end(); L = [i]; } k = q; } end(); return out;
+}
+const runOf = id => runs().find(r => r.some(i => i.id === id));
 /* ---------- дорожки ---------- */
+let runIds = new Set(), zoomWas = 0, zoomSet = 0; // сообщения раскрытой пачки; масштаб потом вернём
+const runIs = r => r.some(i => runIds.has(i.id));
 let PPS = clamp(+LS.get('cs.zoom') || 60, 20, 200); // точек на секунду
 const pps = () => PPS;
 const SYS = ['date', 'notify', 'block', 'lyric', 'login'], holdOf = i => +(i.hold ?? (i.open && i.open !== 'big' ? 2.4 : 1.2));
@@ -1332,16 +1349,26 @@ function lanesSpec() {
   return L;
 }
 const tlHid = () => mob() && (sheet || appEl.dataset.pane !== 'video');
+/* пачка на дорожке: остаётся блок первого сообщения с «×16» и рисками, у раскрытой — номера */
+function packTl(RR, op) {
+  const el = i => $('lanes').querySelector(`.blk[data-id="${i.id}"]`); op?.forEach((i, k) => el(i)?.firstChild.insertAdjacentHTML('afterbegin', `<s>${k + 1}</s>`));
+  for (const r of RR) {
+    const b = r !== op && el(r[0]); if (!b) continue; r.slice(1).forEach(i => el(i)?.remove()); b.querySelectorAll('.h').forEach(h => h.remove());
+    b.classList.add('run'); b.classList.toggle('on', r.some(i => i.id === sel)); b.dataset.run = r[r.length - 1].id; b.title = `${b.dataset.n} ×${r.length}, нажмите, чтобы раскрыть`;
+    b.firstChild.insertAdjacentHTML('beforeend', `<em>×${r.length}</em>`); b.insertAdjacentHTML('beforeend', r.map(i => `<u data-at="${i.id}"></u>`).join(''));
+  }
+}
 function renderTl() {
   $('tl').querySelector('.first')?.remove(); if (tlHid()) return;
+  const RR = runs(), op = RR.find(runIs);
   const L = lanesSpec(), y = tsc.scrollTop, bar = (at, ic, n) => `<button type="button" class="blk flat" ${at} style="left:0"><i>${ico(ic)}<span>${esc(n)}</span></i></button>`;
-  $('labs').innerHTML = '<div></div>' + L.map(l => `<div>${l.p ? avOf(l.p) : ico(l.ic)}<span>${esc(l.label)}</span></div>`).join('');
+  $('labs').innerHTML = '<div></div>' + L.map(l => op && l.id === op[0].who ? `<div class="fold"><button type="button" data-act="foldRun">${ico('up')}<span>Свернуть</span></button></div>` : `<div>${l.p ? avOf(l.p) : ico(l.ic)}<span>${esc(l.label)}</span></div>`).join('');
   $('lanes').innerHTML = L.map(l => {
     if (l.id === '_ov') return `<div class="lane">${bar('data-ov="1"', 'film', MEDIA.get(P.over.id).name)}</div>`;
     if (l.id === '_mus') { const mu = P.music && (P.music.preset ? { name: presetName(P.music.preset) } : MEDIA.get(P.music.id)); return `<div class="lane">${mu ? bar('data-mus="1"', 'music', mu.name) + `<button type="button" class="rh-lane" data-act="rhythm"><span>${ico('bolt')}В такт</span></button>` : `<button type="button" class="addmus" data-act="musPreset">${ico('plus')}Музыка</button><button type="button" class="addmus" data-pick="music.id" data-accept="audio/*,video/*">${ico('plus')}Свой файл</button><button type="button" class="addmus rh-lane3" data-act="rhythm">${ico('bolt')}В такт</button>`}</div>`; }
     return `<div class="lane">${PL.list.filter(e => l.id === '_date' ? e.sys : (!e.sys && e.p.id === l.id)).map(e => { const i = e.it, n = brief(i), pic = i.kind === 'text' ? '' : picOf(i); return `<button type="button" class="blk${e.sys ? ' flat' : ''}${i.id === sel ? ' on' : ''}" data-id="${i.id}"${e.sys ? '' : ` style="--c:${esc(laneC(e.p.color))}"`} title="${esc(n)}" data-n="${esc(n)}"><i>${pic || (i.kind === 'text' ? '' : ico(kindOf(i)))}<span>${esc(n || 'пусто')}</span></i><b class="h l"></b>${tailOf(i) ? '<b class="h r"></b>' : ''}</button>`; }).join('')}</div>`;
   }).join('');
-  placeTl(); tsc.scrollTop = y;
+  packTl(RR, op); placeTl(); tsc.scrollTop = y;
   if (!P.items.length) $('tl').insertAdjacentHTML('beforeend', `<div class="first"><span>Добавьте первое сообщение</span><button type="button" class="btn pri" data-act="write">${ico('text')}Написать</button></div>`);
 }
 // белый текст должен читаться на любом цвете человека: светлые цвета чуть темнее
@@ -1354,13 +1381,20 @@ function placeTl() {
   $('ruler').innerHTML = r; $('endMark').style.left = PL.total * s + 'px';
   document.querySelectorAll('#lanes .lane').forEach(l => {
     const B = [...l.querySelectorAll('.blk[data-id]')], X = B.map(b => Math.max(0, by.get(b.dataset.id)?.start || 0) * s);
-    B.forEach((b, i) => { const e = by.get(b.dataset.id); if (!e) return; const w = spanOf(e) * s, free = i + 1 < B.length ? X[i + 1] - X[i] - 2 : 1e6, q = Math.max(26, Math.min(Math.max(w, 44), Math.max(free, 26))); b.style.left = X[i] + 'px'; b.style.width = q + 'px'; b.classList.toggle('out', q < 84 && free - q > 70); b.style.setProperty('--f', Math.min(free - q - 14, 150) + 'px'); b.style.setProperty('--a', clamp((e.show - e.start) * s / q * 100, 0, 100).toFixed(1) + '%'); });
+    B.forEach((b, i) => { const e = by.get(b.dataset.id), z = b.dataset.run && by.get(b.dataset.run); if (!e) return; const w = (z ? z.start - e.start + spanOf(z) : spanOf(e)) * s, free = i + 1 < B.length ? X[i + 1] - X[i] - 2 : 1e6, q = Math.max(26, Math.min(Math.max(w, 44), Math.max(free, 26))); b.style.left = X[i] + 'px'; b.style.width = q + 'px'; b.classList.toggle('out', q < 84 && free - q > 70); b.classList.toggle('slim', q < 84); b.style.setProperty('--f', Math.min(free - q - 14, 150) + 'px'); b.style.setProperty('--a', z ? 0 : clamp((e.show - e.start) * s / q * 100, 0, 100).toFixed(1) + '%'); if (z) b.querySelectorAll('u').forEach(u => { u.style.left = Math.min(q - 3, (by.get(u.dataset.at).show - e.start) * s) + 'px'; }); });
   });
   const ov = document.querySelector('#lanes [data-ov]'), mu = document.querySelector('#lanes [data-mus]'), ml = P.music && !P.music.preset && MEDIA.get(P.music.id)?.dur;
   if (ov) ov.style.width = Math.max(1, Math.min(P.over.dur || PL.total, PL.total)) * s + 'px'; if (mu) mu.style.width = (ml ? Math.max(0.5, Math.min(PL.total, ml - (+P.music.off || 0))) : PL.total) * s + 'px';
   headX = null; clockUi();
 }
-function selTl() { document.querySelectorAll('#lanes .blk[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === sel)); }
+function selTl() { const r = sel && runOf(sel); document.querySelectorAll('#lanes .blk[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === sel || !!(b.dataset.run && r && r[0].id === b.dataset.id))); }
+/* выбрали сообщение из пачки — она раскрывается, масштаб растёт, чтобы каждое было видно; выбрали другое — всё назад */
+function runOpen(id) {
+  const r = id && runOf(id), p0 = PPS, had = runIds.size; if (r && runIs(r)) { r.forEach(i => runIds.add(i.id)); return; } runIds = new Set(r ? r.map(i => i.id) : []); if (!had && !r) return;
+  if (zoomWas) { if (PPS === zoomSet) PPS = zoomWas; zoomWas = 0; }
+  if (r) { const S = r.map(i => PL.list.find(e => e.it.id === i.id)?.start || 0), d = Math.min(...S.slice(1).map((v, i) => Math.max(0.05, v - S[i]))), z = clamp(Math.ceil(34 / d), PPS, 200); if (z > PPS) { zoomWas = PPS; PPS = zoomSet = z; } }
+  const at = r ? PL.list.find(e => e.it.id === r[0].id).start : tsc.scrollLeft / p0, x = r ? clamp(at * p0 - tsc.scrollLeft, 12, 60) : 0; $('zoom').value = PPS; renderTl(); tsc.scrollLeft = Math.max(0, at * PPS - x);
+}
 
 /* ---------- вкладки и листы ---------- */
 const PANES = ['video', 'script', 'gifts', 'people', 'look'], sheetSet = v => { sheet = v; v ? appEl.dataset.sheet = v : delete appEl.dataset.sheet; };
@@ -1378,6 +1412,7 @@ let gOn = false;
 function giftsTab(kind) {
   if (stub(window.CATALOG?.gifts)) return; const g = $('gbody'), go = () => { gOn = true; CATALOG.gifts(g); };
   if (!gOn) { go(); window.GIFTS?.ready?.then?.(() => { if (!g.querySelector('input')?.value) CATALOG.gifts(g); }).catch?.(() => { }); }
+  CATALOG.sync?.(g);
   if (kind) { g.querySelector(`[data-c="tab:${kind}"]`)?.click(); g.scrollTop = 0; }
 }
 function sheetOn(v) {
@@ -1449,11 +1484,13 @@ function addItem(kind, extra, stay) {
   if (!stay) { openItem(); setTimeout(() => { const f = $('f_it.text') || $('f_it.question'); if (f && !mob()) f.focus(); }, 30); }
   return it;
 }
-const seeLi = now => { const li = sel && document.querySelector(`#list li[data-id="${sel}"]`); if (li) li.scrollIntoView({ block: now ? 'center' : 'nearest' }); else if (now && $('list')) { const s = $('list').parentElement; s.scrollTop = s.scrollHeight; } };
+// несколько подарков сразу: отменяются тоже разом
+function addMany(L) { const was = undo.slice(), snap = JSON.stringify(P), r = L.map(f => addItem('nft', f, true)); undo = [...was, snap].slice(-150); topUi(); return r; }
+const seeLi = now => { const li = sel && document.querySelector(`#list li[data-id="${sel}"],#list li[data-ids~="${sel}"]`); if (li) li.scrollIntoView({ block: now ? 'center' : 'nearest' }); else if (now && $('list')) { const s = $('list').parentElement; s.scrollTop = s.scrollHeight; } };
 function select(id, seekTo) {
   sel = id; if (sheet === 'look') { sheetSet(''); look = ''; }
   if (seekTo) { const e = PL.list.find(x => x.it.id === id); if (e) { stop(); t = Math.min(PL.total, e.win ? e.win.tap - 0.32 : e.it.kind === 'nft' ? e.reveal + 1.3 : e.show + 0.6 + (e.len || 0) * 0.3); syncMedia(); } }
-  draw(); renderList(); renderRight(); selTl(); topUi(); seeLi();
+  runOpen(id); draw(); renderList(); renderRight(); selTl(); topUi(); seeLi();
   const b = document.querySelector(`#lanes .blk[data-id="${id}"]`); if (b) { const x = b.offsetLeft, w = tsc.clientWidth; if (x < tsc.scrollLeft + 8 || x + Math.min(b.offsetWidth, w * 0.6) > tsc.scrollLeft + w) tsc.scrollLeft = Math.max(0, x - w * 0.3); const y = b.parentElement.offsetTop; if (y < tsc.scrollTop + 24 || y + 46 > tsc.scrollTop + tsc.clientHeight) tsc.scrollTop = Math.max(0, y - 40); }
 }
 // удаление всегда можно вернуть: сообщение встаёт на прежнее место
@@ -1462,6 +1499,7 @@ function delItem(id) {
   change(() => P.items.splice(i, 1)); if (was) { sel = mob() ? null : P.items[Math.min(i, P.items.length - 1)]?.id || null; if (sheet === 'item') sheetOff(); refresh('all'); }
   toast('Удалено', 'Вернуть', () => { if (P.items.some(x => x.id === id)) return; change(() => P.items.splice(Math.min(i, P.items.length), 0, it)); if (was || !mob()) select(id); });
 }
+function delRun(ids) { change(() => { P.items = P.items.filter(i => !ids.includes(i.id)); }); if (ids.includes(sel)) { sel = mob() ? null : P.items[0]?.id || null; if (sheet === 'item') sheetOff(); refresh('all'); } toast('Удалено сообщений: ' + ids.length, 'Вернуть', () => hist(undo, redo)); }
 function dupItem() { const it = cur(), i = P.items.indexOf(it); if (!it) return; const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); toast('Копия добавлена'); }
 function setPath(path, v) {
   const parts = path.split('.');
@@ -1558,7 +1596,8 @@ L0.addEventListener('mousedown', e => { if (document.activeElement?.id === 'cmp'
 L0.addEventListener('click', e => {
   const wb = e.target.closest('[data-writer]'); if (wb) { setWriter(wb.dataset.writer); if (!mob()) $('cmp').focus(); return; }
   if (e.target.closest('#cmpSend')) { sendCmp(); return; }
-  const kk = e.target.closest('#list [data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc), i = P.people.findIndex(p => p.id === it.who); change(() => it.who = P.people[(i + 1) % P.people.length].id); toast('Пишет: ' + pp(it.who).name); return; }
+  const kk = e.target.closest('#list [data-cyc]'); if (kk) { const it = P.items.find(i => i.id === kk.dataset.cyc), i = P.people.findIndex(p => p.id === it.who), ids = idsOf(kk.closest('li')); change(() => P.items.forEach(x => { if (ids.includes(x.id)) x.who = P.people[(i + 1) % P.people.length].id; })); toast('Пишет: ' + pp(it.who).name); return; }
+  const rn = e.target.closest('#list li[data-id]'), ro = rn && (e.target.closest('.rn') || rn.dataset.ids && !e.target.closest('.grip')); if (ro) { const r = runOf(rn.dataset.id) || [], op = r.some(i => listRun.has(i.id)); r.forEach(i => listRun.delete(i.id)); if (!op) listRun.add(rn.dataset.id); renderList(); return; }
   const li = e.target.closest('#list li[data-id]'); if (li) { if (!e.target.closest('.grip')) { select(li.dataset.id, true); openItem(); } return; }
   const col = e.target.closest('[data-pcol]'); if (col) { change(() => pp(col.dataset.pcol).color = col.dataset.col); return; }
   if (theming(e)) return;
@@ -1616,9 +1655,10 @@ function handleAct(e) {
   else if (a === 'down' && i < P.items.length - 1) change(() => { P.items.splice(i, 1); P.items.splice(i + 1, 0, it); });
   else if (a === 'dup') dupItem();
   else if (a === 'del') delItem(sel);
+  else if (a === 'foldRun') runOpen(null);
   else if (a === 'plus') { document.activeElement?.blur?.(); plusSheet(); }
   else if (a === 'write') { pane('script'); setTimeout(() => $('cmp')?.focus(), 40); }
-  else if (a === 'toEnd') { sel = null; renderList(); renderRight(); draw(); selTl(); topUi(); const l = P.items[P.items.length - 1]; if (l) select(l.id, true); }
+  else if (a === 'toEnd') { sel = null; runOpen(null); renderList(); renderRight(); draw(); selTl(); topUi(); const l = P.items[P.items.length - 1]; if (l) select(l.id, true); }
   else if (a === 'addMedia') pick('_add', 'image/*,video/*');
   else if (a === 'gift') { if (stub(window.CATALOG?.gifts)) addItem('nft'); else { pane('gifts'); giftsTab(arg); } }
   else if (a === 'safe') { safe = !safe; LS.set('cs.safe', safe); draw(); }
@@ -1674,7 +1714,7 @@ function moveTo(y) {
 }
 function moveEnd(ok) {
   const d = drag; drag = null; cancelAnimationFrame(d.raf); stopTap(); const id = d.li.dataset.id;
-  if (ok && d.i !== d.j) change(() => { const it = P.items.find(x => x.id === id), to = d.all[d.j].dataset.id; P.items.splice(P.items.indexOf(it), 1); P.items.splice(P.items.findIndex(x => x.id === to) + (d.j > d.i ? 1 : 0), 0, it); }); else renderList();
+  if (ok && d.i !== d.j) change(() => { const ids = idsOf(d.li), T = idsOf(d.all[d.j]), dn = d.j > d.i, L = P.items.filter(x => ids.includes(x.id)); P.items = P.items.filter(x => !ids.includes(x.id)); P.items.splice(P.items.findIndex(x => x.id === (dn ? T[T.length - 1] : T[0])) + (dn ? 1 : 0), 0, ...L); }); else renderList();
 }
 L0.addEventListener('pointerdown', e => {
   const li = e.target.closest('#list li[data-id]'); if (!li || e.button || drag) return; const rw = li.querySelector('.rw'), x0 = e.clientX, y0 = e.clientY, grip = e.target.closest('.grip'), touch = e.pointerType !== 'mouse'; let mode = '', dx = 0;
@@ -1686,7 +1726,7 @@ L0.addEventListener('pointerdown', e => {
   };
   const up = ev => {
     clearTimeout(press); for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) removeEventListener(n, f);
-    if (mode === 'mv') moveEnd(ev.type === 'pointerup'); else if (mode === 'sw') { stopTap(); rw.style.transition = 'transform .18s'; const go = ev.type === 'pointerup' && dx < -96; rw.style.transform = go ? 'translateX(-100%)' : ''; if (go) setTimeout(() => delItem(li.dataset.id), 150); }
+    if (mode === 'mv') moveEnd(ev.type === 'pointerup'); else if (mode === 'sw') { stopTap(); rw.style.transition = 'transform .18s'; const go = ev.type === 'pointerup' && dx < -96; rw.style.transform = go ? 'translateX(-100%)' : ''; if (go) setTimeout(() => li.dataset.ids ? delRun(idsOf(li)) : delItem(li.dataset.id), 150); }
   };
   for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) addEventListener(n, f);
 });
@@ -1752,7 +1792,7 @@ $('lanes').addEventListener('pointerdown', e => {
 });
 $('lanes').addEventListener('click', e => {
   const b = e.target.closest('.blk[data-id]'); if (!b) { if (!e.target.closest('button')) seek(tFromX(e.clientX)); return; }
-  if (b.dataset.id === sel && mob()) openItem(); else select(b.dataset.id, true); // второе касание открывает настройки
+  if (b.dataset.id === sel && mob() && !b.dataset.run) openItem(); else select(b.dataset.id, true); // второе касание открывает настройки
 });
 const two = e => { const [a, b] = e.touches; return [Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), (a.clientX + b.clientX) / 2]; };
 tsc.addEventListener('touchstart', e => { if (e.touches.length !== 2 || grab?.classList.contains('mv')) return; const [d, x] = two(e); pinch = { d, p: PPS, at: tFromX(x) }; e.preventDefault(); }, { passive: false });
@@ -2550,7 +2590,7 @@ window.APP = {
   swap: null, // id сообщения, у которого витрина меняет подарок
   $, esc, uid, ico, plural, fmt, mob, LS, C, M, toast, tap: () => window.COVE_BOT?.tap?.(),
   get P() { return P; }, get PL() { return PL || (PL = C.plan(P)); }, get pid() { return pid; }, get t() { return t; }, get playing() { return playing; },
-  change, draw, cur, select, seek, play, stop, pane, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
+  change, draw, cur, select, seek, play, stop, pane, addMany, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
   hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
   TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank,
   projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },

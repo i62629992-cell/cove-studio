@@ -239,7 +239,7 @@
   }
 
   /* ---------- конструктор спама ---------- */
-  let Z = null; const LOOK = [['haze', 'doodle'], ['grape', 'doodle'], ['peach', 'doodle'], ['iris', ''], ['magenta', ''], ['berry', 'doodle'], ['black', 'space'], ['sapphire', 'doodle'], ['meadow', 'doodle'], ['cosmos', 'space']];
+  let Z = null; const LOOK = [['haze', 'doodle'], ['grape', 'doodle'], ['dawn', 'doodle'], ['iris', ''], ['magenta', ''], ['berry', 'doodle'], ['black', 'space'], ['sapphire', 'doodle'], ['meadow', 'doodle'], ['cosmos', 'space']];
   async function spam() {
     if (!A()) return; A().stop(); halt(); S = null; if (G()) await G().ready; if (!G() || !G().list.length) { A().toast('Подарки не загрузились. Проверьте интернет'); return; }
     const m = A().LS.get('cs.spam') || {}; Z = { text: m.text || 'ДАЙ ПОДАРОК', reply: m.reply ?? 'зря ты это начал', n: clamp(+m.n || 15, 3, 30), k: clamp(+m.k || 9, 3, 12), set: sets().some(q => q.id === m.set) ? m.set : 'black', theme: LOOK.some(q => q[0] === m.theme) ? m.theme : 'haze', seed: 1, file: null, a: null };
