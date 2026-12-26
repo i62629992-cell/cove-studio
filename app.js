@@ -414,7 +414,7 @@ const GIFTT = [
   { id: 'shop4b', name: 'Подарок с условием, мишки', desc: 'то же, но на выбор мишки и печенька, а дарят мишку-ангела', make: tplShop4B },
   { id: 'sbug', name: 'Новый баг', desc: 'команда в чат, и прилетают NFT-мишки: на чёрном фоне и ангел', make: tplBug },
   { id: 'smore', name: 'А можно ещё', desc: 'взрыв смеха, лавина мишек-ангелов, а потом NFT-мишки', make: tplMore },
-  { id: 'sspam', name: 'Спам мишками', desc: 'спам в ответ на спам: мишки-ангелы сыплются, чат очищен', make: tplSpamBear },
+  { id: 'sspam', name: 'Спам мишками', desc: 'спам в ответ на спам: мишки-ангелы сыплются, чат очищен', shot: 10.3, make: tplSpamBear },
   { id: 'ssix', name: 'Шесть мишек под ритм', desc: 'шесть NFT-мишек точно на удары музыки, без текста', make: tplSix },
   { id: 'soops', name: 'Ой, случайно', desc: 'NFT прислали по ошибке, просят вернуть, в конце «Разблокировать»', make: tplOhNo },
   { id: 'gpass', name: 'Передача NFT', desc: 'вы передаёте NFT другу: окно «кому» и карточка в чате', make: tplGive },
@@ -1966,9 +1966,9 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['sspam', 'ssix', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
-  const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id));
+  const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id)); if (ptab === 'song') TL.sort((a, b) => (SONGS.indexOf(a.id) + 1 > 6 ? 9 : SONGS.indexOf(a.id)) - (SONGS.indexOf(b.id) + 1 > 6 ? 9 : SONGS.indexOf(b.id))); // шесть новых — сверху
   openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>
   <div class="seg ptabs">${[['song', 'Под музыку'], ['chat', 'Переписки'], ['mine', 'Мои · ' + ix.length]].map(([k, n]) => `<button type="button" data-d="ptab:${k}" class="${ptab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
   ${ptab !== 'mine' ? `<div class="tlist"><div class="trow"><button type="button" class="tgo" data-d="new"><span class="tpic plus">${ico('plus')}</span><span class="tt"><b>С нуля</b><small>Пустой чат, всё напишете сами</small></span></button></div>

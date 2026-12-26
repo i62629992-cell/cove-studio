@@ -59,14 +59,14 @@
   function run() { const j = jobs.shift(); if (!j) { busy = false; return; } if (j.el.isConnected) try { j.f(j.el); } catch (e) { console.warn(e); } setTimeout(() => requestAnimationFrame(run), 0); }
   const later = (el, f) => { jobs.push({ el, f }); if (!busy) { busy = true; requestAnimationFrame(run); } };
   const size = P => { const f = C().FORMATS[P.chat.format] || C().FORMATS.vertical; return f[1] / f[0]; };
-  function still(P, w) { // последний кадр: всё уже показано, конфетти улеглось; у роликов с затемнением — чуть раньше
-    const pl = C().plan(P), L = pl.list.filter(e => e.it.kind === 'nft'), e = L[L.length - 1], t = Math.max(e ? Math.min(pl.total - 0.05, e.reveal + 0.9) : 0, pl.total - (P.chat.fadeOut !== false || P.chat.outro?.on ? 0.75 + (P.chat.outro?.on ? P.chat.outro.len || 3 : 0) : 0.05)), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, t, { media: app().M, plan: pl }); c._len = pl.total; return c;
+  function still(P, w, at) { // последний кадр: всё уже показано, конфетти улеглось; у роликов с затемнением — чуть раньше
+    const pl = C().plan(P), L = pl.list.filter(e => e.it.kind === 'nft'), e = L[L.length - 1], t = at || Math.max(e ? Math.min(pl.total - 0.05, e.reveal + 0.9) : 0, pl.total - (P.chat.fadeOut !== false || P.chat.outro?.on ? 0.75 + (P.chat.outro?.on ? P.chat.outro.len || 3 : 0) : 0.05)), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, t, { media: app().M, plan: pl }); c._len = pl.total; return c;
   }
   const make = (x, end) => { const P = app().mine(x.make(end || 'nft')); app().fix(P); return P; };
   function fill(root) {
     root.querySelectorAll('[data-shot]').forEach(el => later(el, async () => {
       const [k, id] = el.dataset.shot.split(/:(.*)/s), w = +el.dataset.w || 300, key = k + id + w + (k === 'p' ? (app().projects.list().find(x => x.id === id) || {}).at : ''); el.removeAttribute('data-shot');
-      let c = shots.get(key); if (!c) { const P = k === 't' ? make(app().TEMPLATES.find(x => x.id === id)) : app().projects.load(id); if (!P) return; app().fix(P); if (G()?.need) await Promise.race([G().need(P).catch(() => { }), new Promise(r => setTimeout(r, 2500))]); c = still(P, w); shots.set(key, c); if (shots.size > 80) shots.delete(shots.keys().next().value); }
+      let c = shots.get(key); if (!c) { const P = k === 't' ? make(app().TEMPLATES.find(x => x.id === id)) : app().projects.load(id); if (!P) return; app().fix(P); if (G()?.need) await Promise.race([G().need(P).catch(() => { }), new Promise(r => setTimeout(r, 2500))]); c = still(P, w, k === 't' && (app().TEMPLATES.find(x => x.id === id) || {}).shot); shots.set(key, c); if (shots.size > 80) shots.delete(shots.keys().next().value); }
       const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); el.prepend(o); el.classList.add('on'); const b = el.querySelector('i.c-len'); if (b) b.textContent = app().fmt(c._len).slice(1, 5);
     }));
   }
@@ -77,9 +77,9 @@
   }
 
   /* ---------- главное меню ---------- */
-  const NEW = 'g5868290979907241513', FEAT = [NEW, 'plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22', 'scaredcat-88', 'bondedring-22', 'snowglobe-7'];
-  const NFT = 'plushpepe-22', WALL = ['shop1', 'nftnum', 'dream', 'soloice', 'gnft', 'xmas', 'bearsun', 'ice', 'spamwar'];
-  const GROUPS = [['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gpass', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
+  const NEW = 'g5868290979907241513', FEAT = [NEW, 'toybear-235', 'plushpepe-22', 'toybear-233', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22', 'scaredcat-88', 'bondedring-22', 'snowglobe-7'];
+  const NFT = 'plushpepe-22', WALL = ['ssix', 'nftnum', 'dream', 'soloice', 'gnft', 'xmas', 'bearsun', 'ice', 'spamwar'];
+  const FRESH = ['ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b'], GROUPS = [['bear', 'Мишки', FRESH], ['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gpass', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
   const tpls = k => { const T = app().TEMPLATES, all = GROUPS.flatMap(g => g[2] || []), g = GROUPS.find(q => q[0] === k); return !g ? GROUPS.flatMap(q => tpls(q[0])) : g[2] ? g[2].map(id => T.find(x => x.id === id)).filter(Boolean) : T.filter(x => !all.includes(x.id)); };
   const when = at => { const d = new Date(at), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((day(n) - day(d)) / 864e5), t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return k === 0 ? 'сегодня, ' + t : k === 1 ? 'вчера, ' + t : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
   const shot = (k, w, cls) => `<span class="c-ph${cls ? ' ' + cls : ''}" data-shot="${esc(k)}" data-w="${w}"></span>`;
@@ -102,7 +102,7 @@
     songs(tab) {
       const k = tab || S.songs; S.songs = k;
       return `<div class="hm">${bar('Сценарии')}<div class="c-chips">${[['all', 'Все'], ...GROUPS].map(([id, n]) => `<button type="button" data-c="songs:${id}" class="${id === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="c-sg">${tpls(k === 'all' ? '' : k).map(x => `<button type="button" data-c="song:${x.id}">${shot('t:' + x.id, 330, 'c-fr').replace('</span>', '<i class="c-len"></i></span>')}<b>${esc(x.name)}</b></button>`).join('')}</div></div>`;
+      <div class="c-sg">${tpls(k === 'all' ? '' : k).map(x => `<button type="button" data-c="song:${x.id}">${shot('t:' + x.id, 330, 'c-fr').replace('</span>', `<i class="c-len"></i>${FRESH.includes(x.id) ? '<i class="c-new">Новый</i>' : ''}</span>`)}<b>${esc(x.name)}</b></button>`).join('')}</div></div>`;
     },
     mine() {
       const L = app().projects.list();
