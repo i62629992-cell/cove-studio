@@ -63,6 +63,11 @@
   THEMES.cocoa = deepHue('Какао', ['#b07f58', '#2c1911', '#8f6040', '#4a2c1d'], '#44291b', '#a8734b', '#f2d3b5', '48,28,18', 'doodle');
   THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', '');
   THEMES.grape = Object.assign(deepHue('Виноград', ['#8a4bff', '#4a1fc4', '#7a35f2', '#5a27d6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(40,14,120,0.5)', send: '#c2459f' });
+  // фоны роликов: персик в сирень, ровная сирень, светлый голубой, яркий розовый
+  THEMES.peach = Object.assign(paleHue('Персик и сирень', ['#f3bd97', '#c98fd8', '#e5a2c6', '#b781d2'], '#f3e2ff', '#23122e', '#8a3fb4', '150,86,156', 'doodle'), { frost: 'rgba(146,74,152,0.72)', pill: 'rgba(146,78,152,0.82)', glass: 'rgba(253,233,247,0.86)' });
+  THEMES.iris = Object.assign(paleHue('Ирис', ['#b7a2ff', '#9f86f6', '#ab96fb', '#9a80f2'], '#f0eaff', '#1c1238', '#6a45e0', '104,78,196', ''), { frost: 'rgba(84,54,176,0.6)', pill: 'rgba(112,84,206,0.82)', glass: 'rgba(243,238,255,0.88)' });
+  THEMES.haze = Object.assign(paleHue('Светлый голубой', ['#dfeaf5', '#c2d2e4', '#d5e2f0', '#b9cbdf'], '#dcf9b9', '#0f1a22', '#2a83d6', '118,138,158', 'doodle'), { mTime: '#58a64c', tick: '#4ea945', meInk: '#0c1608', send: '#1c86ee', glass: 'rgba(240,245,250,0.86)', pill: 'rgba(124,143,162,0.86)' });
+  THEMES.magenta = Object.assign(paleHue('Маджента', ['#ff78fb', '#f457f2', '#fb68f8', '#ee4bee'], '#a546f2', '#24082a', '#b02fd0', '176,60,190', ''), { meInk: '#fff', mTime: '#e6c8ff', tick: '#f3e3ff', send: '#d24fe6', frost: 'rgba(150,38,172,0.6)', pill: 'rgba(168,50,186,0.8)', glass: 'rgba(255,230,255,0.88)' });
   THEMES.graphite = deepHue('Графит', ['#768196', '#14171e', '#525c6e', '#262c38'], '#2b313d', '#5b6880', '#cdd8ea', '22,26,34', 'dots');
   THEMES.powder = paleHue('Пудра', ['#fde3e4', '#f2a8c0', '#fbd0d9', '#e9b2d2'], '#fff1f5', '#2b1220', '#c8407c', '176,92,128', 'hearts');
   THEMES.matcha = paleHue('Матча', ['#eef6d2', '#9fcb93', '#d6e9b8', '#8cc0a0'], '#f1fbdf', '#16240f', '#3f8a3a', '86,130,84', 'doodle');
@@ -1292,7 +1297,7 @@
       rr(ctx, x, py, W, ch, R); frost(ctx, col); if (it.ribbon && it.ribbon !== '-' && !P.chat.noRibbon) { ctx.save(); rr(ctx, x, py, W, ch, R); ctx.clip(); ribbon(ctx, x, py, W, it.ribbon, 'rgba(0,0,0,0.3)', u * 1.1); ctx.restore(); }
       ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 0.8 * u; rr(ctx, x, py, W, ch, R); ctx.stroke();
       openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x, y: py, w: W, h: ch, noHalo: true, pop: R, col: '#ffffff' }, (sc, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.translate(cx, acy); ctx.scale(sc, sc); giftPic(ctx, it, 0, 0, artS, Math.max(0, a)); ctx.restore(); });
-      let ty = py + 14 * u + artS + ts * 20 / 18; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(ts, 700); ctx.fillText(fit(ctx, title, W - 28 * u), cx, ty); ty += 8 * u;
+      let ty = py + 14 * u + artS + ts * 20 / 18; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(ts, 700); { const w = ctx.measureText(title).width; if (w > W - 24 * u) ctx.font = font(ts * Math.max(0.78, (W - 24 * u) / w), 700); } ctx.fillText(fit(ctx, title, W - 23 * u), cx, ty); ty += 8 * u;
       if (LS.length) { boldDraw(ctx, LS, cx, ty + px * 1.02, lh); ty += LS.length * lh + 3 * u; }
       if (btn) { ty += 13 * u; ctx.font = font(bs, 700); const bw = Math.max(146 * u, ctx.measureText(btn).width + 40 * u); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(ctx, cx - bw / 2, ty, bw, bh, bh / 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(btn, cx, ty + bh / 2 + 0.5 * u); ctx.textBaseline = 'alphabetic'; }
     } };
@@ -1498,8 +1503,15 @@
   const JET = ['#169dff', '#ff8b16', '#51d469', '#ff5aa5', '#ffd23f'];
   const behind = (e, P) => P.chat.confBack !== false; // конфетти летит за карточкой: слова не закрывает
   function boom(ctx, S, a, e, P, u) { // конфетти подарка: chat.confetti — вид, chat.confK — сколько
-    const v = P.chat.confetti, k = clamp(+P.chat.confK || 1, 0.2, 2); if (v === 'off') return; if (v !== 'round' && v !== 'tint') return jets(ctx, S, a, hash(e.it.id), u, k);
+    const v = P.chat.confetti, k = clamp(+P.chat.confK || 1, 0.2, 2); if (v === 'off') return; if (v === 'rain') return rain(ctx, S, a, hash(e.it.id), u, k); if (v !== 'round' && v !== 'tint') return jets(ctx, S, a, hash(e.it.id), u, k);
     const g = v === 'tint' ? giftOf(e.it) : null, c = g && g.c && g.c.length > 2 ? [rich(g.c[0], 1.2, 1.25), rich(g.c[1], 1.2, 1.2), tone(g.c[0], 0.5), '#ffffff'] : v === 'tint' ? ['#ffd35c', '#ffb02e', '#fff1c4', '#ffffff'] : null; jetsRound(ctx, S, a, hash(e.it.id), u, k, c);
+  }
+  const RAIN = ['#ff2f6d', '#35c8ff', '#19dba6', '#ffcf3f', '#ffffff', '#ff8a3c', '#7d5cff'];
+  function rain(ctx, S, a, seed, u, many) { // хлопья разом разлетаются по всему чату и медленно падают, кувыркаясь
+    if (a < 0 || a > 3.4) return; const r = rnd(seed + 5), end = clamp((3.4 - a) / 0.6, 0, 1); ctx.save();
+    for (let i = 0; i < 120 * many; i++) { const x1 = r(), y1 = r() * 1.02 - 0.16, sp = 0.09 + r() * 0.13, w = r() * 6.3, sz = (2.1 + r() * 2.7) * u, q = 5 + r() * 7, round = r() < 0.28, k = 1 - Math.exp(-6.5 * a), x0 = i % 2 ? 1.04 : -0.04, y0 = 0.62, x = S.x + S.w * (x0 + (x1 - x0) * k) + Math.sin(a * 2.1 + w) * 9 * u, y = S.y + S.h * (y0 + (y1 - y0) * k + sp * a + 0.03 * a * a);
+      if (y > S.y + S.h + 6 * u) continue; ctx.save(); ctx.globalAlpha = end * Math.min(1, a / 0.06); ctx.translate(x, y); ctx.fillStyle = RAIN[i % RAIN.length]; if (round) { ctx.beginPath(); ctx.arc(0, 0, sz * 0.62, 0, 7); ctx.fill(); } else { ctx.rotate(w + a * q * 0.5); ctx.scale(1, 0.25 + 0.75 * Math.abs(Math.cos(a * q + w))); ctx.fillRect(-sz * 0.62, -sz, sz * 1.24, sz * 2); } ctx.restore(); }
+    ctx.restore();
   }
   /* Живые смайлики-стикеры: нарисованы здесь, поэтому одинаковы на любом телефоне. Размер — 200 на 200, центр в нуле */
   function ball(c) { const g = c.createRadialGradient(-22, -34, 8, 0, 4, 88); g.addColorStop(0, '#fff3a0'); g.addColorStop(0.55, '#ffd23c'); g.addColorStop(1, '#f39a1b'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 80, 0, 7); c.fill(); c.lineCap = 'round'; c.lineJoin = 'round'; }
@@ -1795,7 +1807,7 @@
   /* Живой статус (chat.statusFx): новая подпись приходит чуть сверху, старая тает вниз. Цветом темы — только «в сети» и «печатает»,
      остальное цветом chat.statusMute. Смену задают поля сообщений: it.status и it.statusLag (секунды от появления сообщения). */
   function statusLive(ctx, P, S, u, T, pl, y, h, t) {
-    const at = x => { let s = P.chat.status || '', a = ''; for (const e of pl.list) { if (e.it.status && e.show + (+e.it.statusLag || 0) <= x) s = e.it.status; if (e.act > 0 && e.start <= x && x < e.show) a = e.me ? '' : e.actText; } return a ? [a, 1] : [s, 0]; };
+    const at = x => { let s = P.chat.status || '', a = ''; for (const e of pl.list) { if (e.it.status && e.show + (+e.it.statusLag || 0) <= x) s = e.it.status; if (e.act > 0 && e.start <= x && x < e.show) a = e.me ? '' : EN ? 'typing…' : e.actText; } return a ? [a, 1] : [s, 0]; };
     const cut = []; for (const e of pl.list) { if (e.it.status) cut.push([e.show + (+e.it.statusLag || 0), e.it.wipe ? WIPE : 0.05]); if (e.act > 0) cut.push([e.start, 0.04], [e.show, 0.1]); } // [момент, длительность смены]
     // отрезки времени с одной подписью; у каждого свой вход и выход, поэтому частые смены («в сети» на миг между «печатает») не дают скачка
     const seg = [{ v: at(-99), a: -99, z: 1e9, i: 1, o: 1 }]; for (const [c, d] of cut.sort((p, q) => p[0] - q[0])) { const v = at(c), l = seg[seg.length - 1]; if (v[0] === l.v[0]) continue; if (c - l.a < 1e-6) l.v = v; else { l.z = c; l.o = d; seg.push({ v, a: c, z: 1e9, i: d, o: 1 }); } }
@@ -1810,15 +1822,23 @@
   /* Отправка из поля (chat.sendFly): текст стоит в поле, справа синяя кнопка, затем пузырь летит из поля на своё место.
      Всё считается от e.show — момента отрыва. y, x — длительность подъёма и сдвига вбок, lead — на сколько раньше трогается текст,
      pre — сколько текст виден в поле (своё у сообщения: it.pre), back — возврат поля, end — когда пузырь становится обычным. */
+  // it.paste — текст не набирают, а вставляют: сначала над полем всплывает кнопка, потом фраза появляется целиком
+  const PASTE = 0.42;
+  function pasteTip(ctx, P, S, u, T, list, t) {
+    for (const e of list) { if (!e.it.paste) continue; const pre = flyPre(e), a = t - (e.show - pre), z = pre - PASTE; if (a < 0 || a > z + 0.12) continue; const F = flyField(P, S, u), k = ease(a / 0.16) * (1 - clamp((a - z) / 0.12, 0, 1)), fs = 14.5 * u, s = EN ? 'Paste' : 'Вставить', dark = a > z - 0.13;
+      ctx.save(); ctx.font = font(fs, 500); const w = ctx.measureText(s).width + 30 * u, h = 35 * u, x = F.ix + 2 * u, y = F.y - h - 8 * u; ctx.globalAlpha = k; ctx.translate(x + 20 * u, y + h); ctx.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k); ctx.translate(-x - 20 * u, -y - h); ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 3 * u; ctx.fillStyle = dark ? '#dcdce2' : '#fbfbfd'; rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#16161a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x + w / 2, y + h / 2 + 0.5 * u); ctx.restore(); }
+  }
+  let EN = false; // chat.lang = 'en': английские подписи поля ввода и статусов
   const FLY = { y: 0.33, x: 0.3, lead: 0.035, pre: 0.05, back: 0.24, end: 0.34, blue: '#1c8cf6' };
   const flyOn = (P, e) => !!P.chat.sendFly && !P.chat.hideUi && !!e.me && !e.sys && !!e.it && e.it.kind === 'text';
   const flyPre = e => e.actKind === 'input' && e.act > 0 ? e.act : +e.it.pre || FLY.pre;
   function flyState(P, list, t) { // что происходит в поле ввода: open — поле раскрыто под кнопку, text — набранное, hint — видна ли подсказка
     let q = null;
     for (const e of list) {
-      const a = t - e.show, pre = flyPre(e); if (a < -pre || a >= FLY.back) continue; q = q || { open: 0, text: null, hint: 1 };
+      const a = t - e.show, pre = e.it.paste ? PASTE : flyPre(e); if (a < -pre || a >= FLY.back) continue; q = q || { open: 0, text: null, hint: 1 };
       q.open = Math.max(q.open, a < 0 ? ease((a + pre) / 0.035) : 1 - ease(a / FLY.back));
-      if (a < -FLY.lead && pre > 0.4) q.text = typedAt(P, e.it, (a + pre) / pre);
+      if (a < -FLY.lead && e.it.paste) q.text = e.it.text || '';
+      else if (a < -FLY.lead && pre > 0.4) q.text = typedAt(P, e.it, (a + pre) / pre);
       else if (a < -FLY.lead) { const s = [...(e.it.text || '')]; q.text = s.slice(0, Math.max(1, Math.ceil(s.length * clamp((a + pre) / Math.max(0.001, pre - 0.07), 0, 1)))).join(''); }
       else q.hint = Math.min(q.hint, clamp((a + FLY.lead) / 0.05, 0, 1));
     }
@@ -1838,7 +1858,7 @@
     if (q.open > 0.02) { const bh = h - 7 * u, bw = bh * 1.12; ctx.save(); ctx.globalAlpha = Math.min(1, q.open * 1.4); ctx.translate(R - 3.5 * u - bw / 2 * q.open, cy); ctx.scale(q.open, q.open); ctx.fillStyle = T.send || FLY.blue; rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill(); icon(ctx, 'send', 0, 0, is * 0.86, '#fff'); ctx.restore(); }
     ctx.save(); ctx.beginPath(); ctx.rect(ix + 8 * u, y, r0 - 38 * u * K - ix - 8 * u, h); ctx.clip(); ctx.font = font(fI, 400); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     if (q.text !== null) { const w = ctx.measureText(q.text).width, x = tx - Math.max(0, w - (r0 - 46 * u * K - tx)); ctx.fillStyle = T.gInk; ctx.fillText(q.text, x, cy); ctx.fillStyle = '#2f8cf2'; ctx.fillRect(x + w + 2 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
-    else { ctx.globalAlpha = q.hint; ctx.fillStyle = T.inputInk; ctx.fillText('Сообщение', tx, cy); }
+    else { ctx.globalAlpha = q.hint; ctx.fillStyle = T.inputInk; ctx.fillText(EN ? 'Message' : 'Сообщение', tx, cy); }
     ctx.restore(); ctx.textBaseline = 'alphabetic';
   }
   const flyC = [];
@@ -1889,7 +1909,7 @@
       const tx = ix + 16 * u - Math.max(0, w - max);
       ctx.fillText(typed, tx, y + h / 2);
       ctx.fillStyle = T.accent; ctx.fillRect(tx + w + 2 * u, y + h / 2 - fI * 0.6, 2 * u, fI * 1.2);
-    } else { ctx.fillStyle = T.inputInk; ctx.fillText('Сообщение', ix + 16 * u, y + h / 2); }
+    } else { ctx.fillStyle = T.inputInk; ctx.fillText(EN ? 'Message' : 'Сообщение', ix + 16 * u, y + h / 2); }
     ctx.restore();
   }
 
@@ -2610,6 +2630,7 @@
       return; }
   }
   function render(ctx, P, t, opt) {
+    EN = P.chat.lang === 'en';
     const W = ctx.canvas.width, H = ctx.canvas.height;
     const M = opt.media, pl = opt.plan || plan(P), T = theme(P);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2647,7 +2668,7 @@
     // текущее действие
     let act = null;
     for (const e of pl.list) if (e.start <= t && t < e.show && e.act > 0) act = e;
-    const typed = act && act.actKind === 'input' ? typedAt(P, act.it, (t - act.start) / act.act) : null;
+    const typed = act && act.actKind === 'input' && !(act.it.paste && flyOn(P, act)) ? typedAt(P, act.it, (t - act.start) / act.act) : null;
 
     const topY = S.y + (P.chat.statusBar !== false ? 50 * u : (P.chat.uiSize === 'l' ? 14 : 10) * u);
     const hideUi = P.chat.hideUi;
@@ -2766,8 +2787,9 @@
       const fly = blocked ? null : flyState(P, flies, t);
       if (blocked) blockBar(ctx, P, S, u, T, ease((t - blocked.show) / 0.35), blocked.it.text || 'Разблокировать');
       else if (fly) flyInput(ctx, P, S, u, T, fly);
-      else ctx.drawImage(layer('input', base + '|' + (typed !== null), x1 - x0, iy1 - iy0, c => { c.translate(-x0, -iy0); inputBar(c, P, S, u, T, typed, 'bg'); }), x0, iy0);
+      else ctx.drawImage(layer('input', base + '|' + EN + (typed !== null), x1 - x0, iy1 - iy0, c => { c.translate(-x0, -iy0); inputBar(c, P, S, u, T, typed, 'bg'); }), x0, iy0);
       if (typed !== null && !blocked && !fly) inputBar(ctx, P, S, u, T, typed, 'text');
+      if (!blocked) pasteTip(ctx, P, S, u, T, flies, t);
       if (P.chat.caret && (typed === null || fly) && !(fly && fly.text !== null) && !blocked && (t % 1.06 < 0.6 || flies.some(e => t >= e.show && t < e.show + 0.7))) { const h = 50 * u * UK, cy = S.y + S.h - (P.chat.statusBar !== false ? 30 : 14) * u * UK - h / 2; ctx.fillStyle = '#2f8cf2'; ctx.fillRect(S.x + 12 * u + h + 21.5 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
       if (!blocked) for (const e of flies) { // пузыри в полёте; до отрыва по полю едет только текст
         const a = t - e.show; if (a < -FLY.lead || a >= FLY.end || (wipe && e.show <= wipe.show)) continue;
