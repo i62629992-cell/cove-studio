@@ -423,6 +423,9 @@ const numc = (t, country, o) => [t, 'nft', '', Object.assign({ country, design: 
 const tplNumAsk = () => { const B = onBeat(0.46, 0.4725); return shop('Дай номер', Object.assign({}, FLYUI, { theme: 'toneBlue', pattern: 'doodle', unread: 5, msgTime: '18:20', slide: 0.3, glide: false }), 13, [DAY, ...[-0.5, ...Array.from({ length: 15 }, (_, i) => +(0.145 + i * 0.1575).toFixed(3))].map((t, i) => [t, 'text', 'me', { text: 'ДАЙ НОМЕР', act: i ? 0.1 : 0, clock: 0.16 }]),
   [B(5), 'text', '', { text: 'ой ну зачем ты спамишь', time: '18:21', act: 0.35 }], ...typedAct([[B(9), 'text', 'me', { text: 'Номер хочу..', time: '18:21', from: B(6) }]], B(5)), [B(11), 'text', '', { text: 'зря ты это начал', time: '18:21', act: 0.6 }],
   ...[[12, 'JP', 'black'], [14, 'US', 'midnight'], [16, 'KR', 'black'], [17, 'FR', 'ocean'], [18, 'BR', 'emerald'], [19, 'GB', 'ruby'], [20, 'IT', 'black'], [21, 'AE', 'violet'], [22, 'CA', 'black']].map(([k, c, back]) => numc(B(k), c, { back })), [B(24), 'text', '', { text: 'хорошо что ты был подписан', time: '18:22', act: 0.5 }]]); };
+const tplNumSpam = () => { const B = onBeat(0.21, 0.2308), c = (k, x, design) => numc(B(k), x, { design, back: 'auto', confetti: k < 26 || k % 3 === 2 }); // три спокойных, шесть через удар, восемь подряд и последний
+  return shop('Спам номерами', Object.assign({}, FLYUI, { theme: 'grape', pattern: 'doodle', unread: 9, msgTime: '22:46', slide: 0.32, blur: true }), 11.6, [DAY, [-0.49, 'text', 'me', { text: 'КОВЕ МОЖНО СПАМ НОМЕРАМИ???' }], [-0.48, 'text', '', { text: 'Точно хочешь?)) Ну лови' }],
+    ...['JP', 'US', 'FR'].map((x, i) => c(2 + i * 4, x, 'ice')), ...['KR', 'BR', 'GB', 'IT', 'CA', 'DE'].map((x, i) => c(14 + i * 2, x, 'bow')), ...['ES', 'SE', 'AE', 'MX', 'FI', 'TR', 'CH', 'NO'].map((x, i) => c(26 + i, x, i % 2 ? 'ice' : 'bow')), c(34, 'JP', 'angelheart'), [B(38), 'text', '', { text: 'хватит?)', time: '22:47', act: 0.5 }], ...typedAct([[B(43), 'text', 'me', { text: 'ЕЩЁЁЁ', time: '22:47', from: B(39) }]], B(38))]); };
 const tplNumWhy = () => { const B = onBeat(0.16, 0.282); return shop('Зачем он спамит номерами', Object.assign({}, FLYUI, { theme: 'toneViolet', pattern: '', unread: 67, giftIcon: false, capTop: true, caption: 'Зачем он спамит номерами?😭😭😭', confetti: 'rain', confBack: false, confK: 0.8, nftK: 0.84 }), 11, [DAY,
   ...[['JP', 'bow'], ['US', 'ice'], ['FR', 'bow'], ['KR', 'nft'], ['BR', 'angelheart'], ['GB', 'bow'], ['IT', 'ice'], ['DE', 'bow'], ['CA', 'angelheart']].map(([c, design], i) => numc(B(i * 4), c, Object.assign({ design, back: 'auto' }, i ? {} : { late: true })))]); };
 const tplNumNY = () => shop('Номера в полночь', Object.assign({}, FLYUI, { theme: 'frost', pattern: 'snow', snow: true, unread: 31, msgTime: '23:59', slide: 0.3, glide: false }), 13.8, [DAY, [-0.49, 'text', 'me', { text: 'КОВЕ А НОМЕР НА НГ БУДЕТ???' }], [1, 'text', '', { text: 'сколько времени?', act: 0.7 }],
@@ -452,6 +455,7 @@ const GIFTT = [
   { id: 'sspam', name: 'Спам мишками', desc: 'спам в ответ на спам: мишки-ангелы сыплются, чат очищен', shot: 10.3, make: tplSpamBear },
   { id: 'snew', name: 'Полночь', desc: 'отсчёт до Нового года, и в полночь сыплются новогодние NFT, на фоне идёт снег', shot: 9.4, make: tplNewYear },
   { id: 'numask', name: 'Дай номер', desc: 'выпрашивает номер спамом, и на удары сыплются NFT-номера девяти стран', shot: 9.8, make: tplNumAsk },
+  { id: 'numspam', name: 'Спам номерами', desc: 'просит спам номерами, и они летят всё быстрее: лёд, сердца и мишка с флагом', shot: 7.2, make: tplNumSpam },
   { id: 'numwhy', name: 'Зачем он спамит номерами', desc: 'девять NFT-номеров с разным дизайном под ритм, надпись сверху', make: tplNumWhy },
   { id: 'numny', name: 'Номера в полночь', desc: 'отсчёт до Нового года, потом номера во льду и в снежных шарах', shot: 9.4, make: tplNumNY },
   { id: 'numoops', name: 'Номер по ошибке', desc: 'номер прислали не туда, просят вернуть, а в итоге дарят ещё четыре', shot: 8.6, make: tplNumOops },
@@ -2061,9 +2065,9 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
-  const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id)); if (ptab === 'song') TL.sort((a, b) => (SONGS.indexOf(a.id) + 1 > 16 ? 99 : SONGS.indexOf(a.id)) - (SONGS.indexOf(b.id) + 1 > 16 ? 99 : SONGS.indexOf(b.id))); // новые — сверху
+  const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id)); if (ptab === 'song') TL.sort((a, b) => (SONGS.indexOf(a.id) + 1 > 17 ? 99 : SONGS.indexOf(a.id)) - (SONGS.indexOf(b.id) + 1 > 17 ? 99 : SONGS.indexOf(b.id))); // новые — сверху
   openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>
   <div class="seg ptabs">${[['song', 'Под музыку'], ['chat', 'Переписки'], ['mine', 'Мои · ' + ix.length]].map(([k, n]) => `<button type="button" data-d="ptab:${k}" class="${ptab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
   ${ptab !== 'mine' ? `<div class="tlist"><div class="trow"><button type="button" class="tgo" data-d="new"><span class="tpic plus">${ico('plus')}</span><span class="tt"><b>С нуля</b><small>Пустой чат, всё напишете сами</small></span></button></div>
@@ -2610,7 +2614,7 @@ window.APP = {
   hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
   TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank,
   projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },
-  beat: { apply: beatApply, media: id => MEDIA.get(id), add: addFiles, audio }, kit: { shop, gnft, FLYUI, DAY }, // авторитм и конструктор спама (beat.js)
+  beat: { apply: beatApply, media: id => MEDIA.get(id), add: addFiles, audio }, kit: { shop, gnft, numc, FLYUI, DAY }, // авторитм и конструктор спама (beat.js)
   dlg: openDlg, sheet: openSheet, closeDlg, profile, openFormat, now, help, exportDlg, pick, setTheme, saveFile, rec: recOther, look: openLook, undo: () => hist(undo, redo), show: id => { select(id, true); openItem(); }, // для tools.js: тема, файл, запись пачки, раздел «Вида», отмена, открыть сообщение
   giftPics: giftDlg, tour: () => window.TOUR && TOUR.start(tourApi), theme: uiTheme
 };

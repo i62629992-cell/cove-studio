@@ -239,17 +239,22 @@
   }
 
   /* ---------- конструктор спама ---------- */
-  let Z = null; const LOOK = [['haze', 'doodle'], ['grape', 'doodle'], ['dawn', 'doodle'], ['iris', ''], ['magenta', ''], ['berry', 'doodle'], ['black', 'space'], ['sapphire', 'doodle'], ['meadow', 'doodle'], ['cosmos', 'space']];
+  // наборы номеров: id, название, дизайн карточки. Страны без тех, что нельзя ставить в готовые ролики
+  const NUMS = [['numbow', 'Номера', 'bow'], ['numice', 'Номера во льду', 'ice'], ['numbear', 'Мишки с флагом', 'angelheart']], LAND = ['JP', 'US', 'FR', 'KR', 'BR', 'GB', 'IT', 'CA', 'DE', 'ES', 'SE', 'AE', 'FI', 'TR', 'CH', 'MX', 'NO', 'CN'], numOf = id => NUMS.find(q => q[0] === id);
+  const lands = (n, seed) => { const L = LAND.slice(); if (seed > 1) for (let i = L.length - 1, x = seed * 7919; i > 0; i--) { x = (x * 1103515245 + 12345) % 2147483648; const j = x % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, n); };
+  const numTiles = cur => NUMS.map(([id, name, d]) => `<button type="button" data-r="set:${id}" class="${id === cur ? 'on' : ''}" aria-pressed="${id === cur}"><i>${LAND.slice(0, 3).map(c => `<canvas data-n="${d}:${c}"></canvas>`).join('')}</i>${name}</button>`).join('');
+  const numPics = () => document.querySelectorAll('.rh-z canvas[data-n]').forEach(c => { const [d, cc] = c.dataset.n.split(':'), k = Math.min(3, devicePixelRatio || 1), P = A().blank(); A().fix(P); c.width = c.height = 40 * k; P.chat.theme = 'black'; window.CHAT.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'n', kind: 'nft', art: 'num:strip', country: cc, back: 'auto', num: '-' }, P.people.find(x => !x.me) || P.people[0], d, A().M); });
+  let Z = null; const LOOK = [['haze', 'doodle'], ['grape', 'doodle'], ['dawn', 'doodle'], ['iris', ''], ['magenta', ''], ['berry', 'doodle'], ['black', 'space'], ['sapphire', 'doodle'], ['meadow', 'doodle'], ['cosmos', 'space'], ['toneRed', 'doodle'], ['toneOrange', 'doodle'], ['toneMint', 'doodle'], ['toneBlue', 'doodle'], ['toneViolet', 'doodle'], ['tonePink', 'doodle']];
   async function spam() {
     if (!A()) return; A().stop(); halt(); S = null; if (G()) await G().ready; if (!G() || !G().list.length) { A().toast('Подарки не загрузились. Проверьте интернет'); return; }
-    const m = A().LS.get('cs.spam') || {}; Z = { text: m.text || 'ДАЙ ПОДАРОК', reply: m.reply ?? 'зря ты это начал', n: clamp(+m.n || 15, 3, 30), k: clamp(+m.k || 9, 3, 12), set: sets().some(q => q.id === m.set) ? m.set : 'black', theme: LOOK.some(q => q[0] === m.theme) ? m.theme : 'haze', seed: 1, file: null, a: null };
+    const m = A().LS.get('cs.spam') || {}; Z = { text: m.text || 'ДАЙ ПОДАРОК', reply: m.reply ?? 'зря ты это начал', n: clamp(+m.n || 15, 3, 30), k: clamp(+m.k || 9, 3, 12), set: numOf(m.set) || sets().some(q => q.id === m.set) ? m.set : 'black', theme: LOOK.some(q => q[0] === m.theme) ? m.theme : 'haze', seed: 1, file: null, a: null };
     const T = window.CHAT.THEMES, bg = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`;
     A().dlg(`<div class="rh rh-z"><h2>Конструктор спама</h2><div class="rh-top"><div><label class="f" for="rhT">Что пишем</label><input type="text" id="rhT" value="${esc(Z.text)}" maxlength="60" autocomplete="off"><label class="f" for="rhA">Что ответят</label><input type="text" id="rhA" value="${esc(Z.reply)}" maxlength="80" placeholder="Без ответа" autocomplete="off"></div><canvas class="rh-pv" aria-hidden="true"></canvas></div>
     <div class="rh-r"><b>Сколько раз</b>${step('n', Z.n, 'Сколько раз написать')}</div>
-    <div class="rh-r"><b>Подарков</b><button type="button" class="ib" data-r="mix" aria-label="Другие подарки">${MIX}</button>${step('k', Z.k, 'Сколько подарков')}</div>${setTiles(Z.set)}
+    <div class="rh-r"><b>Подарков</b><button type="button" class="ib" data-r="mix" aria-label="Другие подарки">${MIX}</button>${step('k', Z.k, 'Сколько подарков')}</div>${setTiles(Z.set).replace('strip">', 'strip">' + numTiles(Z.set))}
     <label class="f">Тема</label><div class="themes strip rh-th">${LOOK.filter(q => T[q[0]]).map(([k]) => `<button type="button" data-r="theme:${k}" class="${k === Z.theme ? 'on' : ''}" aria-pressed="${k === Z.theme}"><i style="background:${bg(T[k])};--o:${T[k].other};--m:${T[k].me}"></i>${T[k].n}</button>`).join('')}</div>
     <div class="rh-au"></div><div class="row rh-go"><button type="button" class="btn pri" data-r="make">Собрать ролик</button></div></div>`);
-    document.querySelectorAll('.rh-z .strip').forEach(s => { const on = s.querySelector('.on'); if (on) s.scrollLeft = on.offsetLeft - 60; }); audioRow(); again();
+    document.querySelectorAll('.rh-z .strip').forEach(s => { const on = s.querySelector('.on'); if (on) s.scrollLeft = on.offsetLeft - 60; }); numPics(); audioRow(); again();
   }
   function audioRow(say) {
     const d = document.querySelector('.rh-au'); if (!d) return; const w = Z.wait;
@@ -270,7 +275,7 @@
       return { B, W, end, r, g, need };
     };
     let q = go(0); if (z.a && z.a.drop && z.a.drop.t >= 12) { off = Math.round((z.a.drop.t - q.need - st) * 100) / 100; q = go(off); }
-    const { B, W, end, r, g } = q, slow = st > 0.62, L = []; let k = g; const ids = choose(z.set, z.k, z.seed); ids.forEach((id, i) => { L.push(K.gnft(+Math.min(1e3, B[k] ?? B[B.length - 1] + (k - B.length + 1) * st).toFixed(3), id)); k += !slow && i < Math.ceil(z.k / 3) ? 2 : 1; });
+    const { B, W, end, r, g } = q, slow = st > 0.62, L = []; let k = g; const num = numOf(z.set), ids = num ? lands(z.k, z.seed) : choose(z.set, z.k, z.seed); ids.forEach((id, i) => { const at = +Math.min(1e3, B[k] ?? B[B.length - 1] + (k - B.length + 1) * st).toFixed(3); L.push(num ? K.numc(at, id, { design: num[2], back: 'auto' }) : K.gnft(at, id)); k += !slow && i < Math.ceil(z.k / 3) ? 2 : 1; });
     const p = K.shop(text.slice(0, 40), Object.assign({}, K.FLYUI, { theme: z.theme, pattern: (LOOK.find(q => q[0] === z.theme) || [])[1] || '', unread: 2, msgTime: '12:29', slide: 0.3, glide: false }), L[L.length - 1][0] + 2.2, [K.DAY, ...W.map((t, i) => [t, 'text', 'me', { text, act: i ? Math.min(0.1, t - W[i - 1]) : 0, clock: 0.16 }]),
       ...(reply ? [[+B[r].toFixed(3), 'text', '', { text: reply, time: '12:30', act: +clamp(B[r] - end - 0.25, 0.3, 2.2).toFixed(3) }]] : []), ...L]); z.off = off; return p;
   }
@@ -297,7 +302,7 @@
     else if (a === 'sh') { S.shift = clamp(Math.round(S.shift * 100 + v / 10) / 100, -0.3, 0.3); redo(); }
     else if (a === 'mode') { S.mode = v; redo(); } else if (a === 'from') { S.from = v; redo(true); }
     else if (a === 'addOn') { S.addOn = true; S.add = Math.min(6, S.L.more); redo(); D.querySelector('.rh-add').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-    else if (a === 'set') { if (Z) { Z.set = v; Z.seed = 1; on('set'); again(); } else { S.set = v; S.seed = 1; if (!S.add) S.add = Math.min(6, S.L.more); redo(); } }
+    else if (a === 'set') { if (Z) { const was = !!numOf(Z.set), now = !!numOf(v); if (was !== now && Z.text === (was ? 'ДАЙ НОМЕР' : 'ДАЙ ПОДАРОК')) $('rhT').value = Z.text = now ? 'ДАЙ НОМЕР' : 'ДАЙ ПОДАРОК'; Z.set = v; Z.seed = 1; on('set'); again(); } else { S.set = v; S.seed = 1; if (!S.add) S.add = Math.min(6, S.L.more); redo(); } }
     else if (a === 'mix') { if (Z) { Z.seed++; again(); } else { S.seed++; redo(); } }
     else if (a === 'put') put(b); else if (a === 'theme') { Z.theme = v; on('theme'); again(); } else if (a === 'snd') file(zSound); else if (a === 'noSnd') { run++; Object.assign(Z, { file: null, a: null, off: 0, wait: false }); audioRow(); again(); } else if (a === 'make') build(b);
     else if (e.detail === 0 || !held) turn(a, +v);
