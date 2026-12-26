@@ -62,6 +62,7 @@
   THEMES.cherry = deepHue('Вишня', ['#d63d7c', '#2f0722', '#b0235f', '#5c1040'], '#4e1037', '#cf3673', '#ffbdd8', '52,6,36', 'rings');
   THEMES.cocoa = deepHue('Какао', ['#b07f58', '#2c1911', '#8f6040', '#4a2c1d'], '#44291b', '#a8734b', '#f2d3b5', '48,28,18', 'doodle');
   THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', '');
+  THEMES.grape = Object.assign(deepHue('Виноград', ['#8a4bff', '#4a1fc4', '#7a35f2', '#5a27d6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(40,14,120,0.5)', send: '#c2459f' });
   THEMES.graphite = deepHue('Графит', ['#768196', '#14171e', '#525c6e', '#262c38'], '#2b313d', '#5b6880', '#cdd8ea', '22,26,34', 'dots');
   THEMES.powder = paleHue('Пудра', ['#fde3e4', '#f2a8c0', '#fbd0d9', '#e9b2d2'], '#fff1f5', '#2b1220', '#c8407c', '176,92,128', 'hearts');
   THEMES.matcha = paleHue('Матча', ['#eef6d2', '#9fcb93', '#d6e9b8', '#8cc0a0'], '#f1fbdf', '#16240f', '#3f8a3a', '86,130,84', 'doodle');
@@ -1834,7 +1835,7 @@
     glass(ctx, ix, y, R - ix, h, h / 2, T, u);
     icon(ctx, 'stick', r0 - 22 * u * K, cy, is, T.inputInk);
     if (P.chat.giftIcon !== false && q.open < 1) { ctx.save(); ctx.globalAlpha = 1 - q.open; icon(ctx, 'gift', r0 - 54 * u * K, cy, is, T.inputInk); ctx.restore(); }
-    if (q.open > 0.02) { const bh = h - 7 * u, bw = bh * 1.12; ctx.save(); ctx.globalAlpha = Math.min(1, q.open * 1.4); ctx.translate(R - 3.5 * u - bw / 2 * q.open, cy); ctx.scale(q.open, q.open); ctx.fillStyle = FLY.blue; rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill(); icon(ctx, 'send', 0, 0, is * 0.86, '#fff'); ctx.restore(); }
+    if (q.open > 0.02) { const bh = h - 7 * u, bw = bh * 1.12; ctx.save(); ctx.globalAlpha = Math.min(1, q.open * 1.4); ctx.translate(R - 3.5 * u - bw / 2 * q.open, cy); ctx.scale(q.open, q.open); ctx.fillStyle = T.send || FLY.blue; rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill(); icon(ctx, 'send', 0, 0, is * 0.86, '#fff'); ctx.restore(); }
     ctx.save(); ctx.beginPath(); ctx.rect(ix + 8 * u, y, r0 - 38 * u * K - ix - 8 * u, h); ctx.clip(); ctx.font = font(fI, 400); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     if (q.text !== null) { const w = ctx.measureText(q.text).width, x = tx - Math.max(0, w - (r0 - 46 * u * K - tx)); ctx.fillStyle = T.gInk; ctx.fillText(q.text, x, cy); ctx.fillStyle = '#2f8cf2'; ctx.fillRect(x + w + 2 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
     else { ctx.globalAlpha = q.hint; ctx.fillStyle = T.inputInk; ctx.fillText('Сообщение', tx, cy); }
