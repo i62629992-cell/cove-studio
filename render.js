@@ -45,7 +45,7 @@
   const flat = (n, wall, ac, pill, ink) => mk('pink', { n, wall: ['l', wall, wall], me: ink[1], meInk: ink[0], ink: ink[0], gInk: ink[0], status: ink[0], accent: ac, link: ac, tick: ac, quote: ac, gSub: ac, mTime: ink[2], pill });
   THEMES.sky = Object.assign(flat('Голубой', '#bfe0fa', '#1f7fd0', 'rgba(96,150,196,0.88)', ['#0f1b26', '#e6f4ff', '#6d9cc2']), { frost: 'rgba(46,112,172,0.68)' });
   THEMES.air = mk('sky', { n: 'Небо', soft: 1, wall: ['g', '#a6e0f2', '#58aee2', '#8fd3ee', '#74c0ea'], pat: 'doodle', glass: 'rgba(52,122,152,0.62)', gLine: 'rgba(255,255,255,0.3)', gInk: '#fff', gSub: '#e6f6fd', status: '#fff', inputInk: '#e6f6fd', pill: 'rgba(38,98,126,0.8)', frost: 'rgba(20,84,114,0.5)' });
-  THEMES.lilac = flat('Сиреневый', '#d3c6f7', '#7a4fe0', 'rgba(136,118,196,0.88)', ['#17122a', '#efe9ff', '#9483c4']);
+  THEMES.lilac = Object.assign(flat('Сиреневый', '#d3c6f7', '#7a4fe0', 'rgba(136,118,196,0.88)', ['#17122a', '#efe9ff', '#9483c4']), { frost: 'rgba(104,82,168,0.7)' });
   THEMES.orange = mk('mandarin', { n: 'Апельсин', wall: ['l', '#efa662', '#dc8f49'], glass: '#fdebcd', pill: 'rgba(140,84,40,0.8)' });
   THEMES.silver = mk('pink', { n: 'Серебро', wall: ['m', '#b4b4b7', '#8f8f93', '#d2d2d5', '#7f7f84'], me: '#26262a', meInk: '#fff', mTime: '#b6b6bb', tick: '#e2e2e6', accent: '#3a3a3f', link: '#3a3a3f', quote: '#3a3a3f', gSub: '#7a7a80', glass: 'rgba(236,236,239,0.92)', gLine: 'rgba(255,255,255,0.5)', pill: 'rgba(98,98,103,0.85)', inputInk: '#6d6d73' });
   THEMES.lemon = flat('Лимонный', '#fbe9a4', '#b57a00', 'rgba(180,146,58,0.88)', ['#211a06', '#fff7da', '#b39a4c']);
@@ -65,7 +65,7 @@
   THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', '');
   THEMES.grape = Object.assign(deepHue('Виноград', ['#8a4bff', '#4a1fc4', '#7a35f2', '#5a27d6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(40,14,120,0.5)', send: '#c2459f' });
   // фоны роликов: персик в сирень, ровная сирень, светлый голубой, яркий розовый
-  THEMES.ultra = Object.assign(deepHue('Ультрафиолет', ['#8557f2', '#7a4ce8', '#8154ee', '#774ae6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(76,44,150,0.6)', send: '#c2459f' });
+  THEMES.ultra = Object.assign(deepHue('Ультра', ['#8557f2', '#7a4ce8', '#8154ee', '#774ae6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(76,44,150,0.6)', send: '#c2459f' });
   THEMES.dawn = Object.assign(paleHue('Персик и сирень', ['#f3bd97', '#c98fd8', '#e5a2c6', '#b781d2'], '#f3e2ff', '#23122e', '#8a3fb4', '150,86,156', 'doodle'), { frost: 'rgba(146,74,152,0.72)', pill: 'rgba(146,78,152,0.82)', glass: 'rgba(253,233,247,0.86)' });
   THEMES.iris = Object.assign(paleHue('Ирис', ['#b7a2ff', '#9f86f6', '#ab96fb', '#9a80f2'], '#f0eaff', '#1c1238', '#6a45e0', '104,78,196', ''), { frost: 'rgba(84,54,176,0.6)', pill: 'rgba(112,84,206,0.82)', glass: 'rgba(243,238,255,0.88)' });
   THEMES.haze = Object.assign(paleHue('Светлый голубой', ['#dfeaf5', '#c2d2e4', '#d5e2f0', '#b9cbdf'], '#dcf9b9', '#0f1a22', '#2a83d6', '118,138,158', 'doodle'), { mTime: '#58a64c', tick: '#4ea945', meInk: '#0c1608', send: '#1c86ee', glass: 'rgba(240,245,250,0.86)', pill: 'rgba(124,143,162,0.86)' });

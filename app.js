@@ -434,15 +434,15 @@ const tplBearWords = () => words('Только мишка', ['я жду', 'ми�
 /* Три песни, у каждой две версии: мишки с NFT и номера. mixG — мишка-ангел или NFT по списку, numG — номера одного вида */
 const mixG = (ids, o) => (t, line, i, x) => ids[i] ? gnft(t, ids[i], Object.assign({ line, pass: false }, ids[i] === 'toybear-2' ? { attrs: 'Модель: Tuxedo\nФон: Lemongrass' } : {}, x)) : angel(t, Object.assign({ line, late: false }, o, x));
 const numG = (land, design, last) => (t, line, i, x) => numc(t, land[i], Object.assign({ design: last && i === land.length - 1 ? last : design, back: 'auto', move: 'live', line }, x));
-const GREEN = { theme: 'meadow', pattern: 'doodle', msgTime: '22:46', giftIcon: false, slide: 0.3 }, greenT = () => { const B = onBeat(0.03, 0.406); return [-0.45, ...[3, 4, 5, 8, 11, 12, 13, 14].map(B)]; }, greenEnd = [6.93, 'text', '', { text: 'дарю всем тут @covesms', time: '22:51', act: 0.5 }];
-const tplGreenMix = () => under('Мишки по буквам', GREEN, 9.4, greenT(), ['он любит', 'Т', 'О', 'Н'], mixG({ 4: 'toybear-2', 5: 'cloverpin-146371', 6: 'jinglebells-3634', 7: 'homemadecake-88' }, { title: 'Подарок от @covesms' }), [greenEnd]);
-const tplGreenNum = () => under('Номера по буквам', GREEN, 9.4, greenT(), ['он любит', 'Т', 'О', 'Н'], numG(['JP', 'US', 'FR', 'KR', 'BR', 'IT', 'CA', 'GB', 'DE'], 'bow'), [greenEnd]);
-const PURPLE = { theme: 'ultra', pattern: 'doodle', msgTime: '20:14', unread: 32 }, purpleT = () => [-0.45, ...[9, 13, 18, 28, 34, 42, 48, 56, 64].map(onBeat(0.1, 0.11625))], TRIP = ['едем далеко', 'горы', 'снег', 'до самого утра', 'чай из термоса', 'очень горячий', 'мы с ней вдвоём', 'греемся у огня', 'красота'];
-const tplTripMix = () => under('Поехали, мишки и NFT', PURPLE, 9.3, purpleT(), TRIP, mixG({ 1: 'heartlocket-88', 3: 'berrybox-88', 5: 'holidaydrink-7', 7: 'lovecandle-88', 8: 'bondedring-22', 9: 'toybear-311' }));
-const tplTripNum = () => under('Поехали, номера', PURPLE, 9.3, purpleT(), TRIP, numG(['JP', 'US', 'FR', 'BR', 'SE', 'IT', 'KR', 'CA', 'ES', 'GB'], 'ice', 'angelheart'));
-const AZURE = { theme: 'azure', pattern: '', msgTime: '00:41', unread: 12, slide: 0.5 }, azureT = () => [-0.45, ...[5, 6, 8, 10, 12, 14].map(onBeat(0.395, 0.723))], FEEL = ['ночь смешалась с первым снегом', 'не хочу скучать', 'я хочу гулять', 'не хочу грустить', 'я хочу мечтать', 'холод не помеха', 'если рядом ты'];
-const tplFeelMix = () => under('О чувствах, мишки и NFT', AZURE, 12.6, azureT(), FEEL, mixG({ 1: 'toybear-233', 3: 'santahat-22', 5: 'toybear-235' }));
-const tplFeelNum = () => under('О чувствах, номера', AZURE, 12.6, azureT(), FEEL, numG(['JP', 'US', 'FR', 'KR', 'CA', 'GB', 'FI'], 'ice'));
+const LETTERS = { theme: 'lilac', pattern: '', msgTime: '22:46', giftIcon: false, slide: 0.3 }, greenT = () => { const B = onBeat(0.03, 0.406); return [-0.45, ...[3, 4, 5, 8, 11, 12, 13, 14].map(B)]; }, greenEnd = [6.93, 'text', '', { text: 'дарю всем тут @covesms', time: '22:51', act: 0.5 }];
+const tplGreenMix = () => under('Мишки по буквам', LETTERS, 9.4, greenT(), ['он любит', 'Т', 'О', 'Н'], mixG({ 4: 'toybear-2', 5: 'cloverpin-146371', 6: 'jinglebells-3634', 7: 'homemadecake-88' }, { title: 'Подарок от @covesms' }), [greenEnd]);
+const tplGreenNum = () => under('Номера по буквам', LETTERS, 9.4, greenT(), ['он любит', 'Т', 'О', 'Н'], numG(['JP', 'US', 'FR', 'KR', 'BR', 'IT', 'CA', 'GB', 'DE'], 'bow'), [greenEnd]);
+const TRIPC = { theme: 'lilac', pattern: '', msgTime: '20:14', unread: 32 }, purpleT = () => [-0.45, ...[9, 13, 18, 28, 34, 42, 48, 56, 64].map(onBeat(0.1, 0.11625))], TRIP = ['едем далеко', 'горы', 'снег', 'до самого утра', 'чай из термоса', 'очень горячий', 'мы с ней вдвоём', 'греемся у огня', 'красота'];
+const tplTripMix = () => under('Поехали, мишки и NFT', TRIPC, 9.3, purpleT(), TRIP, mixG({ 1: 'heartlocket-88', 3: 'berrybox-88', 5: 'holidaydrink-7', 7: 'lovecandle-88', 8: 'bondedring-22', 9: 'toybear-311' }));
+const tplTripNum = () => under('Поехали, номера', TRIPC, 9.3, purpleT(), TRIP, numG(['JP', 'US', 'FR', 'BR', 'SE', 'IT', 'KR', 'CA', 'ES', 'GB'], 'ice', 'angelheart'));
+const FEELC = { theme: 'lilac', pattern: '', msgTime: '00:41', unread: 12, slide: 0.5 }, azureT = () => [-0.45, ...[5, 6, 8, 10, 12, 14].map(onBeat(0.395, 0.723))], FEEL = ['ночь смешалась с первым снегом', 'не хочу скучать', 'я хочу гулять', 'не хочу грустить', 'я хочу мечтать', 'холод не помеха', 'если рядом ты'];
+const tplFeelMix = () => under('О чувствах, мишки и NFT', FEELC, 12.6, azureT(), FEEL, mixG({ 1: 'toybear-233', 3: 'santahat-22', 5: 'toybear-235' }));
+const tplFeelNum = () => under('О чувствах, номера', FEELC, 12.6, azureT(), FEEL, numG(['JP', 'US', 'FR', 'KR', 'CA', 'GB', 'FI'], 'ice'));
 const tplNumWhy = () => { const B = onBeat(0.16, 0.282); return shop('Зачем он спамит номерами', Object.assign({}, FLYUI, { theme: 'toneViolet', pattern: '', unread: 67, giftIcon: false, capTop: true, caption: 'Зачем он спамит номерами?😭😭😭', confetti: 'rain', confBack: false, confK: 0.8, nftK: 0.84 }), 11, [DAY,
   ...[['JP', 'bow'], ['US', 'ice'], ['FR', 'bow'], ['KR', 'nft'], ['BR', 'angelheart'], ['GB', 'bow'], ['IT', 'ice'], ['DE', 'bow'], ['CA', 'angelheart']].map(([c, design], i) => numc(B(i * 4), c, Object.assign({ design, back: 'auto' }, i ? {} : { late: true })))]); };
 const tplNumNY = () => shop('Номера в полночь', Object.assign({}, FLYUI, { theme: 'frost', pattern: 'snow', snow: true, unread: 31, msgTime: '23:59', slide: 0.3, glide: false }), 13.8, [DAY, [-0.49, 'text', 'me', { text: 'КОВЕ А НОМЕР НА НГ БУДЕТ???' }], [1, 'text', '', { text: 'сколько времени?', act: 0.7 }],
@@ -472,12 +472,12 @@ const GIFTT = [
   { id: 'sspam', name: 'Спам мишками', desc: 'спам в ответ на спам: мишки-ангелы сыплются, чат очищен', shot: 10.3, make: tplSpamBear },
   { id: 'snew', name: 'Полночь', desc: 'отсчёт до Нового года, и в полночь сыплются новогодние NFT, на фоне идёт снег', shot: 9.4, make: tplNewYear },
   { id: 'numask', name: 'Дай номер', desc: 'выпрашивает номер спамом, и на удары сыплются NFT-номера девяти стран', shot: 9.8, make: tplNumAsk },
-  { id: 'greenmix', name: 'Мишки по буквам', desc: 'мишки-ангелы называют слово по буквам, потом быстро летят NFT, зелёный фон', shot: 3.0, make: () => tplGreenMix() },
+  { id: 'greenmix', name: 'Мишки по буквам', desc: 'мишки-ангелы называют слово по буквам, потом быстро летят NFT, сиреневый фон', shot: 3.0, make: () => tplGreenMix() },
   { id: 'greennum', name: 'Номера по буквам', desc: 'то же с номерами: флаги-сердца с бантом под каждый удар', shot: 3.0, make: () => tplGreenNum() },
-  { id: 'tripmix', name: 'Поехали, мишки и NFT', desc: 'десять подарков с подписями под слова песни, фиолетовый фон', shot: 7.2, make: () => tplTripMix() },
+  { id: 'tripmix', name: 'Поехали, мишки и NFT', desc: 'десять подарков с подписями под слова песни, сиреневый фон', shot: 7.2, make: () => tplTripMix() },
   { id: 'tripnum', name: 'Поехали, номера', desc: 'номера в живом льду под слова песни, в конце мишка с флагом', shot: 6.3, make: () => tplTripNum() },
-  { id: 'feelmix', name: 'О чувствах, мишки и NFT', desc: 'медленные мишки и голубые NFT под слова песни, лазурный фон', shot: 5.8, make: () => tplFeelMix() },
-  { id: 'feelnum', name: 'О чувствах, номера', desc: 'медленные номера в живом льду под слова песни, лазурный фон', shot: 5.8, make: () => tplFeelNum() },
+  { id: 'feelmix', name: 'О чувствах, мишки и NFT', desc: 'медленные мишки и голубые NFT под слова песни, сиреневый фон', shot: 5.8, make: () => tplFeelMix() },
+  { id: 'feelnum', name: 'О чувствах, номера', desc: 'медленные номера в живом льду под слова песни, сиреневый фон', shot: 5.8, make: () => tplFeelNum() },
   { id: 'icewords', name: 'Только лёд', desc: 'шесть номеров в живом льду с подписями под слова песни, ровный голубой фон', shot: 5.6, make: () => tplIceWords() },
   { id: 'bearwords', name: 'Только мишка', desc: 'мишки-ангелы с подписями под слова песни, ровный голубой фон', shot: 5.6, make: () => tplBearWords() },
   { id: 'numfast', name: 'Быстрый спам номерами', desc: 'спам в ответ на спам: 31 номер за четыре секунды под бит, ровный сиреневый фон', shot: 10.1, make: () => tplNumFast() },
