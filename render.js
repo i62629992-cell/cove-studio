@@ -1015,8 +1015,8 @@
     gift: { w: 260, h: 234, r: 26, line: 1, frame: 1, flag: [130, 64, 114], flat: 1, fill(c, o) { giftBack(c, o, 260, 234 - o.cut, 64); },
       text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 128, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 155, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 196, t); }, stars: [] },
     // без строчки название и кнопка сдвигаются к центру
-    bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290 - o.cut, 90); },
-      text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 - e * 9, t); }, stars: [] },
+    bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290 + o.more - o.cut, 90); },
+      text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); if (o.big) bigDraw(c, o.big, 130, 199, o.age); else songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 + o.more - e * 9, t); }, stars: [] },
     heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more - o.cut; if (SHEER[o.bk[0]]) sheer(c, o, 212, H); else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
       text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 106, 149.5, 190, 16.5, 700, '#fff'); c.font = font(12.6, 500); c.fillStyle = 'rgba(255,255,255,0.96)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 106, 168.5 + i * 15.5)); giftBtn(c, o, 106, 204 + o.more, t, 1); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
@@ -1042,12 +1042,13 @@
       text(c, o) { txt(c, o.code + ' · ' + o.name, 98, 193.5, 118, 14, 800, '#3a2205'); if (o.num) txt(c, o.num, 98, 163, 80, 12, 800, 'rgba(40,60,95,0.75)'); }, stars: [] },
   };
   // дополнительные дизайны и анимации номеров — в numfx.js
-  const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, giftBack, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a) };
+  const HX = { clamp, ease, back, hash, rnd, font, rr, txt, fitText, songLine, bands, glow2, tone, hexA, sparkle, star5, cloth, sprite, layer, giftBtn, giftBack, wrap, cover, GOLD5, HOLO, numLabel, numInfo, fitCanvas: (...a) => fitCanvas(...a), bigDraw: (...a) => bigDraw(...a) };
   const FXN = Object.assign({ designs: {}, names: {} }, window.NUMFX && window.NUMFX(HX));
   const LOGIN = window.PHONEFX({ clamp, rr, FONT, layer: (...a) => layer(...a) }); // сцена «Ввод номера» — в phonefx.js
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
+  const BIGS = { bow: 1, angel: 1, angelheart: 1 }; // дизайны, где строчка бывает крупной
   function numDesign(ctx, e, env, d) {
-    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: btnOf(it, env.P), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.move = it.move; o.head = (it.head || '').trim();
+    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: btnOf(it, env.P), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.age = t - e.show; o.big = BIGS[it.design] ? bigRows(ctx, it, env.P, 236, 1) : null; if (o.big) { o.more = Math.max(0, o.big.h - 21); d = Object.assign({}, d, { h: d.h + o.more }); } o.move = it.move; o.head = (it.head || '').trim();
     if (d.grow) { const cut = w => wrap(ctx, o.line, w, font(12.6, 500)).slice(0, 6).map(l => l.segs.map(g => g.s).join('').trim()); o.rows = o.line ? cut(186) : []; for (let w = 180, n = o.rows.length; n > 1 && [...o.rows[n - 1]].length < 4 && w > 110; w -= 6) { const q = cut(w); if (q.length > n) break; o.rows = q; } // смайлик не остаётся один на строке
       o.more = o.rows.length ? (o.rows.length - 1) * 15.5 : -18; d = Object.assign({}, d, { h: d.h + o.more }); }
     o.cut = o.btn ? 0 : { gift: o.line ? 38 : 62, bow: o.line ? 46 : 56, heart: 40 }[it.design] || 0; if (o.cut) d = Object.assign({}, d, { h: d.h - o.cut }); // без кнопки карточка ниже
@@ -1275,6 +1276,22 @@
     return L.map(l => ({ l, w: l.length ? l[l.length - 1].x + l[l.length - 1].m : 0 }));
   }
   const boldDraw = (ctx, L, cx, y, lh) => { ctx.textAlign = 'left'; L.forEach((o, i) => o.l.forEach(s => { ctx.font = s.f; ctx.fillText(s.k, cx - o.w / 2 + s.x, y + i * lh); })); };
+  /* Крупная строчка под музыку (chat.lineBig — размер, 1 = обычный крупный). it.lineAt — через сколько секунд после появления карточки
+     приходит каждое слово; без него видна вся строчка сразу. Строка каждый миг стоит по центру: новое слово раздвигает её мягко */
+  function bigRows(ctx, it, P, maxW, one) { // one — сколько точек в единице размера
+    const s = (it.line || '').trim(), K = +P.chat.lineBig || 0; if (!s || !K) return null; const W = s.split(/\s+/), px0 = 27 * one * Math.min(K, 1.6);
+    const lay = (px, w) => { ctx.font = font(px, 800); const sp = px * 0.26, R = [[]]; let x = 0; W.forEach((k, i) => { const m = ctx.measureText(k).width; if (R[R.length - 1].length && x + m > w) { R.push([]); x = 0; } R[R.length - 1].push({ k, i, x, m }); x += m + sp; }); return R; };
+    const wide = R => Math.max(...R.map(q => q[q.length - 1].x + q[q.length - 1].m)); let px = px0, R = lay(px, maxW);
+    if (R.length === 2 && wide(lay(px * 0.86, maxW)) <= maxW && lay(px * 0.86, maxW).length === 1) while (R.length > 1) R = lay(px *= 0.98, maxW); // чуть не влезло в одну строку — ужимаем
+    while ((R.length > 2 || wide(R) > maxW) && px > px0 * 0.5) R = lay(px *= 0.97, maxW);
+    for (let w = maxW * 0.97, n = R.length; n === 2 && w > maxW * 0.5; w *= 0.97) { const q = lay(px, w); if (q.length > n || wide(q) > w) break; R = q; }
+    return { px, R, lh: px * 1.16, h: R.length * px * 1.16, at: Array.isArray(it.lineAt) ? it.lineAt : null };
+  }
+  function bigDraw(ctx, B, cx, y, a) { // y — верх строчки, a — секунды от появления карточки
+    const T0 = i => B.at ? +(B.at[i] ?? B.at[B.at.length - 1]) || 0 : -9, D = 0.13; ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(B.px, 800); const al = ctx.globalAlpha;
+    B.R.forEach((row, j) => { let w = 0; row.forEach(q => { const k = ease((a - T0(q.i)) / D); w += (q.x + q.m - w) * (k > 0 ? k : 0); }); row.forEach(q => { const k = clamp((a - T0(q.i)) / D, 0, 1); if (k <= 0) return; ctx.globalAlpha = al * Math.min(1, k * 1.6); ctx.fillText(q.k, cx - w / 2 + q.x + (1 - ease(k)) * B.px * 0.35, y + (j + 0.5) * B.lh); }); });
+    ctx.restore();
+  }
   /* Подарок с родной анимацией из gifts.js: it.gift — какой, it.g — его запись */
   const giftOf = it => it.gift && window.GIFTS ? it.g || GIFTS.get(it.gift) || { kind: 'star' } : null;
   const giftPic = (ctx, it, x, y, size, t) => GIFTS.draw(ctx, it.gift, x, y, size, t, { once: !!it.once, fast: true });
@@ -1299,8 +1316,8 @@
     const { u, P, T, t } = env, it = e.it, n = parseInt(it.stars, 10) || 0, W = Math.min(262 * u, env.S.w - 26 * u), artS = 146 * u * clamp(+P.chat.artK || 1, 0.6, 1.3), z = legible(env), hs = z(14, 12.4), ts = z(18, 14.6), px = z(16, 13.4), bs = z(15.5, 12.8), v = env.v, a = t - e.reveal, col = T.frost || (T.ink === '#fff' ? 'rgba(66,66,78,0.62)' : 'rgba(20,24,36,0.42)');
     const head = it.label === '-' || env.P.chat.noHead ? '' : it.label || (e.me ? 'Вы отправили подарок' + (n ? ' за **' + starWord(n, 'звезду', 'звезды', 'звёзд') + '**' : '') : '**' + e.p.name + '** отправил(а) Вам подарок' + (n ? ' стоимостью **' + starWord(n, 'звезда', 'звезды', 'звёзд') + '**' : ''));
     const HL = head ? boldLines(ctx, head, Math.min(env.S.w - 70 * v, Math.max(W + 34 * u, 262 * v)), hs, 560) : [], hl = hs * 18 / 14, headH = HL.length ? HL.length * hl + 7 * v + 9 * u : 0, title = it.title || (e.me ? 'Подарок для ' + toWho(P) : 'Подарок от ' + e.p.name), btn = btnOf(it, P);
-    const lh = px * 1.3, text = (it.line || '').trim() || (it.sing ? '' : giftNote(it, e, P)); let LS = text ? boldLines(ctx, text, W - 26 * u, px, 500) : []; for (let m = W - 32 * u; LS.length > 1 && m > W * 0.4; m -= 6 * u) { const q = boldLines(ctx, text, m, px, 500); if (q.length > LS.length) break; LS = q; } // ровные строки
-    const bh = bs * 40 / 15.5, ch = 14 * u + artS + ts * 20 / 18 + 8 * u + (LS.length ? LS.length * lh + 3 * u : 0) + (btn ? 13 * u + bh : 0) + 15 * u;
+    const BG = bigRows(ctx, it, P, W - 24 * u, u), lh = px * 1.3, text = BG ? '' : (it.line || '').trim() || (it.sing ? '' : giftNote(it, e, P)); let LS = text ? boldLines(ctx, text, W - 26 * u, px, 500) : []; for (let m = W - 32 * u; LS.length > 1 && m > W * 0.4; m -= 6 * u) { const q = boldLines(ctx, text, m, px, 500); if (q.length > LS.length) break; LS = q; } // ровные строки
+    const bh = bs * 40 / 15.5, ch = 14 * u + artS + ts * 20 / 18 + 8 * u + (LS.length ? LS.length * lh + 3 * u : 0) + (BG ? BG.h + 5 * u : 0) + (btn ? 13 * u + bh : 0) + 15 * u;
     return { w: W, h: headH + ch, center: 1, draw(ctx, x, y) {
       const cx = x + W / 2, py = y + headH, R = 28 * u, acy = py + 14 * u + artS / 2;
       if (HL.length) { const hw = Math.max(...HL.map(l => l.w)) + 24 * v, hh = HL.length * hl + 7 * v; rr(ctx, cx - hw / 2, y, hw, hh, Math.min(hh / 2, 14 * v)); frost(ctx, col); ctx.fillStyle = '#fff'; boldDraw(ctx, HL, cx, y + hs * 0.98 + 3.5 * v, hl); }
@@ -1308,7 +1325,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 0.8 * u; rr(ctx, x, py, W, ch, R); ctx.stroke();
       openFx(ctx, e, env, cx, acy, acy + artS * 0.42, 96 * u, { x, y: py, w: W, h: ch, noHalo: true, pop: R, col: '#ffffff' }, (sc, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.translate(cx, acy); ctx.scale(sc, sc); giftPic(ctx, it, 0, 0, artS, Math.max(0, a)); ctx.restore(); });
       let ty = py + 14 * u + artS + ts * 20 / 18; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = font(ts, 700); { const w = ctx.measureText(title).width; if (w > W - 24 * u) ctx.font = font(ts * Math.max(0.78, (W - 24 * u) / w), 700); } ctx.fillText(fit(ctx, title, W - 23 * u), cx, ty); ty += 8 * u;
-      if (LS.length) { boldDraw(ctx, LS, cx, ty + px * 1.02, lh); ty += LS.length * lh + 3 * u; }
+      if (LS.length) { boldDraw(ctx, LS, cx, ty + px * 1.02, lh); ty += LS.length * lh + 3 * u; } if (BG) { bigDraw(ctx, BG, cx, ty + 3 * u, t - e.show); ty += BG.h + 5 * u; ctx.fillStyle = '#fff'; }
       if (btn) { ty += 13 * u; ctx.font = font(bs, 700); const bw = Math.max(146 * u, ctx.measureText(btn).width + 40 * u); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(ctx, cx - bw / 2, ty, bw, bh, bh / 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(btn, cx, ty + bh / 2 + 0.5 * u); ctx.textBaseline = 'alphabetic'; }
     } };
   }
@@ -1365,10 +1382,10 @@
       : gf ? giftRows(it, gf) : own ? [] : isPh ? [['Код', (phone.match(/^\+\d+/) || ['+888'])[0]], ['Тип', 'Анонимный'], ['Фон', bk[0]]]
       : [['Модель', art === 'avatar' ? e.p.name : artName(art)], ['Фон', bk[0]], ['Узор', window.ART && ART.sym && ART.sym[art] ? 'Свой значок' : 'Звёзды']];
     if (it.attrs === '-' || P.chat.noAttrs) attrs = [];
-    const song = (coll || gf) && (it.line || '').trim() ? wrap(ctx, it.line.trim(), W - 30 * u, font(ls, 600)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : null; if (song) attrs = []; // строчка песни вместо характеристик
+    const BG = (coll || gf) && bigRows(ctx, it, P, W - 24 * u, u), song = !BG && (coll || gf) && (it.line || '').trim() ? wrap(ctx, it.line.trim(), W - 30 * u, font(ls, 600)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : null; if (song || BG) attrs = []; // строчка песни вместо характеристик
     const btn = btnOf(it, P);
     const artK = clamp(+P.chat.artK || 1, 0.6, 1.3), artS = 150 * u * artK;
-    const bh = bs * 38 / 15, ch = 14 * u + artS + 8 * u + ts + 6 * u + ss * 20 / 13.5 + (song ? 8 * u + song.length * ll : 0) + (attrs.length ? 10 * u + attrs.length * al : 0) + (btn ? 14 * u + bh : 0) + 16 * u;
+    const bh = bs * 38 / 15, ch = 14 * u + artS + 8 * u + ts + 6 * u + ss * 20 / 13.5 + (song ? 8 * u + song.length * ll : 0) + (BG ? 8 * u + BG.h : 0) + (attrs.length ? 10 * u + attrs.length * al : 0) + (btn ? 14 * u + bh : 0) + 16 * u;
     const H = headH + ch + 8 * u;
     return { w: W, h: H, center: 1, draw(ctx, x, y) {
       const cx = x + W / 2;
@@ -1409,7 +1426,7 @@
       let ty = iy + 14 * u + artS + 8 * u + ts;
       ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; const tw = iw - Math.min(24 * u, 14 * v); for (let f = ts; f >= Math.min(ts * 13 / 18, 10 * v); f -= ts / 36) { ctx.font = font(f, 700); if (ctx.measureText(title).width <= tw) break; } ctx.fillText(fit(ctx, title, tw), cx, ty);
       ty += 6 * u + ss * 15 / 13.5; ctx.font = font(ss, 400); ctx.fillStyle = dim; ctx.fillText(fit(ctx, sub, iw - 24 * u), cx, ty);
-      if (song) { ty += 8 * u; ctx.font = font(ls, 600); ctx.fillStyle = '#fff'; song.forEach((l, i) => ctx.fillText(l, cx, ty + ls * 15 / 14.5 + i * ll)); ty += song.length * ll; }
+      if (song) { ty += 8 * u; ctx.font = font(ls, 600); ctx.fillStyle = '#fff'; song.forEach((l, i) => ctx.fillText(l, cx, ty + ls * 15 / 14.5 + i * ll)); ty += song.length * ll; } if (BG) { bigDraw(ctx, BG, cx, ty + 8 * u, t - e.show); ty += 8 * u + BG.h; }
       if (attrs.length) {
         ty += 10 * u;
         let as = as0; const wide = f => { ctx.font = font(f, 400); const k = Math.max(...attrs.map(a => ctx.measureText(a[0]).width)); ctx.font = font(f, 700); return k + 12 * u + Math.max(...attrs.map(a => ctx.measureText(a[1]).width)); }; while (as > as0 * 0.8 && wide(as) > iw - 16 * u) as -= as0 / 40; // длинные названия — чуть мельче, а не с многоточием
