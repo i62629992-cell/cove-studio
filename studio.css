@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Студия Cove, вид «Витрина»: поверхности тёмные и спокойные, цвет приносят подарки.
    Тёмная тема — класс .dark на html (по умолчанию), без него светлая. Красный только у главного действия, синий — выбранное и ссылки. */
 :root{color-scheme:light;
@@ -19,6 +20,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,textarea,select{font:inherit;color:inherit}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],[data-copy]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+video{-webkit-touch-callout:default}
+@media print{body{display:none}}
 button{cursor:pointer;-webkit-user-select:none;user-select:none;border:0;background:none;padding:0;transition:transform .12s,background .15s,color .15s}
 button:active:not(:disabled,.blk,.grab,.h){transform:scale(.97)}
 button:disabled{cursor:default}
@@ -241,6 +246,18 @@ details[open]>summary>svg:last-child{transform:rotate(90deg)}
 .tb{min-height:82px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;gap:6px;font-size:13px;font-weight:500;line-height:1.15;color:var(--ink);text-align:center}
 .tb i{width:46px;height:46px;border-radius:15px;background:var(--fill);display:grid;place-items:center}
 .tb i svg{width:23px;height:23px}
+.tg.wd{grid-template-columns:repeat(6,minmax(0,1fr));background:var(--pan2);border-radius:18px;padding:8px 6px 6px;margin-bottom:12px;gap:2px}
+.tg.wd .tb{min-height:76px;font-size:12px;padding-top:6px}
+.tg.wd i{color:#fff;width:42px;height:42px;border-radius:14px}
+@media (max-width:430px){.tg.wd{grid-template-columns:repeat(3,minmax(0,1fr))}.tg.wd .tb{font-size:13px}}
+.tgh{margin:16px 0 8px;font-size:15px;font-weight:600}
+.pr{display:flex;flex-wrap:wrap;gap:8px}
+.pr button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);font-size:14.5px;font-weight:500}
+.mams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mams button{border-radius:14px;overflow:hidden;aspect-ratio:1}
+.mams img{width:100%;height:100%;display:block;object-fit:cover}
+.mams .on{box-shadow:0 0 0 2.5px var(--link)}
+.pkg img{width:34px;height:34px;border-radius:9px;object-fit:cover;margin:-4px 2px -4px -6px}
 
 /* ---------- люди и файлы ---------- */
 .prof{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:10px 14px 10px 12px;border-radius:16px;background:var(--pan2);text-align:start;position:relative;overflow:hidden;color:var(--ink)}

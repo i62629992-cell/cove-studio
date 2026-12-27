@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Cove chat studio — сборка файла MP4 / MOV из готовых кусков WebCodecs.
    Видео: H.264 (avcC из VideoEncoder). Звук: AAC или Opus (из AudioEncoder) либо несжатый PCM 16 бит (MOV, 'sowt').
    moov пишется перед mdat («быстрый старт»), каждый кадр — отдельный кусок, поэтому смещения считаются просто.

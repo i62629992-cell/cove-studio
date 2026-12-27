@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* music.js — procedural background music for the chat-video editor.
    Pure WebAudio synthesis (no files, no network), all patterns original.
    API: MUSIC.presets, MUSIC.start(ac, dest, id, offset, vol) -> {stop, setVolume, position},

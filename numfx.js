@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Дополнительные дизайны NFT-номеров. h — помощники из render.js.
    Тяжёлое рисуем один раз: fill/over кэширует render.js, остальное — part() ниже.
    Всё движение — чистая функция age и t: экспорт идёт по кадрам. */
@@ -161,5 +162,8 @@ window.NUMFX = h => {
 
   const angelheart = Object.assign({}, angel, { art: (c, o, a, t) => window.BEAR.draw(c, { cc: o.cc, a, t }) });
 
-  return { designs: { ice, angel, angelheart, pass, box }, names: { ice: 'Лёд', angel: 'Мишка-ангел', angelheart: 'Мишка с сердцем', pass: 'Паспорт', box: 'Коробка' } };
+  // Мамонт поднимает хоботом сердце-флаг, на шее шарф-флаг; it.skin — расцветка (рисунок в mammoth.js)
+  const mammoth = Object.assign({}, angel, { art: (c, o, a, t) => { c.translate(-4, 0); c.scale(1.2, 1.2); window.MAMMOTH.draw(c, { skin: o.skin || 'ginger', cc: o.cc, a, t }); } });
+
+  return { designs: { ice, mammoth, angel, angelheart, pass, box }, names: { ice: 'Лёд', mammoth: 'Мамонт', angel: 'Мишка-ангел', angelheart: 'Мишка с сердцем', pass: 'Паспорт', box: 'Коробка' } };
 };

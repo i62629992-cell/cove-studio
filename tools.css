@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* вариант, пачка, проверка, обложка, стиль */
 #tMore{display:flex;align-items:center;gap:7px;height:44px;padding:0 15px 0 12px;margin-left:auto;border-radius:13px;background:var(--fill);font-weight:600;font-size:15px;flex:none}
 #tMore+.tsel{margin-left:0}
@@ -13,7 +14,7 @@
 .tl-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .tl-2 .btn{white-space:nowrap;padding:0 8px}
 
-#tlPack>.row,#tlDone>.row,#tlCheck>.row,#tlCover>.row,#tlStyle>.row{margin-top:16px}
+#tlPack>.row,#tlDone>.row,#tlCheck>.row,#tlCover>.row,#tlStyle>.row,#tlAll>.row,#tlLen>.row,#tlSpam>.row{margin-top:16px}
 @media (max-width:559px){#tlPack>.row,#tlDone>.row{flex-direction:column;align-items:stretch}}
 
 /* кадры варианта */
@@ -21,8 +22,8 @@
 .tl-fr canvas{display:block;width:100%;border-radius:12px;background:var(--fill)}
 .tl-gs{display:flex;gap:5px;margin:10px 0 0;overflow:hidden}
 .tl-gs img{width:34px;height:34px;border-radius:9px;flex:0 1 34px;min-width:18px;object-fit:cover;background:var(--fill)}
-#tlVar .hues,#tlStyle .hues{margin:0 -18px 6px;padding:2px 18px}
-#tlVar .hues button,#tlStyle .hues button{min-height:44px;border-radius:22px}
+#tlVar .hues,#tlStyle .hues,#tlAll .hues,#tlLen .hues,#tlSpam .hues{margin:0 -18px 6px;padding:2px 18px}
+#tlVar .hues button,#tlStyle .hues button,#tlAll .hues button,#tlLen .hues button,#tlSpam .hues button{min-height:44px;border-radius:22px}
 
 /* пачка */
 .tl-pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
@@ -71,8 +72,14 @@
 .tl-pick .on{box-shadow:0 0 0 2px var(--link)}
 
 /* свой стиль */
-#tlStyle .strip{margin:0 -18px;padding:3px 18px 4px}
-#tlStyle .themes.strip button{flex:0 0 100px;white-space:normal;line-height:1.2;justify-content:flex-start}
+#tlStyle .strip,#tlAll .strip{margin:0 -18px;padding:3px 18px 4px}
+#tlStyle .themes.strip button,#tlAll .themes.strip button{flex:0 0 100px;white-space:normal;line-height:1.2;justify-content:flex-start}
 .themes i.tl-any{display:grid;place-items:center;background:var(--fill);color:var(--ink2)}
 .themes i.tl-any::before,.themes i.tl-any::after{display:none}
-@media (min-width:560px){#tlVar .hues,#tlStyle .hues,#tlStyle .strip,.tl-pick{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
+@media (min-width:560px){#tlAll .hues,#tlLen .hues,#tlSpam .hues,#tlAll .strip,#tlVar .hues,#tlStyle .hues,#tlStyle .strip,.tl-pick{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
+
+/* длина ролика */
+.tl-big{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0 10px}
+.tl-big b{font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tl-big span{font-size:17px;color:var(--mut)}
+#tlLen input[type=range]{margin-bottom:14px}

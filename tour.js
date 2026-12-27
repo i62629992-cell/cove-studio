@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Вход и пошаговая инструкция. Наружу: TOUR.welcome(api), TOUR.start(api). Стили — в конце studio.css */
 (function () {
   'use strict';

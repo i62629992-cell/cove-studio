@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Главное меню, витрина подарков и галерея сценариев.
    Поверхности тёмные и спокойные, цвет приносят сами подарки. */
 #home,.c-shop,dialog.cat{--hf:var(--head,Unbounded,'Golos Text',sans-serif);--uf:var(--ui,'Golos Text',Inter,system-ui,sans-serif);--lk:var(--link,#1f7ae0);--r:14px;--e:cubic-bezier(.2,.8,.2,1);font-family:var(--uf)}

@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* tools.js — ещё вариант, пачка, проверка, обложка, свой стиль: window.TOOLS.
    Всё собрано из того, что уже умеет студия: проект меняется через APP.change, кадры рисует CHAT.render, подарки — GIFTS.draw, запись — exportVideo из app.js. */
 (function () {
@@ -333,17 +334,69 @@
   function face() { styRead(); const f = Y, file = () => { Y = f; style(true); A().pick('_tl', 'image/*'); }; if (!window.CATALOG?.face || !G()?.list.length) return file(); CATALOG.face(async id => { Y = f; if (id === 'file') return file(); if (/^gift:/.test(id || '')) await G().media(id.slice(5))?.p; Y.avatar = id; style(true); }, { cur: Y.avatar, own: ['builtin:covesms'], title: 'Фото' }); }
   function styleSave() { styRead(); LS().set('cs.style', Y); const on = Y.on; A().closeDlg(); if (on) A().toast('Новые ролики будут такими. Этот тоже?', 'Да', () => { A().change(() => A().mine(A().P)); G().need(A().P).then(() => A().draw()); }); else A().toast('Сохранено, стиль выключен'); }
 
+  /* ---------- 6. поменять у всех: размер, дизайн номеров, фон, ник и кнопка сразу во всём ролике ---------- */
+  const isNum = i => i.kind === 'nft' && /^num:/.test(i.art || ''), wallBg = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`;
+  const chip = (d, on, n) => `<button type="button" data-d="tl:${d}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${esc(n)}</button>`, SIZE = [[0.7, 'Мельче'], [0.8, 'Обычные'], [0.9, 'Крупнее'], [1, 'Большие']];
+  function all() {
+    if (busyOr()) return; A().stop(); const P = A().P, c = P.chat, N = P.items.filter(isNum), T = C().THEMES, gifts = P.items.some(i => i.kind === 'nft'), y = $('tlAll') ? $('dlgBody').scrollTop : 0, X = [...($('tlAll')?.querySelectorAll('.hues,.strip') || [])].map(e => e.scrollLeft), des = N.length && N.every(i => (i.design || 'strip') === (N[0].design || 'strip')) ? N[0].design || 'strip' : '', size = SIZE.reduce((a, b) => Math.abs(b[0] - (+c.nftK || 0.8)) < Math.abs(a[0] - (+c.nftK || 0.8)) ? b : a)[0], hero = P.people.find(p => !p.me);
+    A().dlg(`<div id="tlAll"><h2>Поменять у всех</h2><div class="tl-fr">${cvsOf(P, 3)}</div>
+    ${N.length ? `<label class="f">Дизайн всех номеров</label><div class="hues">${Object.entries(C().DESIGNS).map(([k, n]) => chip('ades:' + k, des === k, n)).join('')}</div>` : ''}
+    ${gifts ? `<label class="f">Размер подарков</label><div class="seg">${SIZE.map(([k, n]) => `<button type="button" data-d="tl:asize:${k}" class="${size === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+    <label class="f">Фон чата</label><div class="themes strip">${Object.entries(T).filter(([, v]) => v.wall && /^#/.test(v.wall[1])).map(([k, v]) => `<button type="button" data-d="tl:ath:${k}" class="${!c.wallImage && c.theme === k ? 'on' : ''}"><i style="background:${wallBg(v)};--o:${v.other};--m:${v.me === '#fff' ? '#e8e8e8' : v.me}"></i>${v.n}</button>`).join('')}</div>
+    ${hero ? `<label class="f" for="tlName">Ник собеседника</label><input type="text" id="tlName" value="${esc(c.title || hero.name)}" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false">` : ''}
+    ${gifts ? `<label class="chk">Кнопка «Посмотреть» на карточках<input type="checkbox" id="tlBtn" ${c.noBtn ? '' : 'checked'}></label><label class="chk">Конфетти у подарков<input type="checkbox" id="tlConf" ${c.confetti === 'off' ? '' : 'checked'}></label>` : ''}
+    <div class="row">${btn('close', 'Готово', 'pri')}</div></div>`);
+    const w = $('tlAll'); w.querySelectorAll('.hues,.strip').forEach((e, i) => { const on = e.querySelector('.on'); e.scrollLeft = X[i] ?? (on ? on.offsetLeft - e.offsetLeft - 90 : 0); }); $('dlgBody').scrollTop = y;
+    if ($('tlName')) $('tlName').onchange = e => { const v = e.target.value.trim(); if (v && hero) { const was = c.title || hero.name, h = hero.name; set(() => { P.items.forEach(i => ['label', 'title', 'text'].forEach(k => { if (typeof i[k] === 'string' && was && i[k].includes(was)) i[k] = i[k].split(was).join(v); })); if (h === was || !c.title || h.replace(/^@/, '') === was.replace(/^@/, '')) hero.name = v; c.title = v; }); } };
+    if ($('tlBtn')) $('tlBtn').onchange = e => set(() => { c.noBtn = !e.target.checked; }); if ($('tlConf')) $('tlConf').onchange = e => set(() => { c.confetti = e.target.checked ? c.confettiWas || 'round' : (c.confettiWas = c.confetti || '', 'off'); });
+    shot(w.querySelectorAll('canvas'), P).then(() => A().draw());
+  }
+  const set = f => { A().change(f); all(); };
+
+  /* ---------- 7. длина ролика: всё ускоряется или замедляется поровну ---------- */
+  let LN = null; const secs = v => String(+v.toFixed(1)).replace('.', ',');
+  function scaled(src, k) { // ролик, где паузы, набор и виджеты в k раз длиннее
+    const p = copy(src), pl = C().plan(src); p.items.forEach((it, i) => { const e = pl.list[i], g = +it.gap || 0; if (g > 0) it.gap = +(g * k).toFixed(3); if (e.act > 0 || it.act > 0) it.act = +(e.act * k).toFixed(3); if (window.WIDGETS?.has(it.kind)) it.len = +(WIDGETS.len(it) * Math.max(k, 0.3)).toFixed(2); else if (it.kind === 'lyric') it.len = +((+it.len || 3) * k).toFixed(2); if (it.kind === 'nft' || it.kind === 'flag') { const box = (it.open ?? (it.kind === 'nft' ? 'box' : '')) && it.open !== 'big', h = it.hold !== undefined && it.hold !== '' ? +it.hold : box ? 2.4 : 1.2; it.hold = +(h * k).toFixed(3); } });
+    p.chat.endPause = +Math.max(0.05, (+p.chat.endPause || 1.5) * k).toFixed(2); if (+p.chat.startPause > 0) p.chat.startPause = +(p.chat.startPause * k).toFixed(2); return p;
+  }
+  function fitLen(src, want) { let a = 0.05, b = 12; for (let i = 0; i < 26; i++) { const m = Math.sqrt(a * b); C().plan(scaled(src, m)).total < want ? a = m : b = m; } return scaled(src, Math.sqrt(a * b)); }
+  function length() {
+    if (busyOr()) return; A().stop(); const now = C().plan(A().P).total; LN = { src: copy(A().P), now, want: Math.round(now), n: 0 };
+    A().dlg(`<div id="tlLen"><h2>Длина ролика</h2><p>Сейчас ${secs(now)} с. Паузы и набор станут короче или длиннее поровну, слова и порядок не изменятся.</p>
+    <div class="tl-big"><b id="tlLv">${Math.round(now)}</b><span>секунд</span></div><input type="range" id="tlLr" min="3" max="60" step="1" value="${clamp(Math.round(now), 3, 60)}" aria-label="Длина в секундах">
+    <div class="hues">${[7, 10, 15, 20, 30, 45, 60].map(v => chip('lset:' + v, 0, v + ' с')).join('')}</div><p class="hint" id="tlLh">Для TikTok обычно хватает 7–20 секунд.</p><div class="row">${btn('lgo', 'Применить', 'pri')}${btn('close', 'Отмена')}</div></div>`);
+    $('tlLr').oninput = e => { LN.want = +e.target.value; $('tlLv').textContent = LN.want; const k = LN.want / LN.now; $('tlLh').textContent = Math.abs(k - 1) < 0.05 ? 'Почти как сейчас.' : k < 1 ? 'Быстрее примерно в ' + secs(1 / k) + ' раза.' + (k < 0.45 ? ' Текст могут не успеть прочитать.' : '') : 'Медленнее примерно в ' + secs(k) + ' раза.'; };
+  }
+  const lset = v => { $('tlLr').value = v; $('tlLr').oninput({ target: $('tlLr') }); };
+  function lgo() { const p = fitLen(LN.src, LN.want), P = A().P; A().change(() => { P.items = p.items; P.chat.endPause = p.chat.endPause; if (p.chat.startPause !== undefined) P.chat.startPause = p.chat.startPause; }); A().closeDlg(); A().seek(0); const r = C().plan(P).total; A().toast(Math.abs(r - LN.want) < 0.6 ? 'Теперь ролик ' + secs(r) + ' с' : 'Ближе не получилось: ' + secs(r) + ' с'); }
+
+  /* ---------- 8. спам: много подарков или номеров подряд ---------- */
+  const LANDS = ['JP', 'US', 'FR', 'KR', 'BR', 'GB', 'IT', 'CA', 'ES', 'DE', 'TH', 'SE', 'MX', 'TR', 'NO', 'PL', 'VN', 'NL', 'FI', 'PT'], SP = { what: 'bear', n: 12, dt: 0.25 };
+  const nftOf = re => () => { const L = nfts().filter(g => re.test(g.name)); return i => ({ gift: L[i % L.length].id }); }, one = re => () => { const g = stars().find(x => re.test(x.name)) || stars()[0]; return () => ({ gift: g.id }); };
+  const SPAM = { bear: ['Мишки', one(/ангел/i)], mam: ['Мамонты', nftOf(/^Cove Mammoth$/)], heart: ['Сердца', one(/^сердце/i)], rose: ['Розы', one(/^роза/i)], toy: ['NFT-мишки', nftOf(/^Toy Bear$/)], num: ['Номера', () => i => ({ num: LANDS[i % LANDS.length], d: 'gift' })], numice: ['Номера во льду', () => i => ({ num: LANDS[i % LANDS.length], d: 'ice' })], nummam: ['Номера с мамонтом', () => i => ({ num: LANDS[i % LANDS.length], d: 'mammoth' })] };
+  function spam() {
+    A().stop(); const has = k => { try { return !!SPAM[k][1]()(0); } catch (e) { return false; } }, x = $('tlSpam')?.querySelector('.hues')?.scrollLeft || 0;
+    A().dlg(`<div id="tlSpam"><h2>Много подарков</h2><p>Карточки пойдут одна за другой и встанут в конец этого ролика.</p><label class="f">Что летит</label><div class="hues">${Object.keys(SPAM).filter(has).map(k => chip('swhat:' + k, SP.what === k, SPAM[k][0])).join('')}</div>
+    <label class="f" for="tlSn">Сколько<output>${SP.n}</output></label><input type="range" id="tlSn" min="3" max="40" step="1" value="${SP.n}"><label class="f" for="tlSd">Как часто<output>${String(SP.dt).replace('.', ',')} с</output></label><input type="range" id="tlSd" min="0.1" max="1" step="0.05" value="${SP.dt}"><p class="hint" id="tlSh"></p><div class="row">${btn('sgo', 'Добавить', 'pri')}${btn('close', 'Отмена')}</div></div>`);
+    $('tlSpam').querySelector('.hues').scrollLeft = x; const f = () => { SP.n = +$('tlSn').value; SP.dt = +$('tlSd').value; $('tlSn').previousElementSibling.lastChild.textContent = SP.n; $('tlSd').previousElementSibling.lastChild.textContent = String(SP.dt).replace('.', ',') + ' с'; $('tlSh').textContent = 'Займёт ' + secs(SP.n * SP.dt) + ' с.'; }; $('tlSn').oninput = $('tlSd').oninput = f; f();
+  }
+  function sgo() {
+    const g = SPAM[SP.what][1](), who = A().hero().id, L = Array.from({ length: SP.n }, (_, i) => { const r = g(i), o = { who, open: '', gap: i ? +(SP.dt - 0.01).toFixed(3) : 0.4, hold: 0.01, label: '', confetti: SP.dt > 0.3 || i % 4 === 0 || i === SP.n - 1, hop: 0 }; if (i === SP.n - 1) o.hold = 1.2; delete o.hop; return r.num ? Object.assign(o, { art: 'num:strip', country: r.num, design: r.d, back: 'auto', num: '-', move: r.d === 'ice' ? 'live' : undefined, skin: r.d === 'mammoth' ? Object.keys(MAMMOTH.SKINS)[i % 10] : undefined }) : Object.assign({}, G().item(r.gift), o, { label: '' }); });
+    L.forEach(o => Object.keys(o).forEach(k => o[k] === undefined && delete o[k])); const P = A().P, last = P.items[P.items.length - 1]; if (last) A().select(last.id, true); const r = A().addMany(L); A().closeDlg(); A().pane('video'); A().select(r[0].id, true); G().need(P).then(() => A().draw()); A().toast('Добавлено: ' + r.length, 'Смотреть', () => { const e = C().plan(P).list.find(x => x.it.id === r[0].id); A().seek(Math.max(0, (e?.show || 0) - 0.4)); A().play(); });
+  }
+
   /* ---------- входы: строка в меню ролика и кнопка «Ещё» под роликом ---------- */
-  const WAYS = [['variant', 'dice', 'Вариант', 'Ещё вариант', 'Другие подарки и фон, слова те же'], ['pack', 'pack', 'Пачка', 'Пачка из трёх', 'Три разных видео из одного ролика'], ['cover', 'cover', 'Обложка', 'Обложка', 'Картинка, где подарки крупно'], ['check', 'check', 'Проверка', 'Проверка', 'Слова, скорость и длина']];
+  const WAYS = [['variant', 'dice', 'Вариант', 'Ещё вариант', 'Другие подарки и фон, слова те же'], ['pack', 'pack', 'Пачка', 'Пачка из трёх', 'Три разных видео из одного ролика'], ['cover', 'cover', 'Обложка', 'Обложка', 'Картинка, где подарки крупно'], ['check', 'check', 'Проверка', 'Проверка', 'Слова, скорость и длина'], ['all', 'all', 'У всех', 'Поменять у всех', 'Дизайн номеров, размер, фон и ник сразу везде'], ['length', 'len', 'Длина', 'Длина ролика', 'Ускорить или растянуть под нужные секунды'], ['spam', 'spam', 'Много', 'Много подарков', 'Мишки, мамонты или номера подряд, до 40 штук'], ['style', 'brush', 'Стиль', 'Свой стиль', 'Ваш ник и фон сразу в новых роликах']];
   const tiles = () => `<div class="tl-way">${WAYS.map(([d, i, n]) => `<button type="button" data-d="tl:${d}">${ico(i)}<span>${n}</span></button>`).join('')}</div>`;
   const more = () => { if (busyOr()) return; A().stop(); A().dlg(`<h2>Что сделать с роликом</h2><div class="ml tl-ml">${WAYS.map(([d, i, , n, s]) => `<button type="button" data-d="tl:${d}">${ico(i)}<span>${n}<small>${s}</small></span></button>`).join('')}</div>`); };
   document.querySelector('.transport .tsel')?.insertAdjacentHTML('beforebegin', `<button type="button" id="tMore" data-d="tl:more" title="Вариант, пачка, обложка, проверка">${ico('more')}<span>Ещё</span></button>`);
   const ACT = {
     more, variant: () => variant(), vset: k => variant(k), vback: varBack, pack: () => pack(), pnew: () => pack(true), pswap: i => packSwap(+i), pgo: packGo, pdone: () => packDone(), psave: (i, b) => packSave(+i, b), popen: i => { const id = K.ids[+i]; A().closeDlg(); if (id !== A().pid) A().projects.open(id); A().pane('video'); },
     check: checkDlg, show: i => showTip(+i), cover: () => cover(), clay: k => { O.lay = k; coverPaint(); }, cbg: k => { O.bg = k; coverPaint(); }, csize: k => { O.size = k; coverPaint(); }, cmain: k => { O.main = k; coverPaint(); }, cpose: () => { O.t++; coverPaint(); }, csave: (_, b) => coverSave(b),
+    all: () => all(), ades: k => set(() => A().P.items.filter(isNum).forEach(i => { i.design = k; if (k === 'ice') i.move = i.move || 'live'; if (i.back === 'black' && k !== 'nft') i.back = 'auto'; })), asize: k => set(() => { A().P.chat.nftK = +k; }), ath: k => set(() => dress(A().P, k)), length, lset, lgo, spam: () => spam(), swhat: k => { SP.what = k; spam(); }, sgo,
     style: () => style(), sth: k => { styRead(); Y.theme = k; style(true); }, sset: k => { styRead(); Y.set = k; style(true); }, sface: face, ssave: styleSave, close: () => A().closeDlg()
   };
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-d^="tl:"]'); if (!b || b.disabled || !A()?.P) return; const [, a, arg] = b.dataset.d.match(/^tl:(\w+):?(.*)$/s) || []; if (ACT[a]) { A().tap?.(); ACT[a](arg, b); } });
 
-  window.TOOLS = { variant, vary, pack, check, checkDlg, line, cover, paint, style, own, styleRow, renick, photo: id => { if (Y) { Y.avatar = id; style(true); } }, tiles, more, slots, styleOf, pickTheme, rude, promo, phone, link, giftsOf, get cov() { return O && coverOf(); } };
+  window.TOOLS = { all, length, spam, fitLen, variant, vary, pack, check, checkDlg, line, cover, paint, style, own, styleRow, renick, photo: id => { if (Y) { Y.avatar = id; style(true); } }, tiles, more, slots, styleOf, pickTheme, rude, promo, phone, link, giftsOf, get cov() { return O && coverOf(); } };
 })();

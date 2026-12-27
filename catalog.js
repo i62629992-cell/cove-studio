@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Главное меню, витрина подарков и галерея сценариев.
    CATALOG.home() — меню, .gifts(el) — витрина внутри элемента, .songs() — сценарии, .mine() — мои ролики, .open(куда) — открыть нужное место по ссылке из бота. */
 (function () {
@@ -104,7 +105,7 @@
 
   /* ---------- главное меню ---------- */
   const NEW = 'g5868290979907241513';
-  const FRESH = ['footbear', 'footnum', 'sorrybear', 'sorrynum', 'spamhow', 'nybear', 'greenmix', 'greennum', 'tripmix', 'tripnum', 'feelmix', 'feelnum', 'icewords', 'bearwords', 'numfast', 'numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b'], GROUPS = [['bear', 'Новинки', FRESH], ['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gpass', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['footnum', 'sorrynum', 'numfast', 'numspam', 'numask', 'numwhy', 'numny', 'numoops', 'nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
+  const FRESH = ['mammix', 'mamnum', 'mamwheel', 'mamscratch', 'footbear', 'footnum', 'sorrybear', 'sorrynum', 'spamhow', 'nybear', 'greenmix', 'greennum', 'tripmix', 'tripnum', 'feelmix', 'feelnum', 'icewords', 'bearwords', 'numfast', 'numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b'], GROUPS = [['bear', 'Новинки', FRESH], ['gift', 'Подарки и NFT', ['shop1', 'shop2', 'shop3', 'shop4', 'gpass', 'gbear', 'gstars', 'gnft', 'nftown', 'nft']], ['num', 'Номера', ['mamnum', 'mamscratch', 'footnum', 'sorrynum', 'numfast', 'numspam', 'numask', 'numwhy', 'numny', 'numoops', 'nftnum', 'solo', 'soloice', 'ice', 'bear', 'bearsun', 'cash', 'pass', 'toast', 'party', 'love', 'repeat', 'yours', 'snowtwo', 'num']], ['song', 'Под песню', ['dream', 'dreamice', 'xmas', 'winter', 'box', 'glass', 'want', 'please', 'sms', 'hearts', 'lines', 'code', 'codeice']], ['chat', 'Переписки', null]];
   const tpls = k => { const T = app().TEMPLATES, all = GROUPS.flatMap(g => g[2] || []), g = GROUPS.find(q => q[0] === k); return !g ? GROUPS.flatMap(q => tpls(q[0])) : g[2] ? g[2].map(id => T.find(x => x.id === id)).filter(Boolean) : T.filter(x => !all.includes(x.id)); };
   const when = at => { const d = new Date(at), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((day(n) - day(d)) / 864e5), t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return k === 0 ? 'сегодня, ' + t : k === 1 ? 'вчера, ' + t : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
   const shot = (k, w, cls, x) => `<span class="c-ph${cls ? ' ' + cls : ''}" data-shot="${esc(k)}" data-w="${w}">${x || ''}</span>`;
@@ -124,7 +125,7 @@
       + `<button type="button" class="c-gi c-nu" data-c="shop:num"><canvas data-num="JP"></canvas><b>Номера</b><small>${count(window.FLAGS.list.length, ['страна', 'страны', 'стран'])}</small></button>` + sets().map(q => card('shop:nft:' + q.id, face(q.L), q.name, count(q.L.length, GW))).join('');
   }
   // авторитм и инструменты живут в своих файлах: нет функции — нет и кнопки
-  const TOOL = [['RHYTHM.open', 'tap', 'Подарки в такт'], ['TOOLS.variant', 'swap', 'Ещё вариант'], ['TOOLS.pack', 'copy', 'Пачка роликов'], ['TOOLS.checkDlg', 'eye', 'Проверка'], ['TOOLS.cover', 'photo', 'Обложка'], ['TOOLS.style', 'brush', 'Свой стиль']];
+  const TOOL = [['RHYTHM.open', 'tap', 'Подарки в такт'], ['TOOLS.variant', 'swap', 'Ещё вариант'], ['TOOLS.pack', 'copy', 'Пачка роликов'], ['TOOLS.checkDlg', 'eye', 'Проверка'], ['TOOLS.cover', 'photo', 'Обложка'], ['TOOLS.style', 'brush', 'Свой стиль'], ['TOOLS.all', 'all', 'Поменять у всех'], ['TOOLS.length', 'len', 'Длина ролика'], ['TOOLS.spam', 'spam', 'Много подарков']];
   const fnOf = k => { const [o, f] = k.split('.'), x = window[o]; return x && typeof x[f] === 'function' ? x[f].bind(x) : null; };
   const bar = (title, x) => `<div class="hm-bar"><button type="button" class="hm-ib" data-c="back" aria-label="Назад">${svg(I.back)}</button><h1>${title}</h1>${x || '<i class="hm-ib"></i>'}</div>`;
   const PAGES = {
@@ -137,7 +138,7 @@
       ${head('Подборки', 'songs:all', 'Все ' + A.TEMPLATES.length)}<div class="c-sg c-gr">${GROUPS.filter(g => FACE[g[0]]).map(([k, t]) => { const L = tpls(k), x = L.find(q => q.id === FACE[k][0]) || L[0]; return x ? `<button type="button" data-c="songs:${k}" style="--y:${FACE[k][1]}%">${shot('t:' + x.id, 330, 'c-fr')}<b>${t}</b><small>${count(L.length, SW)}</small></button>` : ''; }).join('')}</div>
       ${K ? head('Подарки', 'shop:all') + rail('c-gsh', K) : ''}
       ${T.length ? `${head('Инструменты')}<div class="c-tools">${T.map(([k, i, t]) => `<button type="button" data-c="tool:${k}">${I[i] ? svg(I[i]) : A.ico(i)}<span>${t}</span></button>`).join('')}</div>` : ''}
-      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div></div>`;
+      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div><p class="hm-note hm-c">© 2026 Cove, @covesms. Код и дизайн студии нельзя копировать без разрешения. Ваши ролики принадлежат вам.</p></div>`;
     },
     songs(tab) {
       const k = tab || S.songs; S.songs = k;
@@ -173,7 +174,7 @@
   /* ---------- витрина подарков ---------- */
   const POP = ['JP', 'US', 'FR', 'GB', 'DE', 'IT', 'FI', 'BR', 'CA', 'KR', 'TR', 'ES', 'AE', 'CN', 'CH', 'SE', 'NO', 'GR'], TAIL = ['RU', 'KZ', 'UA'];
   const lands = () => { const L = window.FLAGS.list, f = c => L.find(x => x.code === c); return [...POP.map(f).filter(Boolean), ...L.filter(x => !POP.includes(x.code) && !TAIL.includes(x.code) && x.dial), ...TAIL.map(f).filter(Boolean)]; };
-  const DES = { bow: 'Сердце', heart: 'Сердце малое', ice: 'Лёд', angelheart: 'Мишка и сердце', angel: 'Мишка-ангел', nft: 'Коллекция', globe: 'Снежный шар', holo: 'Голограмма', gift: 'Подарок', strip: 'Полоска', card: 'Карточка', full: 'Весь флаг' };
+  const DES = { mammoth: 'Мамонт', bow: 'Сердце', heart: 'Сердце малое', ice: 'Лёд', angelheart: 'Мишка и сердце', angel: 'Мишка-ангел', nft: 'Коллекция', globe: 'Снежный шар', holo: 'Голограмма', gift: 'Подарок', strip: 'Полоска', card: 'Карточка', full: 'Весь флаг' };
   const S = { tab: 'all', q: '', set: '', pick: null, des: 'bow', songs: 'all', me: false, end: 'nft' };
   const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
   // наборы NFT: пустые не показываем. Кружок — цвет набора
@@ -258,7 +259,7 @@
   let faceTo = null;
   function face(done, o = {}) { // done(ид картинки | null | 'file')
     faceTo = done; const L = (G()?.list || []), N = [...L.filter(g => g.kind === 'nft'), ...L.filter(g => g.kind === 'star')], own = o.own || [];
-    sheet(`<div class="c-gs c-fc"><div class="c-hd"><b>${esc(o.title || 'Фото')}</b>${X}</div><div class="c-fg"><button type="button" class="c-fb" data-c="face:file">${svg(I.cam)}<span>Своё фото</span></button><button type="button" class="c-fb" data-c="face:none">${svg(I.face)}<span>Без фото</span></button></div>
+    sheet(`<div class="c-gs c-fc"><div class="c-hd"><b>${esc(o.title || 'Фото')}</b>${X}</div>${o.gifts ? '' : `<div class="c-fg"><button type="button" class="c-fb" data-c="face:file">${svg(I.cam)}<span>Своё фото</span></button><button type="button" class="c-fb" data-c="face:none">${svg(I.face)}<span>Без фото</span></button></div>`}
     <div class="c-ag">${own.map(id => `<button type="button" data-c="face:${esc(id)}" aria-label="Готовое фото" class="${o.cur === id ? 'on' : ''}">${app().avatar(id, '')}</button>`).join('')}${N.map(g => `<button type="button" data-c="face:gift:${esc(g.id)}" aria-label="${esc(g.name)}" class="${g.kind === 'star' ? 'c-st' : ''}${o.cur === 'gift:' + g.id ? ' on' : ''}"><img src="${esc(G().url(g.id))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>`);
   }
   function rename(id, v) { const A = app(), L = A.LS; if (id === A.pid) A.change(() => { A.P.name = v; }); else { const d = L.get('cs.p.' + id); if (!d) return; d.name = v; L.set('cs.p.' + id, d); } L.set('cs.index', L.get('cs.index').map(x => x.id === id ? Object.assign(x, { name: v }) : x)); }

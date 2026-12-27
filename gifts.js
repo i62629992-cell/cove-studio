@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Подарки Телеграма живьём.
    Первая половина — маленький проигрыватель Lottie на canvas 2D: разбирает файл один раз и рисует любой кадр, одинаково при каждом вызове.
    Вторая — window.GIFTS: список, загрузка, картинки, живые превью, NFT по ссылке. */
@@ -219,26 +220,36 @@
     ground(c, m) { if (!this.back) this.back = scene(this.J, this.J.layers); c.save(); list(c, this.back, 0, m, 1); c.restore(); LP = null; } // фон и узор NFT, неподвижны
   }
 
+  /* Свои подарки студии (мамонты): рисуются кодом, файлов нет. Снаружи ведут себя как обычный NFT из файла */
+  const MINE = new Map((window.MAMMOTH ? MAMMOTH.gifts : []).map(g => [g.id, g]));
+  class Own {
+    constructor(g) { this.g = g; this.ip = 0; this.fr = 60; this.len = MAMMOTH.LOOP * 60; this.w = this.h = 512; this.nft = true; }
+    paint(c, f, m, a) { const go = (s, q) => { s.save(); s.setTransform(q[0], q[1], q[2], q[3], q[4], q[5]); s.globalAlpha = 1; s.translate(256, 268); s.scale(2.95, 2.95); MAMMOTH.draw(s, { skin: this.g.own, t: f / 60 }); s.restore(); }; if (a < 0.996) { const B = none(); put(B, [-20, -40, 532, 540], m, 0); return apart(c, B, a, null, (s, at) => go(s, at(m))); } go(c, m); }
+    icon(color, px) { return MAMMOTH.icon(MAMMOTH.SKINS[this.g.own].sym, color, px); }
+    ground(c, m) { c.save(); c.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); MAMMOTH.ground(c, this.g.own); c.restore(); }
+  }
+
   /* ---------- window.GIFTS ---------- */
   const G = window.GIFTS = { list: [], source: 'none', onload: null, exact: false }, BY = new Map(), DATA = new Map(), PICS = new Map(), KEEP = new Set(), KEY = 'cs.nft', CALM = matchMedia('(prefers-reduced-motion: reduce)');
   const good = r => !!r && /^[a-z0-9-]{1,80}$/.test(r.id) && (r.kind === 'star' || r.kind === 'nft'), note = r => { if (good(r) && !BY.has(r.id)) BY.set(r.id, r); }, say = () => { if (G.onload) G.onload(); };
   const mem = () => { try { const L = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(L) ? L.filter(good) : []; } catch (e) { return []; } };
   const get = async (u, n) => { try { const r = await fetch(u); if (r.ok) return await r.json(); return null; } catch (e) { if (!n) return null; await new Promise(q => setTimeout(q, 900)); return get(u, n - 1); } };
-  G.ready = get('gifts/list.json', 1).then(L => { L = Array.isArray(L) ? L.filter(good) : []; if (L.length) G.source = 'file'; const own = L.length ? mem().filter(r => !L.some(q => q.id === r.id)) : []; G.list = own.concat(L); G.list.forEach(note); return G.list; });
+  G.ready = Promise.all([get('gifts/list.json', 1), window.MAMMOTH && MAMMOTH.ready]).then(([L]) => { L = Array.isArray(L) ? L.filter(good) : []; if (L.length) G.source = 'file'; const own = L.length ? mem().filter(r => !L.some(q => q.id === r.id)) : []; G.list = own.filter(r => !MINE.has(r.id)).concat(MINE.size && MAMMOTH.ok ? [...MINE.values()] : [], L); G.list.forEach(note); return G.list; });
   // наборы NFT: по названию подарка или по фону. GIFTS.SETS — список, GIFTS.set('ny') — подарки набора
-  G.SETS = [{ id: 'ny', name: 'Новый год', n: /^(Candy Cane|Ginger Cookie|Holiday Drink|Jingle Bells|Santa Hat|Sleigh Bell|Snow Globe|Snow Mittens|Spiced Wine|Winter Wreath|Xmas Stocking|Party Sparkler)$/ }, { id: 'black', name: 'Чёрные', b: /^Black$/ }, { id: 'onyx', name: 'Оникс', b: /^Onyx Black$/ },
+  G.SETS = [...(MINE.size ? [{ id: 'mammoth', name: 'Мамонты', n: /^Cove Mammoth$/ }] : []), { id: 'ny', name: 'Новый год', n: /^(Candy Cane|Ginger Cookie|Holiday Drink|Jingle Bells|Santa Hat|Sleigh Bell|Snow Globe|Snow Mittens|Spiced Wine|Winter Wreath|Xmas Stocking|Party Sparkler)$/ }, { id: 'black', name: 'Чёрные', b: /^Black$/ }, { id: 'onyx', name: 'Оникс', b: /^Onyx Black$/ },
     { id: 'gold', name: 'Золотые', b: /^(Pure Gold|Satin Gold|Mustard|Amber|Old Gold)$/ }, { id: 'pink', name: 'Розовые', b: /^(Raspberry|Rosewood|Fandango|Hot Pink|Mystic Pearl|Burgundy|Strawberry|Pastel Pink|Carmine)$/ }, { id: 'red', name: 'Красные', b: /^(Fire Engine|Tomato|Coral Red|Persimmon|Orange|Carrot Juice)$/ },
     { id: 'violet', name: 'Фиолетовые', b: /^(Electric Purple|Purple|Grape|Lavender|Dark Lilac|English Violet|Cyberpunk|Electric Indigo|Indigo Dye)$/ }, { id: 'ice', name: 'Ледяные', b: /^(Sky Blue|Silver Blue|Pacific Cyan|Aquamarine|Turquoise|Azure Blue|French Blue|Celtic Blue|Cobalt Blue|Neon Blue|Marine Blue|Navy Blue|Pacific Green|Moonstone)$/ },
     { id: 'green', name: 'Зелёные', b: /^(Malachite|Shamrock Green|Mint Green|Pine Green|Emerald|Pistachio|Khaki Green|Gunship Green|Light Olive|Lemongrass|Tactical Pine|Hunter Green|Camo Green|Jade Green|Ranger Green|Rifle Green)$/ }];
   G.inSet = (g, id) => { const q = G.SETS.find(x => x.id === id); return !!(q && g && g.kind === 'nft' && ((q.n && q.n.test(g.name)) || (q.b && q.b.test(g.backdrop || '')) || (id === 'ny' && g.ny))); };
   G.set = id => G.list.filter(g => G.inSet(g, id));
   G.get = id => BY.get(id) || null;
-  G.url = id => 'gifts/' + id + '.webp';
+  G.url = id => MINE.has(id) ? MAMMOTH.url(id) : 'gifts/' + id + '.webp';
   G.has = id => !!(DATA.get(id) || {}).a;
   G.dur = id => { const a = (DATA.get(id) || {}).a; return a ? a.len / a.fr : 3; };
   G.load = id => {
     if (!/^[a-z0-9-]{1,80}$/.test(id)) return Promise.resolve(false); let d = DATA.get(id) || { a: null, p: null }; DATA.delete(id); DATA.set(id, d); if (d.a || d.p) return d.p || Promise.resolve(true);
     for (const [k, q] of DATA) { if (DATA.size <= 36) break; if (q.a && !KEEP.has(k)) DATA.delete(k); } // держим в памяти не больше трёх с половиной десятков, подарки открытого ролика не выбрасываем
+    if (MINE.has(id)) { d.a = new Own(MINE.get(id)); return d.p = MAMMOTH.ready; }
     return d.p = get('gifts/' + id + '.json', 1).then(J => { d.a = new Anim(J); d.p = null; say(); return true; }).catch(() => { d.p = null; d.bad = Date.now(); return false; });
   };
   G.media = id => { // картинка: для аватарок, миниатюр и пока анимация ещё едет
@@ -246,7 +257,7 @@
     m.p = new Promise(q => { el.onload = () => { m.w = el.naturalWidth; m.h = el.naturalHeight; m.ready = true; q(true); say(); }; el.onerror = () => { m.bad = Date.now(); q(false); }; }); el.src = m.url; return m;
   };
   const refs = P => [...new Set([...JSON.stringify(P || {}).matchAll(/"gift":"([a-z0-9-]+)"|[",]gift:([a-z0-9-]+)(?=[",])/g)].map(m => m[1] || m[2]))];
-  G.need = async P => { // всё, что нужно ролику: анимации и картинки. false — что-то не загрузилось, вместо анимации будет картинка
+  G.need = async P => { if (window.MAMMOTH) await MAMMOTH.ready; // всё, что нужно ролику: анимации и картинки. false — что-то не загрузилось, вместо анимации будет картинка
     for (const it of (P && P.items) || []) if (it.gift && it.g) note(Object.assign({}, it.g)); const L = refs(P); KEEP.clear(); L.forEach(id => KEEP.add(id));
     const ok = await Promise.all(L.map(async id => { const m = G.media(id), [a] = await Promise.all([G.load(id), m && m.p]); return a; })); return ok.every(Boolean);
   };

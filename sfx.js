@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* sfx.js — original synthesized UI sounds (WebAudio only, no files, no network).
  * window.SFX.play(ac, dest, kind, when, vol)
  *   ac   : AudioContext or OfflineAudioContext

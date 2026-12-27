@@ -1,3 +1,4 @@
+/* © 2026 Cove (@covesms). Все права защищены: код и дизайн студии нельзя копировать без разрешения автора. All rights reserved, see LICENSE. */
 /* Cove chat studio — интерфейс редактора */
 {
 const $ = id => document.getElementById(id);
@@ -44,9 +45,12 @@ I.film = '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16
 I.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; I.help = '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>'; I.moon = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'; I.bars = '<path d="M5 20v-7M12 20V5M19 20v-10"/>';
 I.send = '<path d="M12 19V5M6 11l6-6 6 6"/>'; I.share = '<path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'; I.plane = '<path d="M20.5 4 3.5 11l5.5 2 2 6.5 3-4.5 4.5 3.5z"/><path d="m9 13 11.5-9"/>'; I.save = '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>';
 I.undo = '<path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>'; I.set = '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>';
+Object.assign(I, window.WIDGETS?.ICON);
 const ico = (k, cls) => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${I[k] || ''}</svg>`;
-const KINDS = { nft: 'Подарок', num: 'Номер', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Сообщение', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Флаг в коробке', date: 'Дата', poll: 'Опрос', block: 'Блокировка', lyric: 'Строчка песни', login: 'Ввод номера' };
+const KINDS = { nft: 'Подарок', num: 'Номер', choice: 'Подарки на выбор', notify: 'Уведомление', text: 'Сообщение', photo: 'Фото', video: 'Видео', voice: 'Голосовое', circle: 'Кружок', sticker: 'Стикер', flag: 'Флаг в коробке', date: 'Дата', poll: 'Опрос', block: 'Блокировка', lyric: 'Строчка песни', login: 'Ввод номера', ...Object.fromEntries(Object.entries(window.WIDGETS?.KIND || {}).map(([k, v]) => [k, v.n])) };
 const kindOf = i => i.kind === 'nft' && /^num:/.test(i.art || '') ? 'num' : i.kind, flagOf = c => window.FLAGS.list.find(f => f.code === c);
+const WG = k => !!window.WIDGETS?.has(k); // виджет чата
+const WCOL = { wheel: '#f59f1a', timer: '#ff5a5f', dice: '#3a8bf5', scratch: '#9062f0', goal: '#22b573', call: '#19b3b8' };
 /* сообщение в двух словах — для дорожек и списка */
 function brief(i) {
   const k = kindOf(i), s = v => String(v || '').replace(/\s+/g, ' ').trim(), g = i.gift && i.g;
@@ -59,10 +63,11 @@ function brief(i) {
   if (k === 'flag') return s(i.countryName) || flagOf(i.country)?.name || KINDS.flag;
   if (k === 'notify') return s(i.text) || s(i.title) || KINDS.notify;
   if (k === 'poll') return s(i.question) || KINDS.poll;
+  if (WG(k)) return KINDS[k] + (k !== 'call' && s(i.title) ? ': ' + s(i.title) : '');
   return KINDS[k] || '';
 }
-const TOPD = ['bow', 'angelheart', 'angel', 'heart', 'ice', 'nft']; // эти дизайны номера в меню первые (с конца)
-const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска'], ['laugh', 'Взрыв смеха']];
+const TOPD = ['bow', 'mammoth', 'angelheart', 'angel', 'heart', 'ice', 'nft']; // эти дизайны номера в меню первые (с конца)
+const FX = [['', 'Без эффекта'], ['confetti', 'Конфетти'], ['hearts', 'Сердечки'], ['gifts', 'Дождь подарков'], ['flash', 'Вспышка'], ['shake', 'Тряска'], ['laugh', 'Взрыв смеха'], ...Object.entries(window.WIDGETS?.FX || {}).map(([k, v]) => [k, v[0]])];
 const MOB = matchMedia('(max-width:900px),(max-height:520px) and (min-width:560px)'); // те же условия, что в studio.css
 const mob = () => MOB.matches;
 const COLORS = ['#2f8cf2', '#ff5a36', '#1fa463', '#8a5cf6', '#e0a100', '#e5407a', '#14a3b8', '#3a3a40'];
@@ -361,7 +366,7 @@ const bears = (name, chat) => { const p = atOnce(name, chat, [0.05, 3.4, 6.7, 10
 /* Сценарии по секундам: rows — [время, вид, кто ('me' или пусто), поля] */
 function timed(name, chat, end, rows) {
   const s = song(name, Object.assign({ format: 'three', outside: '#000000', caption: '', caption2: '', unread: '', typeInput: false, instant: true, showTime: true, fontSize: 14.6, giftIcon: false, widePill: true, slide: 0.22, padB: 15, confetti: 'round', caret: true, status: 'в сети' }, chat)), p = s.p; let cur = -0.5;
-  rows.forEach(([t, kind, who, x], i) => { const at = i ? Math.max(t, cur) : -0.5, act = Math.min((x && x.act) || 0, at - cur); s.add(kind, Object.assign({}, kind === 'nft' ? { art: 'num:strip', design: 'heart', num: '-', label: '-', open: '', hold: 0 } : {}, x, { gap: at - cur - act, act }, who === 'me' ? { who: p.people[0].id } : {})); cur = at; });
+  rows.forEach(([t, kind, who, x], i) => { const at = i ? Math.max(t, cur) : -0.5, act = Math.min((x && x.act) || 0, at - cur); s.add(kind, Object.assign({}, kind === 'nft' ? { art: 'num:strip', design: 'heart', num: '-', label: '-', open: '', hold: 0 } : {}, x, { gap: at - cur - act, act }, who === 'me' ? { who: p.people[0].id } : {})); cur = at + (window.WIDGETS?.has(kind) ? WIDGETS.len(x || {}) + 0.9 : 0); });
   p.chat.endPause = end - cur; return p;
 }
 const DAY = [-0.5, 'date', '', { text: 'Сегодня' }], gifts = (L, o) => L.map(([country, line, t]) => [t, 'nft', '', Object.assign({ country, line }, o)]);
@@ -454,6 +459,15 @@ const tplNyBear = () => { const B = onBeat(0.42, 0.5618); return nick(shop('Ми
   ...typedAct([[B(2.5), 'text', 'me', { text: 'привет', from: 1.1 }], [B(4.5), 'text', 'me', { text: 'мишку хочу', from: 2 }]], B(1)), [B(6), 'text', '', { text: 'а ты подписана?', act: 0.55 }], ...typedAct([[B(7), 'text', 'me', { text: 'да', from: 3.95 }]], B(6)),
   angel(B(8), { title: 'Подарок от @covesms', line: 'с наступающим новым годом!', late: false }), ...typedAct([[B(13.5), 'text', 'me', { text: 'АОАОАОАОАОАОАО', time: '18:03', from: 6.5 }], [B(15.5), 'text', 'me', { text: 'ЛУЧШАААЯ', time: '18:03', from: 8.25 }]], B(8)), [B(16.5), 'text', '', { text: 'хпхпхп', time: '18:03', act: 0.4 }],
   gnft(B(18), 'santahat-22'), gnft(B(24), 'freshsocks-60286'), gnft(B(29), 'gingercookie-101', { line: 'тебе' }), gnft(B(34), 'snowmittens-88', { line: 'чтобы ручки не мерзли', confLen: 2 })])); };
+/* Мамонты: коллекция под бит, номера с мамонтом и два ролика с виджетами. Мамонт в номере каждый раз другой */
+const MAM = i => 'covemammoth-' + (i % 10 + 1), MSKIN = ['ginger', 'ice', 'santa', 'gold', 'lilac', 'tree', 'snow', 'candy', 'cosmo', 'onyx'], MLAND = ['JP', 'US', 'FR', 'BR', 'KR', 'GB', 'IT', 'CA', 'ES', 'SE', 'TH', 'MX', 'NO', 'DE', 'TR', 'PL', 'PT', 'NL', 'FI', 'VN'];
+const mamBeat = (name, gift, o) => { const D = 0.5455, T = [-0.45, ...Array.from({ length: 11 }, (_, i) => 0.4 + i * D), ...Array.from({ length: 16 }, (_, i) => 6.4 + i * D / 4), 8.75], n = T.length; return nick(shop(name, Object.assign({}, SOFT, { msgTime: '23:18' }, o), 12.4, [DAY, ...T.map((t, i) => { const r = gift(+t.toFixed(3), i); Object.assign(r[3], { confetti: i < 12 ? i % 2 === 0 : i === n - 1 }, i === n - 1 ? { fx: 'herd', confLen: 2 } : {}); return r; })])); };
+const tplMam = () => mamBeat('Мамонты под бит', (t, i) => gnft(t, MAM(i)));
+const mamNum = (t, i, country, o) => numc(t, country, Object.assign({ design: 'mammoth', back: 'auto', skin: MSKIN[i % 10] }, o)), tplMamNum = () => mamBeat('Мамонты с номерами', (t, i) => mamNum(t, i, MLAND[i % MLAND.length]));
+const tplMamWheel = () => nick(shop('Рулетка на мамонта', Object.assign({}, SOFT, { msgTime: '21:14', status: 'в сети' }), 15.6, [DAY, [-0.45, 'text', '', { text: 'кручу рулетку, что выпало то твоё' }], ...typedAct([[1.5, 'text', 'me', { text: 'только не ничего', from: 0.3 }]], 0), [2.1, 'wheel', '', { title: 'Что выпадет?', opts: 'Мишка\nНичего\nНомер\nМамонт\nРоза\nНичего', hit: '4', len: 4.2, act: 0 }],
+  [7.3, 'text', 'me', { text: 'МАМОНТ??', act: 0.5 }], gnft(8.4, 'covemammoth-4', { line: 'забирай' }), [10.6, 'text', 'me', { text: 'ААААА', act: 0.4, fx: 'herd' }], [11.6, 'text', 'me', { text: 'лучший день', act: 0.6 }]]));
+const tplMamScratch = () => nick(shop('Сотри и забери номер', Object.assign({}, SOFT, { msgTime: '20:26', status: 'в сети' }), 15.4, [DAY, [-0.45, 'timer', '', { title: 'Подарок через', from: 3, len: 3, done: 'Держи', act: 0 }], [3.6, 'scratch', '', { title: 'Стирай', under: 'num', country: 'JP', cover: 'Сотри меня', len: 2.4, act: 0, color: '#8b5cf6' }],
+  mamNum(7.2, 0, 'JP', { confetti: true }), [9, 'text', 'me', { text: 'это мне?', act: 0.6 }], [10, 'text', '', { text: 'с наступающим', act: 0.5, fx: 'firework' }]]));
 /* Слова из футажа на карточках: обычная строчка, видна сразу вместе с подарком. WAT — когда звучит каждая строчка, подарок приезжает прямо перед ней.
    Слова здесь свои; человек вставляет свои строчки сам */
 const WAT = [1.07, 2.05, 2.97, 3.77, 4.77, 5.67, 7.02, 7.97, 8.93, 10.47, 11.75, 12.45, 13.15, 14.17, 15.07, 15.67, 16.45, 17.47, 18.3, 18.77, 19.77];
@@ -500,6 +514,10 @@ const GIFTT = [
   { id: 'sspam', name: 'Спам мишками', desc: 'спам в ответ на спам: мишки-ангелы сыплются, чат очищен', shot: 10.3, make: tplSpamBear },
   { id: 'snew', name: 'Полночь', desc: 'отсчёт до Нового года, и в полночь сыплются новогодние NFT, на фоне идёт снег', shot: 9.4, make: tplNewYear },
   { id: 'numask', name: 'Дай номер', desc: 'выпрашивает номер спамом, и на удары сыплются NFT-номера девяти стран', shot: 9.8, make: tplNumAsk },
+  { id: 'mammix', name: 'Мамонты под бит', desc: 'десять мамонтов сначала в такт, потом очередью, в конце бежит стадо', shot: 4.68, make: () => tplMam() },
+  { id: 'mamnum', name: 'Мамонты с номерами', desc: 'номера двадцати стран, у каждого свой мамонт с сердцем-флагом', shot: 4.68, make: () => tplMamNum() },
+  { id: 'mamwheel', name: 'Рулетка на мамонта', desc: 'крутится рулетка, выпадает золотой мамонт, по экрану бежит стадо', shot: 9.7, make: () => tplMamWheel() },
+  { id: 'mamscratch', name: 'Сотри и забери номер', desc: 'таймер, карта с монеткой, под ней номер, в конце салют', shot: 11.4, make: () => tplMamScratch() },
   { id: 'footbear', name: 'Слова из футажа, мишки', desc: 'строчки песни прямо на карточках: мишки-ангелы и NFT-мишки', shot: 4.4, make: () => tplFootBear() },
   { id: 'footnum', name: 'Слова из футажа, номера', desc: 'то же, но маленькие карточки номеров с плоским флагом', shot: 2.8, make: () => tplFootNum() },
   { id: 'sorrybear', name: 'Извиняйся, мишки', desc: 'спам «извиняйся», в ответ «не» и очередь мишек, в конце чёрная NFT', shot: 6.95, make: () => tplSorryBear() },
@@ -639,7 +657,7 @@ function setTheme(c, id) {
   c.theme = id;
 }
 /* Фон под номер: у этих дизайнов есть свой похожий фон. Работает, когда все номера в ролике одного дизайна; свой фон, выбранный руками, не трогаем. */
-const MATCH = { ice: 'iceberg', globe: 'winter', holo: 'opal', bow: 'love', angel: 'sun', angelheart: 'sun' };
+const MATCH = { ice: 'iceberg', globe: 'winter', holo: 'opal', bow: 'love', angel: 'sun', angelheart: 'sun', mammoth: 'winter' };
 const nums = (p = P) => p.items.filter(i => i.kind === 'nft' && /^num:/.test(i.art || ''));
 function matchBg() {
   const c = P.chat; if (c.matchBg === false || c.wallImage) return;
@@ -1077,10 +1095,12 @@ function fileBox(path, id, accept, empty) {
 function plusSheet() {
   const G = window.GIFTS?.list || [], a = G.find(g => g.kind === 'star'), n = G.find(g => g.kind === 'nft'), tb = ([at, i, l]) => `<button type="button" class="tb" ${at}><i>${ico(i)}</i>${l}</button>`;
   openSheet(`<div class="big3"><button type="button" data-act="gift:star" style="${bkOf('gift')}">${a ? `<img src="${esc(GIFTS.url(a.id))}" alt="">` : ''}<span>Подарок</span></button><button type="button" data-act="gift:nft" style="${bkOf('me')}">${n ? `<img class="full" src="${esc(GIFTS.url(n.id))}" alt="">` : ''}<span>NFT</span></button><button type="button" data-add="num" style="${bkOf('num')}"><canvas id="numPic"></canvas><span>Номер</span></button></div>
+  ${window.WIDGETS ? `<div class="tg wd">${Object.keys(WIDGETS.KIND).map(k => `<button type="button" class="tb" data-add="${k}"><i style="background:${WCOL[k]}">${ico(k)}</i>${KINDS[k]}</button>`).join('')}</div>` : ''}
   <div class="tg">${[['data-act="addMedia"', 'photo', 'Фото или видео'], ['data-add="voice"', 'voice', 'Голосовое'], ['data-add="circle"', 'circle', 'Кружок'], ['data-add="sticker"', 'sticker', 'Стикер'],
     ['data-add="poll"', 'poll', 'Опрос'], ['data-add="date"', 'date', 'Дата'], ['data-add="notify"', 'notify', 'Уведомле&shy;ние'], ['data-add="choice"', 'choice', 'Подарки на выбор'],
     ['data-add="login"', 'login', 'Ввод номера'], ['data-add="lyric"', 'lyric', 'Строчка песни'], ['data-add="flag"', 'flag', 'Флаг в коробке'], ['data-add="block"', 'block', 'Блокировка'],
-    ['data-act="over"', 'film', 'Видео поверх'], ['data-act="beat"', 'tap', 'В такт музыке'], ['data-add="nft"', 'nft', 'Своя карточка']].map(tb).join('')}</div>`, 'Добавить');
+    ['data-act="over"', 'film', 'Видео поверх'], ['data-act="beat"', 'tap', 'В такт музыке'], ['data-add="nft"', 'nft', 'Своя карточка']].map(tb).join('')}</div>
+  ${window.WIDGETS ? `<h3 class="tgh">Приколы на весь экран</h3><div class="pr">${Object.entries(WIDGETS.FX).map(([k, v]) => `<button type="button" data-act="prank:${k}">${v[0]}</button>`).join('')}</div>` : ''}`, 'Добавить');
   const c = $('numPic'), k = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * k; c.height = c.clientHeight * k; C.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'th', kind: 'nft', art: 'num:strip', country: 'JP', back: 'auto', num: '-' }, writer(), 'ice', M);
 }
 /* ---------- правая панель ---------- */
@@ -1108,7 +1128,7 @@ function queueDesigns() { cancelAnimationFrame(dzT); dzT = requestAnimationFrame
 /* настройки подарка с родной анимацией (it.gift): сверху сам подарок и окошко, дальше подписи */
 function giftPane(it) {
   const g = it.g || window.GIFTS?.get(it.gift) || {}, nft = g.kind === 'nft', from = pp(it.who), n = parseInt(it.stars, 10) || 0;
-  let h = `<label class="f">Подарок</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="${esc('gifts/' + it.gift + '.webp')}" alt="" width="64" height="64" style="flex:none;border-radius:16px;background:var(--fill)"><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(g.name || 'Подарок')}</b><small style="color:var(--mut)">${nft ? 'NFT' + (g.num ? ' #' + esc(g.num) : '') : n ? n + ' ' + plural(n, 'звезда', 'звезды', 'звёзд') : 'Обычный подарок'}</small></span></div><button type="button" class="btn" data-act="giftSwap" style="width:100%;margin-bottom:12px">Другой подарок</button>`;
+  let h = `<label class="f">Подарок</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="${esc(GIFTS.url(it.gift))}" alt="" width="64" height="64" style="flex:none;border-radius:16px;background:var(--fill)"><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(g.name || 'Подарок')}</b><small style="color:var(--mut)">${nft ? 'NFT' + (g.num ? ' #' + esc(g.num) : '') : n ? n + ' ' + plural(n, 'звезда', 'звезды', 'звёзд') : 'Обычный подарок'}</small></span></div><button type="button" class="btn" data-act="giftSwap" style="width:100%;margin-bottom:12px">Другой подарок</button>`;
   if (nft) h += F.chk(from?.me ? 'Показать передачу' : 'Подарок передали', 'it.pass', !!it.pass, from?.me ? 'Перед карточкой всплывёт окно: подарок, аватарка получателя и кнопка «Передать».' : 'Над карточкой будет «передал(а)» вместо «отправил(а)».') + (from?.me && it.pass ? F.range('Сколько держать окно передачи', 'it.passLen', it.passLen || 3.2, 2, 8, 0.2, ' с') : '') + (g.c ? `<button type="button" class="btn w" data-act="bgGift" style="margin-bottom:12px">${ico('star')}Фон чата в цвет подарка</button>` : '');
   h += F.chk('Открыть окошко', 'it.win', !!it.win) + (it.win ? F.range('Сколько держать окошко', 'it.winLen', it.winLen || 3.5, 1, 8, 0.5, ' с') : '');
   if (nft) h += F.text('Название', 'it.nftName', it.nftName || '', g.name) + F.text('Модель', 'it.model', it.model || '', g.model) + F.text('Фон', 'it.backdrop', it.backdrop || '', g.backdrop) + F.text('Узор', 'it.symbol', it.symbol || '', g.symbol, 'Меняется только подпись. «-» — скрыть строку.');
@@ -1177,6 +1197,7 @@ function renderRight() {
       if (nums().length > 1) h += `<button class="btn" data-act="sameDesign" style="width:100%;margin-top:8px">Такой дизайн всем номерам</button>`;
       h += F.chk('Фон чата под номер', 'chat.matchBg', P.chat.matchBg !== false, MATCH[it.design] ? 'Фон чата станет похож на этот номер.' : '');
       if (C.MOVES[it.design]) h += F.seg('Анимация льда', 'it.move', it.move || '', [['', 'Нет'], ...C.MOVES[it.design]]);
+      if (it.design === 'mammoth' && window.MAMMOTH) h += `<label class="f">Какой мамонт</label><div class="mams">${MAMMOTH.gifts.map(g => `<button type="button" data-set="it.skin" data-val="${g.own}" class="${(it.skin || 'ginger') === g.own ? 'on' : ''}" aria-label="${esc(g.model)}"><img src="${esc(MAMMOTH.url(g.id))}" alt=""></button>`).join('')}</div>`;
       const f = window.FLAGS.list.find(x => x.code === (it.country || 'BY')) || {};
       h += F.sel('Страна', 'it.country', it.country || 'BY', window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')]));
       h += F.text('Название', 'it.nftName', it.nftName || '', f.name || '', 'Пусто — название страны.');
@@ -1265,6 +1286,7 @@ function renderRight() {
     <button type="button" class="btn w" data-act="addOpt">${ico('plus')}Добавить вариант</button><p class="hint">Проценты считаются сами и плавно растут при появлении.</p>`;
     h += F.chk('Анонимный опрос', 'it.anon', it.anon !== false);
   }
+  if (WG(k)) h += widForm(it, k);
   h += `<h3>Тайминг</h3>`;
   h += F.range('Пауза перед появлением', 'it.gap', it.gap || 0, 0, 6, 0.1, ' с');
   if (k !== 'date' && k !== 'lyric' && k !== 'login' && P.chat.showTime) h += F.text('Время у сообщения', 'it.time', it.time || '', prevTime, 'Пусто — как у предыдущего (' + esc(prevTime) + ')');
@@ -1344,6 +1366,7 @@ const LOOKS = {
       + F.chk('Звуки сообщений', 'chat.sfx', c.sfx !== false) + (c.sfx === false ? '' : (window.SFX ? F.sel('Звук входящего сообщения', 'chat.sndIn', c.sndIn || 'msg', SFX.kinds.filter(k => k.id !== 'sent').map(k => [k.id, k.name])) : '') + F.range('Громкость звуков', 'chat.sfxVol', c.sfxVol ?? 60, 0, 100, 1, '%')); }],
   time: ['Начало и конец', () => { const c = P.chat, o = c.outro || {};
     return F.chk('Начать сразу', 'chat.instant', !!c.instant, 'Первое сообщение стоит уже на первом кадре.') + (c.instant ? '' : F.range('Пауза в начале', 'chat.startPause', c.startPause ?? 0.4, 0, 5, 0.1, ' с')) + F.range('Пауза в конце', 'chat.endPause', c.endPause ?? 1.5, 0, 8, 0.1, ' с') + F.chk('Затемнение в конце', 'chat.fadeOut', c.fadeOut !== false)
+      + F.text('Знак автора на видео', 'chat.mark', c.mark || '', 'Пусто — без знака', 'Полупрозрачный ник гуляет по кадру, чтобы ролик не выдали за свой. Например: ' + (c.title || '@covesms')) + (c.mark ? F.pct('Насколько заметен знак', 'chat.markA', c.markA ?? 0.3, 0.1, 0.8) : '')
       + F.chk('Концовка «Найди в поиске @ник»', 'chat.outro.on', !!o.on) + (o.on ? F.text('Ник в поиске', 'chat.outro.text', o.text || '', c.title || '@covesms') + F.text('Надпись', 'chat.outro.title', o.title || '', 'Найди в поиске', '«-» — без надписи') + F.range('Длительность концовки', 'chat.outro.len', o.len || 3, 1.5, 8, 0.5, ' с') : ''); }],
 };
 /* «Вернуть как было»: убирает свои значения раздела */
@@ -1396,14 +1419,14 @@ function paintLook() {
 }
 /* сообщение: сначала главное, остальное свёрнуто */
 const opened = new Set(), MAIN = {
-  num: ['Дизайн', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
+  num: ['Дизайн', 'Какой мамонт', 'Анимация льда', 'Страна', 'Фон', 'Строчка под номером', 'Надпись над подарком', 'Анимация открытия'], nft: ['Предмет', 'Своя картинка подарка', 'Обычный подарок за звёзды', 'Цена в звёздах', 'Текст на карточке', 'Фон карточки', 'Название NFT', 'Заголовок'], notify: ['Заголовок', 'Текст уведомления', 'Флаг страны справа'],
   gift: ['Подарок', 'Показать передачу', 'Сколько держать окно передачи', 'Подарок передали', 'Открыть окошко', 'Сколько держать окошко', 'Цена в звёздах', 'Текст на карточке', 'Название', 'Модель', 'Фон', 'Узор'],
   choice: ['Плитка 1', 'Плитка 2', 'Плитка 3', 'Текст под плитками', 'Подсветить выбранный'], lyric: ['Строчка', 'Номер страны под строчкой', 'Фон'], login: ['Стиль экрана', 'Страна номера', 'Номер без кода страны', 'Надпись над клавишами', 'Верный код', 'Неверные коды'], flag: ['Страна', 'Год', 'Текст'],
 };
 function foldItem(R, it, st) {
   const pad = R.firstElementChild, kids = [...pad.children], tail = pad.querySelector('.acts2'), secs = [{ name: '', L: [] }]; let f = null;
   kids.forEach(n => { if (n === tail) return; if (n.tagName === 'H3') { secs.push({ name: n.textContent, L: [] }); f = null; return; } if (n.tagName === 'LABEL' || !f || n.tagName === 'DETAILS') secs[secs.length - 1].L.push(f = { lab: n.tagName === 'LABEL' ? n.firstChild?.textContent.trim() : '', n: [n] }); else f.n.push(n); });
-  const main = secs[0].L, M2 = MAIN[it.gift ? 'gift' : kindOf(it)], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x)), of = n => secs.find(x => x.name === n)?.L || [];
+  const main = secs[0].L, M2 = MAIN[it.gift && it.kind === 'nft' ? 'gift' : kindOf(it)], top = M2 ? M2.map(l => main.find(x => x.lab === l)).filter(Boolean) : main, rest = main.filter(x => !top.includes(x)), of = n => secs.find(x => x.name === n)?.L || [];
   const box = document.createElement('div'), g = document.createElement('div'); box.className = 'pad'; g.className = 'mg'; top.forEach(x => box.append(...x.n));
   const fold = (n, ic, L) => { if (!L.length) return; const d = document.createElement('details'), b = document.createElement('div'); d.dataset.fold = n; d.open = opened.has(n); d.innerHTML = `<summary>${ico(ic)}<span>${n}</span>${ico('next')}</summary>`; b.className = 'mbody'; L.forEach(x => b.append(...x.n)); d.append(b); g.append(d); };
   fold(M2 ? 'Кто отправил и другое' : 'Другое', 'dots', rest); fold('Пауза и время', 'clock', of('Тайминг')); fold('Эффект и реакция', 'star', of('Оформление'));
@@ -1542,6 +1565,23 @@ for (const el of [$('left'), $('right')]) el.addEventListener('pointerdown', e =
 $('rdone').onclick = sheetOff;
 
 /* ---------- действия ---------- */
+/* настройки виджетов: рулетка, таймер, кубик, сотри-карта, цель, звонок */
+function widForm(it, k) {
+  const W = WIDGETS, tint = Object.entries(W.COLORS), face = [1, 2, 3, 4, 5, 6].map(n => [n, n]); let h = '';
+  if (k !== 'call') h += F.text('Заголовок', 'it.title', it.title || '', 'Можно оставить пустым');
+  if (k === 'wheel') { const L = W.lines(it.opts, 10); h += F.area('Что на рулетке (каждое с новой строки, до 10)', 'it.opts', it.opts || '', 'Мишка\nНомер\nНичего') + F.sel('Что выпадет', 'it.hit', it.hit || '1', L.map((s, i) => [i + 1, s])) + F.range('Сколько крутится', 'it.len', W.len(it), 1.5, 10, 0.5, ' с'); }
+  if (k === 'timer') h += F.range('С какого числа', 'it.from', it.from || 5, 1, 60, 1, '') + F.range('За сколько секунд дойдёт до нуля', 'it.len', W.len(it), 1, 30, 0.5, ' с') + F.text('Что написать в конце', 'it.done', it.done || '', 'Время вышло');
+  if (k === 'dice') h += F.seg('Первый кубик', 'it.a', it.a || 6, face) + F.seg('Второй кубик', 'it.b', it.b || 0, [[0, 'Нет'], ...face]) + F.text('Подпись после броска', 'it.text', it.text || '', 'Например: твой подарок') + F.range('Сколько катится', 'it.len', W.len(it), 0.8, 4, 0.1, ' с');
+  if (k === 'scratch') { h += F.seg('Что под слоем', 'it.under', it.under || 'gift', [['gift', 'Подарок'], ['num', 'Номер'], ['text', 'Текст']]);
+    if ((it.under || 'gift') === 'gift') h += `<button type="button" class="btn w pkg" data-act="widGift">${it.gift || window.MAMMOTH ? `<img src="${esc(window.GIFTS.url(it.gift || 'covemammoth-1'))}" alt="">` : ''}Выбрать подарок</button>` + F.text('Подпись на подарке', 'it.text', it.text || '', 'Можно оставить пустым');
+    else if (it.under === 'num') h += F.sel('Страна', 'it.country', it.country || 'JP', window.FLAGS.list.map(f => [f.code, f.name + (f.dial ? '  +' + f.dial : '')])) + F.text('Надпись', 'it.text', it.text || '', 'Код страны');
+    else h += F.text('Что написано под слоем', 'it.text', it.text || '', 'Приз');
+    h += F.text('Надпись на слое', 'it.cover', it.cover || '', 'Сотри меня') + F.range('Сколько стирается', 'it.len', W.len(it), 1, 6, 0.1, ' с'); }
+  if (k === 'goal') h += F.text('Было', 'it.from', it.from ?? '', '6400') + F.text('Стало', 'it.to', it.to ?? '', '9100') + F.text('Цель', 'it.goal', it.goal ?? '', '10000') + F.text('Чего', 'it.unit', it.unit || '', 'подписчиков') + F.range('Сколько растёт', 'it.len', W.len(it), 0.8, 8, 0.1, ' с');
+  if (k === 'call') h += F.text('Кто звонит', 'it.title', it.title || '', pp(it.who)?.name || '', 'Пусто — имя и фото отправителя.') + F.seg('Чем закончится', 'it.how', it.how || 'take', [['take', 'Ответит'], ['drop', 'Сбросит'], ['miss', 'Пропустит']]) + F.range('Сколько звонит', 'it.len', W.len(it), 1, 10, 0.5, ' с');
+  if (k !== 'call') h += k === 'dice' ? F.sel('Цвет кубика', 'it.color', it.color || '', [['', 'Белый'], ...tint.slice(1)]) : F.sel('Цвет', 'it.color', it.color || '', tint);
+  return h;
+}
 function addItem(kind, extra, stay) {
   if (kind === 'num') { kind = 'nft'; extra = Object.assign({ art: 'num:strip', country: 'JP', design: 'ice', move: 'shake', back: 'auto', open: '' }, extra || {}); }
   const idx = P.items.findIndex(i => i.id === sel);
@@ -1549,7 +1589,8 @@ function addItem(kind, extra, stay) {
   const others = P.people.filter(p => !p.me);
   let who = prev ? prev.who : (others[0] || P.people[0]).id;
   if (kind === 'text' && prev && prev.kind !== 'date') { const pPrev = pp(prev.who); who = pPrev && pPrev.me ? (others[0] || P.people[0]).id : meP().id; }
-  if (kind === 'flag' || kind === 'nft' || kind === 'choice' || kind === 'poll' || kind === 'notify' || kind === 'lyric' || kind === 'login') who = (others[0] || P.people[0]).id;
+  if (kind === 'flag' || kind === 'nft' || kind === 'choice' || kind === 'poll' || kind === 'notify' || kind === 'lyric' || kind === 'login' || WG(kind)) who = (others[0] || P.people[0]).id;
+  if (WG(kind)) extra = Object.assign({}, WIDGETS.KIND[kind].d, extra || {});
   if (kind === 'choice') extra = Object.assign({ text: 'выбирай, но не ошибись с выбором' }, extra || {});
   if (kind === 'notify') extra = Object.assign({ text: 'Вам подарили аккаунт +1 🎁' }, extra || {});
   if (kind === 'lyric') extra = Object.assign({ text: 'ваша строчка', scene: 'tree', country: 'US', len: 3, gap: 0 }, extra || {});
@@ -1749,6 +1790,8 @@ function handleAct(e) {
   else if (a === 'gift') { if (stub(window.CATALOG?.gifts)) addItem('nft'); else { pane('gifts'); giftsTab(arg); } }
   else if (a === 'safe') { safe = !safe; LS.set('cs.safe', safe); draw(); }
   else if (a === 'songText') songText();
+  else if (a === 'widGift') { const it = cur(); CATALOG.face(id => { const g = GIFTS.list.find(x => 'gift:' + x.id === id); if (g) change(() => { it.gift = g.id; it.g = Object.assign({}, g); }); GIFTS.need(P).then(() => draw()); }, { cur: 'gift:' + (it.gift || ''), title: 'Подарок под слоем', gifts: true }); }
+  else if (a === 'prank') { const it = cur() || P.items[P.items.length - 1]; if (!it) return toast('Сначала добавьте сообщение'); const on = it.fx === arg; change(() => { on ? delete it.fx : it.fx = arg; }); closeDlg(); select(it.id, true); toast(on ? 'Эффект убран' : 'Эффект стоит на этом сообщении', on ? undefined : 'Смотреть', on ? undefined : () => { seek(Math.max(0, (PL.list.find(e => e.it === it || e.it.id === it.id)?.show || 0) - 0.4)); play(); }); }
   else if (a === 'giftPics') giftDlg();
   else if (a === 'giftSwap') { window.APP.swap = sel; typeof giftsTab === 'function' ? pane('gifts') : window.CATALOG?.gifts?.(); } // витрина заменит подарок у этого сообщения
   else if (a === 'plainAll') { const it = cur(), n = ownGifts().length; change(() => ownGifts().forEach(i => { i.plain = it.plain; i.stars = it.stars; i.label = it.label; })); toast('Готово, карточек: ' + n); }
@@ -2131,9 +2174,9 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['footbear', 'footnum', 'sorrybear', 'sorrynum', 'spamhow', 'nybear', 'greenmix', 'greennum', 'tripmix', 'tripnum', 'feelmix', 'feelnum', 'icewords', 'bearwords', 'numfast', 'numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = ['mammix', 'mamnum', 'mamwheel', 'mamscratch', 'footbear', 'footnum', 'sorrybear', 'sorrynum', 'spamhow', 'nybear', 'greenmix', 'greennum', 'tripmix', 'tripnum', 'feelmix', 'feelnum', 'icewords', 'bearwords', 'numfast', 'numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
 function projects(tab) {
-  const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id)); if (ptab === 'song') TL.sort((a, b) => (SONGS.indexOf(a.id) + 1 > 32 ? 99 : SONGS.indexOf(a.id)) - (SONGS.indexOf(b.id) + 1 > 32 ? 99 : SONGS.indexOf(b.id))); // новые — сверху
+  const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id)); if (ptab === 'song') TL.sort((a, b) => (SONGS.indexOf(a.id) + 1 > 36 ? 99 : SONGS.indexOf(a.id)) - (SONGS.indexOf(b.id) + 1 > 36 ? 99 : SONGS.indexOf(b.id))); // новые — сверху
   openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>
   <div class="seg ptabs">${[['song', 'Под музыку'], ['chat', 'Переписки'], ['mine', 'Мои · ' + ix.length]].map(([k, n]) => `<button type="button" data-d="ptab:${k}" class="${ptab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
   ${ptab !== 'mine' ? `<div class="tlist"><div class="trow"><button type="button" class="tgo" data-d="new"><span class="tpic plus">${ico('plus')}</span><span class="tt"><b>С нуля</b><small>Пустой чат, всё напишете сами</small></span></button></div>
