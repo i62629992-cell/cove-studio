@@ -458,17 +458,19 @@ const tplNyBear = () => { const B = onBeat(0.42, 0.5618); return nick(shop('Ми
    Слова здесь свои; человек вставляет свои строчки сам */
 const WAT = [1.07, 2.05, 2.97, 3.77, 4.77, 5.67, 7.02, 7.97, 8.93, 10.47, 11.75, 12.45, 13.15, 14.17, 15.07, 15.67, 16.45, 17.47, 18.3, 18.77, 19.77];
 const WTX = ['Привет это я', 'Прямо в чате', 'Держи подарок', 'На удачу', 'Мне не спится', 'В самый снегопад', 'covesms', 'Gifts for all friends', 'Wow', 'Привет это я снова', 'В чате', 'Держи подарок', 'На удачу', 'Мне не спится', 'В самый', 'Снегопад', 'Тёплые варежки', 'Греют нас всю зиму', 'Вечером', 'А друзья ждут', 'Когда придёт их подарок'];
-const footage = (name, gift) => nick(shop(name, Object.assign({}, SOFT, { msgTime: '23:07', txtK: 1.1 }), 21, [DAY, ...WAT.map((w, i) => { const r = gift(i ? +(w - 0.12).toFixed(3) : -0.45, i); Object.assign(r[3], { line: WTX[i], confetti: [0, 4, 6, 8, 10, 13, 16, 20].includes(i) }); return r; })]));
+const footage = (name, gift, o) => nick(shop(name, Object.assign({}, SOFT, { msgTime: '23:07', txtK: 1.1 }, o), 21, [DAY, ...WAT.map((w, i) => { const r = gift(i ? +(w - 0.12).toFixed(3) : -0.45, i); Object.assign(r[3], { line: WTX[i], confetti: [0, 4, 6, 8, 10, 13, 16, 20].includes(i) }); return r; })]));
+/* Маленькая карточка номера: плоский флаг, низкая, мягкие цвета по кругу */
+const SMALLN = { nftK: 0.905, txtK: 1 }, smallNum = (t, i, country, o) => numc(t, country, Object.assign({ design: 'gift', back: ['skyb', 'lilac', 'clay', 'sea', 'amber'][i % 5] }, o));
 const FBEAR = [267, 311, 184, 233, 235, 331, 248, 214, 301, 154].map(TB), FLAND = ['JP', 'GB', 'FR', 'BR', 'IT', 'KR', 'US', 'CA', 'DE', 'SE', 'GB', 'ES', 'MX', 'FI', 'TR', 'NO', 'PL', 'PT', 'NL', 'AE', 'US'];
 const tplFootBear = () => footage('Слова из футажа, мишки', (t, i) => i % 2 ? gnft(t, FBEAR[i >> 1], { pass: false }) : angel(t, { title: 'Подарок от @covesms', late: false }));
-const tplFootNum = () => footage('Слова из футажа, номера', (t, i) => numc(t, FLAND[i], { design: i === 20 ? 'angelheart' : 'bow', back: 'auto' }));
+const tplFootNum = () => footage('Слова из футажа, номера', (t, i) => smallNum(t, i, FLAND[i]), SMALLN);
 /* Спам «извиняйся»: очередь идёт по полударам (0,23275 с), на четырёх подарках лента замирает, последний — особенный */
-const sorry = (name, gift) => { const K = [0, 2, 3, 4, 9, 10, 11, 12, 13, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 31, 32], hold = [4, 13, 22, 29, 32];
-  return nick(shop(name, Object.assign({}, SOFT, { unread: 248, msgTime: '11:17' }), 13.75, [DAY, ...Array.from({ length: 12 }, (_, i) => [i ? +(0.2 + (i - 1) * 0.18).toFixed(3) : -0.45, 'text', 'me', { text: 'ЭТО СПАМ ИЗВИНЯЙСЯ)', time: '11:' + (17 + i), act: i ? 0.1 : 0, clock: 0.16 }]), [2.65, 'text', '', { text: 'не', time: '11:29', act: 0.4 }],
+const sorry = (name, gift, o) => { const K = [0, 2, 3, 4, 9, 10, 11, 12, 13, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 31, 32], hold = [4, 13, 22, 29, 32];
+  return nick(shop(name, Object.assign({}, SOFT, { unread: 248, msgTime: '11:17' }, o), 13.75, [DAY, ...Array.from({ length: 12 }, (_, i) => [i ? +(0.2 + (i - 1) * 0.18).toFixed(3) : -0.45, 'text', 'me', { text: 'ЭТО СПАМ ИЗВИНЯЙСЯ)', time: '11:' + (17 + i), act: i ? 0.1 : 0, clock: 0.16 }]), [2.65, 'text', '', { text: 'не', time: '11:29', act: 0.4 }],
     ...K.map((k, i) => { const r = gift(+(3.6 + k * 0.23275).toFixed(3), i, hold.indexOf(k)); Object.assign(r[3], { confetti: hold.includes(k) || i % 2 === 0 }, k === 32 ? { confLen: 2.6 } : {}); return r; })])); };
 const tplSorryBear = () => sorry('Извиняйся, мишки', (t, i, h) => h === 4 ? gnft(t, TB(154), { pass: true }) : h > 0 ? gnft(t, TB([0, 267, 311, 235][h]), { pass: false }) : angel(t, { title: 'Подарок', line: ':)', late: false }));
 const SLAND = ['JP', 'US', 'FR', 'KR', 'BR', 'IT', 'CA', 'DE', 'GB', 'ES', 'SE', 'FI', 'MX', 'TR', 'US', 'NO', 'PL', 'PT', 'NL', 'JP', 'AE', 'FR'];
-const tplSorryNum = () => sorry('Извиняйся, номера', (t, i, h) => numc(t, SLAND[i], { design: h === 4 ? 'angelheart' : 'bow', back: h < 0 ? 'violet' : h === 4 ? 'black' : 'auto', line: h === 4 ? '' : ':)' }));
+const tplSorryNum = () => sorry('Извиняйся, номера', (t, i, h) => smallNum(t, i, SLAND[i], Object.assign({ line: ':)' }, h === 4 ? { back: 'black' } : {})), SMALLN);
 const tplNumWhy = () => { const B = onBeat(0.16, 0.282); return shop('Зачем он спамит номерами', Object.assign({}, FLYUI, { theme: 'toneViolet', pattern: '', unread: 67, giftIcon: false, capTop: true, caption: 'Зачем он спамит номерами?😭😭😭', confetti: 'rain', confBack: false, confK: 0.8, nftK: 0.84 }), 11, [DAY,
   ...[['JP', 'bow'], ['US', 'ice'], ['FR', 'bow'], ['KR', 'nft'], ['BR', 'angelheart'], ['GB', 'bow'], ['IT', 'ice'], ['DE', 'bow'], ['CA', 'angelheart']].map(([c, design], i) => numc(B(i * 4), c, Object.assign({ design, back: 'auto' }, i ? {} : { late: true })))]); };
 const tplNumNY = () => shop('Номера в полночь', Object.assign({}, FLYUI, { theme: 'frost', pattern: 'snow', snow: true, unread: 31, msgTime: '23:59', slide: 0.3, glide: false }), 13.8, [DAY, [-0.49, 'text', 'me', { text: 'КОВЕ А НОМЕР НА НГ БУДЕТ???' }], [1, 'text', '', { text: 'сколько времени?', act: 0.7 }],
@@ -499,9 +501,9 @@ const GIFTT = [
   { id: 'snew', name: 'Полночь', desc: 'отсчёт до Нового года, и в полночь сыплются новогодние NFT, на фоне идёт снег', shot: 9.4, make: tplNewYear },
   { id: 'numask', name: 'Дай номер', desc: 'выпрашивает номер спамом, и на удары сыплются NFT-номера девяти стран', shot: 9.8, make: tplNumAsk },
   { id: 'footbear', name: 'Слова из футажа, мишки', desc: 'строчки песни прямо на карточках: мишки-ангелы и NFT-мишки', shot: 4.4, make: () => tplFootBear() },
-  { id: 'footnum', name: 'Слова из футажа, номера', desc: 'то же, но флаги-сердца с бантом: двадцать номеров и мишка с флагом', shot: 2.8, make: () => tplFootNum() },
+  { id: 'footnum', name: 'Слова из футажа, номера', desc: 'то же, но маленькие карточки номеров с плоским флагом', shot: 2.8, make: () => tplFootNum() },
   { id: 'sorrybear', name: 'Извиняйся, мишки', desc: 'спам «извиняйся», в ответ «не» и очередь мишек, в конце чёрная NFT', shot: 6.95, make: () => tplSorryBear() },
-  { id: 'sorrynum', name: 'Извиняйся, номера', desc: 'то же, но очередь флагов-сердец, в конце мишка с флагом', shot: 6.95, make: () => tplSorryNum() },
+  { id: 'sorrynum', name: 'Извиняйся, номера', desc: 'то же, но очередь маленьких номеров с плоским флагом, последний на чёрном', shot: 6.95, make: () => tplSorryNum() },
   { id: 'spamhow', name: 'Сейчас покажу как надо', desc: 'спам точками, а в ответ очередью летят сердца, розы и мишки, сиреневый фон', shot: 9.9, make: () => tplHow() },
   { id: 'nybear', name: 'Мишку хочу', desc: 'переписка про подарок на Новый год: мишка-ангел и четыре зимних NFT, идёт снег', shot: 7.4, make: () => tplNyBear() },
   { id: 'greenmix', name: 'Мишки по буквам', desc: 'мишки-ангелы называют слово по буквам, потом быстро летят NFT, сиреневый фон', shot: 3.0, make: () => tplGreenMix() },
