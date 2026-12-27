@@ -1016,7 +1016,7 @@
       text(c, o, t) { txt(c, o.name + ' [' + o.code + ']', 130, 128, 230, 18.5, 700, '#fff'); songLine(c, o.line, 130, 155, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 196, t); }, stars: [] },
     // без строчки название и кнопка сдвигаются к центру
     bow: { w: 260, h: 290, r: 26, line: 1, frame: 1, flag: [130, 90, 128], art: 1, fill(c, o) { giftBack(c, o, 260, 290 + o.more - o.cut, 90); },
-      text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); if (o.big) bigDraw(c, o.big, 130, 199, o.age); else songLine(c, o.line, 130, 211, 232, 14, 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 + o.more - e * 9, t); }, stars: [] },
+      text(c, o, t) { const e = o.line ? 0 : 1; txt(c, o.name + ' [' + o.code + ']', 130, 184 + e * 9, 230, 18.5 + e * 1.5, 700, '#fff'); if (o.big) bigDraw(c, o.big, 130, 199, o.age); else songLine(c, o.line, 130, 211, 232, 14 * (o.tk || 1), 'rgba(255,255,255,0.92)'); giftBtn(c, o, 130, 252 + o.more - e * 9, t); }, stars: [] },
     heart: { w: 212, h: 238, r: 27, line: 1, frame: 1, grow: 1, flag: [106, 76, 104], art: 1, fill(c, o) { const H = 238 + o.more - o.cut; if (SHEER[o.bk[0]]) sheer(c, o, 212, H); else giftBack(c, o, 212, H, 76); const g = c.createRadialGradient(106, 76, 10, 106, 76, 96); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 212, 180); },
       text(c, o, t) { txt(c, (o.head || o.name + '  ' + o.code).replace(/^-$/, ''), 106, 149.5, 190, 16.5, 700, '#fff'); c.font = font(12.6, 500); c.fillStyle = 'rgba(255,255,255,0.96)'; c.textAlign = 'center'; c.textBaseline = 'middle'; o.rows.forEach((l, i) => c.fillText(l, 106, 168.5 + i * 15.5)); giftBtn(c, o, 106, 204 + o.more, t, 1); }, stars: [] },
     mini: { w: 184, h: 200, r: 30, flag: [92, 78, 128], fill(c, o) { glow2(c, o.bk, 184, 200, 74, 160); o.pic(c); o.pattern(c); },
@@ -1048,7 +1048,7 @@
   Object.assign(NUMD, FXN.designs); Object.assign(DESIGNS, FXN.names);
   const BIGS = { bow: 1, angel: 1, angelheart: 1 }; // дизайны, где строчка бывает крупной
   function numDesign(ctx, e, env, d) {
-    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: btnOf(it, env.P), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.age = t - e.show; o.big = BIGS[it.design] ? bigRows(ctx, it, env.P, 236, 1) : null; if (o.big) { o.more = Math.max(0, o.big.h - 21); d = Object.assign({}, d, { h: d.h + o.more }); } o.move = it.move; o.head = (it.head || '').trim();
+    const { u, T, M, t } = env, it = e.it, ttl = (env.P.chat.title || '').trim(), o = Object.assign(numInfo(e), { from: e.p.id === env.P.chat.head && ttl ? ttl : e.p.nick || e.p.name, line: (it.line || '').trim(), btn: btnOf(it, env.P), ribbon: it.ribbon === '-' || it.design === 'heart' ? '' : (it.ribbon || 'подарок') }), lab = d.grow && o.label ? labelRows(ctx, o.label, u, env.S.w * 0.86) : null; o.more = 0; o.age = t - e.show; o.tk = clamp(+env.P.chat.txtK || 1, 0.7, 1.4); o.big = BIGS[it.design] ? bigRows(ctx, it, env.P, 236, 1) : null; if (o.big) { o.more = Math.max(0, o.big.h - 21); d = Object.assign({}, d, { h: d.h + o.more }); } o.move = it.move; o.head = (it.head || '').trim();
     if (d.grow) { const cut = w => wrap(ctx, o.line, w, font(12.6, 500)).slice(0, 6).map(l => l.segs.map(g => g.s).join('').trim()); o.rows = o.line ? cut(186) : []; for (let w = 180, n = o.rows.length; n > 1 && [...o.rows[n - 1]].length < 4 && w > 110; w -= 6) { const q = cut(w); if (q.length > n) break; o.rows = q; } // смайлик не остаётся один на строке
       o.more = o.rows.length ? (o.rows.length - 1) * 15.5 : -18; d = Object.assign({}, d, { h: d.h + o.more }); }
     o.cut = o.btn ? 0 : { gift: o.line ? 38 : 62, bow: o.line ? 46 : 56, heart: 40 }[it.design] || 0; if (o.cut) d = Object.assign({}, d, { h: d.h - o.cut }); // без кнопки карточка ниже
@@ -1370,7 +1370,7 @@
     if (head === '-' || P.chat.noHead) head = '';
     const W = Math.min(262 * u, env.S.w - 26 * u), iw = W - 8 * u;
     const z = legible(env), v = env.v, hs = z(13.5, 12.4), hl = hs * 17 / 13.5, ts = z(18, 14.6), ss = z(13.5, 11.6), as0 = z(13.5, 11.6), al = as0 * 25 / 13.5, bs = z(15, 12.6), ls = z(14.5, 12.6), ll = ls * 19 / 14.5;
-    const headLines = head ? wrap(ctx, head, Math.max(W + 10 * u, 250 * v), font(hs, 600)).slice(0, 3) : [];
+    const headLines = head ? wrap(ctx, head, Math.max(W + 10 * u, 250 * v * clamp(+P.chat.txtK || 1, 1, 1.3)), font(hs, 600)).slice(0, 3) : [];
     const headH = head ? headLines.length * hl + 14 * u : 0;
     const isPh = art === 'phone', phone = (it.phone || '+888 0 777 7777').trim();
     const title = it.title || (coll ? ni.name + '  ' + ni.code : 'Подарок от ' + from);
