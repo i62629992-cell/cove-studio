@@ -97,7 +97,8 @@
       <div class="hm-tiles"><button type="button" class="c-tl c-songs" data-c="songs"><span class="c-wall">${WALL.filter(id => A.TEMPLATES.some(x => x.id === id)).map(id => shot('t:' + id, 200)).join('')}</span><span class="c-tn"><b>Сценарии</b><small>${A.TEMPLATES.length} готовых</small></span></button>
       ${nft ? `<button type="button" class="c-tl" data-c="shop:nft">${bk((one(NFT) || {}).c || SKY, ['star', 'heart', 'moon'], { s: 19, y: 0.42 })}<canvas class="c-na" data-bare="${NFT}"></canvas><span class="c-tn"><b>NFT</b><small>${nft} ${A.plural(nft, 'подарок', 'подарка', 'подарков')}</small></span></button>` : ''}
       <button type="button" class="c-tl c-num" data-c="shop:num">${bk(['#58b98f', '#1c6a4e', '#0c4231'], ['+81', '+1', '+44', '+49', '+33', '+39', '+358'], { s: 26, y: 0.42 })}<canvas class="c-na" data-num="JP"></canvas><span class="c-tn"><b>Номера</b><small>${window.FLAGS.list.length} стран</small></span></button></div></div>
-      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('blank', 'plus', 'Ролик с нуля')}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div></div></div>`;
+      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('blank', 'plus', 'Ролик с нуля')}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div></div>
+      <p class="hm-law">${window.COVE_BOT ? 'Владелец студии видит, что вы здесь делаете: какие разделы и сценарии открываете, что добавляете. Тексты сообщений и фото туда не попадают.<br>' : ''}© 2026 Cove, @covesms. Код и дизайн студии нельзя копировать без разрешения.</p></div>`;
     },
     songs(tab) {
       const k = tab || S.songs; S.songs = k;
@@ -114,7 +115,7 @@
   const see = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { see.unobserve(e.target); fill({ querySelectorAll: () => [e.target] }); } }), { rootMargin: '260px' });
   function go(p, arg, isBack) {
     if (page) keep[page] = H.scrollTop; sleep(H); jobs = jobs.filter(j => !H.contains(j.el));
-    if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.style.setProperty('--dood', doodle()); H.innerHTML = PAGES[p](arg);
+    if (page !== p || (arg && !isBack)) window.COVE_BOT?.log?.('page', p + (arg && p === 'shop' ? ':' + arg : '')); if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.style.setProperty('--dood', doodle()); H.innerHTML = PAGES[p](arg);
     H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('canvas[data-bare]').forEach(bare);
     if (p === 'shop') shop(H.querySelector('.c-shop'), arg);
     if (p === 'home') { if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); shelf(H.querySelector('.hm-show')); }
@@ -173,7 +174,7 @@
   const giver = () => { const A = app(), me = A.me()?.name || 'Вы'; return `<div class="seg c-who" role="radiogroup" aria-label="Кто дарит">${[[0, A.nick()], [1, me]].map(([k, n]) => `<button type="button" role="radio" aria-checked="${!!k === S.me}" data-c="who:${k}" class="${!!k === S.me ? 'on' : ''}">${A.avatar(k ? A.me()?.avatar : A.hero().avatar, n)}<span>${esc(n)}</span></button>`).join('')}</div>`; };
   const doit = id => swapIt() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Заменить подарок</button>` : busyP() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Добавить в ролик</button><button type="button" class="btn c-wide" data-c="solo:${esc(id)}">Новый ролик</button>` : `<button type="button" class="btn pri c-wide" data-c="solo:${esc(id)}">Сделать ролик</button>`;
   const table = L => `<dl class="c-gt">${L.filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-  function giftSheet(g) {
+  function giftSheet(g) { window.COVE_BOT?.log?.('see', g.name + (g.num ? ' #' + g.num : ''));
     const nft = g.kind === 'nft', st = n => `${svg(I.star)}${n}`;
     sheet(`<div class="c-gs"><div class="c-top">${nft ? '' : bk(SKY, ['star'], { s: 22, y: 0.5 })}${pic(g.id, 1)}${X}</div><h2>${esc(g.name)}</h2>
     ${table(nft ? [['Модель', esc(g.model)], ['Фон', esc(g.backdrop)], ['Узор', esc(g.symbol)]] : [['Стоимость', st(g.stars)], ['Обмен', st(g.back)]])}
@@ -187,7 +188,7 @@
     <h3>Кто дарит</h3>${giver()}<div class="c-go">${doit('+' + code)}</div></div>`);
     thumb(DD.querySelector('.c-big'), code, S.des); DD.querySelectorAll('.c-des canvas').forEach(c => later(c, el => thumb(el, code, el.dataset.des))); DD.querySelector('.c-des .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
-  function songSheet(id) {
+  function songSheet(id) { window.COVE_BOT?.log?.('song', id);
     const A = app(), x = A.TEMPLATES.find(q => q.id === id); if (!x) return; const P = make(x, S.end), n = C().plan(P).total;
     sheet(`<div class="c-gs"><div class="c-top c-mv" style="--ar:${1 / size(P)}"><canvas></canvas>${X}</div><h2>${esc(x.name)}</h2><p class="c-sub">${esc(x.desc[0].toUpperCase() + x.desc.slice(1))}</p>
     ${x.two ? `<div class="seg c-who">${[['nft', 'Номер в чате'], ['mail', 'Номер письмом']].map(([k, t]) => `<button type="button" data-c="end:${id}:${k}" class="${S.end === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}<p class="hm-note">${Math.round(n)} ${A.plural(Math.round(n), 'секунда', 'секунды', 'секунд')}. Ник, фото, тему и подарки поменяете потом.</p><div class="c-go"><button type="button" class="btn pri c-wide" data-c="use:${id}">Сделать такой ролик</button></div></div>`);

@@ -403,7 +403,7 @@ const TEMPLATES = [
   { id: 'nftown', name: 'Свои NFT-подарки', desc: 'загрузите картинки подарков, карточки и фон соберутся сами', make: tplNftOwn },
   { id: 'solo', name: 'Крупным планом, сердца', desc: 'одна большая карточка на чёрно-белом фоне, номера сменяются на месте', make: tplSolo },
   { id: 'soloice', name: 'Крупным планом, лёд', desc: 'то же, но глыбы льда на ледяном фоне', make: tplSoloIce },
-  { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
+  { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец', make: tplDream },
   { id: 'dreamice', name: 'Ты приснился мне, лёд', desc: 'то же, но номера в живом льду: глыба и флаг двигаются', make: tplDreamIce },
   { id: 'xmas', name: 'Last Christmas', desc: 'семь сердец со снегом на светлом фоне', make: tplXmas },
   { id: 'fresh', name: 'Новый номер вышел', desc: 'просит номер, а прилетает сразу девять', make: tplFresh },
@@ -412,7 +412,7 @@ const TEMPLATES = [
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
   { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями и звездой, четыре страны, чёрный фон', make: tplBear },
-  { id: 'bearsun', name: 'Мишки, жёлтый фон', desc: 'те же мишки на жёлтом фоне с сердцами', make: tplBearSun },
+  { id: 'bearsun', name: 'Мишки, тёплый фон', desc: 'те же мишки на тёплом фоне с сердцами', make: tplBearSun },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
   { id: 'want', name: 'Хочу номер', desc: 'шесть сердец быстро, короткие строчки', make: tplWant },
@@ -470,14 +470,16 @@ function save(fast) {
   if (fast) go(); else { $('saved').textContent = 'сохраняем…'; saveT = setTimeout(go, 400); }
 }
 function plural(n, a, b, c) { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; }
-// что сейчас собирают: сценарий и подарки — бот покажет это хозяину
-const now = () => ({ tpl: P.tpl || '', gifts: [...new Set(P.items.map(i => i.gift).filter(Boolean))] });
+// что сейчас собирают: сценарий, подарки и что поменялось — бот покажет это хозяину. Тексты сообщений и фото наружу не уходят: мостик только видит, что они стали другими
+const what = i => { const k = kindOf(i), n = KINDS[k] || 'Сообщение', g = k === 'nft' && i.gift && window.GIFTS?.list?.find(x => x.id === i.gift); return k === 'num' ? n + ': ' + (flagOf(i.country)?.name || i.country || '') : g ? n + ': ' + g.name : n; };
+const now = () => { const { theme, format, frame, pattern, snow, bgWas, bgAuto, ...c } = P.chat; return { tpl: P.tpl || '', gifts: [...new Set(P.items.map(i => i.gift).filter(Boolean))], pid, items: P.items.map(i => [i.id, what(i), i.text || '', JSON.stringify(i)]), theme: C.THEMES[theme]?.n || 'Свой фон', size: FR[fmtKey()][2], names: P.people.map(x => x.name).join('\n'), faces: P.people.map(x => x.avatar || '').join('\n'), music: P.music?.preset || P.music?.id || '', set: JSON.stringify(c) }; };
+const note = (k, v) => window.COVE_BOT?.log?.(k, v);
 function openProject(id, data) {
-  stop();
+  stop(); const was = pid;
   pid = id; P = data || LS.get('cs.p.' + id) || demo();
   fix(P); window.GIFTS?.need(P);
   undo = []; redo = []; mk = null; t = 0; sel = first();
-  sheetOff(); save(true); all();
+  sheetOff(); save(true); all(); if (was) note(data ? 'new' : 'open', P.tpl || '');
 }
 // у некоторых тем свой узор и снег: ставим вместе с темой, а при смене темы убираем
 function setTheme(c, id) {
@@ -490,7 +492,7 @@ const MATCH = { ice: 'iceberg', globe: 'winter', holo: 'opal', bow: 'love', ange
 const nums = (p = P) => p.items.filter(i => i.kind === 'nft' && /^num:/.test(i.art || ''));
 function matchBg() {
   const c = P.chat; if (c.matchBg === false || c.wallImage) return;
-  const D = new Set(nums().map(i => i.design || 'strip')), want = D.size === 1 ? MATCH[[...D][0]] : '';
+  const D = new Set(nums().map(i => i.design || 'strip')), want = D.size === 1 ? C.themeOf(MATCH[[...D][0]]) : '';
   if (want && C.THEMES[want]) { if (c.theme === want) return; if (!c.bgWas || c.theme !== c.bgAuto) c.bgWas = { theme: c.theme, pattern: c.pattern, snow: c.snow }; setTheme(c, want); c.bgAuto = want; }
   else if (c.bgWas) { if (c.theme === c.bgAuto) Object.assign(c, c.bgWas); delete c.bgWas; delete c.bgAuto; }
 }
@@ -502,6 +504,7 @@ function fix(p) {
   if (!(p.v >= 6)) { (p.items || []).forEach(i => { if (i) delete i.win; }); p.v = 6; } // подарок просто лежит в чате, окошко само не открывается
   p.chat = Object.assign({}, d.chat, p.chat || {});
   p.chat.custom = Object.assign({}, d.chat.custom, p.chat.custom || {});
+  p.chat.theme = C.themeOf(p.chat.theme);
   if (!p.people?.length) p.people = d.people;
   if (!p.people.some(x => x.me)) p.people[0].me = true;
   p.people.forEach(x => { if (!x.avatar && /covesms/i.test(x.name || '')) x.avatar = 'builtin:covesms'; });
@@ -790,7 +793,7 @@ function play() {
 }
 function start() {
   giftWait = null; if (t >= PL.total - 0.05) t = 0;
-  playing = true; lastTs = 0; document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
+  playing = true; lastTs = 0; note('play'); document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
   playUi();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
@@ -1116,7 +1119,7 @@ function renderRight() {
   const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; foldItem(R, it, same ? dl : undefined); R.scrollTop = same ? y : 0;
 }
 /* ---------- «Вид»: разделы настроек чата ---------- */
-const NEWT = ['noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+const NEWT = [/* own */'noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg'/* /own */]; // эти темы первыми
 function themeBtns(cls) {
   const c = P.chat, wall = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`, b = (k, bg, o, m, n) => `<button type="button" data-theme="${k}" class="${c.theme === k ? 'on' : ''}" aria-pressed="${c.theme === k}"><i style="background:${bg};--o:${o};--m:${m}"></i>${n}</button>`;
   return `<div class="themes ${cls || ''}">${Object.entries(C.THEMES).sort((x, y) => NEWT.indexOf(y[0]) - NEWT.indexOf(x[0])).map(([k, v]) => b(k, wall(v), v.other, v.me === '#fff' ? '#e8e8e8' : v.me, v.n)).join('')}${b('custom', `linear-gradient(160deg,${esc(c.custom.wallA)},${esc(c.custom.wallB)})`, esc(c.custom.other), esc(c.custom.me), 'Свои цвета')}</div>`;
@@ -1263,7 +1266,7 @@ const stub = f => !f || /\{\s*\}$/.test(String(f)); // витрины и мен�
 const navUi = () => [...$('mnav').children].forEach(b => { const on = b.dataset.pane === appEl.dataset.pane; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 function pane(p) {
   p = { settings: 'item', chat: 'look', media: 'people' }[p] || p; if (p === 'item') { openItem(); return; } if (!PANES.includes(p)) return;
-  if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane;
+  if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane; if (was !== p) note('pane', p);
   if (was === 'gifts' && p !== 'gifts') { window.APP.swap = null; window.CATALOG?.sleep?.($('gbody')); }
   if (sheet && (mob() || sheet === 'look')) { sheetSet(''); look = ''; }
   appEl.dataset.pane = p; appEl.classList.remove('tall'); navUi(); if (p !== 'video') lt = p;
@@ -1882,7 +1885,7 @@ function songText() {
 /* картинка сценария — настоящий кадр: его номер крупно */
 const tplPics = new Map();
 function tplPic(x) {
-  const p = x.make('nft'); fix(p); const c = document.createElement('canvas'); c.width = c.height = 168; const g = c.getContext('2d'), T = C.THEMES[p.chat.theme] || C.THEMES.black, gr = g.createLinearGradient(0, 0, 60, 168); gr.addColorStop(0, T.wall[1]); gr.addColorStop(1, T.wall[2]); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
+  const p = x.make('nft'); fix(p); const c = document.createElement('canvas'); c.width = c.height = 168; const g = c.getContext('2d'), T = C.THEMES[C.themeOf(p.chat.theme)] || C.THEMES.black, gr = g.createLinearGradient(0, 0, 60, 168); gr.addColorStop(0, T.wall[1]); gr.addColorStop(1, T.wall[2]); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
   const one = p.items.find(i => i.gift); if (one && window.GIFTS && !GIFTS.has(one.gift)) GIFTS.load(one.gift).then(ok => { if (ok) g.drawImage(tplPic(x), 0, 0); }); // анимация доедет — картинка обновится
   const it = p.items.find(i => i.kind === 'nft') || { id: 'x', kind: 'nft', art: 'num:strip', country: p.items.find(i => i.kind === 'flag' || i.country)?.country || 'US', back: 'auto', num: '-' };
   C.nftThumb(g, 168, 168, p, it, p.people.find(q => q.id === it.who) || p.people[0], it.design || (/^num:/.test(it.art || '') ? 'strip' : undefined), M); return c;
@@ -1952,9 +1955,9 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'importJson') { const f = $('file'); f.accept = '.json,application/json'; f.multiple = false; f.value = ''; pickPath = '_json'; f.click(); }
   else if (a === 'rec') exportVideo(arg === '720' ? 720 : 1080, arg === '1080x60' ? 60 : 30);
   else if (a === 'cancelRec') cancelExport();
-  else if (a === 'tiktok') toTikTok(b);
-  else if (a === 'save') saveVideo(b);
-  else if (a === 'share') shareVideo();
+  else if (a === 'tiktok') { note('tiktok'); toTikTok(b); }
+  else if (a === 'save') { note('save'); saveVideo(b); }
+  else if (a === 'share') { note('share'); shareVideo(); }
 });
 const origPick = $('file').onchange;
 $('file').onchange = async e => {
@@ -2256,7 +2259,7 @@ async function exportVideo(base = 1080, fps = 30) {
   const X = exporting = { exact: true, cancelled: false, hid: false };
   const lab = s => { const el = $('expLab'); if (el) el.textContent = s; };
   const onVis = () => { if (document.hidden) X.hid = true; }; document.addEventListener('visibilitychange', onVis);
-  recDlg('Не закрывайте студию и не блокируйте экран.');
+  recDlg('Не закрывайте студию и не блокируйте экран.'); note('make', `${base}p, ${fps} к/с, ${Math.round(PL.total)} с`); const began = performance.now();
   let wake = null; try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { }
   let fail = null, venc = null, blob = null, ext = 'mp4', info = '', vids = [];
   try {
@@ -2320,9 +2323,9 @@ async function exportVideo(base = 1080, fps = 30) {
   try { wake && wake.release(); } catch (e) { }
   for (const { m } of vids) m.el.muted = true;
   exporting = null; dlg.classList.remove('busy'); if (window.GIFTS) GIFTS.exact = false; t = 0; draw();
-  if (X.cancelled) { closeDlg(); toast('Запись отменена'); return; }
-  if (fail) { failDlg(base, fps, fail, X.hid); return; }
-  setLastVideo(blob, ext, info); blob = null; doneDlg();
+  if (X.cancelled) { note('stop'); closeDlg(); toast('Запись отменена'); return; }
+  if (fail) { note('fail', (X.hid ? 'студию свернули: ' : '') + String(fail.message || fail)); failDlg(base, fps, fail, X.hid); return; }
+  setLastVideo(blob, ext, info); blob = null; doneDlg(); note('made', `за ${Math.round((performance.now() - began) / 1000)} с, ${(lastVideo.blob.size / 1048576).toFixed(1)} МБ`);
   if (BOT && BOT.inTg) { const b = document.querySelector('[data-d=toBot]'); if (b) sendToBot(b); } // внутри Telegram ролик сразу уходит в чат
 }
 function failDlg(base, fps, e, hid) {
@@ -2338,7 +2341,7 @@ async function sendToBot(b) {
   if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return false; }
   b.disabled = true; b.textContent = 'Отправляем…';
   try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; lastVideo.sent = ok = true; }
-  catch (er) { toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
+  catch (er) { note('fail', 'не отправилось: ' + er.message); toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
   b.disabled = false; return ok;
 }
 async function toTikTok(b) {

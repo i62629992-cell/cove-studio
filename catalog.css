@@ -205,3 +205,4 @@ dialog.cat #dlgBody{padding:0}
 }
 @media(prefers-reduced-motion:reduce){#home *,.c-shop *,dialog.cat *{transition:none!important}}
 .c-pm .c-wide{flex-basis:100%}
+.hm-law{grid-column:1/-1;margin:22px 4px 4px;font-size:13px;line-height:1.45;color:var(--mut);text-wrap:pretty}

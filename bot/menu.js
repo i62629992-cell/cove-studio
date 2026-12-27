@@ -1,4 +1,5 @@
 // Экраны бота: одна карточка с картинкой, кнопки меняют её на месте. Здесь же NFT по ссылке, вопросы людей и ссылки ?start=
+import { log } from './acts.js';
 import { DAY, now, tg, say, read, save, oops, bytes, getUser, addUser, plan, usd, days, plural, date, short, nameOf } from './base.js';
 import { PAY, ways, order, settle } from './pay.js';
 import { admin } from './boss.js';
@@ -72,7 +73,7 @@ const FAQ = [
   ['Студия не открывается', '1. Закройте студию и откройте снова кнопкой ниже.\n2. Обновите Телеграм.\n3. Включите или выключите VPN: бывает, мешает сеть.\n\nНе помогло? Напишите, какой у вас телефон и что видно на экране.', 'Открыть студию', '']];
 const TERMS = [
   'Условия\n\n1. Студия работает внутри Телеграма. Пока она бесплатная, платить не нужно. Когда станет платной, вы покупаете доступ на указанный срок: один раз, криптовалютой через CryptoBot или xRocket, само ничего не списывается.\n\n2. Ролики постановочные. Нельзя выдавать их за настоящую переписку, чтобы обмануть людей, продавать несуществующее или выдавать себя за других.\n\n3. Доступ личный и открыт на одном устройстве. Передавать и перепродавать его, копировать код студии нельзя: доступ закроем без возврата.\n\n4. Если студия не работает, напишите нам: починим или вернём деньги.',
-  'Что хранит бот\n\n1. Проекты остаются на вашем устройстве.\n\n2. Бот хранит ваш ID и имя, срок доступа, оплаты и дни, когда вы заходили. Время входа и тип устройства — двое суток.\n\n3. Ещё он помнит, какой сценарий у вас открыт, а у готового ролика — сценарий и подарки в нём.\n\n4. Вопросы в поддержку и ответы на них хранятся в боте.\n\n5. Готовый ролик 30 дней лежит в «Мои ролики». Если под кнопкой скачивания написано, что копию видит владелец студии, он тоже получает этот ролик.'];
+  'Что хранит бот\n\n1. Проекты остаются на вашем устройстве.\n\n2. Бот хранит ваш ID и имя, срок доступа, оплаты и дни, когда вы заходили. Время входа и тип устройства — двое суток.\n\n3. Ещё он 30 дней помнит, что вы делали в студии и в боте: какие разделы и сценарии открывали, что добавляли в ролик, собралось ли видео, сколько времени провели. Это видит владелец студии. Тексты сообщений из роликов и ваши фото туда не попадают.\n\n4. Вопросы в поддержку и ответы на них хранятся в боте.\n\n5. Готовый ролик 30 дней лежит в «Мои ролики». Если под кнопкой скачивания написано, что копию видит владелец студии, он тоже получает этот ролик.'];
 const page = (n, all) => Math.min(Math.max(1, n || 1), all);
 const VIEWS = { // (env, origin, кто, номер страницы, куда открыть студию)
   async home(env, origin, id, n, go) {
@@ -174,7 +175,7 @@ const lately = new Map(); // непонятные сообщения: карто
 const again = id => { const t = Date.now(), a = lately.get(id) || 0; if (t - a < 3000) return true; if (lately.size > 5000) lately.clear(); lately.set(id, t); return false; };
 async function pressed(env, origin, q) {
   const id = q.from.id, m = q.message, boss = id === +env.ADMIN_ID, d = q.data || '', done = (text, show_alert) => tg(env, 'answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text, show_alert: !!show_alert } : {}) }).catch(() => { });
-  const [, view, n, step] = /^([a-z]+)(?::(\d+))?(\*)?$/.exec(d) || [], p = await plan(env); await addUser(env, id, nameOf(q.from)).run();
+  const [, view, n, step] = /^([a-z]+)(?::(\d+))?(\*)?$/.exec(d) || [], p = await plan(env); await addUser(env, id, nameOf(q.from)).run(); if (view || d === 'ask' || /^v:/.test(d)) await log(env, id, 'bot', view ? view : d === 'ask' ? 'ask' : 'video');
   if (p.pause && !boss) { await done('Пока закрыто'); return closed(env, origin, id, p, m, step); }
   if (view && Object.hasOwn(VIEWS, view)) { await done(); return show(env, origin, id, view, m, +n, !!step); }
   if (d === 'new') { await done(); return show(env, origin, id, 'home'); }
@@ -198,7 +199,7 @@ export async function onUpdate(env, origin, up) {
   if (up.callback_query) return pressed(env, origin, up.callback_query);
   const m = up.message; if (!m || !m.from || m.from.is_bot || m.chat.type !== 'private') return;
   const id = m.from.id, boss = id === +env.ADMIN_ID, body = m.text || m.caption || '', [c0, ...a] = (m.text || '').trim().split(/\s+/), cmd = c0[0] === '/' ? c0.split('@')[0].toLowerCase() : '', re = m.reply_to_message, was = re && (re.text || re.caption) || '', p = await plan(env);
-  await addUser(env, id, nameOf(m.from)).run();
+  await addUser(env, id, nameOf(m.from)).run(); if (cmd) await log(env, id, 'bot', cmd + (cmd === '/start' && /^[\w-]{1,64}$/.test(a[0] || '') ? ' ' + a[0] : ''));
   if (boss) { if (cmd && await admin(env, origin, id, cmd, a) !== false) return; const q = HEAD.exec(was); if (q) return reply(env, m, +q[1], +q[2]); }
   else if (p.pause) return again(id) ? undefined : closed(env, origin, id, p);
   if (cmd === '/start') return start(env, origin, id, a[0] || '');
@@ -207,6 +208,6 @@ export async function onUpdate(env, origin, up) {
   if (['/help', '/paysupport', '/support'].includes(cmd)) return a.length ? question(env, m, a.join(' ')) : show(env, origin, id, 'help');
   if (!cmd && (/^Напишите вопрос/.test(was) || (!boss && FROM.test(was)) || waiting.get(id) > now() || albums.has(m.media_group_id))) return question(env, m, body);
   // ссылка может быть спрятана под словом или прийти в пересланном сообщении
-  const hidden = [...(m.entities || []), ...(m.caption_entities || [])].map(e => e.url).filter(Boolean).join(' '), link = linkIn(body) || linkIn(hidden) || (/^[^\n]{3,60}[#№]\s*\d{1,7}$|^[a-z0-9]{3,40}-\d{1,7}$/i.test(body.trim()) && parse(body)); if (link && !cmd) return byLink(env, origin, id, link);
+  const hidden = [...(m.entities || []), ...(m.caption_entities || [])].map(e => e.url).filter(Boolean).join(' '), link = linkIn(body) || linkIn(hidden) || (/^[^\n]{3,60}[#№]\s*\d{1,7}$|^[a-z0-9]{3,40}-\d{1,7}$/i.test(body.trim()) && parse(body)); if (link && !cmd) { await log(env, id, 'bot', 'link'); return byLink(env, origin, id, link); }
   if (!again(id)) return show(env, origin, id, 'home');
 }

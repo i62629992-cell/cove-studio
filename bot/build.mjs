@@ -26,11 +26,16 @@ if (existsSync(join(G, 'list.json'))) {
 }
 const ny = (await minify(readFileSync(join(root, 'ny.js'), 'utf8'))).code.replace(/<\//g, '<\\/');
 for (const f of ['enter.html', 'admin.html']) writeFileSync(join(out, f), readFileSync(join(here, f), 'utf8').replace('/*ny*/', () => ny)); // гирлянда вшита в страницу
-const code = [join(here, 'bridge.js'), ...JS.map(f => join(root, f))].map(f => readFileSync(f, 'utf8')).join('\n;\n');
+// темы хозяина в студию для всех не идут: всё между метками own вырезаем до сборки
+const own = s => s.replace(/\/\* own \*\/[\s\S]*?\/\* \/own \*\//g, '');
+const code = [join(here, 'bridge.js'), ...JS.map(f => join(root, f))].map(f => own(readFileSync(f, 'utf8'))).join('\n;\n');
 const min = await minify(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } });
-if (!min.code.includes('cv0000000000000000')) throw new Error('Пропала метка');
-writeFileSync(join(out, 's.js'), min.code);
-for (const [t, f] of tags) html = html.replace(t, f === 'app.js' ? '<script src="s.js"></script>\n' : '');
+for (const x of ['cv0000000000000000', 'cvhost.invalid']) if (!min.code.includes(x)) throw new Error('Пропала метка ' + x);
+if (/Зелёный чат|Солнечный|#d3c6f7/.test(min.code)) throw new Error('Темы хозяина не вырезались');
+const LAW = '© 2026 Cove (@covesms). Все права защищены. Код, дизайн и тексты студии нельзя копировать, переделывать и использовать для обучения нейросетей без письменного разрешения автора. All rights reserved: no copying, derivative works or AI training without written permission.';
+writeFileSync(join(out, 's.js'), `/*! ${LAW} */\n` + min.code);
+for (const f of CSS) writeFileSync(join(out, f), `/*! ${LAW} */\n` + readFileSync(join(out, f), 'utf8'));
+for (const [t, f] of tags) html = html.replace(t, f === 'app.js' ? '<script src="s.js" onerror="try{if(!sessionStorage.again){sessionStorage.again=1;location.reload()}}catch(e){}"></script>\n' : '');
 writeFileSync(join(out, 'index.html'), html);
 // названия сценариев: бот показывает их в чате
 const tpl = Object.fromEntries([...readFileSync(join(root, 'app.js'), 'utf8').matchAll(/\{ id: '([\w-]{2,40})', (?:\w+: [\w.]+, )*name: '((?:[^'\\]|\\.)*)'/g)].map(m => [m[1], m[2].replace(/\\(.)/g, '$1')])); if (!Object.keys(tpl).length) console.warn('! В app.js не нашлись названия сценариев');

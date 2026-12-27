@@ -87,15 +87,15 @@ async function live(env) {
   const t = now(), d = dayOf(t), d0 = d * DAY - H3, ago = t - DAY, [n, before, list, post, vid1] = await Promise.all([
     one(env, `SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM videos) videos, (SELECT COUNT(*) FROM visits WHERE d = ?1) today, (SELECT COUNT(*) FROM visits WHERE d = ?1 - 1) todayY,
       (SELECT COUNT(*) FROM videos WHERE at >= ?2) made, (SELECT COUNT(*) FROM videos WHERE at >= ?2 - 86400 AND at < ?2) madeY, (SELECT COUNT(*) FROM videos WHERE at >= ?2 - 86400 AND at <= ?3) madeT,
-      (SELECT COUNT(*) FROM asks WHERE answered = 0) asks, (SELECT COALESCE(MAX(id), 0) FROM asks) lastAsk, (SELECT MAX(seen) FROM sessions) seen, (SELECT v FROM settings WHERE k = 'pause') pause`, d, d0, ago),
+      (SELECT COUNT(*) FROM asks WHERE answered = 0) asks, (SELECT COALESCE(MAX(id), 0) FROM asks) lastAsk, (SELECT MAX(seen) FROM sessions) seen, (SELECT v FROM settings WHERE k = 'pause') pause, (SELECT COALESCE(MAX(id), 0) FROM acts) lastAct, (SELECT COALESCE(AVG(s), 0) FROM times WHERE d = ?1 AND s > 30) mean`, d, d0, ago),
     // у посещений нет времени, но строки лежат по порядку прихода: последний, чей вход точно был до этого часа, — граница
     one(env, `SELECT (SELECT COUNT(*) FROM visits WHERE d = ?1 AND rowid <= (SELECT MAX(v.rowid) FROM visits v JOIN sessions s ON s.uid = v.uid AND s.at BETWEEN ?2 AND ?3 WHERE v.d = ?1)) today,
       (SELECT COUNT(*) FROM users WHERE created >= ?2 + 86400) fresh, (SELECT COUNT(*) FROM users WHERE created >= ?2 AND created < ?2 + 86400) freshY, (SELECT COUNT(*) FROM users WHERE created >= ?2 AND created <= ?3) freshT`, d - 1, d0 - DAY, ago),
-    all(env, 'SELECT s.uid, s.dev, u.name, g.tpl, g.uid IS NOT NULL busy FROM sessions s LEFT JOIN users u ON u.id = s.uid LEFT JOIN doing g ON g.uid = s.uid WHERE s.live = 1 AND s.seen > ?1 AND s.uid <> ?2 ORDER BY s.at DESC LIMIT 200', t - LIVE, +env.ADMIN_ID),
+    all(env, 'SELECT s.uid, s.dev, u.name, g.tpl, g.uid IS NOT NULL busy, (SELECT json_array(a.k, a.v, a.n, a.at) FROM acts a WHERE a.uid = s.uid ORDER BY a.id DESC LIMIT 1) act FROM sessions s LEFT JOIN users u ON u.id = s.uid LEFT JOIN doing g ON g.uid = s.uid WHERE s.live = 1 AND s.seen > ?1 AND s.uid <> ?2 ORDER BY s.at DESC LIMIT 200', t - LIVE, +env.ADMIN_ID),
     one(env, 'SELECT id, at, text, btn, total, sent, failed, state FROM posts WHERE state = 1 ORDER BY id DESC LIMIT 1'),
     one(env, 'SELECT id FROM videos ORDER BY at DESC, id DESC LIMIT 1')]);
   const who = list.length ? null : await one(env, 'SELECT s.uid, s.seen, u.name FROM sessions s LEFT JOIN users u ON u.id = s.uid WHERE s.uid <> ? ORDER BY s.seen DESC LIMIT 1', +env.ADMIN_ID);
-  return { t, day: d, me: +env.ADMIN_ID, on: list.length, online: list.slice(0, 60), recent: who, users: n.users, videos: n.videos, today: n.today, made: n.made, fresh: before.fresh, was: { today: [before.today, n.todayY], fresh: [before.freshT, before.freshY], made: [n.madeT, n.madeY] }, asks: n.asks, lastAsk: n.lastAsk, lastVid: vid1 ? vid1.id : '', pause: +n.pause === 1, post };
+  return { t, day: d, me: +env.ADMIN_ID, on: list.length, online: list.slice(0, 60).map(x => ({ ...x, act: x.act ? JSON.parse(x.act) : null })), lastAct: n.lastAct, mean: Math.round(n.mean), recent: who, users: n.users, videos: n.videos, today: n.today, made: n.made, fresh: before.fresh, was: { today: [before.today, n.todayY], fresh: [before.freshT, before.freshY], made: [n.madeT, n.madeY] }, asks: n.asks, lastAsk: n.lastAsk, lastVid: vid1 ? vid1.id : '', pause: +n.pause === 1, post };
 }
 
 export async function board(env, span) {
@@ -149,11 +149,22 @@ async function videos(env, q) {
 }
 async function person(env, id) {
   const t = now(), u = await one(env, 'SELECT u.id, u.name, u.until, u.created, b.at shut FROM users u LEFT JOIN bans b ON b.uid = u.id WHERE u.id = ?', id); if (!u) return null;
-  const [vis, ses, tpl, n, vids, asks, pays] = await Promise.all([
+  const [spent, feed, vis, ses, tpl, n, vids, asks, pays] = await Promise.all([one(env, 'SELECT COALESCE(SUM(s), 0) "all", COALESCE(SUM(CASE WHEN d = ? THEN s END), 0) day FROM times WHERE uid = ?', dayOf(t), id), acts(env, new URLSearchParams({ uid: id }), 40),
     one(env, 'SELECT COUNT(*) days, MAX(d) last FROM visits WHERE uid = ?', id), all(env, 'SELECT dev, at, seen, live FROM sessions WHERE uid = ? ORDER BY seen DESC LIMIT 60', id), one(env, 'SELECT tpl, at FROM doing WHERE uid = ?', id), one(env, 'SELECT COUNT(*) n FROM videos WHERE uid = ?', id),
     all(env, VID + ' WHERE v.uid = ? ORDER BY v.at DESC, v.id DESC LIMIT 12', id), all(env, `${ASK} WHERE a.uid = ? ORDER BY a.at DESC, a.id DESC LIMIT 30`, id), all(env, 'SELECT id, cents, days, paid, prov, done FROM orders WHERE uid = ? AND done > 0 ORDER BY paid DESC LIMIT 20', id)]);
   const devs = []; for (const s of ses) if (!devs.some(x => x.dev === s.dev)) devs.push({ dev: s.dev || 'Другое', seen: s.seen });
-  return { t, day: dayOf(t), me: id === +env.ADMIN_ID, ...u, days: vis.days, last: vis.last || 0, seen: ses.length ? ses[0].seen : 0, on: ses.some(s => s.live && s.seen > t - LIVE), tpl: tpl ? tpl.tpl || '' : null, logins: ses.filter(s => s.at > t - DAY).length, devs, made: n.n, vids: vids.map(vid), asks, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })) };
+  return { t, day: dayOf(t), me: id === +env.ADMIN_ID, ...u, days: vis.days, last: vis.last || 0, seen: ses.length ? ses[0].seen : 0, on: ses.some(s => s.live && s.seen > t - LIVE), tpl: tpl ? tpl.tpl || '' : null, spent, feed, logins: ses.filter(s => s.at > t - DAY).length, devs, made: n.n, vids: vids.map(vid), asks, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })) };
+}
+/* ---------- лента: кто что делает. from — старше этой записи, after — новее ---------- */
+const SORTS = { video: ['make', 'made', 'sent', 'stop', 'fail', 'save', 'share', 'tiktok'], err: ['err', 'fail'], copy: ['copy', 'leak'], bot: ['bot', 'pay', 'paid'] };
+export async function acts(env, q, lim = 200) {
+  const uid = idOf(q.get('uid')), from = idOf(q.get('from')), after = parseInt(q.get('after'), 10), f = q.get('f') || '', w = [], a = [], t = now(), fresh = Number.isSafeInteger(after) && after >= 0;
+  if (uid) { w.push('a.uid = ?'); a.push(uid); } if (from) { w.push('a.id < ?'); a.push(from); } if (fresh) { w.push('a.id > ?'); a.push(after); }
+  if (Object.hasOwn(SORTS, f)) { w.push('a.k IN (SELECT value FROM json_each(?))'); a.push(JSON.stringify(SORTS[f])); }
+  const L = await all(env, `SELECT a.id, a.uid, a.at, a.k, a.v, a.n${uid ? '' : ', u.name who'} FROM acts a${uid ? '' : ' LEFT JOIN users u ON u.id = a.uid'}${w.length ? ' WHERE ' + w.join(' AND ') : ''} ORDER BY a.id DESC LIMIT ?`, ...a, lim + 1), rows = L.slice(0, lim), ids = rows.filter(x => x.k === 'sent').map(x => x.v);
+  const out = { t, rows, more: L.length > lim, vids: ids.length ? (await all(env, VID + ' WHERE v.id IN (SELECT value FROM json_each(?))', JSON.stringify(ids))).map(vid) : [] };
+  if (!uid && !from && !fresh) { const n = Object.fromEntries((await all(env, 'SELECT k, COUNT(*) n FROM acts WHERE at > ? GROUP BY k', t - DAY)).map(x => [x.k, x.n])); out.n = Object.fromEntries(Object.entries(SORTS).map(([k, l]) => [k, l.reduce((s, x) => s + (n[x] || 0), 0)])); }
+  return out;
 }
 // kind = 'out' — хозяин написал первым: в списке вопросов таких нет, в карточке человека они видны
 const ASK = 'SELECT a.id, a.uid, a.at, a.text, a.kind, a.file IS NOT NULL file, a.answer, a.answered, u.name who, EXISTS (SELECT 1 FROM bans b WHERE b.uid = a.uid) shut FROM asks a LEFT JOIN users u ON u.id = a.uid';
@@ -164,12 +175,12 @@ async function asks(env, q) {
 const QUICK = ['Закройте студию и откройте снова: должно помочь.', 'Пришлите, пожалуйста, скриншот. Посмотрим, что случилось.', 'Спасибо, увидели. Уже исправляем.', 'Готово, исправили. Проверьте ещё раз.'];
 const quick = v => { try { const l = JSON.parse(v); if (Array.isArray(l)) return l.filter(x => typeof x === 'string' && x).slice(0, 6); } catch (e) { } return QUICK; };
 async function more(env) {
-  const t = now(), [s, p, posts, outs, pays, n, reach, size] = await Promise.all([texts(env), plan(env), all(env, 'SELECT id, at, text, btn, total, sent, failed, state FROM posts ORDER BY id DESC LIMIT 20'), all(env, 'SELECT at, till FROM outages ORDER BY at DESC LIMIT 20'),
+  const t = now(), [copies, s, p, posts, outs, pays, n, reach, size] = await Promise.all([all(env, 'SELECT c.host, c.uid, c.at, c.n, u.name who FROM copies c LEFT JOIN users u ON u.id = c.uid ORDER BY c.at DESC LIMIT 30'), texts(env), plan(env), all(env, 'SELECT id, at, text, btn, total, sent, failed, state FROM posts ORDER BY id DESC LIMIT 20'), all(env, 'SELECT at, till FROM outages ORDER BY at DESC LIMIT 20'),
     all(env, 'SELECT o.uid, o.cents, o.days, o.paid, o.prov, o.done, u.name FROM orders o LEFT JOIN users u ON u.id = o.uid WHERE o.done > 0 ORDER BY o.paid DESC LIMIT 50'),
     one(env, 'SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM videos) videos, (SELECT COUNT(*) FROM users WHERE until > ?1) paid, (SELECT COUNT(*) FROM orders WHERE done = 1) pays, (SELECT COALESCE(SUM(cents), 0) FROM orders WHERE done = 1) money, (SELECT COALESCE(SUM(cents), 0) FROM orders WHERE done = 1 AND paid > ?2) week, (SELECT COALESCE(SUM(till - at), 0) FROM outages WHERE at > ?3) down', t, t - 7 * DAY, t - 30 * DAY),
     one(env, REACH, +env.ADMIN_ID), one(env, 'SELECT page_count * page_size n FROM pragma_page_count(), pragma_page_size()').catch(() => null)]);
   const log = (Array.isArray(env.LOG) ? env.LOG : []).slice(-50).reverse().map(x => ({ at: +x.at || 0, where: String(x.where || '').slice(0, 60), text: String(x.text || '').replaceAll(env.BOT_TOKEN, '***').slice(0, 400) }));
-  return { t, plan: p, ways: ways(env).map(w => w.name), pause: +s.pause === 1, pauseText: s.pauseText || '', hello: s.hello || '', posts, outs, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })), n, reach: reach.n, size: size ? size.n : 0, log, backup: typeof env.backup === 'function' };
+  return { t, copies, plan: p, ways: ways(env).map(w => w.name), pause: +s.pause === 1, pauseText: s.pauseText || '', hello: s.hello || '', posts, outs, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })), n, reach: reach.n, size: size ? size.n : 0, log, backup: typeof env.backup === 'function' };
 }
 
 /* ---------- пульт: что сделать ---------- */
@@ -269,6 +280,7 @@ export async function desk(env, req, url, f) {
     if (f === 'list') return json(await (q.get('of') === 'videos' ? videos : people)(env, q));
     if (f === 'user') { const u = await person(env, idOf(q.get('id'))); return u ? json(u) : json({ error: 'Такого человека нет в боте' }, 404); }
     if (f === 'asks') return json(await asks(env, q));
+    if (f === 'acts') return json(await acts(env, q));
     if (f === 'more') return json(await more(env));
     let m; if ((m = /^([vt])\/([0-9a-f]{16})$/.exec(f))) return await (m[1] === 'v' ? watch : thumb)(env, m[2]); if ((m = /^a\/(\d{1,12})$/.exec(f))) return await attach(env, +m[1]);
     return none();

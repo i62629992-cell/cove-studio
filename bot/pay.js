@@ -1,4 +1,5 @@
 // Оплата доступа: CryptoBot и xRocket. Экраны оплаты — в menu.js
+import { log } from './acts.js';
 import { DAY, rnd, say, tell, oops, botName, getUser, plan, usd, days, date, now } from './base.js';
 
 /* ---------- оплата: счёт в CryptoBot или xRocket, бот сам спрашивает, оплачен ли он ---------- */
@@ -51,7 +52,7 @@ async function grant(env, origin, o) {
     env.DB.prepare('UPDATE users SET until = MAX(until, ?1) + ?2, reminded = 0 WHERE id = ?3 AND EXISTS (SELECT 1 FROM orders WHERE id = ?4 AND done = 0)').bind(t, o.days * DAY, o.uid, o.id),
     env.DB.prepare('UPDATE orders SET done = 1, paid = ?1 WHERE id = ?2 AND done = 0').bind(t, o.id)]);
   if (!r[1].meta.changes) return;
-  const u = await getUser(env, o.uid);
+  const u = await getUser(env, o.uid); await log(env, o.uid, 'paid', usd(o.cents));
   await say(env, o.uid, `Оплата получена. Доступ открыт до ${date(u.until)}.`, [[{ text: 'Открыть студию', web_app: { url: origin + '/' }, style: 'danger' }]]).catch(() => { });
   if (+env.ADMIN_ID !== o.uid) await tell(env, `Оплата: ${usd(o.cents)} через ${PAY[o.prov].name}\n${u.name || 'Без имени'} · ID ${o.uid}`);
 }

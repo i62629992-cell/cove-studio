@@ -21,11 +21,15 @@
     peach: { n: 'Персик', wall: ['l', '#f7d9c4', '#eea58f'], other: '#fff', me: '#fff1e6', ink: '#1d1d1f', oTime: '#a08f86', mTime: '#c9805f', link: '#d1542f', tick: '#d1542f', glass: 'rgba(255,248,242,0.78)', gLine: 'rgba(255,255,255,0.95)', gInk: '#1d1d1f', gSub: '#8c7b72', status: '#1d1d1f', pill: 'rgba(120,60,40,0.45)', pillInk: '#fff', accent: '#e8643d', inputInk: '#a08f86', quote: '#e8643d' },
   };
 
+  // чем заменить тему, которой в этой студии нет: старые ролики и готовые сценарии на неё ссылаются
+  const LIKE = { pink: 'opal', sun: 'mandarin', meadow: 'classic', winter: 'classic', dusk: 'sunset', love: 'black', cosmos: 'black', snowfall: 'black', frost: 'ice', iceberg: 'ice', noir: 'black', gold: 'black', sky: 'clouds', lilac: 'lavender', orange: 'mandarin', silver: 'glass', lemon: 'peach' };
+  const themeOf = id => THEMES[id] ? id : LIKE[id] || id;
   const mk = (from, o) => Object.assign({}, THEMES[from], o);
   THEMES.electric = mk('deep', { n: 'Электрик', wall: ['m', '#0a6cff', '#0a22e0', '#12b4ff', '#1410c8'], glass: 'rgba(6,26,120,0.72)', pill: 'rgba(4,18,96,0.72)', gLine: 'rgba(150,200,255,0.28)', gSub: '#8fd0ff', inputInk: '#9cc4ff', other: '#0b2a9c', me: '#3f8dff' });
   THEMES.candy = mk('clouds', { n: 'Леденец', wall: ['m', '#5b8cff', '#c06cff', '#45c4ff', '#d98bff'] });
   THEMES.opal = mk('clouds', { n: 'Опал', wall: ['m', '#a9b6f2', '#e3a3dc', '#8fdcea', '#f0b4d8'], pill: 'rgba(70,80,150,0.62)' });
   THEMES.paper = mk('clouds', { n: 'Белый', wall: ['l', '#ffffff', '#e8ebf2'], glass: 'rgba(255,255,255,0.94)', gLine: 'rgba(0,0,0,0.07)', gInk: '#15171c', gSub: '#80858f', status: '#15171c', pill: 'rgba(96,102,116,0.82)', me: '#3a3e49', meInk: '#ffffff', mTime: '#c3c8d3', tick: '#dfe5f0', inputInk: '#8b909b' });
+  /* own */ // темы хозяина: в студию бота они не попадают, build.mjs вырезает всё между этими метками
   THEMES.pink = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' });
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
@@ -46,6 +50,7 @@
   THEMES.orange = mk('mandarin', { n: 'Апельсин', wall: ['l', '#efa662', '#dc8f49'], glass: '#fdebcd', pill: 'rgba(140,84,40,0.8)' });
   THEMES.silver = mk('pink', { n: 'Серебро', wall: ['m', '#b4b4b7', '#8f8f93', '#d2d2d5', '#7f7f84'], me: '#26262a', meInk: '#fff', mTime: '#b6b6bb', tick: '#e2e2e6', accent: '#3a3a3f', link: '#3a3a3f', quote: '#3a3a3f', gSub: '#7a7a80', glass: 'rgba(236,236,239,0.92)', gLine: 'rgba(255,255,255,0.5)', pill: 'rgba(98,98,103,0.85)', inputInk: '#6d6d73' });
   THEMES.lemon = flat('Лимонный', '#fbe9a4', '#b57a00', 'rgba(180,146,58,0.88)', ['#211a06', '#fff7da', '#b39a4c']);
+  /* /own */
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
@@ -95,7 +100,7 @@
   }
 
   function theme(P) {
-    const base = THEMES[P.chat.theme] || THEMES.glass;
+    const base = THEMES[themeOf(P.chat.theme)] || THEMES.glass;
     if (P.chat.theme !== 'custom') return base;
     const c = P.chat.custom || {};
     const dark = !!c.dark, b = dark ? THEMES.night : THEMES.glass;
@@ -2745,5 +2750,5 @@
     ctx.restore();
   }
 
-  window.CHAT = { LOGIN, overRect, numArt: (c, cc, s, t) => bowHeart(c, cc, s, 9, t || 0, true), MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
+  window.CHAT = { LOGIN, themeOf, overRect, numArt: (c, cc, s, t) => bowHeart(c, cc, s, 9, t || 0, true), MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
 })();

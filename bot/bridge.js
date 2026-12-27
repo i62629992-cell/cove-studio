@@ -1,5 +1,12 @@
 // Связь студии с ботом: с чем открыли, вибрация, кнопка «назад», отступы и цвета Телеграма, готовое видео файлом в чат
 (function () {
+  /* ---------- студия работает только на своём адресе: сервер подставляет его вместо cvhost.invalid. Скачанная копия на чужом сайте не запустится и назовёт хозяину свой адрес и метку входа, с которого её скачали ---------- */
+  const HOME = 'cvhost.invalid', MARK = 'cv0000000000000000';
+  if (!HOME.startsWith('cvhost') && location.hostname !== HOME) {
+    new Image().src = 'https://' + HOME + '/api/copy?m=' + MARK + '&h=' + encodeURIComponent((location.hostname || 'файл на устройстве').slice(0, 80));
+    document.documentElement.innerHTML = '<body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;background:#090b0f;color:#f4f6f9;font:17px/1.5 system-ui,sans-serif"><h1 style="font-size:22px;margin:0 0 8px">Это копия чужой студии</h1><p style="margin:0">© Cove, @covesms. Настоящая студия открывается в боте.</p></body>';
+    throw new Error('Копия студии Cove: все права защищены');
+  }
   const root = document.documentElement, quiet = f => { try { return f(); } catch (e) { } }; // чего старый Телеграм не умеет, без того и живём
   const app = () => window.Telegram && window.Telegram.WebApp, can = v => !!quiet(() => app().isVersionAtLeast(v));
   // адрес /studio/?go=gifts читаем один раз и убираем: обновление страницы не должно открывать то же самое снова
@@ -44,6 +51,31 @@
     a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>'; h.prepend(a); if (doc && doc.clientWidth < 84) a.remove();
   };
 
+  /* ---------- лента для хозяина: что человек делает. Только действия: ни текстов сообщений, ни фото здесь нет; об этом написано внизу главной ---------- */
+  let line = [], flushing = 0, errs = 0;
+  function log(k, v) {
+    v = v == null ? '' : String(v).replace(/\s+/g, ' ').slice(0, 120); const t = Date.now(), z = line[line.length - 1];
+    if (z && z[0] === k && z[1] === v) { z[2]++; z[3] = t; } else if (line.length < 200) line.push([k, v, 1, t]);
+    clearTimeout(flushing); flushing = setTimeout(flush, line.length > 30 ? 0 : 4000);
+  }
+  async function flush() {
+    clearTimeout(flushing); const l = line.splice(0, 50); if (!l.length) return; const t = Date.now();
+    try { const r = await fetch('log', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ l: l.map(([k, v, n, at]) => [k, v, n, Math.round((t - at) / 1000)]) }) }); if (r.status >= 500) throw 0; }
+    catch (e) { line = l.concat(line).slice(-200); flushing = setTimeout(flush, 20000); return; }
+    if (line.length) flushing = setTimeout(flush, 1000);
+  }
+  // что поменялось в ролике с прошлого сохранения
+  function diff(a, b) {
+    if (!a || !a.items || !b.items || a.pid !== b.pid) return; const A = new Map(a.items.map(x => [x[0], x])), B = new Set(b.items.map(x => x[0])); let txt = 0, fix = '';
+    for (const [id, w, t, s] of b.items) { const o = A.get(id); if (!o) log('add', w); else if (o[1] !== w) log('swap', w); else if (o[2] !== t) txt = 1; else if (o[3] !== s) fix = w; }
+    for (const [id, w] of a.items) if (!B.has(id)) log('del', w);
+    if (txt) log('text'); if (fix) log('tune', fix); if (a.theme !== b.theme) log('theme', b.theme); else if (a.set !== b.set) log('set');
+    if (a.size !== b.size) log('size', b.size); if (a.names !== b.names) log('nick'); if (a.faces !== b.faces) log('face'); if (a.music !== b.music) log('music');
+  }
+  const oops = m => { m = String(m || ''); if (m && !/ResizeObserver/.test(m) && errs++ < 8) log('err', m); };
+  addEventListener('error', e => { if (e.message) oops(e.message); }); addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.name !== 'AbortError' && r.name !== 'NotAllowedError') oops(r.message || r); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { log('out'); flush(); } });
+
   /* ---------- раз в минуту: студия открыта, какой сценарий ---------- */
   let now = null, soon = 0, told = '';
   // студия сама говорит, что открыто; пока не сказала — смотрим в её проект
@@ -68,10 +100,10 @@
   });
   const allow = () => new Promise(ok => { if (!can('6.9')) return ok(false); try { app().requestWriteAccess(ok); } catch (e) { ok(false); } }); // человек мог открыть студию, ни разу не нажав «Старт»
   const BOT = window.COVE_BOT = {
-    mark: 'cv0000000000000000',
+    mark: MARK, log,
     inTg, go, back, tap: () => buzz('impactOccurred', 'light'),
     // что открыто сейчас: { tpl, gifts }, студия обновляет при сохранении
-    get now() { return now; }, set now(v) { now = v || null; if (now && (now.tpl || '') !== told) { clearTimeout(soon); soon = setTimeout(ping, 1500); } },
+    get now() { return now; }, set now(v) { diff(now, v || {}); now = v || null; if (now && (now.tpl || '') !== told) { clearTimeout(soon); soon = setTimeout(ping, 1500); } },
     copy: true, told: false, // told — человек видел строчку, что копию получает владелец
     max: 49 * 1024 * 1024,
     async send(file) {
