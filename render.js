@@ -30,7 +30,7 @@
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
   THEMES.sun = mk('pink', { n: 'Солнечный', wall: ['l', '#ffd54a', '#ffbf1f'], pat: 'rings', me: '#fff4cf', meInk: '#2a1c02', ink: '#2a1c02', gInk: '#2a1c02', status: '#2a1c02', accent: '#b56a00', link: '#b56a00', tick: '#b56a00', quote: '#b56a00', gSub: '#a86400', mTime: '#a9853a', glass: '#fff6da', gLine: 'rgba(120,80,0,0.08)', pill: 'rgba(122,78,8,0.86)', inputInk: '#a08445' });
-  THEMES.meadow = mk('classic', { n: 'Зелёный чат', soft: 1, gloss: 0, wall: ['g', '#cfd08a', '#84b488', '#b4cc8c', '#a4d0a2'], pat: 'doodle', me: '#e4ffcd', glass: 'rgba(224,240,196,0.8)', gLine: 'rgba(255,255,255,0.4)', gInk: '#15200d', status: '#15200d', gSub: '#1c6a94', pill: 'rgba(84,126,50,0.74)', inputInk: '#54745a', accent: '#3f9a3c' });
+  THEMES.meadow = mk('classic', { n: 'Зелёный чат', soft: 1, gloss: 0, wall: ['g', '#cfd08a', '#84b488', '#b4cc8c', '#a4d0a2'], pat: 'doodle', me: '#e4ffcd', glass: 'rgba(224,240,196,0.8)', gLine: 'rgba(255,255,255,0.4)', gInk: '#15200d', status: '#15200d', gSub: '#1c6a94', pill: 'rgba(84,126,50,0.74)', inputInk: '#54745a', accent: '#3f9a3c', frost: 'rgba(94,142,44,0.62)' });
   THEMES.winter = mk('classic', { n: 'Зимний чат', soft: 1, gloss: 0, wall: ['g', '#e8eaed', '#d6dfe3', '#dfe5e0', '#cbd2d8'], pat: 'lace', snow: 1, me: '#e2f0f3', glass: 'rgba(244,247,248,0.86)', gLine: 'rgba(255,255,255,0.5)', gInk: '#17212b', status: '#17212b', gSub: '#456a75', pill: 'rgba(100,112,117,0.8)', inputInk: '#6d767c' });
   THEMES.dusk = mk('sunset', { n: 'Розовый закат', wall: ['g', '#ffae84', '#e052b4', '#7a5fd0', '#9c2fb8'], me: '#e4ffcd', meInk: '#0f1a0a', mTime: '#5fae57', tick: '#4fae4e', gSub: '#2f7fd6', accent: '#2f7fd6', glass: 'rgba(255,226,244,0.74)', pill: 'rgba(140,40,116,0.62)', inputInk: '#7d6292' });
   THEMES.love = mk('black', { n: 'Сердца', wall: ['l', '#3a3a3d', '#2a2a2c'], pat: 'rings', pill: 'rgba(38,38,40,0.94)' });
@@ -54,6 +54,7 @@
   const deepHue = (n, wall, other, me, acc, low, pat) => mk('deep', { n, wall: ['g', ...wall], pat, other, me, ink: '#fff', meInk: '#fff', oTime: 'rgba(255,255,255,0.55)', mTime: 'rgba(255,255,255,0.72)', tick: 'rgba(255,255,255,0.85)', accent: acc, link: acc, quote: acc, gSub: acc, gInk: '#fff', status: '#fff', inputInk: 'rgba(255,255,255,0.62)', glass: `rgba(${low},0.66)`, gLine: 'rgba(255,255,255,0.18)', pill: `rgba(${low},0.74)`, frost: `rgba(${low},0.46)`, banner: other });
   const paleHue = (n, wall, me, ink, acc, mid, pat) => mk('pink', { n, wall: ['g', ...wall], pat, other: '#fff', me, meInk: ink, ink, gInk: ink, status: ink, accent: acc, link: acc, tick: acc, quote: acc, gSub: acc, mTime: acc, glass: 'rgba(255,255,255,0.82)', gLine: 'rgba(255,255,255,0.7)', inputInk: `rgb(${mid})`, pill: `rgba(${mid},0.86)`, frost: `rgba(${mid},0.62)` });
   THEMES.sapphire = deepHue('Сапфир', ['#3f86f0', '#0e2468', '#2f6fe0', '#16358c'], '#18347a', '#3f7dff', '#a9cbff', '10,26,84', 'doodle');
+  THEMES.azure = Object.assign(deepHue('Лазурь', ['#0a62f4', '#2ad2f0', '#0a8cf6', '#0b3cf0'], '#0a3566', '#4d7496', '#bfeaff', '6,48,86', ''), { frost: 'rgba(8,58,92,0.72)', pill: 'rgba(8,52,86,0.72)', glass: 'rgba(10,70,110,0.6)' });
   THEMES.emerald = deepHue('Изумруд', ['#2fb588', '#06392f', '#1f9d74', '#0a5344'], '#0d4a3e', '#1ea679', '#a6f0d2', '4,48,38', 'doodle');
   THEMES.ruby = deepHue('Рубин', ['#e2506a', '#4d0a22', '#c9334f', '#7a1536'], '#5e1430', '#dd4562', '#ffc0cb', '70,8,30', 'hearts');
   THEMES.amethyst = deepHue('Аметист', ['#a566f0', '#2a1163', '#8347dc', '#43208f'], '#3b1f7d', '#9560f4', '#dcc4ff', '38,16,92', 'stars');
@@ -64,6 +65,7 @@
   THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', '');
   THEMES.grape = Object.assign(deepHue('Виноград', ['#8a4bff', '#4a1fc4', '#7a35f2', '#5a27d6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(40,14,120,0.5)', send: '#c2459f' });
   // фоны роликов: персик в сирень, ровная сирень, светлый голубой, яркий розовый
+  THEMES.ultra = Object.assign(deepHue('Ультрафиолет', ['#8557f2', '#7a4ce8', '#8154ee', '#774ae6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(76,44,150,0.6)', send: '#c2459f' });
   THEMES.dawn = Object.assign(paleHue('Персик и сирень', ['#f3bd97', '#c98fd8', '#e5a2c6', '#b781d2'], '#f3e2ff', '#23122e', '#8a3fb4', '150,86,156', 'doodle'), { frost: 'rgba(146,74,152,0.72)', pill: 'rgba(146,78,152,0.82)', glass: 'rgba(253,233,247,0.86)' });
   THEMES.iris = Object.assign(paleHue('Ирис', ['#b7a2ff', '#9f86f6', '#ab96fb', '#9a80f2'], '#f0eaff', '#1c1238', '#6a45e0', '104,78,196', ''), { frost: 'rgba(84,54,176,0.6)', pill: 'rgba(112,84,206,0.82)', glass: 'rgba(243,238,255,0.88)' });
   THEMES.haze = Object.assign(paleHue('Светлый голубой', ['#dfeaf5', '#c2d2e4', '#d5e2f0', '#b9cbdf'], '#dcf9b9', '#0f1a22', '#2a83d6', '118,138,158', 'doodle'), { mTime: '#58a64c', tick: '#4ea945', meInk: '#0c1608', send: '#1c86ee', glass: 'rgba(240,245,250,0.86)', pill: 'rgba(124,143,162,0.86)' });
@@ -1363,7 +1365,7 @@
       : gf ? giftRows(it, gf) : own ? [] : isPh ? [['Код', (phone.match(/^\+\d+/) || ['+888'])[0]], ['Тип', 'Анонимный'], ['Фон', bk[0]]]
       : [['Модель', art === 'avatar' ? e.p.name : artName(art)], ['Фон', bk[0]], ['Узор', window.ART && ART.sym && ART.sym[art] ? 'Свой значок' : 'Звёзды']];
     if (it.attrs === '-' || P.chat.noAttrs) attrs = [];
-    const song = coll && (it.line || '').trim() ? wrap(ctx, it.line.trim(), W - 30 * u, font(ls, 600)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : null; if (song) attrs = []; // строчка песни вместо характеристик
+    const song = (coll || gf) && (it.line || '').trim() ? wrap(ctx, it.line.trim(), W - 30 * u, font(ls, 600)).slice(0, 4).map(l => l.segs.map(g => g.s).join('').trim()) : null; if (song) attrs = []; // строчка песни вместо характеристик
     const btn = btnOf(it, P);
     const artK = clamp(+P.chat.artK || 1, 0.6, 1.3), artS = 150 * u * artK;
     const bh = bs * 38 / 15, ch = 14 * u + artS + 8 * u + ts + 6 * u + ss * 20 / 13.5 + (song ? 8 * u + song.length * ll : 0) + (attrs.length ? 10 * u + attrs.length * al : 0) + (btn ? 14 * u + bh : 0) + 16 * u;
