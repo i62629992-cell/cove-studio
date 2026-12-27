@@ -1847,7 +1847,7 @@
     for (const e of list) {
       const a = t - e.show, pre = e.it.paste ? PASTE : flyPre(e); if (a < -pre || a >= FLY.back) continue; q = q || { open: 0, text: null, hint: 1 };
       q.open = Math.max(q.open, a < 0 ? ease((a + pre) / 0.035) : 1 - ease(a / FLY.back));
-      if (a < -FLY.lead && e.it.paste) q.text = e.it.text || '';
+      if (a < -FLY.lead && e.it.paste) { q.text = e.it.text || ''; q.fit = true; }
       else if (a < -FLY.lead && pre > 0.4) q.text = typedAt(P, e.it, (a + pre) / pre);
       else if (a < -FLY.lead) { const s = [...(e.it.text || '')]; q.text = s.slice(0, Math.max(1, Math.ceil(s.length * clamp((a + pre) / Math.max(0.001, pre - 0.07), 0, 1)))).join(''); }
       else q.hint = Math.min(q.hint, clamp((a + FLY.lead) / 0.05, 0, 1));
@@ -1867,7 +1867,7 @@
     if (P.chat.giftIcon !== false && q.open < 1) { ctx.save(); ctx.globalAlpha = 1 - q.open; icon(ctx, 'gift', r0 - 54 * u * K, cy, is, T.inputInk); ctx.restore(); }
     if (q.open > 0.02) { const bh = h - 7 * u, bw = bh * 1.12; ctx.save(); ctx.globalAlpha = Math.min(1, q.open * 1.4); ctx.translate(R - 3.5 * u - bw / 2 * q.open, cy); ctx.scale(q.open, q.open); ctx.fillStyle = T.send || FLY.blue; rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill(); icon(ctx, 'send', 0, 0, is * 0.86, '#fff'); ctx.restore(); }
     ctx.save(); ctx.beginPath(); ctx.rect(ix + 8 * u, y, r0 - 38 * u * K - ix - 8 * u, h); ctx.clip(); ctx.font = font(fI, 400); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    if (q.text !== null) { const w = ctx.measureText(q.text).width, x = tx - Math.max(0, w - (r0 - 46 * u * K - tx)); ctx.fillStyle = T.gInk; ctx.fillText(q.text, x, cy); ctx.fillStyle = '#2f8cf2'; ctx.fillRect(x + w + 2 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
+    if (q.text !== null) { let w = ctx.measureText(q.text).width; const room = r0 - 46 * u * K - tx; if (q.fit && w > room && w * 0.9 < room) { ctx.font = font(fI * room / w, 400); w = room; } const x = tx - Math.max(0, w - (r0 - 46 * u * K - tx)); ctx.fillStyle = T.gInk; ctx.fillText(q.text, x, cy); ctx.fillStyle = '#2f8cf2'; ctx.fillRect(x + w + 2 * u, cy - 9.5 * u, 1.7 * u, 19 * u); }
     else { ctx.globalAlpha = q.hint; ctx.fillStyle = T.inputInk; ctx.fillText(EN ? 'Message' : 'Сообщение', tx, cy); }
     ctx.restore(); ctx.textBaseline = 'alphabetic';
   }
@@ -2608,15 +2608,15 @@
   }
   // пустой чат после очистки
   const WIPE = 0.22, WIPE_OUT = 0.11; // старые сообщения перетекают в пустой чат; карточка пустого чата тает с первым сообщением
-  let EMPTYG = ''; // подарок вместо котёнка (chat.emptyGift)
+  let EMPTYG = '', EMPTYT = ''; // подарок вместо котёнка (chat.emptyGift) и своя строка (chat.emptyText)
   function emptyFade(ctx, S, T, u, a, cy, k) { // целой картинкой: иначе сквозь полупрозрачную карточку видны слои рисунка
     if (k >= 1) { emptyChat(ctx, S, T, u, a, cy); return; } if (k <= 0) return;
     blurC = fitCanvas(blurC, ctx.canvas.width, ctx.canvas.height); emptyChat(blurC.getContext('2d'), S, T, u, a, cy); ctx.save(); ctx.globalAlpha = k; ctx.drawImage(blurC, 0, 0); ctx.restore();
   }
   function emptyChat(ctx, S, T, u, a, cy) {
     const w = 246 * u, h = 200 * u, x = S.x + S.w / 2; ctx.save(); ctx.translate(x, cy - 14 * u); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 22 * u); ctx.fill();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText('Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u);
-    ctx.save(); ctx.translate(0, 34 * u); ctx.scale(u, u); if (EMPTYG && window.GIFTS && GIFTS.has(EMPTYG)) GIFTS.draw(ctx, EMPTYG, 0, 0, 118, a, { fast: true }); else kitten(ctx, a); ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText('Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; if (EMPTYT) ctx.fillText(EMPTYT, 0, -53 * u); else { ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u); }
+    ctx.save(); ctx.translate(0, (EMPTYT ? 27 : 34) * u); ctx.scale(u, u); if (EMPTYG && window.GIFTS && GIFTS.has(EMPTYG)) GIFTS.draw(ctx, EMPTYG, 0, 0, EMPTYT ? 132 : 118, a, { fast: true }); else kitten(ctx, a); ctx.restore();
     ctx.restore();
   }
   // свой рисованный котёнок в рамке: моргает и смотрит в кадр
@@ -2713,18 +2713,19 @@
         for (let i = 0; i < 3; i++) { const a = 0.35 + 0.65 * Math.max(0, Math.sin((t - act.start) * 7 - i * 0.9)); ctx.fillStyle = T.oTime; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x + 19 * u + i * 14 * u, y + 20 * u, 4 * u, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       } }, gapTop: 9 * u });
     }
-    EMPTYG = P.chat.emptyGift || ''; if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
-    const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : SL; // свои сообщения из поля встают быстрее карточек
+    EMPTYG = P.chat.emptyGift || ''; EMPTYT = P.chat.emptyText || ''; if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
+    const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : +e.it.slide || SL; // свои сообщения из поля встают быстрее карточек; it.slide — своя длительность у сообщения
     const avatarCol = group ? 40 * u : 0;
     const SL = P.chat.glide ? (+P.chat.slide >= 0.3 ? +P.chat.slide : 0.5) : +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
     const last = blocks[blocks.length - 1]; if (solo) bottom = S.y + (S.h + blk(solo).h) / 2;
     if (last && !solo) {
       // сообщения подряд складываются: быстрая очередь едет плавно, без скачков
-      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = (P.chat.glide ? glide : ease)((t - blocks[i].e.show) / inT(blocks[i].e)); if (k >= 1) { if (flyOn(P, blocks[i].e)) continue; break; } bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
+      if (P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const k = (P.chat.glide ? glide : ease)((t - blocks[i].e.show) / inT(blocks[i].e)); if (k >= 1) { if (flyOn(P, blocks[i].e) || t - blocks[i].e.show < 2) continue; break; } bottom += (1 - k) * (blk(blocks[i]).h + blocks[i].gapTop); }
     }
     let spd = 0, main = null; // насколько уехал чат за кадр
-    if (P.chat.blur && !solo && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= SL + 0.03) break; const d = inT(blocks[i].e); if (first && blocks[i].e.it === first.it && flyOn(P, first)) continue; spd += (ease(a / d) - ease((a - 1 / 30) / d)) * (blk(blocks[i]).h + blocks[i].gapTop); }
-    if (spd > 7 * u || melt < 1) { main = ctx; blurC = fitCanvas(blurC, W, H); ctx = blurC.getContext('2d'); blocks.forEach(r => { if (!r.e.dots) r.b = null; }); }
+    if (P.chat.blur && !solo && P.chat.appear !== 'instant') for (let i = blocks.length - 1; i >= 0; i--) { const a = t - blocks[i].e.show; if (a >= Math.max(SL, 1) + 0.03) break; const d = inT(blocks[i].e), cv = P.chat.glide && P.chat.blur !== true ? glide : ease; if (first && blocks[i].e.it === first.it && flyOn(P, first)) continue; spd += (cv(a / d) - cv((a - 1 / 30) / d)) * (blk(blocks[i]).h + blocks[i].gapTop); }
+    spd *= +P.chat.blur || 1; // blur числом — сила смаза, true — полный
+    if (spd > (+P.chat.blur && P.chat.blur !== true ? 2 : 7) * u || melt < 1) { main = ctx; blurC = fitCanvas(blurC, W, H); ctx = blurC.getContext('2d'); blocks.forEach(r => { if (!r.e.dots) r.b = null; }); }
     ctx.save();
     const clipTop = hideUi ? S.y : topY + 6 * u * UK + 52 * u * UK + 6 * u;
     const haze = !hideUi && P.chat.topBlur !== false && !P.chat.chroma, clip0 = haze ? S.y : clipTop; let under = false, push = 0;
@@ -2751,7 +2752,7 @@
         ctx.globalAlpha = clamp(k * 1.4, 0, 1);
         ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.translate(-ox, -oy);
       } else if (k < 1 && P.chat.appear === 'fade') ctx.globalAlpha = k;
-      else if (age < SL && !solo && !e.dots && !flyOn(P, e)) { const pr = clamp(age / SL, 0, 1); if (P.chat.glide) ctx.globalAlpha = glide(pr * 1.7); else { ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); } }
+      else if (age < inT(e) && !solo && !e.dots && !flyOn(P, e)) { const pr = clamp(age / inT(e), 0, 1); if (P.chat.glide) ctx.globalAlpha = glide(pr * (e.it && e.it.slide ? 3.2 : 1.7)); else { ctx.globalAlpha = Math.min(1, pr * 2.5); ctx.translate(0, 6 * u * (1 - pr)); } }
       if ((P.chat.dimPrev ?? capTop) && i < blocks.length - 1 && e.it && e.it.kind === 'nft' && blocks.slice(i + 1).some(q => q.e.it && q.e.it.kind === 'nft')) ctx.globalAlpha *= 1 - 0.8 * glide((t - blocks[i + 1].e.show) / SL); // под надписью сверху прошлая карточка бледнеет
       if (first && e.it === wipe.it) ctx.globalAlpha *= clamp((t - first.show - 0.04) / 0.07, 0, 1);
       if (!hideUi && !haze) { const vis = (y + b.h - clipTop) / b.h, fm = b.h > 140 * u ? clamp((y + b.h - clipTop - 40 * u) / (50 * u), 0, 1) : clamp((vis - 0.62) / 0.33, 0, 1); if (fm < 1) ctx.globalAlpha *= fm * fm; if (fm <= 0) { ctx.restore(); bottom = y - blocks[i].gapTop * keep; continue; } }
