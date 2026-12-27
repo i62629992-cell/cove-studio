@@ -363,7 +363,7 @@
       }
       const col = onMedia ? '#fff' : timeInk;
       if (me && +it.clock > 0 && t - e.show < +it.clock) { clockMark(ctx, rx - 7.5 * u, y - 6 * u, u, col, t); rx -= 18 * u; }
-      else if (me) { ticks(ctx, rx - 14 * u, y - 2 * u, u, onMedia ? '#fff' : (it.read === false ? timeInk : T.tick), it.read !== false); rx -= 18 * u; }
+      else if (me) { ticks(ctx, rx - 14 * u, y - 2 * u, u, onMedia ? '#fff' : (it.read === false ? timeInk : T.tick), it.read !== false && !(+it.seen > 0 && t - e.show < +it.seen)); rx -= 18 * u; }
       ctx.fillStyle = col; ctx.fillText(timeStr, rx, y - 2 * u);
     };
     const nameAt = (x, y) => { if (!nameH) return; ctx.font = fBold; ctx.fillStyle = e.p.color; ctx.textAlign = 'left'; ctx.fillText(e.p.name, x, y + fs * 0.85); };
@@ -1299,7 +1299,8 @@
   }
   /* Подарок с родной анимацией из gifts.js: it.gift — какой, it.g — его запись */
   const giftOf = it => it.gift && window.GIFTS ? it.g || GIFTS.get(it.gift) || { kind: 'star' } : null;
-  const giftPic = (ctx, it, x, y, size, t) => GIFTS.draw(ctx, it.gift, x, y, size, t, { once: !!it.once, fast: true });
+  let PICS = null; // пока не null, сюда записывается место каждой картинки подарка: [it, матрица, x, y, размер, время]
+  const giftPic = (ctx, it, x, y, size, t) => PICS ? void PICS.push([it, ctx.getTransform(), x, y, size, t]) : GIFTS.draw(ctx, it.gift, x, y, size, t, { once: !!it.once, fast: true });
   const spot = (ctx, x, y) => { const m = ctx.getTransform(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
   const toWho = P => (P.people.find(q => !q.me) || {}).name || '';
   function giftNote(it, e, P) { // что сказано про обмен
@@ -2630,6 +2631,7 @@
   }
   // пустой чат после очистки
   const WIPE = 0.22, WIPE_OUT = 0.11; // старые сообщения перетекают в пустой чат; карточка пустого чата тает с первым сообщением
+  let EMPTYH = '', EMPTYN = ''; // свой заголовок плашки (it.emptyTitle) и подпись под ней (it.emptyNote)
   let EMPTYG = '', EMPTYT = ''; // подарок вместо котёнка (chat.emptyGift) и своя строка (chat.emptyText)
   function emptyFade(ctx, S, T, u, a, cy, k) { // целой картинкой: иначе сквозь полупрозрачную карточку видны слои рисунка
     if (k >= 1) { emptyChat(ctx, S, T, u, a, cy); return; } if (k <= 0) return;
@@ -2637,8 +2639,21 @@
   }
   function emptyChat(ctx, S, T, u, a, cy) {
     const w = 246 * u, h = 200 * u, x = S.x + S.w / 2; ctx.save(); ctx.translate(x, cy - 14 * u); ctx.fillStyle = T.pill; rr(ctx, -w / 2, -h / 2, w, h, 22 * u); ctx.fill();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText('Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; if (EMPTYT) ctx.fillText(EMPTYT, 0, -53 * u); else { ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(15 * u, 600); ctx.fillText(EMPTYH || 'Сообщений пока нет…', 0, -78 * u); ctx.font = font(13 * u, 500); ctx.fillStyle = 'rgba(255,255,255,0.92)'; if (EMPTYT) ctx.fillText(EMPTYT, 0, -53 * u); else { ctx.fillText('Напишите что-нибудь или', 0, -55 * u); ctx.fillText('нажмите на приветствие ниже.', 0, -38 * u); }
     ctx.save(); ctx.translate(0, (EMPTYT ? 27 : 34) * u); ctx.scale(u, u); if (EMPTYG && window.GIFTS && GIFTS.has(EMPTYG)) GIFTS.draw(ctx, EMPTYG, 0, 0, EMPTYT ? 132 : 118, a, { fast: true }); else kitten(ctx, a); ctx.restore();
+    if (EMPTYN) { // подпись: «… установил(а) это сообщение для всех новых чатов» и кнопочка «как?»
+      const fs = 12.6 * u, lh = 16.5 * u, L = boldLines(ctx, EMPTYN, 214 * u, fs, 500), hint = 'как?', y0 = h / 2 + 9 * u; ctx.font = font(10.5 * u, 600); const cw = ctx.measureText(hint).width + 11 * u, end = L.length - 1, W = Math.max(...L.map((l, i) => l.w + (i === end ? (cw + 6 * u) : 0))) + 24 * u, H = L.length * lh + 9 * u;
+      ctx.fillStyle = T.pill; rr(ctx, -W / 2, y0, W, H, 13 * u); ctx.fill(); L.forEach((l, i) => { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; boldDraw(ctx, [l], i === end ? -(cw + 6 * u) / 2 : 0, y0 + 4.5 * u + i * lh + fs * 0.95, lh); });
+      const bx = (L[end].w - cw + 6 * u) / 2, by = y0 + 4.5 * u + end * lh; ctx.fillStyle = 'rgba(0,0,0,0.2)'; rr(ctx, bx, by + 0.5 * u, cw, 15 * u, 7.5 * u); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = font(10.5 * u, 600); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(hint, bx + cw / 2, by + 8.2 * u);
+    }
+    ctx.restore();
+  }
+  /* Подарок рассыпается: картинка делится на зёрна, каждое улетает в свой момент. k — от 0 до 1 */
+  const CRUMB = 1.05; let crC = null;
+  function crumble(ctx, pic, k) {
+    const [it, m, x, y, size, t0] = pic, sz = Math.max(8, Math.ceil(size * Math.hypot(m.a, m.b))), pad = Math.ceil(sz * 0.12), n = sz + pad * 2; crC = fitCanvas(crC, n, n); const c = crC.getContext('2d'); GIFTS.draw(c, it.gift, n / 2, n / 2, sz, t0, { once: !!it.once, fast: true });
+    const px = m.a * x + m.c * y + m.e - n / 2, py = m.b * x + m.d * y + m.f - n / 2, q = Math.max(2, Math.round(sz / 74)), r = rnd(hash(it.id || it.gift)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const A = ctx.globalAlpha;
+    for (let gy = 0; gy < n; gy += q) for (let gx = 0; gx < n; gx += q) { const d = r(), an = r() * 6.283, v = r(), life = clamp((k - 0.1 - d * 0.42 - gx / n * 0.12) / 0.36, 0, 1); if (life >= 1) continue; const f = life * life; ctx.globalAlpha = A * (1 - life); ctx.drawImage(crC, gx, gy, q, q, px + gx + Math.cos(an) * v * sz * 0.2 * f, py + gy + (Math.sin(an) * v * 0.22 - 0.1 - d * 0.42) * sz * f, q, q); }
     ctx.restore();
   }
   // свой рисованный котёнок в рамке: моргает и смотрит в кадр
@@ -2720,14 +2735,14 @@
     const wi = wipe ? pl.list.indexOf(wipe) : 0, wi0 = wipe0 ? pl.list.indexOf(wipe0) : 0;
     const vis = pl.list.filter((e, i) => e.show <= t && (!wipe || (melt < 1 ? i >= wi0 && i < wi : !bare && i >= wi)) && e.it.kind !== 'notify' && e.it.kind !== 'block' && e.it.kind !== 'lyric' && e.it.kind !== 'login' && goneAt(e) < DUST);
     const blocked = pl.list.find(e => e.it.kind === 'block' && e.show <= t);
-    const blocks = [];
-    for (let i = 0; i < vis.length; i++) {
+    const blocks = [], mk = (vis, i) => {
       const e = vis[i], prev = vis[i - 1], next = vis[i + 1];
       const same = (a, b) => a && b && !a.sys && !b.sys && a.p.id === b.p.id;
       const ee = Object.assign({}, e, { first: !same(prev, e), tail: !same(e, next) && !['circle', 'sticker'].includes(e.it.kind) });
       // сам блок (замеры текста) строим лениво — только для тех, что попадут на экран
-      blocks.push({ e: ee, b: null, gapTop: e.it.design === 'heart' && e.it.label === '-' ? 16 * u : prev && prev.it && prev.it.design === 'heart' ? 8 * u : same(prev, e) ? 3 * u : 9 * u });
-    }
+      return { e: ee, b: null, gapTop: e.it.design === 'heart' && e.it.label === '-' ? 16 * u : prev && prev.it && prev.it.design === 'heart' ? 8 * u : same(prev, e) ? 3 * u : 9 * u };
+    };
+    for (let i = 0; i < vis.length; i++) blocks.push(mk(vis, i));
     const solo = P.chat.solo ? blocks.filter(r => r.e.it && (r.e.it.kind === 'nft' || r.e.it.kind === 'flag')).pop() : null; if (solo) blocks.splice(0, blocks.length, solo); // «одна карточка»: новая встаёт на место прошлой
     const blk = r => r.b || (r.b = block(ctx, r.e, env));
     if (act && (act.actKind === 'typing') && P.chat.dots === true) {
@@ -2737,7 +2752,12 @@
         for (let i = 0; i < 3; i++) { const a = 0.35 + 0.65 * Math.max(0, Math.sin((t - act.start) * 7 - i * 0.9)); ctx.fillStyle = T.oTime; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x + 19 * u + i * 14 * u, y + 20 * u, 4 * u, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       } }, gapTop: 9 * u });
     }
-    EMPTYG = P.chat.emptyGift || ''; EMPTYT = P.chat.emptyText || ''; if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
+    const wt = wipe ? wipe.it : {}; EMPTYG = P.chat.emptyGift || ''; EMPTYT = wt.emptyText || P.chat.emptyText || ''; EMPTYH = wt.emptyTitle || ''; EMPTYN = wt.emptyNote || '';
+    if (bare && wipe.it.dust && t - wipe.show < CRUMB && window.GIFTS) { // последний подарок старого чата остаётся на месте и рассыпается под плашкой
+      const old = pl.list.slice(wi0, wi).filter(e => !['notify', 'block', 'lyric', 'login'].includes(e.it.kind) && goneAt(e) < 0); let y = inputTop - (+P.chat.padB || 10) * u;
+      for (let i = old.length - 1; i >= 0 && y > S.y; i--) { const q = mk(old, i), b = block(ctx, q.e, env); y -= b.h; if (old[i].it.gift && old[i].it.kind === 'nft') { const c = document.createElement('canvas').getContext('2d'); c.setTransform(ctx.getTransform()); PICS = []; try { b.draw(c, b.center ? S.x + S.w / 2 - b.w / 2 : S.x + 14 * u, y); } finally { const p = PICS[0]; PICS = null; if (p) crumble(ctx, p, (t - wipe.show) / CRUMB); } break; } y -= q.gapTop; }
+    }
+    if (wipe) emptyFade(ctx, S, T, u, t - wipe.show, EMPTYN ? inputTop - 152 * u : (topY + inputTop) / 2 + 24 * u, bare ? melt : 1 - (t - first.show - 0.015) / WIPE_OUT);
     const flies = pl.list.filter(e => flyOn(P, e)), inT = e => flyOn(P, e) ? FLY.y : +e.it.slide || SL; // свои сообщения из поля встают быстрее карточек; it.slide — своя длительность у сообщения
     const avatarCol = group ? 40 * u : 0;
     const SL = P.chat.glide ? (+P.chat.slide >= 0.3 ? +P.chat.slide : 0.5) : +P.chat.slide || 0.42; let bottom = inputTop - (+P.chat.padB || 10) * u; // SL — за сколько секунд сообщение встаёт на место
