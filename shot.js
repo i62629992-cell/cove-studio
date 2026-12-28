@@ -6,7 +6,7 @@
   const BOT = window.COVE_BOT, WHO = '© @covesms', id = BOT?.mark || '', can = () => !window.COVE_BOT || !!window.COVE_BOT.boss;
   let off = false; try { off = localStorage.getItem('cs.shot') === '0'; } catch (e) { }
   const on = () => !off || !can(), W = 300, H = 190, line = (x, y, s, t, w) => ['fill="#000" fill-opacity=".11" x="' + (x + .8) + '" y="' + (y + .8) + '"', 'fill="#fff" fill-opacity=".13" x="' + x + '" y="' + y + '"'].map(a => `<text ${a} font-size="${s}" font-weight="${w}">${t}</text>`).join('');
-  const tile = () => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="Arial,sans-serif" text-anchor="middle"><g transform="rotate(-22 ${W / 2} ${H / 2})">${line(W / 2, H / 2 - 4, 17, 'НЕ КОПИРОВАТЬ', 700)}${line(W / 2, H / 2 + 14, 12, WHO + (id ? ' · ' + id.slice(0, 10) : ''), 600)}</g></svg>`) + '")';
+  const tile = () => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="Arial,sans-serif" text-anchor="middle"><g transform="rotate(-22 ${W / 2} ${H / 2})">${line(W / 2, H / 2 - 4, 17, 'НЕ КОПИРОВАТЬ', 700)}${line(W / 2, H / 2 + 14, 12, WHO + (id ? ' · ' + id : ''), 600)}</g></svg>`) + '")';
   const css = document.createElement('style'); css.textContent = `#shotMark,#shotWall{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden}
 #shotMark{z-index:2147483000;pointer-events:none;background:${tile()} 50% 0/${W}px ${H}px}
 #shotWall{z-index:2147483001;background:#0a100d;color:#f2f6f3;font:600 17px/1.4 "Golos Text",system-ui,sans-serif;text-align:center;display:none;place-content:center;justify-items:center;gap:10px}
