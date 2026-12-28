@@ -46,7 +46,7 @@
   };
   // хозяину — вход в пульт прямо из шапки, если для значка есть место
   const boss = () => {
-    BOT.boss = true; const h = document.querySelector('.acts'), doc = document.querySelector('#top .doc'); if (!h || document.getElementById('admBtn')) return;
+    BOT.boss = true; quiet(() => window.SHOT && window.SHOT.paint()); const h = document.querySelector('.acts'), doc = document.querySelector('#top .doc'); if (!h || document.getElementById('admBtn')) return;
     const a = document.createElement('a'); a.id = 'admBtn'; a.className = 'ib'; a.href = '/admin/'; a.title = 'Админка'; a.setAttribute('aria-label', 'Админка');
     a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>'; h.prepend(a); if (doc && doc.clientWidth < 84) a.remove();
   };

@@ -21,7 +21,7 @@ catch (e) {
   try { sql = new (await import('better-sqlite3')).default(join(data, 'bot.db')); }
   catch (e2) { console.error('Нужен Node.js 22 или новее. Сейчас ' + process.version + '. Поменяйте версию на вкладке Startup.'); process.exit(1); }
 }
-sql.exec('PRAGMA journal_mode = DELETE'); sql.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
+sql.exec('PRAGMA busy_timeout = 3000'); sql.exec('PRAGMA journal_mode = DELETE'); sql.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
 // тот же вид, что у базы Cloudflare: ?1, ?2 раскрываем в обычные ?
 function stmt(q, args = []) {
   const run = () => { const v = []; let n = 0; const s = q.replace(/\?(\d*)/g, (m, d) => { v.push(d ? args[+d - 1] : args[n++]); return '?'; }); return [sql.prepare(s), v]; };

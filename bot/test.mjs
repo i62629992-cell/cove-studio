@@ -58,7 +58,7 @@ const cron = () => fetch(O + '/__scheduled?cron=17+*+*+*+*'), pic = { message_id
 // что человек видит: последнее письмо или карточка; всплывающий ответ на кнопку
 const CARD = /^(send(Message|Photo|Animation)|editMessage(Text|Caption|Media))$/, seen = id => calls.filter(c => CARD.test(c.method) && !c.no && (!id || c.body.chat_id === id)).pop(), textOf = c => c.body.text ?? c.body.caption ?? (c.body.media || {}).caption ?? '', text = id => textOf(seen(id)), pop = () => last('answerCallbackQuery').body.text || '';
 const kb = c => ((c || seen()).body.reply_markup || { inline_keyboard: [] }).inline_keyboard.flat(), J = { 'content-type': 'application/json', origin: O }, labels = c => kb(c).map(b => b.text), VIDEO = existsSync('site/hello.mp4');
-const db = q => { const d = new DatabaseSync(join(dir, 'bot.db')); try { return d.prepare(q).all().map(x => ({ ...x })); } finally { d.close(); } }, put1 = q => { const d = new DatabaseSync(join(dir, 'bot.db')); d.exec(q); d.close(); };
+const db = q => { const d = new DatabaseSync(join(dir, 'bot.db')); d.exec('PRAGMA busy_timeout = 3000'); try { return d.prepare(q).all().map(x => ({ ...x })); } finally { d.close(); } }, put1 = q => { const d = new DatabaseSync(join(dir, 'bot.db')); d.exec('PRAGMA busy_timeout = 3000'); d.exec(q); d.close(); };
 const TPL = Object.keys(JSON.parse(readFileSync('site/tpl.json', 'utf8')))[0], LIST = existsSync('site/gifts/list.json') ? JSON.parse(readFileSync('site/gifts/list.json', 'utf8')) : [];
 let code = 0;
 try {
