@@ -2013,7 +2013,9 @@ function canShareVideo() {
 const canTikTokShare = () => (/iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && canShareVideo();
 // готовое видео ещё про этот же ролик или его с тех пор правили
 const vKey = () => pid + JSON.stringify(Object.assign({}, P, { name: '' }));
+const OWN = 'cvhost.invalid', alien = () => !OWN.startsWith('cvhost') && location.hostname !== OWN; // сервер подставляет сюда адрес студии; у автора и на своём адресе проверка молчит
 function exportDlg(again) {
+  if (alien()) return toast('Это копия чужой студии. Настоящая открывается в боте @covesms');
   if (exporting) return; stop(); if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), fresh = lastVideo && lastVideo.key === vKey();
   if (fresh && again !== true || again === false && lastVideo) { doneDlg(); return; }

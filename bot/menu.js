@@ -180,6 +180,12 @@ async function pressed(env, origin, q) {
   if (view && Object.hasOwn(VIEWS, view)) { await done(); return show(env, origin, id, view, m, +n, !!step); }
   if (d === 'new') { await done(); return show(env, origin, id, 'home'); }
   if (d === 'ask') { await done(); return ask(env, id); }
+  const lock = /^(shut|free):(\d{1,15})$/.exec(d); // письмо о попытке копирования: закрыть вход и открыть обратно
+  if (lock) {
+    if (!boss || +lock[2] === id) return done(); const shut = lock[1] === 'shut', u = +lock[2]; await env.DB.prepare(shut ? 'INSERT INTO bans (uid, at) VALUES (?1, ?2) ON CONFLICT DO NOTHING' : 'DELETE FROM bans WHERE uid = ?1 AND ?2 > 0').bind(u, now()).run();
+    await tg(env, 'editMessageReplyMarkup', { chat_id: id, message_id: m && m.message_id, reply_markup: { inline_keyboard: [[shut ? { text: 'Открыть вход обратно', callback_data: 'free:' + u } : { text: 'Закрыть вход', callback_data: 'shut:' + u, style: 'danger' }]] } }).catch(() => { });
+    return done(shut ? 'Вход закрыт' : 'Вход снова открыт');
+  }
   const vid = /^v:([0-9a-f]{16})$/.exec(d);
   if (vid) {
     const x = await env.DB.prepare('SELECT file FROM videos WHERE id = ? AND uid = ? AND file IS NOT NULL').bind(vid[1], id).first(); if (!x) return done('Этого ролика уже нет: они хранятся 30 дней.', true);

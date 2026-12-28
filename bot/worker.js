@@ -4,7 +4,7 @@ import { PAY, ways, order, settle } from './pay.js';
 import { desk } from './boss.js';
 import { answer, serve } from './gifts.js';
 import { onUpdate, names, PAUSE } from './menu.js';
-import { log, take, spent, pass, fits, naked, copied } from './acts.js';
+import { log, take, spent, pass, fits, naked, copied, greedy, tool, sneak } from './acts.js';
 export { settle, PAY } from './pay.js';
 const MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
 const OPEN = f => /^[\w-]+\.css$/.test(f) || ['index.html', 's.js', 'covesms.jpg', 'flags.png', 'lot.js'].includes(f);
@@ -151,7 +151,7 @@ export default {
       if (req.method === 'POST') {
         const from = req.headers.get('origin'); if (from && from !== url.origin) return json({ error: 'Нельзя' }, 403);
         if (f === 'send') return sendVideo(req, env, uid, url);
-        if (f === 'log') { await take(env, uid, await req.json().catch(() => null)); return json({ ok: true }); }
+        if (f === 'log') { await take(env, uid, await req.json().catch(() => null), url.origin); return json({ ok: true }); }
         if (f === 'ping') {
           const b = await req.json().catch(() => null), tpl = b && typeof b.tpl === 'string' && /^[\w-]{0,40}$/.test(b.tpl) ? b.tpl : null, key = await keyOf(env, cookie(req)), seen = env.DB.prepare('UPDATE sessions SET seen = ? WHERE id = ?').bind(now(), key);
           await env.DB.batch([spent(env, key), seen, ...(tpl === null ? [] : [env.DB.prepare('INSERT INTO doing (uid, tpl, at) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET tpl = ?2, at = ?3').bind(uid, tpl, now())])]);
@@ -159,7 +159,9 @@ export default {
         }
       }
       // файлы студии по одному, мимо страницы: не отдаём и показываем хозяину
-      if (req.method === 'GET' && f !== 'index.html' && (naked(req) || (f === 's.js' && !await fits(env, uid, url.searchParams.get('k'))))) { await log(env, uid, 'copy', 'открыт файл ' + f); return new Response('© Cove, @covesms. Файлы студии отдельно не открываются.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
+      if (req.method === 'GET' && tool(req)) { await log(env, uid, 'copy', 'программа для скачивания'); await sneak(env, url.origin, uid, 'программа для скачивания сайтов'); return new Response('© Cove, @covesms. Студия открывается только из бота.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
+      if (req.method === 'GET' && f !== 'index.html' && (naked(req) || (f === 's.js' && !await fits(env, uid, url.searchParams.get('k'))))) { await log(env, uid, 'copy', 'открыт файл ' + f); await sneak(env, url.origin, uid, 'открывал файл студии ' + f); return new Response('© Cove, @covesms. Файлы студии отдельно не открываются.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
+      if (req.method === 'GET' && f.startsWith('gifts/') && greedy(env, uid, f.slice(6))) { await log(env, uid, 'copy', 'скачивал подарки подряд'); await sneak(env, url.origin, uid, 'скачивал подарки подряд, больше 60 за час'); return json({ error: 'Слишком много подарков подряд. Продолжите через час' }, 429); }
       if (req.method === 'GET' && f.startsWith('gifts/')) return serve(env, uid, f.slice(6), req);
       if (req.method === 'GET' && f === 'nft') return answer(env, uid, url.searchParams.get('q'));
       if (req.method !== 'GET' || !OPEN(f)) return new Response('Не найдено', { status: 404 });
