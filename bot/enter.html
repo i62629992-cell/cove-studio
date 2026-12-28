@@ -58,12 +58,21 @@ function show(name, h, p, btns, small) {
 }
 const again = () => location.reload(), bye = () => { try { tg.close(); } catch (e) { } };
 async function post(u, body) { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { return await (await fetch(u, { method: 'POST', body, signal: c.signal })).json(); } finally { clearTimeout(t); } }
-const init = () => (tg && tg.initData) || '';
-function open(j) { location.replace(q.get('to') === 'admin' ? '/admin/' : j.url + to); }
+// данные входа Телеграм кладёт прямо в адрес. Берём их сами: скрипт с telegram.org у части провайдеров закрыт, и раньше человек без него не мог войти
+const keep = (k, v) => { try { if (v !== undefined) sessionStorage.setItem(k, v); return sessionStorage.getItem(k) || ''; } catch (e) { return v || ''; } };
+const raw = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData') || '', init = () => raw || (tg && tg.initData) || keep('cove.init');
+if (raw) keep('cove.init', raw);
+// вход прошёл, а нас вернули сюда же третий раз подряд: устройство не сохраняет cookie
+function open(j) {
+  const [n, at] = keep('cove.loop').split(',').map(Number), k = Date.now() - (at || 0) < 30000 ? (n || 0) + 1 : 1; keep('cove.loop', k + ',' + Date.now());
+  if (k > 3) return show('loop', 'Вход не сохраняется', 'Откройте студию в приложении Телеграм, а не в браузере. Если вы уже в приложении, обновите его и попробуйте ещё раз.', [['Попробовать снова', () => { keep('cove.loop', '0,0'); again(); }, true]]);
+  location.replace((q.get('to') === 'admin' ? '/admin/' : j.url + to) + (/tgWebApp/.test(location.hash) ? location.hash : ''));
+}
 async function enter(silent) {
   const j = await post('/api/enter', init()); if (j.url) return open(j);
   if (silent && !j.pause && !j.error) return; // ждём оплату: пока не пришла, экран не трогаем
   if (j.pause) return show('pause', 'Закрыто на обновление', j.pause, [['Проверить снова', again, true]]);
+  if (j.bot && init()) return show('stale', 'Откройте студию заново', 'Окно было открыто слишком давно. Закройте его и снова нажмите «Студия» в боте.', [['Закрыть', bye, true]]);
   if (j.bot) return show('out', 'Откройте из Телеграма', 'Студия работает внутри бота. Зайдите в него и нажмите «Открыть студию».', [['Перейти в бота', 'https://t.me/' + j.bot, true]]);
   if (!j.pay) return show(j.why || 'no', j.why === 'ban' ? 'Вход закрыт' : 'Не получилось открыть', j.why === 'ban' ? 'Если это ошибка, нажмите «Помощь» в боте.' : j.error || 'Попробуйте ещё раз.', j.why === 'ban' ? [['Вернуться в чат', bye]] : [['Попробовать снова', again, true]]);
   show(j.had ? 'end' : 'need', j.had ? 'Доступ закончился' : 'Нужен доступ', j.had ? 'Ваши проекты на месте. Продлите доступ и продолжайте.' : 'Все сценарии, подарки, NFT и номера стран, готовое видео в 1080p.', j.pay.map((x, i) => ['Оплатить через ' + x.name, b => pay(x.id, b), !i]), j.pay.length ? 'Криптовалютой, один раз. Само ничего не спишется.' : 'Оплата временно недоступна, загляните чуть позже.');
@@ -74,22 +83,23 @@ async function pay(way, b) {
   const all = [...$('w').children], t = b.textContent; for (const x of all) x.disabled = true; b.textContent = 'Готовим счёт…';
   try {
     const j = await post('/api/pay', JSON.stringify({ way, init: init() })); if (!j.url) throw new Error(j.error);
-    tg.openTelegramLink(j.url); put('s', 'Счёт открыт в Телеграме и действует час. После оплаты студия откроется сама.');
+    if (tg) tg.openTelegramLink(j.url); else location.href = j.url; put('s', 'Счёт открыт в Телеграме и действует час. После оплаты студия откроется сама.');
     clearInterval(waiting); let n = 0; waiting = setInterval(() => { if (++n > 60) clearInterval(waiting); else if (!document.hidden) check(); }, 5000);
   } catch (e) { put('s', /[а-яё]/i.test(e.message || '') ? e.message : 'Счёт не создался. Проверьте интернет и попробуйте ещё раз.'); }
   for (const x of all) x.disabled = false; b.textContent = t;
 }
-const offline = () => show('net', 'Нет сети', 'Проверьте интернет и попробуйте ещё раз.', [['Попробовать снова', again, true]], navigator.onLine === false ? '' : 'Не помогает? Включите или выключите VPN.');
+const offline = () => navigator.onLine === false ? show('net', 'Нет интернета', 'Проверьте связь и попробуйте ещё раз.', [['Попробовать снова', again, true]]) : show('net', 'Студия не отвечает', 'Похоже, ваш интернет не пускает на сайт студии. Включите VPN, а если он включён, выключите. Ещё можно сменить Wi-Fi на мобильный интернет.', [['Попробовать снова', again, true]]);
 addEventListener('online', () => { if (state === 'net') again(); });
 const paint = () => { const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); try { tg.setBackgroundColor(c); tg.setHeaderColor(c); } catch (e) { } };
 // внутри Телеграма адрес приходит с данными мини-приложения; в обычном браузере их нет
 (async () => {
   let was = false; try { was = sessionStorage.getItem('cove.tg') === '1'; } catch (e) { }
   if (was || /tgWebApp/.test(location.hash)) {
-    await new Promise((ok, no) => { const s = document.createElement('script'), t = setTimeout(no, 12000, new Error('долго')); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = no; document.head.appendChild(s); });
-    tg = window.Telegram.WebApp; try { sessionStorage.setItem('cove.tg', '1'); tg.ready(); tg.expand(); } catch (e) { } paint();
+    keep('cove.tg', '1');
+    const go = new Promise(ok => { const s = document.createElement('script'); setTimeout(ok, 6000); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = () => { tg = window.Telegram.WebApp; try { tg.ready(); tg.expand(); } catch (e) { } paint(); ok(); }; s.onerror = ok; document.head.appendChild(s); });
+    if (!init()) await go; // ждём скрипт, только если без него войти не с чем
   }
-  await enter();
+  try { await enter(); } catch (e) { await new Promise(ok => setTimeout(ok, 1500)); await enter(); } // связь моргнула: пробуем ещё раз сами
 })().catch(offline);
 </script>
 <script>/*ny*/</script>

@@ -586,11 +586,20 @@ if (window.GIFTS) GIFTS.onload = () => { cancelAnimationFrame(giftQ); giftQ = re
 let AC = null, master = null, recDest = null, muted = LS.get('cs.muted') || false;
 function audio() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); recDest = AC.createMediaStreamDestination(); master.connect(recDest); } catch (e) { AC = null; } }
-  if (AC && AC.state === 'suspended') AC.resume().catch(() => { });
+  try { if (navigator.audioSession) navigator.audioSession.type = muted && !exporting ? 'auto' : 'playback'; } catch (e) { } // iPhone: звук студии слышен и в беззвучном режиме
+  if (AC && AC.state !== 'running' && AC.state !== 'closed') AC.resume().catch(() => { }); // после звонка или сворачивания iPhone ставит звук на паузу: 'interrupted'
   if (master) master.gain.value = muted && !exporting ? 0 : 1;
   return AC;
 }
 function route(el) { if (!AC || el._r) return; try { AC.createMediaElementSource(el).connect(master); el._r = 1; } catch (e) { } }
+/* Свой файл со звуком iPhone включает только прямо по нажатию. Поэтому по кнопке «Играть» «открываем» все такие файлы сразу, дальше ролик запускает их сам в нужный момент */
+function unlock() {
+  const L = mediaList().filter(e => e.it.kind === 'voice' || ['video', 'circle'].includes(e.it.kind) && e.it.sound).map(e => MEDIA.get(e.it.media));
+  if (P.music && !P.music.preset) L.push(MEDIA.get(P.music.id));
+  for (const m of L) { const el = m && m.el; if (!el || !el.play || el._u || !el.paused) continue; el._u = 1; el.muted = false; try { const p = el.play(); el.pause(); if (p) p.catch(() => { }); } catch (e) { } }
+}
+// музыку добавили — значит, видео нужно со звуком, даже если сценарий был «без звука»
+const loud = () => { if (!isSilent()) return false; P.silent = false; return true; };
 let NOISE = null;
 function noiseBuf() { if (!NOISE) { const n = AC.sampleRate; NOISE = AC.createBuffer(1, n, n); const d = NOISE.getChannelData(0); let x = 7; for (let i = 0; i < n; i++) { x = (x * 16807) % 2147483647; d[i] = x / 1073741823.5 - 1; } } return NOISE; }
 /* sfx: все звуки синтезируются, файлов нет. at — задержка в секундах, k — сила 0..1, pan — -1..1 */
@@ -784,7 +793,7 @@ function tick(ts) {
 }
 function play() {
   if (!P.items.length) { toast('Сначала добавьте сообщение'); return; }
-  audio();
+  audio(); if (!PL) PL = C.plan(P); unlock();
   if (cold()) { // ждём анимацию недолго: без сети ролик всё равно пойдёт, с картинкой
     if (giftWait) return; const w = giftWait = {}, say = setTimeout(() => giftWait === w && toast('Загружаем подарок…'), 500);
     return void Promise.race([GIFTS.need(P), sleep(6000)]).then(() => { clearTimeout(say); if (giftWait === w) { start(); } });
@@ -1378,6 +1387,7 @@ function setPath(path, v) {
   for (let i = 1; i < parts.length - 1; i++) obj = obj[parts[i]];
   obj[parts[parts.length - 1]] = v;
   if (path === 'music.id' && !v) P.music = null;
+  if (v && (path === 'music.id' || path === 'music.preset' && v !== '_file') && loud()) setTimeout(toast, 80, 'Музыка добавлена, видео будет со звуком');
   if (path === 'music.preset') {
     const base = { vol: P.music?.vol ?? 70, off: 0 };
     P.music = v === '' ? null : v === '_file' ? Object.assign(base, { preset: '', id: P.music?.preset ? null : P.music?.id }) : Object.assign(base, { preset: v });
@@ -1541,8 +1551,8 @@ function handleAct(e) {
   else if (a === 'upload') pick('_upload', 'image/*,video/*,audio/*');
   else if (a === 'file') fileSheet(arg);
   else if (a === 'useMedia') { const m = MEDIA.get(arg); if (m) { addFile(m); toast('Добавлено в чат'); } }
-  else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; }); openLook('snd'); }
-  else if (a === 'asMusic') { change(() => { P.music = { id: arg, vol: 70, off: 0 }; }); toast('Музыка добавлена'); }
+  else if (a === 'musPreset') { change(() => { P.music = { preset: 'lofi', vol: 70, off: 0 }; loud(); }); openLook('snd'); }
+  else if (a === 'asMusic') { change(() => { P.music = { id: arg, vol: 70, off: 0 }; loud(); }); toast('Музыка добавлена, видео будет со звуком'); }
   else if (a === 'asOver') { change(() => setPath('over.id', arg)); if (mob()) pane('video'); else openLook('over'); seek(0.5); toast('Двигайте окошко пальцем, за уголок — размер'); }
   else if (a === 'delMedia') {
     const used = P.items.some(x => x.media === arg) || P.people.some(p => p.avatar === arg) || P.music?.id === arg || P.chat.wallImage === arg || P.over?.id === arg;
@@ -2012,6 +2022,7 @@ function exportDlg(again) {
   ${exact ? `<label class="f">Качество</label><div class="seg xq">${Q.map(([k, n]) => `<button type="button" data-d="xq:${k}" class="${k === q ? 'on' : ''}" aria-pressed="${k === q}">${n}</button>`).join('')}</div>` : ''}
   <p class="hint">${w}×${h}, ${exact && q === '1080x60' ? 60 : 30} кадров в секунду, длина ${clk(PL.total)}.${exact && q === '1080x60' ? ' Собирается дольше, файл больше.' : ''}</p>
   <label class="chk">Без звука<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
+  <p class="hint" id="silentHint" ${isSilent() ? '' : 'hidden'}>Сейчас видео соберётся без звука: музыку добавите в TikTok или CapCut. Нужна музыка из студии — снимите галочку.</p>
   ${exact ? '' : '<p class="hint">Браузер старый, поэтому ролик запишется в реальном времени. Чтобы видео было ровнее, обновите iOS или откройте студию в Chrome.</p>'}
   ${BOT ? `<p class="hint" id="botNote">Готовый ролик сам придёт в чат с ботом.${(BOT.told = BOT.copy) ? ' Копию видит владелец студии.' : ''}</p>` : ''}
   <div class="row"><button type="button" class="btn pri" data-d="rec:${exact ? q : '720'}">Собрать видео</button>${lastVideo ? '<button type="button" class="btn" data-d="ready">Прошлое видео</button>' : ''}</div>`
@@ -2376,19 +2387,24 @@ async function shareVideo() {
 /* iOS не уменьшает страницу под клавиатуру — подгоняем приложение под видимую область,
    чтобы поле ввода было прямо над клавиатурой, а превью оставалось на виду */
 const VV = window.visualViewport;
-let kbT = 0;
+let kbT = 0, tall = 0, tallW = 0;
 function fitKb() {
   const app = $('app'), el = document.activeElement;
   const field = el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'file'].includes(el.type)));
-  const kb = !!(VV && mob() && field && app.contains(el) && VV.height < innerHeight - 120);
+  // Телеграм на iPhone сам поджимает окно под клавиатуру, а Safari потом вычитает её ещё раз. Поэтому помним полную высоту и второй раз не вычитаем
+  const H = document.documentElement.clientHeight; if (tallW !== innerWidth) { tallW = innerWidth; tall = 0; } tall = Math.max(tall, H);
+  const own = tall - H > 120, vis = VV ? own ? H : VV.height : H, top = VV && !own ? VV.offsetTop : 0, up = !!(VV && mob() && field && VV.height < H - 120), kb = up && app.contains(el), inDlg = up && dlg.open && dlg.contains(el);
+  dlg.style.bottom = inDlg ? Math.max(0, Math.round(H - top - vis)) + 'px' : ''; dlg.style.maxHeight = inDlg ? `calc(${Math.round(vis)}px - var(--T) - 12px)` : ''; // лист стоит над клавиатурой
+  if (inDlg) requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' })); else if (!field && mob() && (scrollY || document.body.scrollTop)) scrollTo(0, 0); // клавиатура ушла, страница возвращается на место
   const mode = !kb ? '' : el.id === 'cmp' ? 'cmp' : 'f';
   if ((app.dataset.kb || '') !== mode) { if (mode) app.dataset.kb = mode; else delete app.dataset.kb; }
-  app.style.height = kb ? Math.round(VV.height) + 'px' : '';
-  app.style.transform = kb && VV.offsetTop > 0 ? `translateY(${Math.round(VV.offsetTop)}px)` : '';
+  app.style.height = kb ? Math.round(vis) + 'px' : '';
+  app.style.transform = kb && top > 0 ? `translateY(${Math.round(top)}px)` : '';
   if (kb && mode === 'f') requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
 }
 const fitKbSoon = () => { clearTimeout(kbT); kbT = setTimeout(fitKb, 60); };
 if (VV) { VV.addEventListener('resize', fitKbSoon); VV.addEventListener('scroll', fitKbSoon); }
+addEventListener('resize', fitKbSoon); dlg.addEventListener('close', fitKbSoon); fitKb();
 document.addEventListener('focusin', fitKbSoon);
 document.addEventListener('focusout', fitKbSoon);
 /* нижний лист закрывается свайпом вниз: за верх или с любого места, если содержимое стоит в начале */
@@ -2453,5 +2469,5 @@ async function boot(hot) {
 try { window.claude?.hot?.snapshot?.(() => ({ P, pid, sel, t })); } catch (e) { }
 const hotReady = window.claude?.hot?.ready;
 if (hotReady) { try { window.claude.hot.ready(d => boot(d)); } catch (e) { boot(null); } } else boot(window.claude?.hot?.data || null);
-dlg.addEventListener('change', e => { if (e.target.id === 'silentChk') { LS.set('cs.silent', e.target.checked); P.silent = e.target.checked; save(); toast(e.target.checked ? 'Видео запишется без звука' : 'Видео запишется со звуком'); } });
+dlg.addEventListener('change', e => { if (e.target.id === 'silentChk') { LS.set('cs.silent', e.target.checked); P.silent = e.target.checked; if ($('silentHint')) $('silentHint').hidden = !e.target.checked; save(); toast(e.target.checked ? 'Видео запишется без звука' : 'Видео запишется со звуком'); } });
 }
