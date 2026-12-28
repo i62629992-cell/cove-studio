@@ -4,6 +4,8 @@ import { PAY, ways, order, settle } from './pay.js';
 import { desk } from './boss.js';
 import { answer, serve } from './gifts.js';
 import { onUpdate, names, PAUSE } from './menu.js';
+import { missing } from './sub.js';
+import { log, take, spent, pass, fits, naked, copied, greedy, tool, sneak, TAKE } from './acts.js';
 export { settle, PAY } from './pay.js';
 const MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
 const OPEN = f => /^[\w-]+\.css$/.test(f) || ['index.html', 's.js', 'covesms.jpg', 'flags.png', 'lot.js'].includes(f);
@@ -18,19 +20,19 @@ function device(ua) {
 }
 
 /* ---------- вход: ключ лежит в cookie устройства, в адресе его нет; у человека открыт один вход ---------- */
-async function whoIs(env, req) {
+async function whoIs(env, req, slack = 0) { // slack — сколько секунд после конца доступа ещё пускаем: досдать готовый ролик
   const c = cookie(req); if (!c) return null;
   const s = await env.DB.prepare('SELECT s.uid, u.until FROM sessions s JOIN users u ON u.id = s.uid WHERE s.id = ?1 AND s.live = 1 AND s.at > ?2 AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.uid = s.uid)').bind(await keyOf(env, c), now() - DAY).first();
-  return s && (s.uid === +env.ADMIN_ID || s.until > now() || (await plan(env)).free) ? s.uid : null;
+  return s && (s.uid === +env.ADMIN_ID || s.until > now() - slack || (await plan(env)).free) ? s.uid : null;
 }
 // почему не пустили: от этого зависит, что человек увидит в студии
-const WHY = { other: 'Студия открыта на другом устройстве', end: 'Доступ закончился', old: 'Войдите ещё раз', ban: 'Вход закрыт' };
+const WHY = { other: 'Студия открыта на другом устройстве', end: 'Доступ закончился', old: 'Войдите ещё раз', ban: 'Вход закрыт', sub: 'Подпишитесь на канал' };
 async function reason(env, req) {
   const c = cookie(req), s = c && await env.DB.prepare('SELECT s.live, s.at, EXISTS (SELECT 1 FROM bans b WHERE b.uid = s.uid) shut FROM sessions s WHERE s.id = ?').bind(await keyOf(env, c)).first();
   return !s ? 'old' : s.shut ? 'ban' : !s.live ? 'other' : s.at <= now() - DAY ? 'old' : 'end';
 }
 async function openSession(env, req, uid) {
-  await env.DB.prepare('INSERT INTO visits (d, uid) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(dayOf(now()), uid).run();
+  await env.DB.prepare('INSERT INTO visits (d, uid) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(dayOf(now()), uid).run(); await log(env, uid, 'enter', device(req.headers.get('user-agent')));
   if (await whoIs(env, req) === uid) return json({ url: '/studio/' });
   const t = now(), v = rnd(), n = (await env.DB.prepare('SELECT COUNT(*) n FROM sessions WHERE uid = ? AND at > ?').bind(uid, t - DAY).first()).n;
   if (n >= LOGINS) return json({ error: 'Слишком много входов за сутки. Доступ рассчитан на одного человека. Попробуйте завтра или напишите нам в боте: «Помощь».' }, 429);
@@ -52,7 +54,7 @@ async function readInit(env, raw) {
 async function keepVideo(env, origin, uid, url, name, size, doc) {
   const p = await plan(env), boss = +env.ADMIN_ID, q = k => url.searchParams.get(k) || '', open = q('copy') === '1' && p.copy > 0 ? 1 : 0, id = rnd().slice(0, 16), file = doc.file_id || null, th = doc.thumbnail || doc.thumb;
   const tpl = /^[\w-]{1,40}$/.test(q('tpl')) ? q('tpl') : '', gifts = [...new Set(q('gifts').split(','))].filter(x => /^[\w-]{3,60}$/.test(x)).slice(0, 60).join(',');
-  await env.DB.batch([env.DB.prepare('INSERT INTO videos (id, uid, name, size, at, file, open) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, uid, name, size, now(), file, open), env.DB.prepare('INSERT INTO made (id, tpl, gifts, thumb) VALUES (?, ?, ?, ?)').bind(id, tpl, gifts, th ? th.file_id : null)]);
+  await env.DB.batch([env.DB.prepare('INSERT INTO videos (id, uid, name, size, at, file, open) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, uid, name, size, now(), file, open), env.DB.prepare('INSERT INTO made (id, tpl, gifts, thumb) VALUES (?, ?, ?, ?)').bind(id, tpl, gifts, th ? th.file_id : null)]); await log(env, uid, 'sent', id);
   if (!open || p.copy < 2 || !file || !boss || boss === uid) return;
   const u = await getUser(env, uid), N = await names(env);
   await tg(env, 'sendDocument', { chat_id: boss, document: file, caption: `Новый ролик\n${u.name || 'Без имени'} · ID ${uid}\n${Object.hasOwn(N, tpl) ? N[tpl] + ' · ' : ''}${mb(size)}`, reply_markup: { inline_keyboard: [[{ text: 'Все ролики', web_app: { url: origin + '/?to=admin' } }]] } });
@@ -119,6 +121,8 @@ export default {
     }
     if (path === '/' && req.method === 'GET') { const r = new Response((await asset('enter.html')).body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' } }); return r; }
     if (/^\/(hello|how\d)\.(jpg|mp4)$/.test(path) && req.method === 'GET') { const r = await asset(path.slice(1)); return new Response(r.ok ? r.body : 'Не найдено', { status: r.ok ? 200 : 404, headers: { 'content-type': !r.ok ? 'text/plain; charset=utf-8' : /mp4$/.test(path) ? 'video/mp4' : 'image/jpeg', ...(r.ok ? { 'cache-control': 'public, max-age=86400' } : {}) } }); } // картинки для чата забирает сам Telegram
+    if (path === '/robots.txt' && req.method === 'GET') return new Response('# © Cove, @covesms. Все права защищены. Копировать студию и обучать на ней нейросети без разрешения нельзя.\nUser-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+    if (path === '/api/copy' && req.method === 'GET') { await copied(env, url.searchParams).catch(e => oops(env, 'чужая копия', e)); return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } }); }
     const ad = /^\/admin(?:\/(.*))?$/.exec(path);
     if (ad) {
       const boss = +env.ADMIN_ID && await whoIs(env, req) === +env.ADMIN_ID, f = ad[1]; if (!boss) return f ? json({ error: 'Откройте админку из бота' }, 403) : Response.redirect(url.origin + '/', 302);
@@ -130,6 +134,7 @@ export default {
       if (!user) return json({ bot: await botName(env) }); // вход только из Telegram
       await addUser(env, user.id, nameOf(user)).run(); const p = await plan(env); if (p.pause && user.id !== +env.ADMIN_ID) return json({ pause: p.pauseText || PAUSE });
       if (await env.DB.prepare('SELECT 1 x FROM bans WHERE uid = ?').bind(user.id).first()) return json({ error: 'Вход закрыт владельцем студии. Если это ошибка, нажмите «Помощь» в боте.', why: 'ban' }, 403);
+      const need = await missing(env, user.id, p); if (need.length) return json({ subs: need.map(c => ({ title: c.title, url: c.url })) });
       const u = await getUser(env, user.id);
       if (p.free || u.until > now() || user.id === +env.ADMIN_ID) return openSession(env, req, user.id);
       return json({ price: usd(p.cents), days: days(p.days), had: !!(u && u.until), pay: ways(env) });
@@ -139,28 +144,37 @@ export default {
       if (!user || !Object.hasOwn(PAY, b.way)) return json({ error: 'Откройте студию заново из бота' }, 403);
       if ((await plan(env)).free) return json({ error: 'Сейчас студия бесплатная: закройте окно и откройте снова' }, 409);
       await addUser(env, user.id, nameOf(user)).run();
-      try { return json({ url: (await order(env, user.id, b.way)).url }); } catch (e) { oops(env, 'счёт', e); return json({ error: 'Счёт не создался, попробуйте другой способ' }, 502); }
+      try { const o = await order(env, user.id, b.way); await log(env, user.id, 'pay', PAY[b.way].name); return json({ url: o.url }); } catch (e) { oops(env, 'счёт', e); return json({ error: 'Счёт не создался, попробуйте другой способ' }, 502); }
     }
     const m = /^\/studio\/((?:gifts\/)?[^/]*)$/.exec(path);
     if (m) {
-      const uid = await whoIs(env, req), f = m[1] || 'index.html';
+      const f = m[1] || 'index.html', uid = await whoIs(env, req, f === 'send' && req.method === 'POST' ? 900 : 0);
       if (!uid) { if (f === 'index.html') return Response.redirect(url.origin + '/' + url.search, 302); const why = await reason(env, req); return json({ error: WHY[why], why }, 403); }
       if (req.method === 'POST') {
         const from = req.headers.get('origin'); if (from && from !== url.origin) return json({ error: 'Нельзя' }, 403);
         if (f === 'send') return sendVideo(req, env, uid, url);
+        if (f === 'log') { await take(env, uid, await req.json().catch(() => null), url.origin); return json({ ok: true }); }
         if (f === 'ping') {
-          const b = await req.json().catch(() => null), tpl = b && typeof b.tpl === 'string' && /^[\w-]{0,40}$/.test(b.tpl) ? b.tpl : null, seen = env.DB.prepare('UPDATE sessions SET seen = ? WHERE id = ?').bind(now(), await keyOf(env, cookie(req)));
-          await env.DB.batch([seen, ...(tpl === null ? [] : [env.DB.prepare('INSERT INTO doing (uid, tpl, at) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET tpl = ?2, at = ?3').bind(uid, tpl, now())])]);
-          return json({ ok: true, copy: (await plan(env)).copy > 0 && uid !== +env.ADMIN_ID, ...(uid === +env.ADMIN_ID ? { boss: 1 } : {}) });
+          const b = await req.json().catch(() => null), tpl = b && typeof b.tpl === 'string' && /^[\w-]{0,40}$/.test(b.tpl) ? b.tpl : null, key = await keyOf(env, cookie(req)), seen = env.DB.prepare('UPDATE sessions SET seen = ? WHERE id = ?').bind(now(), key);
+          await env.DB.batch([spent(env, key), seen, ...(tpl === null ? [] : [env.DB.prepare('INSERT INTO doing (uid, tpl, at) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET tpl = ?2, at = ?3').bind(uid, tpl, now())])]);
+          const p = await plan(env); if ((await missing(env, uid, p)).length) return json({ error: WHY.sub, why: 'sub' }, 403);
+          const until = p.free || uid === +env.ADMIN_ID ? 0 : ((await getUser(env, uid)) || {}).until || 0; // left — сколько секунд осталось: студия закроется минута в минуту
+          return json({ ok: true, ...(until ? { left: until - now() } : {}), copy: p.copy > 0 && uid !== +env.ADMIN_ID, ...(uid === +env.ADMIN_ID ? { boss: 1 } : {}) });
         }
       }
+      // файлы студии по одному, мимо страницы: не отдаём и показываем хозяину
+      if (req.method === 'GET' && tool(req)) { await log(env, uid, 'copy', 'программа для скачивания'); await sneak(env, url.origin, uid, 'программа для скачивания сайтов'); return new Response('© Cove, @covesms. Студия открывается только из бота.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
+      if (req.method === 'GET' && f !== 'index.html' && (naked(req) || (f === 's.js' && !await fits(env, uid, url.searchParams.get('k'))))) { await log(env, uid, 'copy', 'открыт файл ' + f); await sneak(env, url.origin, uid, 'открывал файл студии ' + f); return new Response('© Cove, @covesms. Файлы студии отдельно не открываются.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
+      if (req.method === 'GET' && f.startsWith('gifts/') && greedy(env, uid, f.slice(6))) { await log(env, uid, 'copy', 'скачивал подарки подряд'); await sneak(env, url.origin, uid, `скачивал подарки подряд, больше ${TAKE} за час`); return json({ error: 'Слишком много подарков подряд. Продолжите через час' }, 429); }
       if (req.method === 'GET' && f.startsWith('gifts/')) return serve(env, uid, f.slice(6), req);
       if (req.method === 'GET' && f === 'nft') return answer(env, uid, url.searchParams.get('q'));
       if (req.method !== 'GET' || !OPEN(f)) return new Response('Не найдено', { status: 404 });
+      if (f === 'index.html' && (await missing(env, uid, await plan(env))).length) return Response.redirect(url.origin + '/' + url.search, 302);
       const r = await asset(f), h = new Headers(r.headers);
       h.set('cache-control', /html|js$/.test(f) ? 'no-store' : 'private, max-age=600'); h.set('referrer-policy', 'no-referrer'); h.set('x-robots-tag', 'noindex, noai, noimageai'); h.set('x-content-type-options', 'nosniff');
       h.set('cross-origin-resource-policy', 'same-origin'); h.set('content-security-policy', "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org");
-      if (f === 's.js') return new Response((await r.text()).replaceAll(MARK, await mark(env, uid)), { status: r.status, headers: h });
+      if (f === 's.js') return new Response((await r.text()).replaceAll(MARK, await mark(env, uid)).replaceAll('cvhost.invalid', url.hostname), { status: r.status, headers: h });
+      if (f === 'index.html') return new Response((await r.text()).replace('src="s.js"', `src="s.js?k=${await pass(env, uid)}"`), { status: r.status, headers: h });
       return new Response(r.body, { status: r.status, headers: h });
     }
     return new Response('Не найдено', { status: 404 });
@@ -169,7 +183,7 @@ export default {
   async scheduled(ev, env) {
     const t = now(), p = await plan(env);
     await settle(env, env.PUBLIC_URL || '', DAY);
-    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM orders WHERE done = 0 AND at < ?').bind(t - 7 * DAY), env.DB.prepare('DELETE FROM visits WHERE d < ?').bind(dayOf(t) - 120), env.DB.prepare('UPDATE videos SET file = NULL WHERE at < ? AND file IS NOT NULL').bind(t - 30 * DAY), env.DB.prepare('UPDATE made SET thumb = NULL WHERE thumb IS NOT NULL AND id IN (SELECT id FROM videos WHERE file IS NULL)'), env.DB.prepare('DELETE FROM doing WHERE at < ?').bind(t - 2 * DAY)]);
+    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM orders WHERE done = 0 AND at < ?').bind(t - 7 * DAY), env.DB.prepare('DELETE FROM visits WHERE d < ?').bind(dayOf(t) - 120), env.DB.prepare('UPDATE videos SET file = NULL WHERE at < ? AND file IS NOT NULL').bind(t - 30 * DAY), env.DB.prepare('UPDATE made SET thumb = NULL WHERE thumb IS NOT NULL AND id IN (SELECT id FROM videos WHERE file IS NULL)'), env.DB.prepare('DELETE FROM doing WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM acts WHERE at < ?').bind(t - 30 * DAY), env.DB.prepare('DELETE FROM times WHERE d < ?').bind(dayOf(t) - 120)]);
     if (p.free) return; // пока бесплатно, напоминать не о чем
     const { results } = await env.DB.prepare('SELECT id, until FROM users WHERE reminded = 0 AND until > ?1 AND until <= ?2 LIMIT 40').bind(t, t + DAY).all();
     for (const u of results) {

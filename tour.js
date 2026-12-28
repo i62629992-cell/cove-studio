@@ -61,8 +61,8 @@
     const copy = el('div', 'wl-copy'), h = el('h1', '', 'Ролик с\u00a0номером за\u00a0минуту'); h.id = 'wl-h';
     const acts = el('div', 'wl-acts');
     const go = btn('wl-btn wl-main', 'Показать, как', () => { close(); start(api); });
-    acts.append(go, btn('wl-btn', 'Сразу к сценариям', () => { close(); call(api, 'done'); call(api, 'projects'); }));
-    copy.append(h, el('p', '', 'Переписка уже написана. Впишите свой ник, выберите тему чата и заберите видео.'), acts);
+    acts.append(go, btn('wl-btn', api.plain ? 'Сразу к подаркам' : 'Сразу к сценариям', () => { close(); call(api, 'done'); call(api, 'projects'); }));
+    copy.append(h, el('p', '', api.plain ? 'Выберите подарок или номер, впишите свой ник и заберите видео.' : 'Переписка уже написана. Впишите свой ник, выберите тему чата и заберите видео.'), acts);
     root.append(sky, stage, drift, pick, copy);
 
     /* --- показ --- */
@@ -186,7 +186,7 @@
     const noItems = () => !q('#list li[data-id]') && !!q('#cmp');
     return [
       { id: 'script', find: () => q('#projBtn'), enter: tab('video'), dlg: true, pad: 2,
-        title: 'Возьмите готовый сценарий', text: 'Здесь главное меню: сценарии, подарки и NFT. Откройте и нажмите на любой.' },
+        title: api.plain ? 'Выберите подарок' : 'Возьмите готовый сценарий', text: api.plain ? 'Здесь главное меню: подарки, NFT и номера. Откройте и нажмите на любой.' : 'Здесь главное меню: сценарии, подарки и NFT. Откройте и нажмите на любой.' },
       { id: 'profile', find: () => q('#left [data-act="profile"]'), enter: tab('people'), dlg: true, pad: 4,
         title: 'Поставьте свой ник и фото', text: () => /@covesms/i.test((q('[data-act="profile"]') || {}).textContent || '') ? 'Сейчас номер дарит @covesms. Нажмите и впишите здесь себя.' : 'Нажмите, чтобы сменить ник и фото того, кто дарит номер.' },
       { id: 'text', enter: script,

@@ -257,6 +257,8 @@ dialog.cat #dlgBody{padding:0}
 html:not(.dark) #home{--pan2:#fff}
 html:not(.dark) #home .c-shop input,html:not(.dark) #home input[type=search]{background:#fff}
 
+.hm-law{margin:22px 4px 4px;font-size:13px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:pretty}
+
 /* строчка о защите под шапкой и лист с объяснением */
 .hm-safe{position:relative;display:flex;align-items:center;gap:6px;width:max-content;min-height:32px;margin:14px auto -8px;padding:0 12px 0 9px;border:0;background:none;color:var(--ink2);font-size:13px;font-weight:500;z-index:2}
 .hm-safe::after{content:"";position:absolute;inset:-6px 0}

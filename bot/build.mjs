@@ -18,21 +18,32 @@ for (const f of [...CSS, 'covesms.jpg', 'flags.png', 'lot.js']) if (existsSync(j
 const pics = {}; for (const d of [here, join(root, 'gifts', '_bot')]) for (const f of existsSync(d) ? readdirSync(d) : []) if (/^(hello|how\d)\.(jpg|mp4)$/.test(f)) { const b = readFileSync(join(d, f)); pics[f] = createHash('sha1').update(b).digest('hex').slice(0, 10); writeFileSync(join(out, f), b); }
 writeFileSync(join(out, 'pics.json'), JSON.stringify(pics));
 // подарки: в git их нет, поэтому берём, только если папка лежит рядом; анимации сразу сжимаем
-const G = join(root, 'gifts'), D = join(out, 'gifts'); let list = [];
+const G = join(root, 'gifts'), D = join(out, 'gifts'), hold = new Set(JSON.parse(readFileSync(join(here, 'hold.json'), 'utf8'))); let list = []; // hold — NFT, которые хозяин оставил только себе
 if (existsSync(join(G, 'list.json'))) {
-  mkdirSync(D); list = JSON.parse(readFileSync(join(G, 'list.json'), 'utf8')).filter(x => { const ok = existsSync(join(G, x.id + '.json')) && existsSync(join(G, x.id + '.webp')); if (!ok) console.warn('! У подарка нет файлов: ' + x.id); return ok; });
+  mkdirSync(D); list = JSON.parse(readFileSync(join(G, 'list.json'), 'utf8')).filter(x => !hold.has(x.id)).filter(x => { const ok = existsSync(join(G, x.id + '.json')) && existsSync(join(G, x.id + '.webp')); if (!ok) console.warn('! У подарка нет файлов: ' + x.id); return ok; });
   for (const x of list) { writeFileSync(join(D, x.id + '.json.gz'), gzipSync(readFileSync(join(G, x.id + '.json')), { level: 9 })); cpSync(join(G, x.id + '.webp'), join(D, x.id + '.webp')); }
-  writeFileSync(join(D, 'list.json'), JSON.stringify(list));
+  writeFileSync(join(D, 'list.json'), JSON.stringify(list)); if (existsSync(join(G, 'mammoth.webp'))) cpSync(join(G, 'mammoth.webp'), join(D, 'mammoth.webp'));
 }
 const ny = (await minify(readFileSync(join(root, 'ny.js'), 'utf8'))).code.replace(/<\//g, '<\\/');
 for (const f of ['enter.html', 'admin.html']) writeFileSync(join(out, f), readFileSync(join(here, f), 'utf8').replace('/*ny*/', () => ny)); // гирлянда вшита в страницу
-const code = [join(here, 'bridge.js'), ...JS.map(f => join(root, f))].map(f => readFileSync(f, 'utf8')).join('\n;\n');
-const min = await minify(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } });
-if (!min.code.includes('cv0000000000000000')) throw new Error('Пропала метка');
-writeFileSync(join(out, 's.js'), min.code);
-for (const [t, f] of tags) html = html.replace(t, f === 'app.js' ? '<script src="s.js"></script>\n' : '');
+// темы и сценарии хозяина в студию для всех не идут: всё между метками own вырезаем до сборки
+const own = s => s.replace(/\/\* own \*\/[\s\S]*?\/\* \/own \*\//g, '');
+const code = [join(here, 'bridge.js'), ...JS.map(f => join(root, f))].map(f => own(readFileSync(f, 'utf8'))).join('\n;\n');
+const min = await minify(`(function () {\n${code}\n})();`, { // общая обёртка: сборщик видит, чем никто не пользуется, и выбрасывает — в том числе заготовки сценариев
+  compress: { passes: 2 }, mangle: true, format: { comments: false } });
+for (const x of ['cv0000000000000000', 'cvhost.invalid']) if (!min.code.includes(x)) throw new Error('Пропала метка ' + x);
+if (/Зелёный чат|Солнечный|#d3c6f7|Маджента|Ультра|#c914d6/.test(min.code)) throw new Error('Темы хозяина не вырезались');
+if (/Не ошибись с выбором"|Ты приснился|Last Christmas|КИРПИЧ|1001 мишка|ты же подписан на меня|хочу сделать тебе подарок/.test(min.code)) throw new Error('Сценарии хозяина не вырезались');
+const LAW = '© 2026 Cove (@covesms). Все права защищены. Код, дизайн и тексты студии нельзя копировать, переделывать и использовать для обучения нейросетей без письменного разрешения автора. All rights reserved: no copying, derivative works or AI training without written permission.';
+writeFileSync(join(out, 's.js'), `/*! ${LAW} */\n` + min.code);
+// из стилей и страницы убираем пояснения и переносы: по ним легче разобраться, как всё устроено
+const thin = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').trim();
+for (const f of CSS) writeFileSync(join(out, f), `/*! ${LAW} */\n` + thin(readFileSync(join(out, f), 'utf8')) + '\n');
+for (const [t, f] of tags) html = html.replace(t, f === 'app.js' ? '<script src="s.js" onerror="try{if(!sessionStorage.again){sessionStorage.again=1;location.reload()}}catch(e){}"></script>\n' : '');
+const [first] = html.match(/<!-- ©[\s\S]*?-->/) || ['']; html = html.replace(/<!--[\s\S]*?-->\n?/g, x => x.startsWith(first) && first ? x : '');
 writeFileSync(join(out, 'index.html'), html);
 // названия сценариев: бот показывает их в чате
-const tpl = Object.fromEntries([...readFileSync(join(root, 'app.js'), 'utf8').matchAll(/\{ id: '([\w-]{2,40})', (?:\w+: [\w.]+, )*name: '((?:[^'\\]|\\.)*)'/g)].map(m => [m[1], m[2].replace(/\\(.)/g, '$1')])); if (!Object.keys(tpl).length) console.warn('! В app.js не нашлись названия сценариев');
+const tpls = s => Object.fromEntries([...s.matchAll(/\{ id: '([\w-]{2,40})', (?:\w+: [\w.]+, )*name: '((?:[^'\\]|\\.)*)'/g)].map(m => [m[1], m[2].replace(/\\(.)/g, '$1')])), src = readFileSync(join(root, 'app.js'), 'utf8'), tpl = tpls(own(src));
+writeFileSync(join(out, 'was.json'), JSON.stringify(tpls(src))); // для админки: как назывались сценарии в старых роликах
 writeFileSync(join(out, 'tpl.json'), JSON.stringify(tpl));
 console.log(`Студия собрана: сценариев ${Object.keys(tpl).length}, подарков ${list.length || 'нет, папки gifts рядом нет'}`);

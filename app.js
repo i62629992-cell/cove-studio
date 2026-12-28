@@ -82,7 +82,7 @@ function demo() {
     chat: { theme: 'deep', title: '@covesms', status: 'был(а) только что', verified: true, showTime: false, head: c.id, type: 'personal', groupName: 'Наш чат', frame: 'full', statusBar: false, appear: 'slide', clock: '00:26', battery: 22, net: 'LTE', msgTime: '23:44', fontSize: 14.5, uiSize: 'm', typing: true, dots: false, typeInput: true, cps: 16, sfx: true, sfxVol: 60, startPause: 0.4, endPause: 1.5, fadeOut: true, outro: { on: false, text: '@covesms', len: 3 }, unread: 0, custom: { wallA: '#7a7a7a', wallB: '#262626', me: '#ffffff', other: '#ffffff', accent: '#2f8cf2', dark: false } },
     people: [me, c],
     music: { preset: 'phonk', vol: 45, off: 0 },
-    items: [
+    items: [/* own */
       it('date', c, { text: 'Сегодня', gap: 0 }),
       it('choice', c, { picks: 'stocking,lamp,crystal', text: 'выбирай, но не ошибись с выбором' }),
       it('text', me, { text: 'можно 2 подарка?', gap: 0.6 }),
@@ -95,7 +95,7 @@ function demo() {
       it('nft', c, { art: 'avatar', back: 'black', nftName: 'Космо Планета', num: '#3 875', open: 'box', gap: 0.5 }),
       it('notify', c, { title: '@covesms_bot', text: 'Вам подарили аккаунт +1 🎁', len: 3, gap: 0.2 }),
       it('text', me, { text: 'а какое но??', gap: 0.4 }),
-    ]
+    /* /own */]
   };
 }
 /* Готовый сценарий: «20 аккаунтов США» — в конце уведомление от @covesms про +1 2013 года */
@@ -125,7 +125,7 @@ function tplCove() {
   p.name = '@covesms пишет';
   Object.assign(p.chat, { title: '@covesms', status: 'в сети', verified: true, head: cv.id });
   p.music = { preset: 'phonk', vol: 45, off: 0 };
-  p.items = [
+  p.items = [ /* own */
     it('date', cv, { text: 'Сегодня', gap: 0 }),
     it('text', cv, { text: 'привет 👋', gap: 0.3 }),
     it('text', cv, { text: 'ты же подписан на меня в тиктоке?', gap: 0.3 }),
@@ -140,7 +140,7 @@ function tplCove() {
     it('text', me, { text: 'ПРИШЁЛ 😭😭', gap: 0.5 }),
     it('text', me, { text: 'спасибо бро, ты лучший', gap: 0.2 }),
     it('text', cv, { text: 'пиши в комментариях, кто следующий 👀', gap: 0.5 }),
-  ];
+  /* /own */ ];
   return p;
 }
 function tplNum() {
@@ -555,7 +555,7 @@ const tplOhNo = () => shop('Ой, случайно', { theme: 'deep', pattern: '
 const tplGive = () => { const p = timed('Передача NFT', { theme: 'sapphire', pattern: 'doodle', title: '', status: 'в сети', glide: true, slide: 0.5, nftK: 0.8, typeInput: true, msgTime: '21:07', rightIcon: 'mic', giftIcon: true, padB: 12, confetti: 'tint' }, 12, [DAY, [-0.45, 'text', '', { text: 'ну и что ты мне подаришь', late: true }], [2, 'text', 'me', { text: 'сейчас увидишь' }],
   [6, 'nft', 'me', Object.assign(GIFTS.item('plushpepe-22') || { gift: 'plushpepe-22' }, { design: '', label: '', num: '-', pass: true })], [8, 'text', '', { text: 'СТОП', act: 0.6 }], [9.2, 'text', '', { text: 'это правда мне??', act: 0.8 }], [11, 'text', 'me', { text: 'с наступающим' }]]);
   const o = p.people.find(x => !x.me); o.name = 'Лучший друг'; o.avatar = null; o.color = '#7a5cf0'; o.nick = ''; const L = p.items, me = p.people[0].id; L.forEach(i => { if (i.kind === 'text' && i.who === me) delete i.act; }); L.forEach((i, n) => { if (n > 1) i.gap = i.kind === 'nft' ? 0.5 : i.who === me ? 0.7 : n === 5 ? 1.7 : 0.5; }); p.chat.endPause = 1.6; return p; };
-const GIFTT = [
+const GIFTT = [/* own */
   { id: 'gbear', name: 'Мишка-ангел', desc: 'новый мишка за 50 звёзд', make: () => { const p = giftRow('Мишка-ангел', ['g5868290979907241513']); p.chat.endPause += 2.4; return p; } },
   { id: 'shop1', name: '1001 мишка', desc: 'мишки-ангелы со счётом от 996 до 1001, надпись сверху', make: tplShop1 },
   { id: 'shop2', name: 'Я тя лю', desc: 'три мишки под песню на розово-фиолетовом фоне', make: tplShop2 },
@@ -610,7 +610,7 @@ const GIFTT = [
   { id: 'gpass', name: 'Передача NFT', desc: 'вы передаёте NFT другу: окно «кому» и карточка в чате', make: tplGive },
   { id: 'gstars', name: 'Подарки за звёзды', desc: 'десять обычных подарков подряд: мишка, сердце, роза, ракета и другие', make: () => giftRow('Подарки за звёзды', ['g5868290979907241513', 'g5170145012310081615', 'g5170250947678437525', 'g5168103777563050263', 'g5170144170496491616', 'g5170314324215857265', 'g5170564780938756245', 'g5168043875654172773', 'g5170690322832818290', 'g5170521118301225164']) },
   { id: 'gnft', name: 'NFT-подарки', desc: 'шесть NFT, у каждого свой фон и узор', make: () => giftRow('NFT-подарки', ['plushpepe-22', 'astralshard-88', 'preciouspeach-88', 'swisswatch-88', 'eternalrose-22', 'lootbag-22'], { label: '-' }) },
-];
+/* /own */];
 const giftTpls = window.GIFTS ? GIFTS.ready.then(L => { if (L.length) TEMPLATES.unshift(...GIFTT.filter(x => !TEMPLATES.includes(x))); }) : Promise.resolve(); // нет папки с подарками — нет и сценариев
 const tplXmas = () => timed('Last Christmas', { theme: 'winter', pattern: 'lace', snow: 'dark', padB: 19, msgTime: '16:38', rightIcon: 'mic', unread: 67, caret: false }, 14.9, [DAY,
   ...gifts([['GB', 'Last Christmas 🤍', -0.06], ['US', '', 2.33], ['SE', '', 4.05], ['CA', '', 6.25], ['FR', '', 9.02], ['DE', '', 10.78], ['JP', '', 13.2]], { back: 'mist', sing: true }).map((r, i) => (i || (r[3].late = true), r))]);
@@ -632,12 +632,12 @@ const tplNumFast = () => { const B = k => +(0.048 + k * 0.21075).toFixed(3), n =
   ...Array.from({ length: n }, (_, i) => [B(24 + i * 2 / 3), 'nft', '', Object.assign({ country: RAIN2[i], design: 'bow', num: '-', line: '', back: 'smoke', confetti: i === n - 1 }, i === n - 1 ? { confLen: 1.35 } : {})])]); };
 const tplBear = () => bears('Мишки-ангелы', { theme: 'black', pattern: 'space' });
 const tplBearSun = () => bears('Мишки, жёлтый фон', { theme: 'sun', pattern: 'rings' });
-const TEMPLATES = [
+const TEMPLATES = [/* own */
   { id: 'nftnum', name: 'NFT-номера', desc: 'коллекционные карточки стран: сердце, узор, модель и фон', make: tplNftNum },
   { id: 'nftown', name: 'Свои NFT-подарки', desc: 'загрузите картинки подарков, карточки и фон соберутся сами', make: tplNftOwn },
   { id: 'solo', name: 'Крупным планом, сердца', desc: 'одна большая карточка на чёрно-белом фоне, номера сменяются на месте', make: tplSolo },
   { id: 'soloice', name: 'Крупным планом, лёд', desc: 'то же, но глыбы льда на ледяном фоне', make: tplSoloIce },
-  { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец на зелёном фоне', make: tplDream },
+  { id: 'dream', name: 'Ты приснился мне', desc: 'сообщение и шесть сердец', make: tplDream },
   { id: 'dreamice', name: 'Ты приснился мне, лёд', desc: 'то же, но номера в живом льду: глыба и флаг двигаются', make: tplDreamIce },
   { id: 'xmas', name: 'Last Christmas', desc: 'семь сердец со снегом на светлом фоне', make: tplXmas },
   { id: 'fresh', name: 'Новый номер вышел', desc: 'просит номер, а прилетает сразу девять', make: tplFresh },
@@ -646,7 +646,7 @@ const TEMPLATES = [
   { id: 'code', name: 'Код от номера', desc: 'набирают +81, код не подходит, @covesms присылает верный', make: tplCode },
   { id: 'codeice', name: 'Код от номера, лёд', desc: 'то же в ледяном стиле, Финляндия +358', make: tplCodeIce },
   { id: 'bear', name: 'Мишки-ангелы', desc: 'мишка с крыльями и звездой, четыре страны, чёрный фон', make: tplBear },
-  { id: 'bearsun', name: 'Мишки, жёлтый фон', desc: 'те же мишки на жёлтом фоне с сердцами', make: tplBearSun },
+  { id: 'bearsun', name: 'Мишки, тёплый фон', desc: 'те же мишки на тёплом фоне с сердцами', make: tplBearSun },
   { id: 'pass', name: 'Шесть сердец', desc: 'шесть стран без текста, чёрный чат', make: tplPass },
   { id: 'box', name: 'Двенадцать сердец', desc: 'двенадцать стран под песню, под каждой строчка', make: tplBox },
   { id: 'want', name: 'Хочу номер', desc: 'шесть сердец быстро, короткие строчки', make: tplWant },
@@ -677,8 +677,15 @@ const TEMPLATES = [
   { id: 'cove', name: '@covesms пишет', desc: '@covesms пишет первым → выбор номера +1 / +49 / +44 → сверху «подарил +1»', make: () => tplCove() },
   { id: 'usa', name: '20 аккаунтов США', desc: 'друг спрашивает → ответ @covesms → сверху «подарили +1 2013 года»', make: () => tplUsa() },
   { id: 'nft', name: 'Выбор подарка и NFT', desc: 'плитки «выбирай» → коллекционный подарок → уведомление +1', make: () => demo() },
-];
+/* /own */];
 const SONGBTN = '<button class="btn w" data-act="songText">Вставить весь текст сразу</button>';
+/* ролик с одним подарком или номером («+JP»): его показывают вход, афиша и первый запуск, когда готовых сценариев в студии нет */
+const TONES = { red: 'ruby', pink: 'tonePink', warm: 'amber', green: 'toneGreen', cyan: 'lagoon', blue: 'toneBlue', violet: 'toneViolet', mono: 'black' };
+function single(id) {
+  const n = id[0] === '+', f = n && window.FLAGS.list.find(x => x.code === id.slice(1)), g = n ? null : window.GIFTS?.get?.(id); if (!f && !g) return null; const hue = g && g.c ? hueName(hsvOf([g.c[0], g.c[1]])) : 'blue', theme = TONES[hue];
+  const p = timed(g ? g.name : f.name, Object.assign({}, FLYUI, { title: '@covesms', theme, pattern: theme === 'black' ? 'space' : 'doodle', msgTime: '', glide: false, slide: 0.3 }), 3.6, [DAY, n ? numc(0.15, f.code, { design: 'gift', back: 'skyb' }) : gnft(0.15, id)]);
+  p.silent = true; p.music = null; return p;
+}
 function blank() { const p = demo(); p.name = 'Новый ролик'; p.items = []; return p; }
 
 let P, pid, sel = null, undo = [], redo = [], mk = null, PL;
@@ -704,14 +711,16 @@ function save(fast) {
   if (fast) go(); else { $('saved').textContent = 'сохраняем…'; saveT = setTimeout(go, 400); }
 }
 function plural(n, a, b, c) { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; }
-// что сейчас собирают: сценарий и подарки — бот покажет это хозяину
-const now = () => ({ tpl: P.tpl || '', gifts: [...new Set(P.items.map(i => i.gift).filter(Boolean))] });
+// что сейчас собирают: сценарий, подарки и что поменялось — бот покажет это хозяину. Тексты сообщений и фото наружу не уходят: мостик только видит, что они стали другими
+const what = i => { const k = kindOf(i), n = KINDS[k] || 'Сообщение', g = k === 'nft' && i.gift && window.GIFTS?.list?.find(x => x.id === i.gift); return k === 'num' ? n + ': ' + (flagOf(i.country)?.name || i.country || '') : g ? n + ': ' + g.name : n; };
+const now = () => { const { theme, format, frame, pattern, snow, bgWas, bgAuto, ...c } = P.chat; return { tpl: P.tpl || '', gifts: [...new Set(P.items.map(i => i.gift).filter(Boolean))], pid, items: P.items.map(i => [i.id, what(i), i.text || '', JSON.stringify(i)]), theme: C.THEMES[theme]?.n || 'Свой фон', size: FR[fmtKey()][2], names: P.people.map(x => x.name).join('\n'), faces: P.people.map(x => x.avatar || '').join('\n'), music: P.music?.preset || P.music?.id || '', set: JSON.stringify(c) }; };
+const note = (k, v) => window.COVE_BOT?.log?.(k, v);
 function openProject(id, data) {
-  stop();
+  stop(); const was = pid;
   pid = id; P = data || LS.get('cs.p.' + id) || demo();
   fix(P); window.GIFTS?.need(P);
   undo = []; redo = []; mk = null; t = 0; sel = first(); runIds.clear(); listRun.clear(); if (zoomWas) { PPS = zoomWas; zoomWas = 0; }
-  sheetOff(); save(true); all();
+  sheetOff(); save(true); all(); if (was) note(data ? 'new' : 'open', P.tpl || '');
 }
 // у некоторых тем свой узор и снег: ставим вместе с темой, а при смене темы убираем
 function setTheme(c, id) {
@@ -724,7 +733,7 @@ const MATCH = { ice: 'iceberg', globe: 'winter', holo: 'opal', bow: 'love', ange
 const nums = (p = P) => p.items.filter(i => i.kind === 'nft' && /^num:/.test(i.art || ''));
 function matchBg() {
   const c = P.chat; if (c.matchBg === false || c.wallImage) return;
-  const D = new Set(nums().map(i => i.design || 'strip')), want = D.size === 1 ? MATCH[[...D][0]] : '';
+  const D = new Set(nums().map(i => i.design || 'strip')), want = D.size === 1 ? C.themeOf(MATCH[[...D][0]]) : '';
   if (want && C.THEMES[want]) { if (c.theme === want) return; if (!c.bgWas || c.theme !== c.bgAuto) c.bgWas = { theme: c.theme, pattern: c.pattern, snow: c.snow }; setTheme(c, want); c.bgAuto = want; }
   else if (c.bgWas) { if (c.theme === c.bgAuto) Object.assign(c, c.bgWas); delete c.bgWas; delete c.bgAuto; }
 }
@@ -736,6 +745,7 @@ function fix(p) {
   if (!(p.v >= 6)) { (p.items || []).forEach(i => { if (i) delete i.win; }); p.v = 6; } // подарок просто лежит в чате, окошко само не открывается
   p.chat = Object.assign({}, d.chat, p.chat || {});
   p.chat.custom = Object.assign({}, d.chat.custom, p.chat.custom || {});
+  p.chat.theme = C.themeOf(p.chat.theme);
   if (!p.people?.length) p.people = d.people;
   if (!p.people.some(x => x.me)) p.people[0].me = true;
   p.people.forEach(x => { if (!x.avatar && /covesms/i.test(x.name || '')) x.avatar = 'builtin:covesms'; });
@@ -1038,7 +1048,7 @@ function play() {
 }
 function start() {
   giftWait = null; if (t >= PL.total - 0.05) t = 0;
-  playing = true; lastTs = 0; document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
+  playing = true; lastTs = 0; note('play'); document.documentElement.classList.add('ny-still'); // огоньки замирают, чтобы не отнимать кадры у ролика
   playUi();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
@@ -1376,7 +1386,7 @@ function renderRight() {
   const dl = R.querySelector('.designs.strip')?.scrollLeft, same = R.dataset.it === it.id; R.innerHTML = h; R.dataset.it = it.id; foldItem(R, it, same ? dl : undefined); R.scrollTop = same ? y : 0;
 }
 /* ---------- «Вид»: разделы настроек чата ---------- */
-const NEWT = ['magenta', 'haze', 'iris', 'dawn', 'morning', 'apricot', 'matcha', 'powder', 'graphite', 'cocoa', 'lagoon', 'amber', 'cherry', 'ruby', 'emerald', 'amethyst', 'sapphire', 'noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg']; // эти темы первыми
+const NEWT = [/* own */'magenta', 'haze', 'iris', 'dawn', 'noir', 'dusk', 'winter', 'meadow', 'lemon', 'lilac', 'sky', 'gold', 'snowfall', 'cosmos', 'pink', 'frost', 'iceberg', /* /own */'morning', 'apricot', 'matcha', 'powder', 'graphite', 'cocoa', 'lagoon', 'amber', 'cherry', 'ruby', 'emerald', 'amethyst', 'sapphire']; // эти темы первыми
 /* цвет темы — по её фону: для кнопок-фильтров и для «фона в цвет подарка» */
 const HUES = [['', 'Все'], ['red', 'Красные'], ['pink', 'Розовые'], ['warm', 'Жёлтые и оранжевые'], ['green', 'Зелёные'], ['cyan', 'Голубые'], ['blue', 'Синие'], ['violet', 'Фиолетовые'], ['mono', 'Чёрные, серые, белые']]; let hueF = '';
 function hsvOf(L) { const c = [0, 0, 0]; L.forEach(h => { let x = h.slice(1); if (x.length === 3) x = [...x].map(q => q + q).join(''); const n = parseInt(x, 16); c[0] += n >> 16 & 255; c[1] += n >> 8 & 255; c[2] += n & 255; }); const [r, g, b] = c.map(v => v / L.length / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; return { h: d ? ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360 : 0, s: hi ? d / hi : 0, v: hi, d }; }
@@ -1583,7 +1593,7 @@ const stub = f => !f || /\{\s*\}$/.test(String(f)); // витрины и мен�
 const navUi = () => [...$('mnav').children].forEach(b => { const on = b.dataset.pane === appEl.dataset.pane; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (on) $('mnav').style.setProperty('--i', PANES.indexOf(b.dataset.pane)); });
 function pane(p) {
   p = { settings: 'item', chat: 'look', media: 'people' }[p] || p; if (p === 'item') { openItem(); return; } if (!PANES.includes(p)) return;
-  if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane;
+  if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane; if (was !== p) note('pane', p);
   if (was === 'gifts' && p !== 'gifts') { window.APP.swap = null; window.CATALOG?.sleep?.($('gbody')); }
   if (sheet && (mob() || sheet === 'look')) { sheetSet(''); look = ''; }
   appEl.dataset.pane = p; appEl.classList.remove('tall'); navUi(); if (p !== 'video') lt = p;
@@ -2163,10 +2173,11 @@ function menuSheet() {
 /* вход и инструкция живут в tour.js, здесь — то, что им нужно от студии */
 const tourShots = new Map();
 const tourApi = {
+  get plain() { return !TEMPLATES.length; }, // готовых сценариев нет: вход и подсказки говорят о подарках
   themes: Object.entries(C.THEMES).map(([k, v]) => [k, v.n || k]),
   render(canvas, tid, th, at) {
     const key = tid + '|' + th; let s = tourShots.get(key);
-    if (!s) { const tp = TEMPLATES.find(x => x.id === tid) || TEMPLATES[0], p = mine(tp.make('nft')); p.chat.format = 'vertical'; fix(p); if (th) { setTheme(p.chat, th); p.chat.wallImage = null; p.chat.custom = {}; } s = { p, pl: C.plan(p) }; tourShots.set(key, s); }
+    if (!s) { const tp = TEMPLATES.find(x => x.id === tid) || TEMPLATES[0], p = mine(tp ? tp.make('nft') : single(tid === 'love' ? '+JP' : ANGEL) || blank()); p.chat.format = 'vertical'; fix(p); if (th) { setTheme(p.chat, th); p.chat.wallImage = null; p.chat.custom = {}; } s = { p, pl: C.plan(p) }; tourShots.set(key, s); }
     C.render(canvas.getContext('2d'), s.p, Math.min(at, s.pl.total), { media: M, plan: s.pl }); return s.pl.total;
   },
   pane, mob, projects: () => stub(window.CATALOG?.songs) ? projects() : CATALOG.songs(), play: () => { seek(0); play(); }, stop: () => stop(),
@@ -2243,7 +2254,7 @@ function songText() {
 /* картинка сценария — настоящий кадр: его номер крупно */
 const tplPics = new Map();
 function tplPic(x) {
-  const p = x.make('nft'); fix(p); const c = document.createElement('canvas'); c.width = c.height = 168; const g = c.getContext('2d'), T = C.THEMES[p.chat.theme] || C.THEMES.black, gr = g.createLinearGradient(0, 0, 60, 168); gr.addColorStop(0, T.wall[1]); gr.addColorStop(1, T.wall[2]); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
+  const p = x.make('nft'); fix(p); const c = document.createElement('canvas'); c.width = c.height = 168; const g = c.getContext('2d'), T = C.THEMES[C.themeOf(p.chat.theme)] || C.THEMES.black, gr = g.createLinearGradient(0, 0, 60, 168); gr.addColorStop(0, T.wall[1]); gr.addColorStop(1, T.wall[2]); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
   const one = p.items.find(i => i.gift); if (one && window.GIFTS && !GIFTS.has(one.gift)) GIFTS.load(one.gift).then(ok => { if (ok) g.drawImage(tplPic(x), 0, 0); }); // анимация доедет — картинка обновится
   const it = p.items.find(i => i.kind === 'nft') || { id: 'x', kind: 'nft', art: 'num:strip', country: p.items.find(i => i.kind === 'flag' || i.country)?.country || 'US', back: 'auto', num: '-' };
   C.nftThumb(g, 168, 168, p, it, p.people.find(q => q.id === it.who) || p.people[0], it.design || (/^num:/.test(it.art || '') ? 'strip' : undefined), M); return c;
@@ -2253,7 +2264,7 @@ function tplPaint() {
   const x = TEMPLATES.find(q => q.id === el.dataset.pic); try { if (!tplPics.has(x.id)) tplPics.set(x.id, tplPic(x)); el.append(tplPics.get(x.id)); } catch (e) { el.textContent = ' '; } requestAnimationFrame(tplPaint);
 }
 let ptab = 'song';
-const SONGS = ['brick', 'wakeup', 'exams', 'daily', 'letterbear', 'rematch', 'hurry', 'asked', 'betbear', 'howbear', 'mammix', 'mamnum', 'mamwheel', 'mamscratch', 'footbear', 'footnum', 'sorrybear', 'sorrynum', 'spamhow', 'nybear', 'greenmix', 'greennum', 'tripmix', 'tripnum', 'feelmix', 'feelnum', 'icewords', 'bearwords', 'numfast', 'numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'];
+const SONGS = [/* own */'brick', 'wakeup', 'exams', 'daily', 'letterbear', 'rematch', 'hurry', 'asked', 'betbear', 'howbear', 'mammix', 'mamnum', 'mamwheel', 'mamscratch', 'footbear', 'footnum', 'sorrybear', 'sorrynum', 'spamhow', 'nybear', 'greenmix', 'greennum', 'tripmix', 'tripnum', 'feelmix', 'feelnum', 'icewords', 'bearwords', 'numfast', 'numspam', 'snew', 'numask', 'numwhy', 'numny', 'numoops', 'smayi', 'sgold', 'swhy', 'slang', 'sask', 'ssix', 'sbug', 'smore', 'sspam', 'soops', 'shop4b', 'gbear', 'shop1', 'shop2', 'shop3', 'gstars', 'gnft', 'nftnum', 'nftown', 'solo', 'soloice', 'dream', 'dreamice', 'xmas', 'fresh', 'spamwar', 'bear', 'bearsun', 'code', 'codeice', 'pass', 'box', 'want', 'glass', 'please', 'sms', 'ice', 'cash', 'toast', 'snowtwo', 'winter', 'love', 'repeat', 'party', 'wrong', 'yours', 'hearts', 'lines'/* /own */];
 function projects(tab) {
   const ix = index(); ptab = typeof tab === 'string' ? tab : ptab === 'mine' ? 'song' : ptab; const TL = TEMPLATES.filter(x => ptab === 'song' ? SONGS.includes(x.id) : !SONGS.includes(x.id)); if (ptab === 'song') TL.sort((a, b) => (SONGS.indexOf(a.id) + 1 > 36 ? 99 : SONGS.indexOf(a.id)) - (SONGS.indexOf(b.id) + 1 > 36 ? 99 : SONGS.indexOf(b.id))); // новые — сверху
   openDlg(`<h2>${ptab === 'mine' ? 'Мои ролики' : 'Сценарии'}</h2>
@@ -2316,9 +2327,9 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'importJson') { const f = $('file'); f.accept = '.json,application/json'; f.multiple = false; f.value = ''; pickPath = '_json'; f.click(); }
   else if (a === 'rec') exportVideo(arg === '720' ? 720 : 1080, arg === '1080x60' ? 60 : 30);
   else if (a === 'cancelRec') cancelExport();
-  else if (a === 'tiktok') toTikTok(b);
-  else if (a === 'save') saveVideo(b);
-  else if (a === 'share') shareVideo();
+  else if (a === 'tiktok') { note('tiktok'); toTikTok(b); }
+  else if (a === 'save') { note('save'); saveVideo(b); }
+  else if (a === 'share') { note('share'); shareVideo(); }
 });
 const origPick = $('file').onchange;
 $('file').onchange = async e => {
@@ -2364,7 +2375,9 @@ function canShareVideo() {
 const canTikTokShare = () => (/iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && canShareVideo();
 // готовое видео ещё про этот же ролик или его с тех пор правили
 const vKey = () => pid + JSON.stringify(Object.assign({}, P, { name: '' }));
+const OWN = 'cvhost.invalid', alien = () => !OWN.startsWith('cvhost') && location.hostname !== OWN; // сервер подставляет сюда адрес студии; у автора и на своём адресе проверка молчит
 function exportDlg(again) {
+  if (alien()) return toast('Это копия чужой студии. Настоящая открывается в боте @covesms');
   if (exporting) return; stop(); if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), fresh = lastVideo && lastVideo.key === vKey();
   if (fresh && again !== true || again === false && lastVideo) { doneDlg(); return; }
@@ -2621,7 +2634,7 @@ async function exportVideo(base = 1080, fps = 30, one) {
   const X = exporting = { exact: true, cancelled: false, hid: false };
   const lab = s => { const el = $('expLab'); if (el) el.textContent = s; };
   const onVis = () => { if (document.hidden) X.hid = true; }; document.addEventListener('visibilitychange', onVis);
-  recDlg('Не закрывайте студию и не блокируйте экран.', one);
+  recDlg('Не закрывайте студию и не блокируйте экран.', one); note('make', `${base}p, ${fps} к/с, ${Math.round(PL.total)} с`); const began = performance.now();
   let wake = null; try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { }
   let fail = null, venc = null, blob = null, ext = 'mp4', info = '', vids = [];
   try {
@@ -2685,10 +2698,10 @@ async function exportVideo(base = 1080, fps = 30, one) {
   try { wake && wake.release(); } catch (e) { }
   for (const { m } of vids) m.el.muted = true;
   exporting = null; dlg.classList.remove('busy'); if (window.GIFTS) GIFTS.exact = false; t = 0; draw();
-  if (one) return { cancelled: X.cancelled, fail: fail && String(fail.message || fail), hid: X.hid, blob, ext };
-  if (X.cancelled) { closeDlg(); toast('Запись отменена'); return; }
-  if (fail) { failDlg(base, fps, fail, X.hid); return; }
-  setLastVideo(blob, ext, info); blob = null; doneDlg();
+  if (one) { note(X.cancelled ? 'stop' : fail ? 'fail' : 'made', X.cancelled ? '' : fail ? String(fail.message || fail) : `за ${Math.round((performance.now() - began) / 1000)} с, ${(blob.size / 1048576).toFixed(1)} МБ`); return { cancelled: X.cancelled, fail: fail && String(fail.message || fail), hid: X.hid, blob, ext }; }
+  if (X.cancelled) { note('stop'); closeDlg(); toast('Запись отменена'); return; }
+  if (fail) { note('fail', (X.hid ? 'студию свернули: ' : '') + String(fail.message || fail)); failDlg(base, fps, fail, X.hid); return; }
+  setLastVideo(blob, ext, info); blob = null; doneDlg(); note('made', `за ${Math.round((performance.now() - began) / 1000)} с, ${(lastVideo.blob.size / 1048576).toFixed(1)} МБ`);
   if (BOT && BOT.inTg) { const b = document.querySelector('[data-d=toBot]'); if (b) sendToBot(b); } // внутри Telegram ролик сразу уходит в чат
 }
 /* Для пачки из tools.js: собрать другой ролик, не открывая его. Текущий вместе с отменой остаётся на месте. n — «1 из 3» */
@@ -2717,7 +2730,7 @@ async function sendToBot(b) {
   if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return false; }
   b.disabled = true; b.textContent = 'Отправляем…';
   try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; lastVideo.sent = ok = true; }
-  catch (er) { toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
+  catch (er) { note('fail', 'не отправилось: ' + er.message); toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
   b.disabled = false; return ok;
 }
 async function toTikTok(b) {
@@ -2807,7 +2820,8 @@ window.APP = {
   get P() { return P; }, get PL() { return PL || (PL = C.plan(P)); }, get pid() { return pid; }, get t() { return t; }, get playing() { return playing; },
   change, draw, cur, select, seek, play, stop, pane, addMany, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
   hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
-  TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank,
+  TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank, single, get busy() { return !!exporting || (dlg.open && !!$('dlgBody').querySelector('.rec')); }, // видео собирается или готово и ещё не отправлено
+ 
   projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },
   beat: { apply: beatApply, media: id => MEDIA.get(id), add: addFiles, audio }, kit: { shop, gnft, numc, FLYUI, DAY }, // авторитм и конструктор спама (beat.js)
   dlg: openDlg, sheet: openSheet, closeDlg, profile, openFormat, now, help, exportDlg, pick, setTheme, saveFile, rec: recOther, look: openLook, undo: () => hist(undo, redo), show: id => { select(id, true); openItem(); }, // для tools.js: тема, файл, запись пачки, раздел «Вида», отмена, открыть сообщение
@@ -2821,7 +2835,7 @@ async function boot(hot) {
   if (hot && hot.P) { pid = hot.pid || uid('pr'); P = hot.P; fix(P); sel = hot.sel; t = hot.t || 0; save(true); all(); }
   else {
     const last = LS.get('cs.last');
-    if (!LS.get('cs.demo7') && !(last && LS.get('cs.p.' + last))) { LS.set('cs.demo7', 1); const p = TEMPLATES[0].make('nft'); p.chat.instant = true; openProject(uid('pr'), mine(p)); }
+    if (!LS.get('cs.demo7') && !(last && LS.get('cs.p.' + last))) { LS.set('cs.demo7', 1); const p = TEMPLATES[0] ? TEMPLATES[0].make('nft') : single(ANGEL) || blank(); p.chat.instant = true; openProject(uid('pr'), mine(p)); }
     else if (last && LS.get('cs.p.' + last)) openProject(last);
     else openProject(uid('pr'), mine(demo()));
   }

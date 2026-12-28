@@ -67,7 +67,7 @@ const hook = randomBytes(24).toString('hex');
 must(wr(['secret', 'bulk'], { stdio: ['pipe', 'pipe', 'pipe'], input: JSON.stringify({ BOT_TOKEN: token, HOOK_SECRET: hook, SIGN_KEY: randomBytes(32).toString('hex'), ADMIN_ID: String(admin) }) }), 'сохранить секреты');
 
 step('5/5. Настройка бота');
-await tg('setWebhook', { url: url + '/tg', secret_token: hook, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
+await tg('setWebhook', { url: url + '/tg', secret_token: hook, allowed_updates: ['message', 'callback_query', 'my_chat_member', 'pre_checkout_query'], drop_pending_updates: true });
 await tg('setMyCommands', { commands: ABOUT.cmds });
 await tg('setMyCommands', { commands: [ABOUT.boss, ...ABOUT.cmds], scope: { type: 'chat', chat_id: admin } });
 await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: url + '/' } } });

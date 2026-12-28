@@ -1,4 +1,5 @@
 // Общее для бота: подписи, база, Telegram, даты
+import { parseSubs } from './sub.js';
 export const DAY = 86400, DEF = { cents: 50, days: 7 };
 export const enc = new TextEncoder(), now = () => Math.floor(Date.now() / 1000), wait = ms => new Promise(r => setTimeout(r, ms));
 export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -66,6 +67,7 @@ export async function plan(env) {
   const { results } = await env.DB.prepare('SELECT k, v FROM settings').all(), s = Object.fromEntries(results.map(r => [r.k, r.v])), num = (k, d) => s[k] === undefined || isNaN(+s[k]) ? d : +s[k];
   return {
     cents: num('cents', 0) || DEF.cents, days: num('days', 0) || DEF.days, free: num('free', 1) !== 0, copy: num('copy', 2), // copy: копии роликов хозяину — 2 в чат и админку, 1 только в админку, 0 не нужны
+    sub: num('sub', 0) === 1, subs: parseSubs(s.subs), // обязательная подписка: включена ли и на какие каналы
     pause: num('pause', 0) === 1, pauseText: (s.pauseText || '').trim(), hello: (s.hello || '').trim() // на обновлении; приветствие бота, пусто — обычное
   };
 }

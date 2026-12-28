@@ -108,8 +108,9 @@ async function part(env, uid, id, ext) { // json.gz или webp; null — нет
 export async function picture(env, uid, id) { const b = await part(env, uid, id, 'webp'); return b instanceof Uint8Array || !b ? b : bytes(new Response(b), SIZE); }
 export async function serve(env, uid, f, req) {
   if (f === 'list.json') return json(await list(env));
-  const m = /^([\w-]+)\.(json|webp)$/.exec(f), ok = m && (isStar(m[1]) || isNft(m[1])), H = { 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-robots-tag': 'noindex, noai, noimageai' };
-  let b = null; if (ok) try { b = await part(env, uid, m[1], m[2] === 'json' ? 'json.gz' : 'webp'); } catch (e) { return sorry(env, e); }
+  const m = /^([\w-]+)\.(json|webp)$/.exec(f), ok = m && (isStar(m[1]) || isNft(m[1])), mam = f === 'mammoth.webp', H = { 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-robots-tag': 'noindex, noai, noimageai' };
+  let b = null; if (mam) { const r = await env.ASSETS.fetch('https://site/gifts/mammoth.webp'); return new Response(r.ok ? r.body : 'Не найдено', { status: r.ok ? 200 : 404, headers: { ...H, 'content-type': r.ok ? 'image/webp' : 'text/plain; charset=utf-8' } }); } // картинка, из которой студия рисует мамонтов
+  if (ok) try { b = await part(env, uid, m[1], m[2] === 'json' ? 'json.gz' : 'webp'); } catch (e) { return sorry(env, e); }
   if (!b) return new Response('Не найдено', { status: 404 });
   if (m[2] === 'webp') { let t = 'image/webp'; if (b instanceof Uint8Array) t = b[0] === 0xff ? 'image/jpeg' : b[0] === 0x89 ? 'image/png' : t; return new Response(b, { headers: { ...H, 'content-type': t } }); } // картинка нового подарка бывает и JPEG
   H['content-type'] = 'application/json; charset=utf-8'; H.vary = 'accept-encoding';

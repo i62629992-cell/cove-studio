@@ -1,7 +1,9 @@
 // Экраны бота: одна карточка с картинкой, кнопки меняют её на месте. Здесь же NFT по ссылке, вопросы людей и ссылки ?start=
+import { log } from './acts.js';
 import { DAY, now, tg, say, read, save, oops, bytes, getUser, addUser, plan, usd, days, plural, date, short, nameOf } from './base.js';
 import { PAY, ways, order, settle } from './pay.js';
 import { admin } from './boss.js';
+import { missing, addSub } from './sub.js';
 import { find, nft, picture, linkIn, parse } from './gifts.js';
 
 /* ---------- файлы сайта: какие картинки есть и как называются сценарии ---------- */
@@ -10,7 +12,7 @@ export const names = env => file(env, 'tpl.json');
 const pics = env => file(env, 'pics.json');
 
 /* ---------- значки на кнопках: бесплатные из Телеграма. Разрешены не всем ботам: откажут — запоминаем и шлём без них ---------- */
-const ICON = { open: '🎬', gifts: '🛍🎉', nft: '💎', songs: '📝📚', mine: '📁📺', how: '💡', help: '❓💬', admin: '📈💼', pay: '💰💸', ask: '✍💬' };
+const ICON = { open: '🎬', gifts: '🛍🎉', nft: '💎', nums: '📱☎', mine: '📁📺', how: '💡', help: '❓💬', admin: '📈💼', pay: '💰💸', ask: '✍💬' };
 let icons = null, asked = 0;
 async function iconSet(env) {
   if (icons || now() - asked < 600) return icons || {}; asked = now();
@@ -61,26 +63,26 @@ const to = (text, callback_data, icon) => ({ text, callback_data, icon }), web =
 const open = (origin, go) => [web(origin, 'Открыть студию', go, 'open', 'danger')], back = (v = 'home', s = '') => [to('‹ Назад', v + s)], HOME = [to('На главную', 'new')];
 const pager = (v, n, all, s = '') => [to('‹', `${v}:${n > 1 ? n - 1 : all}${s}`), to(`${n} из ${all}`, 'stay'), to('›', `${v}:${n < all ? n + 1 : 1}${s}`)];
 const STEPS = [
-  ['Выберите сценарий или подарок', 'Откройте студию: там «Сценарии», «Подарки» и «NFT». Нажмите на любой, и ролик уже почти собран.'],
+  ['Выберите подарок', 'Откройте студию: там подарки, NFT и номера стран. Нажмите на любой, и ролик уже почти собран.'],
   ['Впишите ник и фото', 'Вкладка «Люди»: нажмите «Изменить», впишите ник и поставьте своё фото или подарок.'],
   ['Поменяйте сообщения и подарки', 'Вкладка «Чат»: нажмите на любое сообщение и впишите своё. Подарки меняются так же.'],
   ['Нажмите «Скачать»', 'Ролик соберётся и придёт сюда, в этот чат. Сохраните его в галерею и выложите со своей музыкой.']];
 const FAQ = [
   ['Видео не скачивается', 'Внутри Телеграма ролик приходит файлом сюда, в этот чат. Нажмите «Скачать» и не сворачивайте студию, пока он собирается.\n\nЧтобы сохранить его в галерею, откройте файл в чате, нажмите «Поделиться» или три точки и выберите «Сохранить».\n\nЕсли сборка останавливается, выберите 720p.', 'Открыть студию', ''],
-  ['Как поменять ник и фото', 'Вкладка «Люди»: нажмите на человека, впишите имя, поставьте фото из галереи или подарок.\n\nСвой ник достаточно вписать один раз, он подставится во все сценарии.', 'Открыть студию', ''],
+  ['Как поменять ник и фото', 'Вкладка «Люди»: нажмите на человека, впишите имя, поставьте фото из галереи или подарок.\n\nСвой ник достаточно вписать один раз, он подставится во все ролики.', 'Открыть студию', ''],
   ['Как добавить NFT по ссылке', 'Скопируйте ссылку на NFT, например t.me/nft/PlushPepe-22, и пришлите её сюда. Бот покажет подарок и кнопку «Сделать ролик с ним».\n\nВ студии ссылку можно вставить на вкладке «Подарки».', 'Открыть NFT', 'nft'],
   ['Студия не открывается', '1. Закройте студию и откройте снова кнопкой ниже.\n2. Обновите Телеграм.\n3. Включите или выключите VPN: бывает, мешает сеть.\n\nНе помогло? Напишите, какой у вас телефон и что видно на экране.', 'Открыть студию', '']];
 const TERMS = [
   'Условия\n\n1. Студия работает внутри Телеграма. Пока она бесплатная, платить не нужно. Когда станет платной, вы покупаете доступ на указанный срок: один раз, криптовалютой через CryptoBot или xRocket, само ничего не списывается.\n\n2. Ролики постановочные. Нельзя выдавать их за настоящую переписку, чтобы обмануть людей, продавать несуществующее или выдавать себя за других.\n\n3. Доступ личный и открыт на одном устройстве. Передавать и перепродавать его, копировать код студии нельзя: доступ закроем без возврата.\n\n4. Если студия не работает, напишите нам: починим или вернём деньги.',
-  'Что хранит бот\n\n1. Проекты остаются на вашем устройстве.\n\n2. Бот хранит ваш ID и имя, срок доступа, оплаты и дни, когда вы заходили. Время входа и тип устройства — двое суток.\n\n3. Ещё он помнит, какой сценарий у вас открыт, а у готового ролика — сценарий и подарки в нём.\n\n4. Вопросы в поддержку и ответы на них хранятся в боте.\n\n5. Готовый ролик 30 дней лежит в «Мои ролики». Если под кнопкой скачивания написано, что копию видит владелец студии, он тоже получает этот ролик.'];
+  'Что хранит бот\n\n1. Проекты остаются на вашем устройстве.\n\n2. Бот хранит ваш ID и имя, срок доступа, оплаты и дни, когда вы заходили. Время входа и тип устройства — двое суток.\n\n3. Ещё он 30 дней помнит, что вы делали в студии и в боте: какие разделы открывали, что добавляли в ролик, собралось ли видео, сколько времени провели. Это видит владелец студии. Тексты сообщений из роликов и ваши фото туда не попадают.\n\n4. Вопросы в поддержку и ответы на них хранятся в боте.\n\n5. Готовый ролик 30 дней лежит в «Мои ролики». Если под кнопкой скачивания написано, что копию видит владелец студии, он тоже получает этот ролик.'];
 const page = (n, all) => Math.min(Math.max(1, n || 1), all);
 const VIEWS = { // (env, origin, кто, номер страницы, куда открыть студию)
   async home(env, origin, id, n, go) {
-    const u = await getUser(env, id), p = await plan(env), boss = id === +env.ADMIN_ID, on = !!u && u.until > now(), ok = p.free || on || boss;
-    return { text: ['Cove', p.hello || 'Ролики-переписки с подарками, NFT и номерами стран. Соберите в студии, а готовое видео придёт сюда.', p.free ? 'Сейчас студия бесплатная.' : on ? `Доступ открыт до ${date(u.until)}.` : `Доступ на ${days(p.days)}: ${usd(p.cents)}, без автосписания.`, ...(boss && p.pause ? ['Включена пауза: студию видите только вы.'] : [])].join('\n\n'), kb: [
+    const u = await getUser(env, id), p = await plan(env), boss = id === +env.ADMIN_ID, on = !!u && u.until > now(), ok = p.free || on || boss, w = ways(env);
+    return { text: ['Cove', p.hello || 'Ролики-переписки с подарками, NFT и номерами стран. Соберите в студии, а готовое видео придёт сюда.', p.free ? 'Сейчас студия бесплатная.' : on ? `Доступ открыт до ${date(u.until)}.` : !w.length ? 'Доступ выдаёт владелец студии. Напишите нам, и его откроют.' : `Доступ на ${days(p.days)}: ${usd(p.cents)}, без автосписания.`, ...(boss && p.pause ? ['Включена пауза: студию видите только вы.'] : [])].join('\n\n'), kb: [
       ...(ok ? [open(origin, go)] : []),
-      ...(p.free || boss ? [] : [[{ ...to(`${on ? 'Продлить' : 'Купить доступ'} · ${usd(p.cents)}`, 'buy', 'pay'), style: 'success' }]]),
-      ...(ok ? [[web(origin, 'Подарки', 'gifts', 'gifts'), web(origin, 'NFT', 'nft', 'nft')], [web(origin, 'Сценарии', 'songs', 'songs'), to('Мои ролики', 'mine', 'mine')]] : []),
+      ...(p.free || boss || (on && !w.length) ? [] : !w.length ? [[{ ...to('Попросить доступ', 'ask', 'ask'), style: 'success' }]] : [[{ ...to(`${on ? 'Продлить' : 'Купить доступ'} · ${usd(p.cents)}`, 'buy', 'pay'), style: 'success' }]]),
+      ...(ok ? [[web(origin, 'Подарки', 'gifts', 'gifts'), web(origin, 'NFT', 'nft', 'nft')], [web(origin, 'Номера', 'nums', 'nums'), to('Мои ролики', 'mine', 'mine')]] : []),
       [to('Как сделать', 'how', 'how'), to('Помощь', 'help', 'help')], ...(ok ? [] : [[to('Мои ролики', 'mine', 'mine')]]),
       ...(boss ? [[{ text: 'Админка', icon: 'admin', web_app: { url: origin + '/?to=admin' }, style: 'primary' }]] : [])] };
   },
@@ -99,13 +101,17 @@ const VIEWS = { // (env, origin, кто, номер страницы, куда �
   terms: (env, origin, id, n) => ({ text: TERMS[page(n, 2) - 1], kb: [pager('terms', page(n, 2), 2), back('help')] }),
   async buy(env, origin, id) {
     const w = ways(env), p = await plan(env); if (p.free) return { text: 'Доступ\n\nСейчас студия бесплатная, платить не нужно.', kb: [open(origin), back()] };
-    if (!w.length) return { text: 'Доступ\n\n' + (id === +env.ADMIN_ID ? 'Оплата ещё не подключена. Пришлите ключи:\n/cryptobot КЛЮЧ\n/xrocket КЛЮЧ' : 'Оплата временно недоступна, загляните чуть позже.'), kb: [back()] };
+    if (!w.length) return { text: 'Доступ\n\n' + (id === +env.ADMIN_ID ? 'Оплата ещё не подключена. Пришлите ключи:\n/cryptobot КЛЮЧ\n/xrocket КЛЮЧ' : 'Доступ выдаёт владелец студии. Напишите нам, и его откроют.'), kb: [...(id === +env.ADMIN_ID ? [] : [[to('Попросить доступ', 'ask', 'ask')]]), back()] };
     return { text: `Доступ на ${days(p.days)}\n\n${usd(p.cents)} криптовалютой, один раз: само ничего не спишется. Чем заплатите?`, kb: [...w.map(x => [to(x.name, 'pay:' + x.id)]), back()] };
   }
 };
 export const show = async (env, origin, id, view, m, n, step, go) => card(env, origin, id, await VIEWS[view](env, origin, id, n, go), m, step);
 export const PAUSE = 'Обновляем студию. Загляните чуть позже.';
 const closed = (env, origin, id, p, m, step) => card(env, origin, id, { text: 'Закрыто на обновление\n\n' + (p.pauseText || PAUSE).slice(0, 900), kb: [[to('Проверить снова', 'home')]] }, m, step);
+
+/* ---------- обязательная подписка ---------- */
+const gate = (env, origin, id, L, m, step) => card(env, origin, id, { text: `${L.length > 1 ? 'Подпишитесь на каналы' : 'Подпишитесь на канал'}\n\nСтудия открыта для подписчиков. Подпишитесь и нажмите «Я подписался».`, kb: [...L.map(c => [{ text: c.title, url: c.url }]), [{ ...to('Я подписался', 'sub', 'open'), style: 'success' }], [to('Помощь', 'help', 'help')]] }, m, step);
+const FREE = ['help', 'faq', 'terms']; // помощь открыта и без подписки: вдруг не получается подписаться
 
 /* ---------- подарок или NFT отдельным сообщением ---------- */
 const shots = new Map(); // номера картинок, которые Телеграм уже видел
@@ -129,7 +135,7 @@ async function start(env, origin, id, q) {
   if (m && m[1] === 'tpl') { const N = await names(env); if (Object.hasOwn(N, m[2])) return card(env, origin, id, { text: `${N[m[2]]}\n\nСценарий уже готов: впишите ник и свои слова, потом нажмите «Скачать».`, kb: [[web(origin, 'Открыть сценарий', 'tpl:' + m[2], 'open', 'danger')], HOME] }); }
   else if (m) { const x = await find(env, m[2]); return x ? gift(env, origin, id, x) : parse(m[2]) ? byLink(env, origin, id, m[2]) : show(env, origin, id, 'home'); }
   if (['mine', 'help', 'how', 'buy'].includes(q)) return show(env, origin, id, q);
-  return show(env, origin, id, 'home', null, 0, false, /^(gifts|nft|songs)$/.test(q) ? q : '');
+  return show(env, origin, id, 'home', null, 0, false, /^(gifts|nft|nums)$/.test(q) ? q : '');
 }
 
 /* ---------- вопросы: человек пишет, хозяин отвечает на сообщение, ответ уходит человеку ---------- */
@@ -165,7 +171,7 @@ async function reply(env, m, n, uid) {
 export const ABOUT = {
   cmds: [['start', 'Главная'], ['how', 'Как сделать ролик'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description })),
   boss: { command: 'admin', description: 'Админка' },
-  text: 'Студия роликов-переписок с подарками, NFT и номерами стран.\n\nВыберите сценарий, впишите свой ник, поменяйте сообщения и подарки. Готовое видео в 1080p придёт сюда, в чат.\n\nПришлите ссылку на NFT, и он появится в вашем ролике.',
+  text: 'Студия роликов-переписок с подарками, NFT и номерами стран.\n\nВыберите подарок, впишите свой ник и сообщения. Готовое видео в 1080p придёт сюда, в чат.\n\nПришлите ссылку на NFT, и он появится в вашем ролике.',
   short: 'Ролики-переписки с подарками, NFT и номерами стран. Готовое видео приходит в чат.'
 };
 
@@ -174,11 +180,23 @@ const lately = new Map(); // непонятные сообщения: карто
 const again = id => { const t = Date.now(), a = lately.get(id) || 0; if (t - a < 3000) return true; if (lately.size > 5000) lately.clear(); lately.set(id, t); return false; };
 async function pressed(env, origin, q) {
   const id = q.from.id, m = q.message, boss = id === +env.ADMIN_ID, d = q.data || '', done = (text, show_alert) => tg(env, 'answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text, show_alert: !!show_alert } : {}) }).catch(() => { });
-  const [, view, n, step] = /^([a-z]+)(?::(\d+))?(\*)?$/.exec(d) || [], p = await plan(env); await addUser(env, id, nameOf(q.from)).run();
+  const [, view, n, step] = /^([a-z]+)(?::(\d+))?(\*)?$/.exec(d) || [], p = await plan(env); await addUser(env, id, nameOf(q.from)).run(); if (view || d === 'ask' || /^v:/.test(d)) await log(env, id, 'bot', view ? view : d === 'ask' ? 'ask' : 'video');
   if (p.pause && !boss) { await done('Пока закрыто'); return closed(env, origin, id, p, m, step); }
+  const op = /^op:(-\d{5,18})$/.exec(d); if (op) { // бота сделали админом канала — хозяин нажал «Включить»
+    if (!boss) return done(); const c = await addSub(env, p, op[1]); if (c.error) return done(c.error.slice(0, 190), true);
+    await done('Включено'); return tg(env, 'editMessageText', { chat_id: id, message_id: m && m.message_id, text: `Готово. Без подписки на «${c.title}» студия не откроется. Вас это не касается.\n\nВыключить можно в админке или командой /sub off` }).catch(e => oops(env, 'подписка', e));
+  }
+  if (!boss && !FREE.includes(view) && d !== 'ask') { const L = await missing(env, id, p, d === 'sub'); if (L.length) { await done(d === 'sub' ? 'Подписки пока не видно. Подпишитесь и нажмите ещё раз' : '', d === 'sub'); return d === 'sub' ? undefined : gate(env, origin, id, L, m, step); } }
+  if (d === 'sub') { await done('Готово, студия открыта'); return show(env, origin, id, 'home', m); }
   if (view && Object.hasOwn(VIEWS, view)) { await done(); return show(env, origin, id, view, m, +n, !!step); }
   if (d === 'new') { await done(); return show(env, origin, id, 'home'); }
   if (d === 'ask') { await done(); return ask(env, id); }
+  const lock = /^(shut|free):(\d{1,15})$/.exec(d); // письмо о попытке копирования: закрыть вход и открыть обратно
+  if (lock) {
+    if (!boss || +lock[2] === id) return done(); const shut = lock[1] === 'shut', u = +lock[2]; await env.DB.prepare(shut ? 'INSERT INTO bans (uid, at) VALUES (?1, ?2) ON CONFLICT DO NOTHING' : 'DELETE FROM bans WHERE uid = ?1 AND ?2 > 0').bind(u, now()).run();
+    await tg(env, 'editMessageReplyMarkup', { chat_id: id, message_id: m && m.message_id, reply_markup: { inline_keyboard: [[shut ? { text: 'Открыть вход обратно', callback_data: 'free:' + u } : { text: 'Закрыть вход', callback_data: 'shut:' + u, style: 'danger' }]] } }).catch(() => { });
+    return done(shut ? 'Вход закрыт' : 'Вход снова открыт');
+  }
   const vid = /^v:([0-9a-f]{16})$/.exec(d);
   if (vid) {
     const x = await env.DB.prepare('SELECT file FROM videos WHERE id = ? AND uid = ? AND file IS NOT NULL').bind(vid[1], id).first(); if (!x) return done('Этого ролика уже нет: они хранятся 30 дней.', true);
@@ -196,17 +214,22 @@ async function pressed(env, origin, q) {
 }
 export async function onUpdate(env, origin, up) {
   if (up.callback_query) return pressed(env, origin, up.callback_query);
+  const j = up.my_chat_member; if (j) { // хозяин сделал бота админом канала: предлагаем включить подписку
+    const st = x => x && x.status === 'administrator'; if (!j.from || j.from.id !== +env.ADMIN_ID || !/^(channel|supergroup)$/.test(j.chat.type) || !st(j.new_chat_member) || st(j.old_chat_member) || (await plan(env)).subs.some(c => c.id === j.chat.id)) return;
+    return say(env, j.from.id, `Бот теперь админ канала «${j.chat.title || 'без названия'}».\n\nПускать в студию только его подписчиков?`, [[{ text: 'Включить', callback_data: 'op:' + j.chat.id, style: 'success' }]]);
+  }
   const m = up.message; if (!m || !m.from || m.from.is_bot || m.chat.type !== 'private') return;
   const id = m.from.id, boss = id === +env.ADMIN_ID, body = m.text || m.caption || '', [c0, ...a] = (m.text || '').trim().split(/\s+/), cmd = c0[0] === '/' ? c0.split('@')[0].toLowerCase() : '', re = m.reply_to_message, was = re && (re.text || re.caption) || '', p = await plan(env);
-  await addUser(env, id, nameOf(m.from)).run();
+  await addUser(env, id, nameOf(m.from)).run(); if (cmd) await log(env, id, 'bot', cmd + (cmd === '/start' && /^[\w-]{1,64}$/.test(a[0] || '') ? ' ' + a[0] : ''));
   if (boss) { if (cmd && await admin(env, origin, id, cmd, a) !== false) return; const q = HEAD.exec(was); if (q) return reply(env, m, +q[1], +q[2]); }
   else if (p.pause) return again(id) ? undefined : closed(env, origin, id, p);
+  if (!boss && (!cmd || ['/start', '/mine', '/how', '/buy'].includes(cmd)) && !(/^Напишите вопрос/.test(was) || FROM.test(was) || waiting.get(id) > now() || albums.has(m.media_group_id))) { const L = await missing(env, id, p); if (L.length) return again(id) ? undefined : gate(env, origin, id, L); }
   if (cmd === '/start') return start(env, origin, id, a[0] || '');
   if (['/mine', '/how', '/terms', '/buy'].includes(cmd)) return show(env, origin, id, cmd.slice(1));
   if (cmd === '/id') return say(env, id, 'Ваш ID: ' + id);
   if (['/help', '/paysupport', '/support'].includes(cmd)) return a.length ? question(env, m, a.join(' ')) : show(env, origin, id, 'help');
   if (!cmd && (/^Напишите вопрос/.test(was) || (!boss && FROM.test(was)) || waiting.get(id) > now() || albums.has(m.media_group_id))) return question(env, m, body);
   // ссылка может быть спрятана под словом или прийти в пересланном сообщении
-  const hidden = [...(m.entities || []), ...(m.caption_entities || [])].map(e => e.url).filter(Boolean).join(' '), link = linkIn(body) || linkIn(hidden) || (/^[^\n]{3,60}[#№]\s*\d{1,7}$|^[a-z0-9]{3,40}-\d{1,7}$/i.test(body.trim()) && parse(body)); if (link && !cmd) return byLink(env, origin, id, link);
+  const hidden = [...(m.entities || []), ...(m.caption_entities || [])].map(e => e.url).filter(Boolean).join(' '), link = linkIn(body) || linkIn(hidden) || (/^[^\n]{3,60}[#№]\s*\d{1,7}$|^[a-z0-9]{3,40}-\d{1,7}$/i.test(body.trim()) && parse(body)); if (link && !cmd) { await log(env, id, 'bot', 'link'); return byLink(env, origin, id, link); }
   if (!again(id)) return show(env, origin, id, 'home');
 }

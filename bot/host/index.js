@@ -21,7 +21,7 @@ catch (e) {
   try { sql = new (await import('better-sqlite3')).default(join(data, 'bot.db')); }
   catch (e2) { console.error('Нужен Node.js 22 или новее. Сейчас ' + process.version + '. Поменяйте версию на вкладке Startup.'); process.exit(1); }
 }
-sql.exec('PRAGMA journal_mode = DELETE'); sql.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
+sql.exec('PRAGMA busy_timeout = 3000'); sql.exec('PRAGMA journal_mode = DELETE'); sql.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
 // тот же вид, что у базы Cloudflare: ?1, ?2 раскрываем в обычные ?
 function stmt(q, args = []) {
   const run = () => { const v = []; let n = 0; const s = q.replace(/\?(\d*)/g, (m, d) => { v.push(d ? args[+d - 1] : args[n++]); return '?'; }); return [sql.prepare(s), v]; };
@@ -142,7 +142,7 @@ async function poll() {
   for (;;) {
     try {
       if (!me) { me = await tg('getMe'); await tg('deleteWebhook'); if (base()) await publish(); console.log('Бот @' + me.username + ' работает' + (base() ? '. Студия: ' + base() : '. Ждёт команды /owner и /url')); }
-      const list = await tg('getUpdates', { offset: off, timeout: 25, allowed_updates: ['message', 'callback_query'] });
+      const list = await tg('getUpdates', { offset: off, timeout: 25, allowed_updates: ['message', 'callback_query', 'my_chat_member'] });
       // один человек — по очереди, разные — разом: пока одному качается NFT, остальные не ждут
       const L = list.map(u => { off = u.update_id + 1; const k = ((u.message || u.callback_query || {}).from || {}).id || 0, p = (line.get(k) || Promise.resolve()).then(() => handle(u)).catch(e => oops(env, 'бот', e)).finally(() => { if (line.get(k) === p) line.delete(k); }); line.set(k, p); return p; });
       if (L.length) await Promise.race([Promise.all(L), wait(1500)]);

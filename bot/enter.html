@@ -70,13 +70,14 @@ function open(j) {
 }
 async function enter(silent) {
   const j = await post('/api/enter', init()); if (j.url) return open(j);
-  if (silent && !j.pause && !j.error) return; // ждём оплату: пока не пришла, экран не трогаем
+  if (j.subs) { const L = j.subs, was = state === 'sub'; show('sub', L.length > 1 ? 'Подпишитесь на каналы' : 'Подпишитесь на канал', 'Студия открыта для подписчиков. Подпишитесь и возвращайтесь сюда.', [...L.map(c => [c.title, () => { if (tg && tg.openTelegramLink) tg.openTelegramLink(c.url); else window.open(c.url, '_blank', 'noopener'); }, true]), ['Я подписался', b => { b.disabled = true; enter().catch(offline); }]], was && !silent ? 'Подписки пока не видно. Подпишитесь и нажмите ещё раз.' : ''); return; }
+  if (silent && state !== 'sub' && !j.pause && !j.error) return; // ждём оплату: пока не пришла, экран не трогаем
   if (j.pause) return show('pause', 'Закрыто на обновление', j.pause, [['Проверить снова', again, true]]);
   if (j.bot && init()) return show('stale', 'Откройте студию заново', 'Окно было открыто слишком давно. Закройте его и снова нажмите «Студия» в боте.', [['Закрыть', bye, true]]);
   if (j.bot) return show('out', 'Откройте из Телеграма', 'Студия работает внутри бота. Зайдите в него и нажмите «Открыть студию».', [['Перейти в бота', 'https://t.me/' + j.bot, true]]);
   if (!j.pay) return show(j.why || 'no', j.why === 'ban' ? 'Вход закрыт' : 'Не получилось открыть', j.why === 'ban' ? 'Если это ошибка, нажмите «Помощь» в боте.' : j.error || 'Попробуйте ещё раз.', j.why === 'ban' ? [['Вернуться в чат', bye]] : [['Попробовать снова', again, true]]);
-  show(j.had ? 'end' : 'need', j.had ? 'Доступ закончился' : 'Нужен доступ', j.had ? 'Ваши проекты на месте. Продлите доступ и продолжайте.' : 'Все сценарии, подарки, NFT и номера стран, готовое видео в 1080p.', j.pay.map((x, i) => ['Оплатить через ' + x.name, b => pay(x.id, b), !i]), j.pay.length ? 'Криптовалютой, один раз. Само ничего не спишется.' : 'Оплата временно недоступна, загляните чуть позже.');
-  $('price').hidden = false; $('price').firstChild.textContent = j.price; $('price').lastChild.textContent = 'за ' + j.days;
+  show(j.had ? 'end' : 'need', j.had ? 'Доступ закончился' : 'Нужен доступ', j.had ? 'Ваши проекты на месте. Продлите доступ и продолжайте.' : j.pay.length ? 'Подарки, NFT и номера стран, готовое видео в 1080p.' : 'Доступ выдаёт владелец студии. Напишите в бот, и его откроют.', !j.pay.length ? [['Вернуться в чат', bye, true]] : j.pay.map((x, i) => ['Оплатить через ' + x.name, b => pay(x.id, b), !i]), j.pay.length ? 'Криптовалютой, один раз. Само ничего не спишется.' : '');
+  $('price').hidden = !j.pay.length; $('price').firstChild.textContent = j.price; $('price').lastChild.textContent = 'за ' + j.days;
 }
 let waiting = 0; const check = () => enter(true).catch(() => { });
 async function pay(way, b) {
@@ -89,6 +90,7 @@ async function pay(way, b) {
   for (const x of all) x.disabled = false; b.textContent = t;
 }
 const offline = () => navigator.onLine === false ? show('net', 'Нет интернета', 'Проверьте связь и попробуйте ещё раз.', [['Попробовать снова', again, true]]) : show('net', 'Студия не отвечает', 'Похоже, ваш интернет не пускает на сайт студии. Включите VPN, а если он включён, выключите. Ещё можно сменить Wi-Fi на мобильный интернет.', [['Попробовать снова', again, true]]);
+document.addEventListener('visibilitychange', () => { if (state === 'sub' && !document.hidden) check(); }); // подписался в канале и вернулся: пускаем сами
 addEventListener('online', () => { if (state === 'net') again(); });
 const paint = () => { const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); try { tg.setBackgroundColor(c); tg.setHeaderColor(c); } catch (e) { } };
 // внутри Телеграма адрес приходит с данными мини-приложения; в обычном браузере их нет

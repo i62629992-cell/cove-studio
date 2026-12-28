@@ -22,12 +22,17 @@
     peach: { n: 'Персик', wall: ['l', '#f7d9c4', '#eea58f'], other: '#fff', me: '#fff1e6', ink: '#1d1d1f', oTime: '#a08f86', mTime: '#c9805f', link: '#d1542f', tick: '#d1542f', glass: 'rgba(255,248,242,0.78)', gLine: 'rgba(255,255,255,0.95)', gInk: '#1d1d1f', gSub: '#8c7b72', status: '#1d1d1f', pill: 'rgba(120,60,40,0.45)', pillInk: '#fff', accent: '#e8643d', inputInk: '#a08f86', quote: '#e8643d' },
   };
 
+  // чем заменить тему, которой в этой студии нет: старые ролики и готовые сценарии на неё ссылаются
+  const LIKE = { pink: 'opal', sun: 'mandarin', meadow: 'classic', winter: 'classic', dusk: 'sunset', love: 'black', cosmos: 'black', snowfall: 'black', frost: 'ice', iceberg: 'ice', noir: 'black', gold: 'black', sky: 'clouds', lilac: 'lavender', orange: 'mandarin', silver: 'glass', lemon: 'peach', berry: 'sunset', eve: 'deep', air: 'clouds', azure: 'sapphire', fuchsia: 'cherry', grape: 'amethyst', ultra: 'amethyst', dawn: 'powder', iris: 'toneViolet', haze: 'morning', magenta: 'tonePink' };
+  const themeOf = id => THEMES[id] ? id : LIKE[id] || id;
   const mk = (from, o) => Object.assign({}, THEMES[from], o);
   THEMES.electric = mk('deep', { n: 'Электрик', wall: ['m', '#0a6cff', '#0a22e0', '#12b4ff', '#1410c8'], glass: 'rgba(6,26,120,0.72)', pill: 'rgba(4,18,96,0.72)', gLine: 'rgba(150,200,255,0.28)', gSub: '#8fd0ff', inputInk: '#9cc4ff', other: '#0b2a9c', me: '#3f8dff' });
   THEMES.candy = mk('clouds', { n: 'Леденец', wall: ['m', '#5b8cff', '#c06cff', '#45c4ff', '#d98bff'] });
   THEMES.opal = mk('clouds', { n: 'Опал', wall: ['m', '#a9b6f2', '#e3a3dc', '#8fdcea', '#f0b4d8'], pill: 'rgba(70,80,150,0.62)' });
   THEMES.paper = mk('clouds', { n: 'Белый', wall: ['l', '#ffffff', '#e8ebf2'], glass: 'rgba(255,255,255,0.94)', gLine: 'rgba(0,0,0,0.07)', gInk: '#15171c', gSub: '#80858f', status: '#15171c', pill: 'rgba(96,102,116,0.82)', me: '#3a3e49', meInk: '#ffffff', mTime: '#c3c8d3', tick: '#dfe5f0', inputInk: '#8b909b' });
-  THEMES.pink = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' });
+  const ROSE = mk('clouds', { n: 'Розовый', gloss: 0, wall: ['l', '#f3c5f1', '#f3c5f1'], other: '#ffffff', me: '#fbe6f3', meInk: '#17121a', ink: '#17121a', oTime: '#a99fab', mTime: '#b98fb0', link: '#d63d98', tick: '#d63d98', accent: '#df459f', quote: '#d63d98', glass: '#ffffff', gLine: 'rgba(120,40,110,0.06)', gInk: '#17121a', gSub: '#d63d98', status: '#17121a', pill: 'rgba(196,146,201,0.88)', pillInk: '#ffffff', inputInk: '#8d8790' }); // основа всех светлых тем: нужна и там, где самой темы «Розовый» нет
+  /* own */ // темы хозяина: в студию бота они не попадают, build.mjs вырезает всё между этими метками
+  THEMES.pink = ROSE;
 
   // темы из наших роликов: pat и snow ставятся вместе с темой
   THEMES.sun = mk('pink', { n: 'Солнечный', wall: ['l', '#ffd54a', '#ffbf1f'], pat: 'rings', me: '#fff4cf', meInk: '#2a1c02', ink: '#2a1c02', gInk: '#2a1c02', status: '#2a1c02', accent: '#b56a00', link: '#b56a00', tick: '#b56a00', quote: '#b56a00', gSub: '#a86400', mTime: '#a9853a', glass: '#fff6da', gLine: 'rgba(120,80,0,0.08)', pill: 'rgba(122,78,8,0.86)', inputInk: '#a08445' });
@@ -50,12 +55,13 @@
   THEMES.orange = mk('mandarin', { n: 'Апельсин', wall: ['l', '#efa662', '#dc8f49'], glass: '#fdebcd', pill: 'rgba(140,84,40,0.8)' });
   THEMES.silver = mk('pink', { n: 'Серебро', wall: ['m', '#b4b4b7', '#8f8f93', '#d2d2d5', '#7f7f84'], me: '#26262a', meInk: '#fff', mTime: '#b6b6bb', tick: '#e2e2e6', accent: '#3a3a3f', link: '#3a3a3f', quote: '#3a3a3f', gSub: '#7a7a80', glass: 'rgba(236,236,239,0.92)', gLine: 'rgba(255,255,255,0.5)', pill: 'rgba(98,98,103,0.85)', inputInk: '#6d6d73' });
   THEMES.lemon = flat('Лимонный', '#fbe9a4', '#b57a00', 'rgba(180,146,58,0.88)', ['#211a06', '#fff7da', '#b39a4c']);
+  /* /own */
 
   /* Цветные темы: по одной на каждый цвет. deepHue — насыщенные тёмные, paleHue — светлые; frost — тон матовых карточек */
   const deepHue = (n, wall, other, me, acc, low, pat) => mk('deep', { n, wall: ['g', ...wall], pat, other, me, ink: '#fff', meInk: '#fff', oTime: 'rgba(255,255,255,0.55)', mTime: 'rgba(255,255,255,0.72)', tick: 'rgba(255,255,255,0.85)', accent: acc, link: acc, quote: acc, gSub: acc, gInk: '#fff', status: '#fff', inputInk: 'rgba(255,255,255,0.62)', glass: `rgba(${low},0.66)`, gLine: 'rgba(255,255,255,0.18)', pill: `rgba(${low},0.74)`, frost: `rgba(${low},0.46)`, banner: other });
-  const paleHue = (n, wall, me, ink, acc, mid, pat) => mk('pink', { n, wall: ['g', ...wall], pat, other: '#fff', me, meInk: ink, ink, gInk: ink, status: ink, accent: acc, link: acc, tick: acc, quote: acc, gSub: acc, mTime: acc, glass: 'rgba(255,255,255,0.82)', gLine: 'rgba(255,255,255,0.7)', inputInk: `rgb(${mid})`, pill: `rgba(${mid},0.86)`, frost: `rgba(${mid},0.62)` });
+  const paleHue = (n, wall, me, ink, acc, mid, pat) => Object.assign({}, ROSE, { n, wall: ['g', ...wall], pat, other: '#fff', me, meInk: ink, ink, gInk: ink, status: ink, accent: acc, link: acc, tick: acc, quote: acc, gSub: acc, mTime: acc, glass: 'rgba(255,255,255,0.82)', gLine: 'rgba(255,255,255,0.7)', inputInk: `rgb(${mid})`, pill: `rgba(${mid},0.86)`, frost: `rgba(${mid},0.62)` });
   THEMES.sapphire = deepHue('Сапфир', ['#3f86f0', '#0e2468', '#2f6fe0', '#16358c'], '#18347a', '#3f7dff', '#a9cbff', '10,26,84', 'doodle');
-  THEMES.azure = Object.assign(deepHue('Лазурь', ['#0a62f4', '#2ad2f0', '#0a8cf6', '#0b3cf0'], '#0a3566', '#4d7496', '#bfeaff', '6,48,86', ''), { frost: 'rgba(8,58,92,0.72)', pill: 'rgba(8,52,86,0.72)', glass: 'rgba(10,70,110,0.6)' });
+  /* own */ THEMES.azure = Object.assign(deepHue('Лазурь', ['#0a62f4', '#2ad2f0', '#0a8cf6', '#0b3cf0'], '#0a3566', '#4d7496', '#bfeaff', '6,48,86', ''), { frost: 'rgba(8,58,92,0.72)', pill: 'rgba(8,52,86,0.72)', glass: 'rgba(10,70,110,0.6)' }); /* /own */
   THEMES.emerald = deepHue('Изумруд', ['#2fb588', '#06392f', '#1f9d74', '#0a5344'], '#0d4a3e', '#1ea679', '#a6f0d2', '4,48,38', 'doodle');
   THEMES.ruby = deepHue('Рубин', ['#e2506a', '#4d0a22', '#c9334f', '#7a1536'], '#5e1430', '#dd4562', '#ffc0cb', '70,8,30', 'hearts');
   THEMES.amethyst = deepHue('Аметист', ['#a566f0', '#2a1163', '#8347dc', '#43208f'], '#3b1f7d', '#9560f4', '#dcc4ff', '38,16,92', 'stars');
@@ -63,14 +69,14 @@
   THEMES.lagoon = deepHue('Бирюза', ['#3fcfca', '#07454f', '#22b0b4', '#0c6470'], '#0c525c', '#16a3aa', '#b6f5f0', '4,60,68', 'doodle');
   THEMES.cherry = deepHue('Вишня', ['#d63d7c', '#2f0722', '#b0235f', '#5c1040'], '#4e1037', '#cf3673', '#ffbdd8', '52,6,36', 'rings');
   THEMES.cocoa = deepHue('Какао', ['#b07f58', '#2c1911', '#8f6040', '#4a2c1d'], '#44291b', '#a8734b', '#f2d3b5', '48,28,18', 'doodle');
-  THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', '');
-  THEMES.grape = Object.assign(deepHue('Виноград', ['#8a4bff', '#4a1fc4', '#7a35f2', '#5a27d6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(40,14,120,0.5)', send: '#c2459f' });
+  /* own */ THEMES.fuchsia = deepHue('Фуксия', ['#c914d6', '#0d000f', '#9a0bab', '#2c0433'], '#2a1030', '#b13cc4', '#f3b6ff', '28,4,34', ''); /* /own */
+  /* own */ THEMES.grape = Object.assign(deepHue('Виноград', ['#8a4bff', '#4a1fc4', '#7a35f2', '#5a27d6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(40,14,120,0.5)', send: '#c2459f' }); /* /own */
   // фоны роликов: персик в сирень, ровная сирень, светлый голубой, яркий розовый
-  THEMES.ultra = Object.assign(deepHue('Ультра', ['#8557f2', '#7a4ce8', '#8154ee', '#774ae6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(76,44,150,0.6)', send: '#c2459f' });
-  THEMES.dawn = Object.assign(paleHue('Персик и сирень', ['#f3bd97', '#c98fd8', '#e5a2c6', '#b781d2'], '#f3e2ff', '#23122e', '#8a3fb4', '150,86,156', 'doodle'), { frost: 'rgba(146,74,152,0.72)', pill: 'rgba(146,78,152,0.82)', glass: 'rgba(253,233,247,0.86)' });
-  THEMES.iris = Object.assign(paleHue('Ирис', ['#b7a2ff', '#9f86f6', '#ab96fb', '#9a80f2'], '#f0eaff', '#1c1238', '#6a45e0', '104,78,196', ''), { frost: 'rgba(84,54,176,0.6)', pill: 'rgba(112,84,206,0.82)', glass: 'rgba(243,238,255,0.88)' });
-  THEMES.haze = Object.assign(paleHue('Светлый голубой', ['#dfeaf5', '#c2d2e4', '#d5e2f0', '#b9cbdf'], '#dcf9b9', '#0f1a22', '#2a83d6', '118,138,158', 'doodle'), { mTime: '#58a64c', tick: '#4ea945', meInk: '#0c1608', send: '#1c86ee', glass: 'rgba(240,245,250,0.86)', pill: 'rgba(124,143,162,0.86)' });
-  THEMES.magenta = Object.assign(paleHue('Маджента', ['#ff78fb', '#f457f2', '#fb68f8', '#ee4bee'], '#a546f2', '#24082a', '#b02fd0', '176,60,190', ''), { meInk: '#fff', mTime: '#e6c8ff', tick: '#f3e3ff', send: '#d24fe6', frost: 'rgba(150,38,172,0.6)', pill: 'rgba(168,50,186,0.8)', glass: 'rgba(255,230,255,0.88)' });
+  /* own */ THEMES.ultra = Object.assign(deepHue('Ультра', ['#8557f2', '#7a4ce8', '#8154ee', '#774ae6'], '#1b1230', '#a83a8e', '#d9c4ff', '30,12,82', 'doodle'), { frost: 'rgba(76,44,150,0.6)', send: '#c2459f' }); /* /own */
+  /* own */ THEMES.dawn = Object.assign(paleHue('Персик и сирень', ['#f3bd97', '#c98fd8', '#e5a2c6', '#b781d2'], '#f3e2ff', '#23122e', '#8a3fb4', '150,86,156', 'doodle'), { frost: 'rgba(146,74,152,0.72)', pill: 'rgba(146,78,152,0.82)', glass: 'rgba(253,233,247,0.86)' }); /* /own */
+  /* own */ THEMES.iris = Object.assign(paleHue('Ирис', ['#b7a2ff', '#9f86f6', '#ab96fb', '#9a80f2'], '#f0eaff', '#1c1238', '#6a45e0', '104,78,196', ''), { frost: 'rgba(84,54,176,0.6)', pill: 'rgba(112,84,206,0.82)', glass: 'rgba(243,238,255,0.88)' }); /* /own */
+  /* own */ THEMES.haze = Object.assign(paleHue('Светлый голубой', ['#dfeaf5', '#c2d2e4', '#d5e2f0', '#b9cbdf'], '#dcf9b9', '#0f1a22', '#2a83d6', '118,138,158', 'doodle'), { mTime: '#58a64c', tick: '#4ea945', meInk: '#0c1608', send: '#1c86ee', glass: 'rgba(240,245,250,0.86)', pill: 'rgba(124,143,162,0.86)' }); /* /own */
+  /* own */ THEMES.magenta = Object.assign(paleHue('Маджента', ['#ff78fb', '#f457f2', '#fb68f8', '#ee4bee'], '#a546f2', '#24082a', '#b02fd0', '176,60,190', ''), { meInk: '#fff', mTime: '#e6c8ff', tick: '#f3e3ff', send: '#d24fe6', frost: 'rgba(150,38,172,0.6)', pill: 'rgba(168,50,186,0.8)', glass: 'rgba(255,230,255,0.88)' }); /* /own */
   // «Один стиль»: десять тем с одинаковой яркостью, меняется только цвет. Цвета считаем в OKLCH, чтобы яркость была ровной (жёлтый и лайм чуть светлее, иначе они мутные, красный глубже)
   const lch = (L, c, h) => { const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180), l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, z = (L - 0.0894841775 * a - 1.291485548 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * z, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * z, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * z]; };
   const okl = (L, c, h) => { let v = lch(L, c, h); while (c > 0.01 && v.some(x => x < -0.002 || x > 1.002)) v = lch(L, c -= 0.004, h); return v.map(x => Math.round(255 * clampU(x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055))); };
@@ -134,7 +140,7 @@
   }
 
   function theme(P) {
-    const base = THEMES[P.chat.theme] || THEMES.glass;
+    const base = THEMES[themeOf(P.chat.theme)] || THEMES.glass;
     if (P.chat.theme !== 'custom') return base;
     const c = P.chat.custom || {};
     const dark = !!c.dark, b = dark ? THEMES.night : THEMES.glass;
@@ -2979,5 +2985,5 @@
     ctx.restore();
   }
 
-  window.CHAT = { LOGIN, overRect, numArt: (c, cc, s, t) => bowHeart(c, cc, s, 9, t || 0, true), MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
+  window.CHAT = { LOGIN, themeOf, overRect, numArt: (c, cc, s, t) => bowHeart(c, cc, s, 9, t || 0, true), MOVES: Object.fromEntries(Object.entries(NUMD).filter(x => x[1].moves).map(([k, d]) => [k, Object.entries(d.moves).map(([m, v]) => [m, v.name])])), SCENES, NUM_PATS, DESIGNS, nftThumb, BACKS, THEMES, FORMATS, ZOOMS, PATS, plan, render, preview, fmtDur, hash, theme };
 })();
