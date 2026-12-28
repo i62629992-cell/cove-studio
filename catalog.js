@@ -9,6 +9,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const I = {
+    home: '<path d="M4 11.3 12 4.5l8 6.8v7.200a2 2 0 0 1-2 2h-3.500V15h-5v5.500H6a2 2 0 0 1-2-2z"/>', gift: '<rect x="3.5" y="8" width="17" height="4.500" rx="1.500"/><path d="M5 12.500V18a2.500 2.500 0 0 0 2.500 2.500h9A2.500 2.500 0 0 0 19 18v-5.500M12 8v12.500M12 8S10.800 3.500 8 3.500a2.250 2.250 0 0 0 0 4.500zM12 8s1.200-4.500 4-4.500a2.250 2.250 0 0 1 0 4.500z"/>', brush: '<path d="M19.500 4.500c-4 1-8.500 5.500-10 8.500l1.500 1.500c3-1.500 7.500-6 8.500-10z"/><path d="M9 13.500c-2.500 0-3.500 1.500-3.500 3.500 0 1.200-.8 2-1.500 2.500 3.500.8 7-.5 7-4"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7M12 14.6v2"/>',
     back: '<path d="m14.5 5-7 7 7 7"/>', next: '<path d="m9.5 5 7 7-7 7"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', help: '<path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.2-1.5 2.4"/><path d="M12 17.6v.1"/><circle cx="12" cy="12" r="9"/>',
     film: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', face: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/>',
@@ -56,7 +57,7 @@
   // последний кадр: всё уже показано, конфетти улеглось; у роликов с затемнением — чуть раньше
   const peak = (P, pl, at) => { const e = drops(pl).pop(); return at || Math.max(e === undefined ? 0 : Math.min(pl.total - 0.05, e + 0.9), pl.total - (P.chat.fadeOut !== false || P.chat.outro?.on ? 0.75 + (P.chat.outro?.on ? P.chat.outro.len || 3 : 0) : 0.05)); };
   const calmAt = (P, pl, at) => { const e = peak(P, pl, at); if (at) return e; const T = pl.list.map(i => i.show).filter(t => t < e), gap = t => { let g = 9; for (const s of T) if (s <= t) g = Math.min(g, t - s); return Math.min(g, 0.5); }; let b = e, m = gap(e); for (let t = e; m < 0.5 && t > Math.max(0.6, e * 0.35); t -= 0.05) if (gap(t) > m + 0.01) { m = gap(t); b = t; } return b; };
-  function still(P, w, at) { const pl = C().plan(P), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, calmAt(P, pl, at), { media: app().M, plan: pl }); c._len = pl.total; return c; }
+  function still(P, w, at) { P = Object.assign({}, P, { chat: Object.assign({}, P.chat, { blur: false }) }); const pl = C().plan(P), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, calmAt(P, pl, at), { media: app().M, plan: pl }); c._len = pl.total; return c; }
   // готовых сценариев в студии бота нет: их место занимают ролики с одним подарком, их id начинается с g:
   const plain = () => !app().TEMPLATES.length;
   const T = id => { const x = app().TEMPLATES.find(q => q.id === id); if (x || !/^g:/.test(id || '')) return x; const k = id.slice(2), g = k[0] === '+' ? window.FLAGS.list.find(f => f.code === k.slice(1)) : one(k); return g ? { id, name: g.name, desc: k[0] === '+' ? 'номер +' + g.dial : g.kind === 'nft' ? 'NFT, модель ' + g.model : 'подарок за ' + sub(g), make: () => app().single(k) } : undefined; };
@@ -106,7 +107,7 @@
     LV.ms += (performance.now() - s - LV.ms) * 0.08; if (++LV.k < 24) return; // устройство не успевает: сначала одна обложка вместо двух, потом ни одной
     if (LV.ms > 22 || LV.gap > 60) { LV.off = true; LV.on.slice().forEach(drop1); } else if (LV.max > 1 && (LV.ms > 11 || LV.gap > 30)) { LV.max = 1; LV.on.slice(1).forEach(drop1); LV.k = 0; LV.gap = 17; }
   }
-  document.addEventListener('visibilitychange', rest); H.addEventListener('scroll', rest, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', rest); H.addEventListener('scroll', rest, { passive: true, capture: true }); H.addEventListener('scroll', () => H.classList.toggle('sc', H.scrollTop > 12), { passive: true });
 
   /* ---------- главное меню ---------- */
   const NEW = 'g5868290979907241513';
@@ -117,7 +118,7 @@
   const song = (x, tag) => `<button type="button" data-c="song:${x.id}">${shot('t:' + x.id, 330, 'c-fr', tag && FRESH.includes(x.id) ? '<i class="c-new">Новый</i>' : '').replace('data-shot', `data-tpl="${x.id}" data-shot`)}<b>${esc(x.name)}</b><small class="c-len"></small></button>`;
   const row = (c, i, name, val) => `<button type="button" class="hm-r" data-c="${c}">${svg(I[i])}<span>${name}</span>${val === undefined ? svg(I.next) : val}</button>`;
   const sw = on => `<i class="c-sw${on ? ' on' : ''}"></i>`;
-  const count = (n, w) => n + ' ' + app().plural(n, ...w), GW = ['подарок', 'подарка', 'подарков'], SW = ['сценарий', 'сценария', 'сценариев'];
+  const count = (n, w) => n + ' ' + app().plural(n, ...w), GW = ['подарок', 'подарка', 'подарков'], SW = ['ролик', 'ролика', 'роликов'];
   const head = (t, c, n) => `<div class="hm-h"><h2>${t}</h2>${c ? `<button type="button" class="lnk" data-c="${c}">${n || 'Все'}</button>` : ''}</div>`;
   const rail = (cls, h) => `<div class="hm-rail"><div class="hm-sh ${cls}">${h}</div><button type="button" class="hm-ar l" data-c="roll:-1" aria-label="Назад" disabled>${svg(I.back)}</button><button type="button" class="hm-ar r" data-c="roll:1" aria-label="Вперёд">${svg(I.next)}</button></div>`;
   // подборки сценариев: чей кадр на обложке и какая его часть видна
@@ -132,7 +133,7 @@
   // афиша: карточка в середине играет, её цвет ложится на фон страницы, кнопка под ней делает такой же ролик
   const DECK = [/* own */'brick', 'wakeup', 'spamhow', 'exams', 'footnum', 'icewords', 'howbear', 'numfast', 'betbear', 'bearwords', 'xmas', 'greennum', 'mamwheel', 'soloice'/* /own */];
   const SHOWN = [NEW, 'creamybowl-76189', '+JP', 'nekohelmet-1135', 'covemammoth-1', 'moodpack-109903', 'jellybunny-36933', '+US', 'miragelamp-101521', 'heroichelmet-1149', 'timelessbook-11271', 'restlessjar-3343'];
-  const deck = () => { const L = (plain() ? SHOWN.map(k => 'g:' + k) : DECK).map(T).filter(Boolean); if (!L.length) return ''; return `<div class="hm-rail hm-deck"><div class="hm-dk">${L.map(x => `<button type="button" data-c="deck:${x.id}" aria-label="${esc(x.name)}">${shot('t:' + x.id, 420, 'c-fr').replace('data-shot', `data-tpl="${x.id}" data-shot`)}<small class="c-len" hidden></small></button>`).join('')}</div><button type="button" class="hm-ar l" data-c="turn:-1" aria-label="Назад">${svg(I.back)}</button><button type="button" class="hm-ar r" data-c="turn:1" aria-label="Вперёд">${svg(I.next)}</button></div><div class="hm-cap"><b></b><small></small></div><div class="hm-act"><button type="button" class="hm-make" data-c="use">Сделать такой</button><button type="button" class="hm-own" data-c="make">${svg(I.plus)}Свой</button></div>`; };
+  const deck = () => { const L = (plain() ? (G()?.lite ? [...SHOWN.filter(k => !G().shut(k)), ...G().open().filter(g => g.kind === 'nft' && !SHOWN.includes(g.id)).map(g => g.id)].slice(0, 12) : SHOWN).map(k => 'g:' + k) : DECK).map(T).filter(Boolean); if (!L.length) return ''; return `<div class="hm-rail hm-deck"><div class="hm-dk">${L.map(x => `<button type="button" data-c="deck:${x.id}" aria-label="${esc(x.name)}">${shot('t:' + x.id, 420, 'c-fr').replace('data-shot', `data-tpl="${x.id}" data-shot`)}<small class="c-len" hidden></small></button>`).join('')}</div><button type="button" class="hm-ar l" data-c="turn:-1" aria-label="Назад">${svg(I.back)}</button><button type="button" class="hm-ar r" data-c="turn:1" aria-label="Вперёд">${svg(I.next)}</button></div><div class="hm-cap"><b></b><small></small></div><div class="hm-act"><button type="button" class="hm-make" data-c="use">Сделать такой</button></div>`; };
   function deckRun() {
     const D = H.querySelector('.hm-dk'), L = D && [...D.children]; if (!L?.length) return; let on = null, raf = 0; const cap = H.querySelector('.hm-cap'), use = H.querySelector('.hm-make');
     const mid = () => { const m = D.scrollLeft + D.clientWidth / 2; return L.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? b : a); };
@@ -142,72 +143,85 @@
     const s = L.find(b => b.dataset.c === 'deck:' + S.deck) || L[1] || L[0]; D.scrollLeft = s.offsetLeft + s.offsetWidth / 2 - D.clientWidth / 2; set();
   }
   function tint(c) { // средний цвет кадра, яркие точки важнее серых
-    try { const q = document.createElement('canvas'), x = q.getContext('2d'); q.width = 12; q.height = 16; x.drawImage(c, 0, 0, 12, 16); const D = x.getImageData(0, 0, 12, 16).data, s = [0, 0, 0]; let w = 0; for (let i = 0; i < D.length; i += 4) { const k = Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) + 6; w += k; for (let n = 0; n < 3; n++) s[n] += D[i + n] * k; } H.style.setProperty('--amb', `rgb(${(a => { const m = (a[0] + a[1] + a[2]) / 3; return a.map(v => Math.round(Math.max(0, Math.min(255, m * 0.82 + (v - m) * 2.4)))); })(s.map(v => v / w)).join()})`); } catch (e) { }
+    try { const q = document.createElement('canvas'), x = q.getContext('2d'); q.width = 12; q.height = 16; x.drawImage(c, 0, 0, 12, 16); const D = x.getImageData(0, 0, 12, 16).data, s = [0, 0, 0]; let w = 0; for (let i = 0; i < D.length; i += 4) { const k = Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) + 6; w += k; for (let n = 0; n < 3; n++) s[n] += D[i + n] * k; } const a = s.map(v => v / w), m = (a[0] + a[1] + a[2]) / 3; app().tone(H, a.map(v => Math.max(0, Math.min(255, m + (v - m) * 2.2)))); } catch (e) { }
   }
   const turn = d => { const D = H.querySelector('.hm-dk'), b = D?.querySelector(':scope>.on'), n = d > 0 ? b?.nextElementSibling : b?.previousElementSibling; if (n) D.scrollTo({ left: n.offsetLeft + n.offsetWidth / 2 - D.clientWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); else if (b) window.MOVES?.no(b); };
   // новые подарки: по одному из каждой коллекции
   const FIRSTG = ['creamybowl-76189', 'nekohelmet-1135', 'toybear-2862', 'moodpack-109903', 'hoarsehorse-463', 'jellybunny-36933', 'heroichelmet-1149', 'restlessjar-3343', 'miragelamp-101521', 'libertyfigure-10170', 'artisanbrick-1654', 'ionicdryer-11802', 'timelessbook-11271', 'finepen-10349', 'inputkey-101221'];
   const fr = g => !g.fresh ? 0 : FIRSTG.includes(g.id) ? 100 - FIRSTG.indexOf(g.id) : 1; // новые впереди, самые яркие первыми
   function fresh() {
-    const L = G()?.set?.('new') || []; if (L.length < 4) return ''; const S1 = [...FIRSTG.map(one).filter(Boolean), ...L].filter((g, i, A) => A.findIndex(x => x.name === g.name) === i);
-    return head('Новые подарки', 'shop:nft:new', 'Все ' + L.length) + rail('c-gsh c-big1', S1.map(g => `<button type="button" class="c-gi" data-c="gift:${g.id}">${pic(g.id)}<b>${esc(g.name)}</b></button>`).join(''));
+    const L = G()?.set?.('new') || []; if (L.length < 4) return ''; const S1 = [...FIRSTG.map(one).filter(Boolean), ...L].filter((g, i, A) => A.findIndex(x => x.name === g.name) === i).sort((a, b) => (a.lock || 0) - (b.lock || 0));
+    return head('Новые подарки', 'shop:nft:new', 'Все ' + L.length) + rail('c-gsh c-big1', S1.map(g => `<button type="button" class="c-gi${g.lock ? ' c-lk' : ''}" data-c="gift:${g.id}">${pic(g.id)}${LK(g)}<b>${esc(g.name)}</b></button>`).join(''));
   }
-  // авторитм и инструменты живут в своих файлах: нет функции — нет и кнопки
-  const TOOL = [['RHYTHM.open', 'tap', 'Подарки в такт'], ['TOOLS.variant', 'swap', 'Ещё вариант'], ['TOOLS.pack', 'copy', 'Пачка роликов'], ['TOOLS.checkDlg', 'eye', 'Проверка'], ['TOOLS.cover', 'photo', 'Обложка'], ['TOOLS.style', 'brush', 'Свой стиль'], ['TOOLS.all', 'all', 'Поменять у всех'], ['TOOLS.length', 'len', 'Длина ролика'], ['TOOLS.spam', 'spam', 'Много подарков']];
+  // студия открыта на минуты: сколько осталось, видно на главной
+  const band = () => { const B = window.COVE_BOT, n = B?.lite ? Math.max(1, Math.ceil(B.left / 60)) : 0, h = Math.floor(n / 60); return n ? `<button type="button" class="hm-tr" data-c="full"><span>Осталось ${[h && h + ' ч', (n % 60 || !h) && n % 60 + ' мин'].filter(Boolean).join(' ')}</span><b>Открыть всё</b></button>` : ''; };
+  // авторитм и инструменты живут в своих файлах: нет функции — нет и кнопки. Сами инструменты — лентой под роликом (tools.js)
   const fnOf = k => { const [o, f] = k.split('.'), x = window[o]; return x && typeof x[f] === 'function' ? x[f].bind(x) : null; };
-  const bar = (title, x) => `<div class="hm-bar"><button type="button" class="hm-ib" data-c="back" aria-label="Назад">${svg(I.back)}</button><h1>${title}</h1>${x || '<i class="hm-ib"></i>'}</div>`;
+  const bar = (title, x, root) => root ? `<div class="hm-bar root"><h1>${title}</h1>${x || ''}</div>` : `<div class="hm-bar"><button type="button" class="hm-ib" data-c="back" aria-label="Назад">${svg(I.back)}</button><h1>${title}</h1>${x || '<i class="hm-ib"></i>'}</div>`;
   // что защищено: видно с телефона, по нажатию на строчку с замком
-  const SAFE = () => `<ul class="hm-sl">${[...(window.COVE_BOT ? ['Студия открывается только из бота. По ссылке без входа ничего не видно.', 'Скачанная копия на другом сайте не запустится, а владелец увидит её адрес и с какого входа её сняли.', 'Попытку скачать код или все подарки подряд студия не отдаёт и сразу пишет владельцу. За неё могут закрыть вход.', `В вашей копии кода есть метка вашего входа: ${esc(COVE_BOT.mark || '')}. По ней видно, откуда утекла копия.`] : []), 'Текст и картинки не выделяются и не сохраняются долгим нажатием.', 'На скриншоте и записи экрана остаются надпись «Не копировать» и ваша метка. В ваши готовые видео они не попадают.', 'Код и дизайн принадлежат @covesms. Копировать, переделывать и отдавать их нейросетям без разрешения нельзя.'].map(x => `<li>${svg(I.lock)}<span>${x}</span></li>`).join('')}</ul><p class="hint">Свои ролики скачивайте и выкладывайте свободно.</p>`;
+  const SAFE = () => `<ul class="hm-sl">${[...(window.COVE_BOT ? ['Студия открывается только из бота. По ссылке без входа ничего не видно.', 'Скачанная копия на другом сайте не запустится, а владелец увидит её адрес и с какого входа её сняли.', 'Код и все подарки подряд студия не отдаёт, а о попытке сразу пишет владельцу. За неё могут закрыть вход.', `В вашей копии кода есть метка вашего входа: ${esc(COVE_BOT.mark || '')}. По ней видно, откуда утекла копия.`] : []), 'Текст и картинки не выделяются и не сохраняются долгим нажатием.', 'На скриншоте и записи экрана остаются надпись «Не копировать» и ваша метка. В ваши готовые видео они не попадают.', 'Код и дизайн принадлежат @covesms. Копировать, переделывать и отдавать их нейросетям без разрешения нельзя.'].map(x => `<li>${svg(I.lock)}<span>${x}</span></li>`).join('')}</ul><p class="hint">Свои ролики скачивайте и выкладывайте свободно.</p>`;
+  // свой ник и фото: у ролика с чужими именами в шапке остаётесь вы
+  const alienP = () => !!(app().P?.own || app().P?.shop), mineLS = () => alienP() && app().LS.get('cs.me') || null, myNick = () => mineLS()?.nick || (alienP() ? '@covesms' : app().nick()), myAva = () => alienP() ? mineLS()?.avatar || 'builtin:covesms' : app().hero().avatar;
+  const TABS = [['home', 'home', 'Главная'], ['shop', 'gift', 'Подарки'], ['', 'plus', 'Создать'], ['mine', 'film', 'Мои'], ['me', 'face', 'Профиль']];
+  const navbar = p => `<nav class="hm-nav" aria-label="Меню">${TABS.map(([k, i, t]) => k ? `<button type="button" data-c="nav:${k}" class="${k === p || (p === 'songs' && k === 'home') ? 'on' : ''}">${svg(I[i])}<span>${t}</span></button>` : `<button type="button" class="hm-new" data-c="make" aria-label="Создать ролик"><i>${svg(I.plus)}</i></button>`).join('')}</nav>`;
   const PAGES = {
+    // ролик наверху красит страницу в свой цвет, ниже — чем сделать свой, снизу всегда меню
     home() {
-      const A = app(), n = A.projects.list().length, dark = document.documentElement.classList.contains('dark'), P = A.P, h = A.hero(), K = kinds(), T = TOOL.filter(t => fnOf(t[0]));
-      return `<div class="hm hm-main"><div class="hm-top"><b class="hm-logo">Cove</b><i class="c-gap"></i><button type="button" class="hm-ib" data-c="help" aria-label="Как сделать ролик">${svg(I.help)}</button><button type="button" class="hm-me" data-c="me">${A.avatar(h.avatar, A.nick())}<span>${esc(A.nick())}</span></button></div>
-      ${plain() ? head('Новинки', 'shop:all', 'Все подарки') : head('Новинки', 'songs:all', 'Все ' + A.TEMPLATES.length)}${deck()}
-      <button type="button" class="hm-safe" data-c="safe">${svg(I.lock)}Студия защищена, © @covesms</button>
-      ${fresh()}
-      ${plain() ? '' : head('Сценарии') + `<div class="c-sg c-gr">${GROUPS.filter(g => FACE[g[0]]).map(([k, t]) => { const L = tpls(k), x = L.find(q => q.id === FACE[k][0]) || L[0]; return x ? `<button type="button" data-c="songs:${k}" style="--y:${FACE[k][1]}%">${shot('t:' + x.id, 330, 'c-fr')}<b>${t}</b><small>${count(L.length, SW)}</small></button>` : ''; }).join('')}</div>`}
-      ${K ? head('Все подарки', 'shop:all') + rail('c-gsh', K) : ''}
-      ${T.length ? `${head('Инструменты')}<div class="c-tools">${T.map(([k, i, t]) => `<button type="button" data-c="tool:${k}"><i>${I[i] ? svg(I[i]) : A.ico(i)}</i><span>${t}</span></button>`).join('')}</div>` : ''}
-      <div class="hm-list">${window.MOVES ? row('moves', 'hand', 'Что можно и что нельзя') : ''}${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.SHOT?.can ? row('shot', 'lock', 'Надпись на скриншотах', sw(window.SHOT.on)) : ''}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div><p class="hm-law">${window.COVE_BOT ? 'Владелец студии видит, что вы здесь делаете: какие разделы открываете, что добавляете. Тексты сообщений и фото туда не попадают.<br>' : ''}© 2026 Cove, @covesms. Код и дизайн студии нельзя копировать без разрешения. Ваши ролики принадлежат вам.</p>
-      ${P && P.items.length ? `<div class="hm-mini"><button type="button" class="hm-go1" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span></button><button type="button" class="hm-pl" data-c="edit:play" aria-label="Открыть и играть">${svg(I.play)}</button></div>` : ''}</div>`;
+      const A = app(), P = A.P, tile = (c, f, t, n, p) => f ? `<button type="button" class="hm-w ${p[0]}" data-c="${c}"><b>${t}</b><small>${n}</small>${p[1]}</button>` : '', bear = one(NEW), many = (G()?.list || []).length;
+      return `<div class="hm hm-main"><div class="hm-hero"><div class="hm-top"><b class="hm-logo">Cove</b><i class="c-gap"></i><button type="button" class="hm-me" data-c="nav:me">${A.avatar(myAva(), myNick())}<span>${esc(myNick())}</span></button></div>${band()}
+      <div class="hm-h"><h1>${plain() ? 'Выберите подарок' : 'Выберите ролик'}</h1><button type="button" class="lnk" data-c="${plain() ? 'nav:shop' : 'songs:all'}">Все ${plain() ? many : A.TEMPLATES.length}</button></div>${deck()}</div>
+      ${P && P.items.length ? `<div class="hm-mini"><button type="button" class="hm-go1" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span></button><button type="button" class="hm-pl" data-c="edit:play" aria-label="Открыть и играть">${svg(I.play)}</button></div>` : ''}
+      ${head('Сделать свой')}<div class="hm-ways">${tile('tool:TALK.dlg', fnOf('TALK.dlg'), 'Из текста', 'Вставьте переписку', ['w1', '<i class="hm-bb"><u></u><u></u><u></u></i>'])}${tile('nav:shop', bear, 'Подарок', many + ' на выбор', ['w2', bear ? `<img src="${esc(G().url(NEW))}" alt="">` : ''])}${tile('shop:num', 1, 'Номер', 'Флаг и код страны', ['w3', '<canvas data-num="JP" data-k=".7"></canvas>'])}${tile('tool:RHYTHM.spam', fnOf('RHYTHM.spam'), 'Спам', 'Одно и то же много раз', ['w4', '<i class="hm-bb"><u></u><u></u><u></u><u></u></i>'])}</div>
+      ${plain() ? '' : head('Готовые ролики', 'songs:all') + `<div class="c-sg c-gr">${GROUPS.filter(g => FACE[g[0]]).map(([k, t]) => { const L = tpls(k), x = L.find(q => q.id === FACE[k][0]) || L[0]; return x ? `<button type="button" data-c="songs:${k}" style="--y:${FACE[k][1]}%">${shot('t:' + x.id, 330, 'c-fr')}<b>${t}</b><small>${count(L.length, SW)}</small></button>` : ''; }).join('')}</div>`}
+      ${fresh()}${kinds() ? head('Все подарки', 'nav:shop') + rail('c-gsh', kinds()) : ''}
+      <button type="button" class="hm-safe" data-c="safe">${svg(I.lock)}Студия защищена, © @covesms</button></div>`;
+    },
+    // ник, вид студии и помощь — в одном месте
+    me() {
+      const A = app(), dark = document.documentElement.classList.contains('dark');
+      return `<div class="hm">${bar('Профиль', '', 1)}<button type="button" class="hm-card" data-c="me">${A.avatar(myAva(), myNick())}<span><b>${esc(myNick())}</b><small>Изменить ник и фото</small></span>${svg(I.next)}</button>${band()}
+      <div class="hm-list">${fnOf('TOOLS.style') ? row('tool:TOOLS.style', 'brush', 'Свой стиль новых роликов') : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${window.SHOT?.can ? row('shot', 'lock', 'Надпись на скриншотах', sw(window.SHOT.on)) : ''}</div>
+      <div class="hm-list">${row('help', 'help', 'Как сделать ролик')}${window.MOVES ? row('moves', 'hand', 'Что можно и что нельзя') : ''}${row('safe', 'lock', 'Как защищена студия')}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div>
+      <p class="hm-law">${window.COVE_BOT ? 'Владелец студии видит, что вы здесь делаете: какие разделы открываете, что добавляете. Тексты сообщений и фото туда не попадают.<br>' : ''}© 2026 Cove, @covesms. Код и дизайн студии нельзя копировать без разрешения. Ваши ролики принадлежат вам.</p></div>`;
     },
     songs(tab) {
       const k = tab || S.songs; S.songs = k;
-      return `<div class="hm">${bar('Сценарии')}<div class="c-chips">${[['all', 'Все'], ...GROUPS].map(([id, n]) => `<button type="button" data-c="songs:${id}" class="${id === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      return `<div class="hm">${bar('Готовые ролики')}<div class="c-chips">${[['all', 'Все'], ...GROUPS].map(([id, n]) => `<button type="button" data-c="songs:${id}" class="${id === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="c-sg">${tpls(k === 'all' ? '' : k).map(x => song(x, 1)).join('')}</div></div>`;
     },
     mine() {
-      const L = app().projects.list();
-      return `<div class="hm">${bar('Мои ролики')}<div class="c-sg"><button type="button" class="c-nw" data-c="blank"><span class="c-ph c-fr">${svg(I.plus)}</span><b>Новый ролик</b></button>${L.map(x => `<div class="c-pj"><button type="button" data-c="proj:${esc(x.id)}">${shot('p:' + x.id, 330, 'c-fr')}<b>${esc(x.name || 'Без названия')}</b><small>${when(x.at)}<i class="c-len"></i></small></button><button type="button" class="c-more" data-c="pjm:${esc(x.id)}" aria-label="Что сделать с роликом">${svg(I.dots)}</button></div>`).join('')}</div><p class="hm-note">Ролики хранятся на этом устройстве.</p></div>`;
+      const B = window.BEST, L0 = app().projects.list(), L = B ? B.filter(L0) : L0;
+      return `<div class="hm">${bar('Мои ролики', '', 1)}${B ? B.chips() : ''}<div class="c-sg"><button type="button" class="c-nw" data-c="blank"><span class="c-ph c-fr">${svg(I.plus)}</span><b>Новый ролик</b></button>${L.map(x => `<div class="c-pj"><button type="button" data-c="proj:${esc(x.id)}">${shot('p:' + x.id, 330, 'c-fr')}<b>${esc(x.name || 'Без названия')}</b><small>${when(x.at)}<i class="c-len"></i></small></button><button type="button" class="c-more" data-c="pjm:${esc(x.id)}" aria-label="Что сделать с роликом">${svg(I.dots)}</button>${B ? B.star(x.id) : ''}</div>`).join('')}</div><p class="hm-note">Ролики хранятся на этом устройстве.</p></div>`;
     },
-    shop: () => `<div class="hm">${bar('Подарки')}<div class="c-shop"></div></div>`
+    shop: () => `<div class="hm">${bar('Подарки', '', 1)}<div class="c-shop"></div></div>`
   };
   let page = '', back = [], keep = {};
   const see = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { see.unobserve(e.target); fill({ querySelectorAll: () => [e.target] }); } }), { rootMargin: '260px' });
   function go(p, arg, isBack) { if (p === 'songs' && plain()) { p = 'shop'; arg = 'all'; }
     if (page) keep[page] = H.scrollTop; sleep(H); hush(); jobs = jobs.filter(j => !H.contains(j.el));
-    if (page !== p || (arg && !isBack)) window.COVE_BOT?.log?.('page', p + (arg && p === 'shop' ? ':' + arg : '')); if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.innerHTML = PAGES[p](arg);
+    if (page !== p || (arg && !isBack)) window.COVE_BOT?.log?.('page', p + (arg && p === 'shop' ? ':' + arg : '')); if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.innerHTML = PAGES[p](arg) + navbar(p); H.classList.toggle('sc', false);
     H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('[data-tpl]').forEach(el => lens.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('.hm-sh').forEach(shelf); if (p === 'home') { deckRun(); window.MOVES?.see('home'); }
     if (p === 'shop') shop(H.querySelector('.c-shop'), arg); if (p === 'songs') { const o = H.querySelector('.c-chips .on'), r = o?.parentNode; if (o && o.offsetLeft + o.offsetWidth > r.clientWidth) r.scrollLeft = o.offsetLeft - r.offsetLeft - 60; }
-    if (p === 'home') { faceUp(0); if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); }
+    if (p === 'me') faceUp(0); if (p === 'home') { faceUp(0); if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); }
     window.COVE_BOT?.back?.(p === 'home' ? null : up); // на главной «назад» закрывает студию сам Телеграм
   }
   function faceUp(n) { // фото в шапке могло ещё не загрузиться
-    const h = page === 'home' && app().hero(), a = h && h.avatar && H.querySelector('.hm-me .av'); if (!a || a.style.backgroundImage) return; if (app().M(h.avatar)) a.outerHTML = app().avatar(h.avatar, app().nick()); else if (n < 25) setTimeout(faceUp, 200, n + 1);
+    const v = (page === 'home' || page === 'me') && myAva(), a = v && H.querySelector('.hm-me .av, .hm-card .av'); if (!a || a.style.backgroundImage) return; if (app().M(v)) a.outerHTML = app().avatar(v, myNick()); else if (n < 25) setTimeout(faceUp, 200, n + 1);
   }
   function close() { if (!page) return; const A = app(); if (A) A.swap = null; sleep(H); hush(); jobs = jobs.filter(j => !H.contains(j.el)); page = ''; back = []; H.hidden = true; H.innerHTML = ''; document.documentElement.classList.remove('menu'); window.COVE_BOT?.back?.(() => CAT.home()); }
   const up = () => { if ($('dlg').open) return app().closeDlg(); const p = back.pop(); p ? go(p, undefined, true) : page === 'home' ? close() : go('home', undefined, true); };
   function shelf(el) { // стрелки полки для мыши
     const [l, r] = el.parentNode.querySelectorAll('.hm-ar'), ends = () => { l.disabled = el.scrollLeft < 8; r.disabled = el.scrollLeft > el.scrollWidth - el.clientWidth - 8; }; el.addEventListener('scroll', ends, { passive: true }); ends();
   }
-  function num(cv) { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, x = cv.getContext('2d'); if (!w) return; const f = () => { cv.width = w * k; cv.height = h * k; x.setTransform(k, 0, 0, k, w * k / 2, h * k / 2); C().numArt(x, cv.dataset.num, Math.min(w, h) * 0.86, 0); }; f(); window.FLAGS.onready(f); }
+  function num(cv) { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, x = cv.getContext('2d'); if (!w) return; const f = () => { cv.width = w * k; cv.height = h * k; x.setTransform(k, 0, 0, k, w * k / 2, h * k / 2); C().numArt(x, cv.dataset.num, Math.min(w, h) * (+cv.dataset.k || 0.86), 0); }; f(); window.FLAGS.onready(f); }
 
   /* ---------- витрина подарков ---------- */
   const POP = ['JP', 'US', 'FR', 'GB', 'DE', 'IT', 'FI', 'BR', 'CA', 'KR', 'TR', 'ES', 'AE', 'CN', 'CH', 'SE', 'NO', 'GR'], TAIL = ['RU', 'KZ', 'UA'];
   const lands = () => { const L = window.FLAGS.list, f = c => L.find(x => x.code === c); return [...POP.map(f).filter(Boolean), ...L.filter(x => !POP.includes(x.code) && !TAIL.includes(x.code) && x.dial), ...TAIL.map(f).filter(Boolean)]; };
   const DES = { mammoth: 'Мамонт', bow: 'Сердце', heart: 'Сердце малое', ice: 'Лёд', angelheart: 'Мишка и сердце', angel: 'Мишка-ангел', nft: 'Коллекция', globe: 'Снежный шар', holo: 'Голограмма', gift: 'Подарок', strip: 'Полоска', card: 'Карточка', full: 'Весь флаг' };
   const S = { tab: 'all', q: '', set: '', pick: null, des: 'bow', songs: 'all', me: false, end: 'nft' };
-  const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi" data-c="gift:${esc(g.id)}">${pic(g.id)}${g.fresh && S.set !== 'new' ? '<i class="c-new">Новый</i>' : ''}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
+  const LK = g => g.lock ? `<i class="c-lc" aria-label="Под замком">${svg(I.lock)}</i>` : '';
+  const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi${g.lock ? ' c-lk' : ''}" data-c="gift:${esc(g.id)}">${pic(g.id)}${LK(g)}${g.fresh && S.set !== 'new' ? '<i class="c-new">Новый</i>' : ''}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
   // наборы NFT: пустые не показываем. Кружок — цвет набора
   const DOT = { new: '#ff8b2e', ny: '#d8433f', black: '#1b1d20', onyx: '#4d5254', gold: '#dab345', pink: '#e27c9a', red: '#e5533f', violet: '#9a6be0', ice: '#58a6dc', green: '#5fae62' };
   const sets = () => (G()?.SETS || []).map(q => ({ id: q.id, name: q.name, L: G().set(q.id) })).filter(q => q.L.length).map(q => Object.assign(q, { c: DOT[q.id] || q.L[0].c?.[0] || '#7a8494' }));
@@ -223,7 +237,7 @@
   }
   const LINK = /t\.me\/nft\/|nft\.fragment\.com|^[\p{L}\d' .-]{3,40}\s*#\s*\d{1,7}$|^[a-z]{3,40}-\d{1,7}$/iu;
   function list(el) {
-    const b = el.querySelector('.c-sb'), q = S.q.trim().toLowerCase(), x0 = q ? S.set = '' : b.querySelector('.c-sets')?.scrollLeft || 0, L = G()?.list || [], hit = g => !q || (g.name + ' ' + (g.model || '') + ' ' + (g.emoji || '')).toLowerCase().includes(q), st = L.filter(g => g.kind === 'star' && hit(g)), nfA = L.filter(g => g.kind === 'nft' && hit(g)).sort((a, b) => fr(b) - fr(a)), nf = S.tab === 'nft' && S.set ? nfA.filter(g => G().inSet(g, S.set)) : nfA, nm = lands().filter(f => !q || (f.name + ' +' + f.dial).toLowerCase().includes(q)); sleep(b);
+    const b = el.querySelector('.c-sb'), q = S.q.trim().toLowerCase(), x0 = q ? S.set = '' : b.querySelector('.c-sets')?.scrollLeft || 0, L = G()?.list || [], hit = g => !q || (g.name + ' ' + (g.model || '') + ' ' + (g.emoji || '')).toLowerCase().includes(q), st = L.filter(g => g.kind === 'star' && hit(g)), nfA = L.filter(g => g.kind === 'nft' && hit(g)).sort((a, b) => (a.lock || 0) - (b.lock || 0) || fr(b) - fr(a)), nf = S.tab === 'nft' && S.set ? nfA.filter(g => G().inSet(g, S.set)) : nfA, nm = lands().filter(f => !q || (f.name + ' +' + f.dial).toLowerCase().includes(q)); sleep(b);
     const sec = (t, h, n, x) => h ? `${S.tab === 'all' ? `<h2>${t}${n ? `<button type="button" class="lnk" data-c="tab:${n}">Все</button>` : ''}</h2>` : ''}${x || ''}${h}` : '', all = S.tab === 'all' && !q;
     const link = LINK.test(S.q.trim()) ? `<button type="button" class="hm-r c-one" data-c="link">${svg(I.find)}<span>Найти этот NFT</span>${svg(I.next)}</button>` : '';
     const many = S.tab === 'num' ? nm.length : (S.tab === 'nft' ? 0 : st.length) + (S.tab === 'star' ? 0 : nf.length), top = !many ? '' : `<div class="c-cnt"><span>${S.tab === 'num' ? count(many, ['страна', 'страны', 'стран']) : count(many, GW)}</span><button type="button" class="lnk" data-c="many"></button></div>`;
@@ -243,7 +257,7 @@
     if (t) { t.lastChild.hidden = !!app().swap; t.lastChild.textContent = on ? 'Отмена' : 'Выбрать несколько'; t.firstChild.dataset.n ??= t.firstChild.textContent; t.firstChild.textContent = on ? 'Выбрано: ' + L.length : t.firstChild.dataset.n; }
     bar.hidden = !L.length; bar.innerHTML = !L.length ? '' : busyP() ? `<button type="button" class="btn pri c-wide" data-c="putAll">Добавить в ролик · ${L.length}</button><button type="button" class="btn c-wide" data-c="putAll:new">Новый ролик</button>` : `<button type="button" class="btn pri c-wide" data-c="putAll:new">Сделать ролик · ${L.length}</button>`;
   }
-  function mark(b) { const id = keyOf(b), Q = S.pick; if (Q.has(id)) Q.delete(id); else if (Q.size > 9) return app().toast('За раз можно добавить десять'); else Q.add(id); marks(b.closest('.c-shop')); }
+  function mark(b) { const id = keyOf(b), Q = S.pick; if (G()?.shut?.(id)) return app().toast('Этот NFT откроется с полным доступом'); if (Q.has(id)) Q.delete(id); else if (Q.size > 9) return app().toast('За раз можно добавить десять'); else Q.add(id); marks(b.closest('.c-shop')); }
 
   /* ---------- окна: подарок, номер, сценарий, ролик ---------- */
   const dl = $('dlg'); let film = null;
@@ -257,7 +271,13 @@
   const giver = () => { const A = app(), me = A.me()?.name || 'Вы'; return `<div class="seg c-who" role="radiogroup" aria-label="Кто дарит">${[[0, A.nick()], [1, me]].map(([k, n]) => `<button type="button" role="radio" aria-checked="${!!k === S.me}" data-c="who:${k}" class="${!!k === S.me ? 'on' : ''}">${A.avatar(k ? A.me()?.avatar : A.hero().avatar, n)}<span>${esc(n)}</span></button>`).join('')}</div>`; };
   const doit = id => swapIt() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Заменить подарок</button>` : busyP() ? `<button type="button" class="btn pri c-wide" data-c="put:${esc(id)}">Добавить в ролик</button><button type="button" class="btn c-wide" data-c="solo:${esc(id)}">Новый ролик</button>` : `<button type="button" class="btn pri c-wide" data-c="solo:${esc(id)}">Сделать ролик</button>`;
   const table = L => `<dl class="c-gt">${L.filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-  function giftSheet(g) { window.COVE_BOT?.log?.('see', g.name + (g.num ? ' #' + g.num : ''));
+  // NFT под замком: что это и как открыть. inside — он уже стоит в ролике, который собираются скачать
+  function lockSheet(g, inside) { window.COVE_BOT?.log?.('see', g.name + (g.num ? ' #' + g.num : '') + ', под замком');
+    const n = G().open().filter(x => x.kind === 'nft').length;
+    sheet(`<div class="c-gs"><div class="c-top c-lkt">${pic(g.id)}<i class="c-lc">${svg(I.lock)}</i>${X}</div><h2>${esc(g.name)}</h2><p class="c-sub">${inside ? 'Этот NFT стоит в ролике, но он под замком. Замените его или откройте полный доступ.' : `Откроется с полным доступом. Сейчас открыто ${count(n, ['NFT', 'NFT', 'NFT'])}, все подарки за звёзды и номера.`}</p><div class="c-go"><button type="button" class="btn pri c-wide" data-c="full">Открыть всё</button><button type="button" class="btn c-wide" data-d="close">${inside ? 'Вернуться к ролику' : 'Выбрать другой'}</button></div></div>`);
+    DD.querySelector('.c-gp').classList.add('c-full');
+  }
+  function giftSheet(g) { if (g.lock) return lockSheet(g); window.COVE_BOT?.log?.('see', g.name + (g.num ? ' #' + g.num : ''));
     const nft = g.kind === 'nft', st = n => `${svg(I.star)}${n}`;
     sheet(`<div class="c-gs"><div class="c-top">${nft ? '' : bk(SKY, ['star'], { s: 22, y: 0.5 })}${pic(g.id, 1)}${X}</div><h2>${esc(g.name)}</h2>
     ${table(nft ? [['Модель', esc(g.model)], ['Фон', esc(g.backdrop)], ['Узор', esc(g.symbol)]] : [['Стоимость', st(g.stars)], ['Обмен', st(g.back)]])}
@@ -273,7 +293,7 @@
   }
   function makeSheet() { // с чего начать
     const A = app(), b = (c, i, n, s) => `<button type="button" class="c-mk" data-c="${c}"><i>${I[i] ? svg(I[i]) : A.ico(i)}</i><span><b>${n}</b><small>${s}</small></span>${svg(I.next)}</button>`;
-    sheet(`<div class="c-gs"><div class="c-hd"><b>С чего начнём</b>${X}</div><div class="c-mks">${plain() ? b('shop:all', 'gift', 'Подарок, NFT или номер', 'Выберите, и ролик уже почти собран') : b('songs:all', 'film', 'Готовый сценарий', count(A.TEMPLATES.length, ['ролик', 'ролика', 'роликов']) + ', впишете свой ник')}${fnOf('RHYTHM.spam') ? b('tool:RHYTHM.spam', 'text', 'Конструктор спама', 'Одно сообщение много раз подряд') : ''}${b('blank', 'pen', 'С нуля', 'Пустой чат, всё напишете сами')}</div></div>`);
+    sheet(`<div class="c-gs"><div class="c-hd"><b>С чего начнём</b>${X}</div><div class="c-mks">${plain() ? b('shop:all', 'gift', 'Подарок, NFT или номер', 'Выберите, и ролик уже почти собран') : b('songs:all', 'film', 'Готовый ролик', count(A.TEMPLATES.length, ['ролик', 'ролика', 'роликов']) + ', впишете свой ник') + b('nav:shop', 'gift', 'Подарок, NFT или номер', 'Выберите, и ролик почти собран')}${fnOf('RHYTHM.spam') ? b('tool:RHYTHM.spam', 'spam', 'Конструктор спама', 'Одно сообщение много раз подряд') : ''}${fnOf('TALK.dlg') ? b('tool:TALK.dlg', 'text', 'Из текста', 'Вставьте переписку, ролик соберётся сам') : ''}${b('blank', 'pen', 'С нуля', 'Пустой чат, всё напишете сами')}</div></div>`);
   }
   function songSheet(id) {
     const A = app(), x = T(id); if (!x) return; window.COVE_BOT?.log?.(id[1] === ':' ? 'see' : 'song', id[1] === ':' ? x.name : id); const P = make(x, S.end), n = C().plan(P).total;
@@ -283,13 +303,13 @@
   }
   function projSheet(id, sure) {
     const x = app().projects.list().find(q => q.id === id); if (!x) return;
-    sheet(`<div class="c-gs c-pm"><div class="c-hd">${shot('p:' + id, 200)}<b>${esc(x.name || 'Без названия')}</b>${X}</div>${sure ? `<p>Ролик пропадёт навсегда. Удалить?</p><div class="c-go"><button type="button" class="btn del c-wide" data-c="kill:${esc(id)}">Удалить ролик</button><button type="button" class="btn c-wide" data-d="close">Оставить</button></div>` : `<label class="f" for="pmName">Название</label><input type="text" id="pmName" value="${esc(x.name || '')}" maxlength="90" autocomplete="off"><div class="c-go"><button type="button" class="btn pri c-wide" data-c="proj:${esc(id)}">Открыть</button><button type="button" class="btn c-wide" data-c="copy:${esc(id)}">Сделать копию</button><button type="button" class="btn del c-wide" data-c="ask:${esc(id)}">Удалить</button></div>`}</div>`);
-    fill(DD); const n = $('pmName'); if (n) n.onchange = () => { const v = n.value.trim(); if (!v || v === x.name) return; rename(id, v); if (page === 'mine') go('mine', undefined, true); };
+    sheet(`<div class="c-gs c-pm"><div class="c-hd">${shot('p:' + id, 200)}<b>${esc(x.name || 'Без названия')}</b>${X}</div>${sure ? `<p>Ролик пропадёт навсегда. Удалить?</p><div class="c-go"><button type="button" class="btn del c-wide" data-c="kill:${esc(id)}">Удалить ролик</button><button type="button" class="btn c-wide" data-d="close">Оставить</button></div>` : `<label class="f" for="pmName">Название</label><input type="text" id="pmName" value="${esc(x.name || '')}" maxlength="90" autocomplete="off"><div class="c-go"><button type="button" class="btn pri c-wide" data-c="proj:${esc(id)}">Открыть</button><button type="button" class="btn c-wide" data-c="copy:${esc(id)}">Сделать копию</button>${window.BEST ? window.BEST.more(id) : ''}<button type="button" class="btn del c-wide" data-c="ask:${esc(id)}">Удалить</button></div>`}</div>`);
+    fill(DD); const n = $('pmName'); if (n) n.onchange = () => { const v = n.value.trim(); if (!v || v === x.name) return; rename(id, v); const h = DD.querySelector('.c-hd b'); if (h) h.textContent = v; if (page === 'mine') go('mine', undefined, true); };
   }
 
   let faceTo = null;
   function face(done, o = {}) { // done(ид картинки | null | 'file')
-    faceTo = done; const L = (G()?.list || []), N = [...L.filter(g => g.kind === 'nft'), ...L.filter(g => g.kind === 'star')], own = o.own || [];
+    faceTo = done; const L = (G()?.open?.() || G()?.list || []), N = [...L.filter(g => g.kind === 'nft'), ...L.filter(g => g.kind === 'star')], own = o.own || [];
     sheet(`<div class="c-gs c-fc"><div class="c-hd"><b>${esc(o.title || 'Фото')}</b>${X}</div>${o.gifts ? '' : `<div class="c-fg"><button type="button" class="c-fb" data-c="face:file">${svg(I.cam)}<span>Своё фото</span></button><button type="button" class="c-fb" data-c="face:none">${svg(I.face)}<span>Без фото</span></button></div>`}
     <div class="c-ag">${own.map(id => `<button type="button" data-c="face:${esc(id)}" aria-label="Готовое фото" class="${o.cur === id ? 'on' : ''}">${app().avatar(id, '')}</button>`).join('')}${N.map(g => `<button type="button" data-c="face:gift:${esc(g.id)}" aria-label="${esc(g.name)}" class="${g.kind === 'star' ? 'c-st' : ''}${o.cur === 'gift:' + g.id ? ' on' : ''}"><img src="${esc(G().url(g.id))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>`);
   }
@@ -317,9 +337,10 @@
 
   /* ---------- нажатия ---------- */
   const ACT = {
-    back: up, edit: p => { close(); if (p) app().play(); }, make: makeSheet, turn, moves: () => window.MOVES.sheet(), deck: (id, b) => { if (b.classList.contains('on')) songSheet(id); else b.parentNode.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - b.parentNode.clientWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam') { close(); app().pane('video'); } f(); }, help: () => app().help(), safe: () => app().sheet(SAFE(), 'Студия защищена'), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
+    back: up, edit: p => { close(); if (p) app().play(); }, make: makeSheet, turn, moves: () => window.MOVES.sheet(), deck: (id, b) => { if (b.classList.contains('on')) songSheet(id); else b.parentNode.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - b.parentNode.clientWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam' && k !== 'TALK.dlg' && k !== 'TOOLS.style') { close(); app().pane('video'); } f(); }, help: () => app().help(), safe: () => app().sheet(SAFE(), 'Студия защищена'), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
     songs: k => { app().closeDlg(); page === 'songs' && !plain() ? PAGE('songs', k) : go('songs', k); }, shop: k => go('shop', k),
-    ny: el => { window.NY.set(!window.NY.on); go('home', undefined, true); }, shot: () => { window.SHOT.set(!window.SHOT.on); go('home', undefined, true); }, dark: () => { const d = !document.documentElement.classList.contains('dark'); app().LS.set('cs.ui', d ? 'dark' : 'light'); app().theme(d); go('home', undefined, true); },
+    ny: () => { window.NY.set(!window.NY.on); go(page || 'home', undefined, true); }, shot: () => { window.SHOT.set(!window.SHOT.on); go(page || 'home', undefined, true); }, dark: () => { const d = !document.documentElement.classList.contains('dark'); app().LS.set('cs.look', d ? 'dark' : 'light'); app().theme(d); go(page || 'home', undefined, true); },
+    nav: p => { app().closeDlg(); if (p === page) return H.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); app().swap = null; keep[page] = H.scrollTop; back = []; if (p === 'shop' && S.q) S.q = ''; go(p, undefined, true); },
     song: songSheet, end: a => { const [id, k] = a.split(':'); S.end = k; songSheet(id); }, use: id => { app().closeDlg(); close(); const x = /^g:/.test(id) && T(id); if (x) { app().projects.fresh(x.make()); app().toast('Ролик готов, впишите свой ник'); } else app().tpl(id, S.end); app().pane('video'); },
     proj: id => { app().closeDlg(); close(); if (id !== app().pid) app().projects.open(id); }, pjm: id => projSheet(id), ask: id => projSheet(id, true), copy: id => { app().closeDlg(); app().projects.copy(id); if (page === 'mine') go('mine', undefined, true); }, kill: id => { app().closeDlg(); app().projects.remove(id); app().toast('Ролик удалён'); if (page === 'mine') go('mine', undefined, true); },
     putAll, many: (_, b) => { S.pick = S.pick ? null : new Set(); marks(b.closest('.c-shop')); }, set: (k, el) => { const b = el.closest('.c-shop'), was = S.tab; S.tab = 'nft'; S.set = k; was === 'nft' ? list(b) : shop(b); if (was !== 'nft') { b.scrollTop = 0; if (H.contains(b)) H.scrollTop = 0; } },
@@ -327,7 +348,7 @@
     gift: (id, b) => { const g = one(id); if (S.pick && !app().swap && b.closest('.c-shop')) mark(b); else if (g) giftSheet(g); }, num: (c, b) => { S.pick && !app().swap && b.closest('.c-shop') ? mark(b) : numSheet(c); }, look: a => { const [c, d] = a.split(':'), y = DD.querySelector('.c-des').scrollLeft; S.des = d; DD.querySelectorAll('.c-des button').forEach(b => b.classList.toggle('on', b.dataset.c.endsWith(':' + d))); thumb(DD.querySelector('.c-big'), c, d); DD.querySelector('.c-des').scrollLeft = y; },
     who: k => { S.me = k === '1'; DD.querySelectorAll('.c-who button').forEach(b => { const on = b.dataset.c === 'who:' + k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
     face: k => { const f = faceTo; faceTo = null; f?.(k === 'none' ? null : k); },
-    put, solo, link: async (_, el) => { if (el.disabled) return; el.disabled = true; el.querySelector('span').textContent = 'Ищу…'; try { const g = await G().byLink(S.q.trim()); giftSheet(g); } catch (e) { app().toast(e.message || 'Такой NFT не нашёлся'); } el.disabled = false; el.querySelector('span').textContent = 'Найти этот NFT'; }
+    put, solo, full: () => window.COVE_BOT?.card?.('buy'), link: async (_, el) => { if (el.disabled) return; el.disabled = true; el.querySelector('span').textContent = 'Ищу…'; try { const g = await G().byLink(S.q.trim()); giftSheet(g); } catch (e) { app().toast(e.message || 'Такой NFT не нашёлся'); } el.disabled = false; el.querySelector('span').textContent = 'Найти этот NFT'; }
   };
   const PAGE = (p, arg) => { const y = H.querySelector('.c-chips')?.scrollLeft || 0; go(p, arg, true); H.scrollTop = 0; const c = H.querySelector('.c-chips'); if (c) c.scrollLeft = y; };
   document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b || !app()) return; const [a, arg] = b.dataset.c.split(/:(.*)/s); if (ACT[a]) { tap(); ACT[a](arg, b); } });
@@ -341,11 +362,14 @@
 
   /* ---------- наружу ---------- */
   const CAT = window.CATALOG = {
-    backdrop, get page() { return page; }, close, home: () => { back = []; go('home', undefined, true); rw = H.clientWidth; }, songs: k => { go('songs', k); }, mine: () => go('mine'),
+    backdrop, get page() { return page; }, close, home: () => { back = []; go('home', undefined, true); rw = H.clientWidth; }, songs: k => { go('songs', k); }, mine: () => go('mine'), again: p => { if (page === p) go(p, undefined, true); },
     gifts(el) { if (el) { el.classList.add('c-shop'); shop(el); } else go('shop'); },
     face, sleep: el => sleep(el), sync: el => { if (el.querySelector('.c-pick')) marks(el); }, // sync — у витрины сменился режим замены
-    start() { CAT.open(window.COVE_BOT?.go); G()?.ready?.then?.(() => { if (page === 'home' && !H.querySelector('.c-gsh')) go('home', undefined, true); }); }, // студия загрузилась // вкладка с витриной ушла с экрана
-    // с чем открыли студию из бота: home gifts nft nums songs mine new tpl:<id> gift:<id> num:<код>
-    open(w) { const [a, arg] = String(w || 'home').split(/:(.*)/s); CAT.home(); if (a === 'gifts') go('shop', 'all'); else if (a === 'nft') go('shop', 'nft'); else if (a === 'nums') go('shop', 'num'); else if (a === 'songs') go('songs'); else if (a === 'mine') go('mine'); else if (a === 'new') ACT.blank(); else if (a === 'tpl') { go('songs'); if (T(arg)) songSheet(arg); } else if (a === 'num') { go('shop', 'num'); numSheet(arg); } else if (a === 'gift') { const f = one(arg) ? Promise.resolve(one(arg)) : G()?.byLink?.(arg); f?.then(g => { go('shop', g.kind === 'nft' ? 'nft' : 'star'); giftSheet(g); }).catch(() => { }); } }
+    start() { CAT.open(window.COVE_BOT?.go); G()?.ready?.then?.(() => { if (page === 'home' && !H.querySelector('.hm-w.w2 img')) go('home', undefined, true); }); }, // студия загрузилась // вкладка с витриной ушла с экрана
+    trial() { if (page !== 'home' && page !== 'me') return; const old = H.querySelector('.hm-tr'), h = band(); if (old && h) { const t = document.createElement('i'); t.innerHTML = h; old.replaceChildren(...t.firstChild.childNodes); } else if (old) old.remove(); else if (h) H.querySelector('.hm-top, .hm-card')?.insertAdjacentHTML('afterend', h); }, // минуты идут: меняем только полоску
+    fresh() { shots.clear(); LV.kit.clear(); if (page) go(page, page === 'songs' ? S.songs : undefined, true); const b = $('gbody'); if (b?.classList.contains('c-shop')) shop(b); }, // замки сняли или поставили
+    locked: id => { const g = one(id); if (g) lockSheet(g, true); },
+    // с чем открыли студию из бота: text text:<номер> home gifts nft nums songs mine new tpl:<id> gift:<id> num:<код>
+    open(w) { const [a, arg] = String(w || 'home').split(/:(.*)/s); CAT.home(); if (a === 'gifts') go('shop', 'all'); else if (a === 'nft') go('shop', 'nft'); else if (a === 'nums') go('shop', 'num'); else if (a === 'songs') go('songs'); else if (a === 'mine') go('mine'); else if (a === 'new') ACT.blank(); else if (a === 'text') arg ? window.TALK?.open(arg) : window.TALK?.dlg(); else if (a === 'tpl') { go('songs'); if (T(arg)) songSheet(arg); } else if (a === 'num') { go('shop', 'num'); numSheet(arg); } else if (a === 'gift') { const f = one(arg) ? Promise.resolve(one(arg)) : G()?.byLink?.(arg); f?.then(g => { go('shop', g.kind === 'nft' ? 'nft' : 'star'); giftSheet(g); }).catch(e => app().toast(e.message || 'Такой NFT не нашёлся')); } }
   };
 })();

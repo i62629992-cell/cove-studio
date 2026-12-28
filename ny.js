@@ -61,7 +61,7 @@
   function paint() {
     const head = document.getElementById('top'), st = document.getElementById('stage'), dark = document.documentElement.classList.contains('dark'); if (!head) return;
     const w = head.offsetWidth, sw = st ? st.offsetWidth : 0, sh = st ? st.offsetHeight : 0, k = [on, dark, w, sw, Math.round(sh / 40)].join(); if (k === key) return; key = k;
-    document.querySelectorAll('.ny-gar,.ny-back').forEach(n => n.remove()); document.documentElement.classList.toggle('ny', on); if (!on || !w) return;
+    document.querySelectorAll('#top>.ny-gar,#stage>.ny-back').forEach(n => n.remove()); document.documentElement.classList.toggle('ny', on); if (!on || !w) return;
     head.append(garland(w, dark)); if (!st || sw < 80 || sh < 120) return;
     const b = document.createElement('div'); b.className = 'ny-back'; b.setAttribute('aria-hidden', 'true'); b.append(hill(sw, dark));
     // большая ёлка слева, поменьше справа; на телефоне они выглядывают из-за превью

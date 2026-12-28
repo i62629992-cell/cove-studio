@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const D = document, $ = id => D.getElementById(id), app = () => window.APP, calm = matchMedia('(prefers-reduced-motion:reduce)'), mob = () => app()?.mob?.();
-  const KEY = 'cs.moves', get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }, seen = new Set(get());
+  const KEY = 'cs.moves', get = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }, seen = new Set(get());
   const keep = k => { seen.add(k); try { localStorage.setItem(KEY, JSON.stringify([...seen])); } catch (e) { } };
 
   /* ---------- нельзя ---------- */
@@ -16,7 +16,7 @@
     try { navigator.vibrate?.([10, 45, 10]); } catch (e) { }
   }
   function no(el, why) { shake(el); if (why) app()?.toast(why); }
-  const BAD = /^(Сначала |Не удалось|Не получилось|За раз |Такой NFT|Этот файл не|Это не файл|Файл больше|Для этого ролика другого|Браузер не|Студия защищена|Отменять |Возвращать |Напишите )/, GOOD = /^(Добавлено|Готово|Сохранено|Удалено|Видео сохранено|Видео отправлено|Копия|Подарок заменён|Подарков в ролике|Возвращено|Отменено|Сообщения переданы|Ролик удалён|Ролик готов|Музыка добавлена|Файл ролика сохранён|Сценарий |Вернул)/;
+  const BAD = /^(Сначала |Не удалось|Не получилось|За раз |Такой NFT|Этот файл не|Это не файл|Файл больше|Для этого ролика другого|Браузер не|Студия защищена|Отменять |Возвращать |Напишите )/, GOOD = /^(Добавлено|Готово|Сохранено|Удалено|Видео сохранено|Видео отправлено|Копия|Подарок заменён|Подарков в ролике|Возвращено|Отменено|Сообщения переданы|Ролик удалён|Ролик готов|Музыка добавлена|Файл ролика сохранён|Ролик создан|Вернул)/;
   const tone = s => { if (BAD.test(s)) { if (Date.now() - lastAt < 1500) shake(last); return 'no'; } return GOOD.test(s) ? 'ok' : ''; };
   // серая кнопка тоже отвечает: трясётся и говорит, чего не хватает
   const WHY = { undo: 'Отменять пока нечего', redo: 'Возвращать нечего', tEdit: 'Сначала нажмите на сообщение', tDup: 'Сначала нажмите на сообщение', tDel: 'Сначала нажмите на сообщение' };
@@ -31,7 +31,7 @@
     home: () => mob() && [{ at: D.querySelector('.hm-dk>.on'), go: D.querySelector('.hm-dk'), dx: -84, t: 'Листайте в стороны' }],
     script: () => { const li = row(), rw = li?.querySelector('.rw'), g = li?.querySelector('.grip'); return li && [mob() && { at: rw, go: rw, dx: -108, x: 0.72, t: 'Влево: удалить' }, mob() && { at: rw, go: rw, dx: 108, x: 0.3, t: 'Вправо: сделать копию' }, { at: g, go: li, dy: -26, c: 'up', t: 'Держать и тянуть: поменять местами' }]; },
     video: () => { const cv = $('cv'), b = [...D.querySelectorAll('#lanes .blk')].find(x => { const r = x.getBoundingClientRect(), s = $('tscroll').getBoundingClientRect(); return r.width > 34 && r.left > s.left && r.right < s.right && r.bottom <= s.bottom; }); return [mob() && { at: cv, y: 0.7, n: 2, t: 'Два раза по сообщению: изменить' }, b && { at: b, go: b, dx: 34, t: 'Держать и тянуть: раньше или позже' }]; },
-    gifts: () => { const g = D.querySelector('#gbody .c-gi'); return [mob() && g && { at: g, hold: 1, t: 'Держать подарок: выбрать несколько' }, mob() && { at: D.querySelector('#left .grab'), y: 0.7, go: $('left'), dy: -64, t: 'Вверх: список во весь экран' }]; }
+    gifts: () => { const g = D.querySelector('#gbody .c-gi'); return [mob() && g && { at: g, hold: 1, t: 'Держать подарок: выбрать несколько' }, mob() && D.querySelector('#left .grab')?.offsetWidth > 0 && { at: D.querySelector('#left .grab'), y: 0.7, go: $('left'), dy: -64, t: 'Вверх: список во весь экран' }]; }
   };
   let stopNow = null; const wait = ms => new Promise(r => setTimeout(r, ms));
   const quiet = () => !D.querySelector('.wl-root,.tour-root') && !D.hidden && !D.body.classList.contains('beating') && !D.documentElement.classList.contains('beating') && !$('app').dataset.kb;

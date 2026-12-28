@@ -1,10 +1,11 @@
 // Экраны бота: одна карточка с картинкой, кнопки меняют её на месте. Здесь же NFT по ссылке, вопросы людей и ссылки ?start=
 import { log } from './acts.js';
-import { DAY, now, tg, say, read, save, oops, bytes, getUser, addUser, plan, usd, days, plural, date, short, nameOf } from './base.js';
+import { DAY, now, tg, say, read, save, oops, bytes, getUser, addUser, plan, usd, days, plural, date, short, span, nameOf, botName } from './base.js';
+import { STREAK, FRIENDS, mins, mine, fresh, invited, day, row, linkOf, shareOf, isTalk, keepText } from './bonus.js';
 import { PAY, ways, order, settle } from './pay.js';
 import { admin } from './boss.js';
 import { missing, addSub } from './sub.js';
-import { find, nft, picture, linkIn, parse } from './gifts.js';
+import { find, nft, picture, linkIn, parse, locked } from './gifts.js';
 
 /* ---------- файлы сайта: какие картинки есть и как называются сценарии ---------- */
 const site = {}, file = async (env, f) => site[f] ||= await env.ASSETS.fetch('https://site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -12,7 +13,7 @@ export const names = env => file(env, 'tpl.json');
 const pics = env => file(env, 'pics.json');
 
 /* ---------- значки на кнопках: бесплатные из Телеграма. Разрешены не всем ботам: откажут — запоминаем и шлём без них ---------- */
-const ICON = { open: '🎬', gifts: '🛍🎉', nft: '💎', nums: '📱☎', mine: '📁📺', how: '💡', help: '❓💬', admin: '📈💼', pay: '💰💸', ask: '✍💬' };
+const ICON = { open: '🎬', gifts: '🛍🎉', nft: '💎', nums: '📱☎', mine: '📁📺', how: '💡', help: '❓💬', admin: '📈💼', pay: '💰💸', ask: '✍💬', bonus: '🔥🎉⭐', text: '📝✍💬' };
 let icons = null, asked = 0;
 async function iconSet(env) {
   if (icons || now() - asked < 600) return icons || {}; asked = now();
@@ -46,9 +47,9 @@ async function withPic(env, origin, f, send) { // send(ссылка на фай�
 }
 
 /* ---------- карточка. m — та, на которой нажали: меняем её, новых сообщений не плодим ---------- */
-const bold = t => [{ type: 'bold', offset: 0, length: (t + '\n').indexOf('\n') }]; // заголовок — первая строка
+const bold = (t, L = []) => [{ type: 'bold', offset: 0, length: (t + '\n').indexOf('\n') }, ...L.map(x => ({ type: 'bold', offset: t.indexOf('\n' + x + '\n') + 1, length: x.length })).filter(x => x.offset)]; // заголовок — первая строка
 export async function card(env, origin, id, v, m, step) { // step — сейчас на карточке картинка шага, её надо сменить обратно
-  const { text, kb } = v, cap = { caption: text, caption_entities: bold(text) }, plain = { text, entities: bold(text), link_preview_options: { is_disabled: true } }, f = v.pic || ((await pics(env))['hello.mp4'] ? 'hello.mp4' : 'hello.jpg'), kind = /mp4$/.test(f) ? 'animation' : 'photo';
+  const { text, kb } = v, B = bold(text, v.heads), cap = { caption: text, caption_entities: B }, plain = { text, entities: B, link_preview_options: { is_disabled: true } }, f = v.pic || ((await pics(env))['hello.mp4'] ? 'hello.mp4' : 'hello.jpg'), kind = /mp4$/.test(f) ? 'animation' : 'photo';
   if (m && m.message_id) try {
     const at = { chat_id: id, message_id: m.message_id }; if (!(m.photo || m.animation || m.document)) return await put(env, 'editMessageText', { ...at, ...plain }, kb);
     if (v.pic || step) try { return await withPic(env, origin, f, (ref, files) => put(env, 'editMessageMedia', { ...at, media: { type: kind, media: ref, ...cap } }, kb, files)); } catch (e) { if (!soft(e)) throw e; oops(env, 'картинка ' + f, e); }
@@ -59,6 +60,7 @@ export async function card(env, origin, id, v, m, step) { // step — сейча
 }
 
 /* ---------- экраны ---------- */
+const rest = s => span(s).replace('минуту', 'минута'); // «осталась 21 минута», а не «21 минуту»
 const to = (text, callback_data, icon) => ({ text, callback_data, icon }), web = (origin, text, go, icon, style) => ({ text, icon, web_app: { url: origin + '/' + (go ? '?go=' + go : '') }, ...(style ? { style } : {}) });
 const open = (origin, go) => [web(origin, 'Открыть студию', go, 'open', 'danger')], back = (v = 'home', s = '') => [to('‹ Назад', v + s)], HOME = [to('На главную', 'new')];
 const pager = (v, n, all, s = '') => [to('‹', `${v}:${n > 1 ? n - 1 : all}${s}`), to(`${n} из ${all}`, 'stay'), to('›', `${v}:${n < all ? n + 1 : 1}${s}`)];
@@ -74,15 +76,16 @@ const FAQ = [
   ['Студия не открывается', '1. Закройте студию и откройте снова кнопкой ниже.\n2. Обновите Телеграм.\n3. Включите или выключите VPN: бывает, мешает сеть.\n\nНе помогло? Напишите, какой у вас телефон и что видно на экране.', 'Открыть студию', '']];
 const TERMS = [
   'Условия\n\n1. Студия работает внутри Телеграма. Пока она бесплатная, платить не нужно. Когда станет платной, вы покупаете доступ на указанный срок: один раз, криптовалютой через CryptoBot или xRocket, само ничего не списывается.\n\n2. Ролики постановочные. Нельзя выдавать их за настоящую переписку, чтобы обмануть людей, продавать несуществующее или выдавать себя за других.\n\n3. Доступ личный и открыт на одном устройстве. Передавать и перепродавать его, копировать код студии нельзя: доступ закроем без возврата.\n\n4. Если студия не работает, напишите нам: починим или вернём деньги.',
-  'Что хранит бот\n\n1. Проекты остаются на вашем устройстве.\n\n2. Бот хранит ваш ID и имя, срок доступа, оплаты и дни, когда вы заходили. Время входа и тип устройства — двое суток.\n\n3. Ещё он 30 дней помнит, что вы делали в студии и в боте: какие разделы открывали, что добавляли в ролик, собралось ли видео, сколько времени провели. Это видит владелец студии. Тексты сообщений из роликов и ваши фото туда не попадают.\n\n4. Вопросы в поддержку и ответы на них хранятся в боте.\n\n5. Готовый ролик 30 дней лежит в «Мои ролики». Если под кнопкой скачивания написано, что копию видит владелец студии, он тоже получает этот ролик.'];
+  'Что хранит бот\n\n1. Проекты остаются на вашем устройстве.\n\n2. Бот хранит ваш ID и имя, срок доступа, оплаты и дни, когда вы заходили. Время входа и тип устройства — двое суток. Ещё бонусные минуты, серию дней и кто кого пригласил.\n\n3. Ещё он 30 дней помнит, что вы делали в студии и в боте: какие разделы открывали, что добавляли в ролик, собралось ли видео, сколько времени провели. Это видит владелец студии. Тексты сообщений из роликов и ваши фото туда не попадают. Переписка, которую вы прислали для «Ролика из текста», хранится сутки и стирается, в админке её не видно.\n\n4. Вопросы в поддержку и ответы на них хранятся в боте.\n\n5. Готовый ролик 30 дней лежит в «Мои ролики». Если под кнопкой скачивания написано, что копию видит владелец студии, он тоже получает этот ролик.'];
 const page = (n, all) => Math.min(Math.max(1, n || 1), all);
 const VIEWS = { // (env, origin, кто, номер страницы, куда открыть студию)
   async home(env, origin, id, n, go) {
-    const u = await getUser(env, id), p = await plan(env), boss = id === +env.ADMIN_ID, on = !!u && u.until > now(), ok = p.free || on || boss, w = ways(env);
-    return { text: ['Cove', p.hello || 'Ролики-переписки с подарками, NFT и номерами стран. Соберите в студии, а готовое видео придёт сюда.', p.free ? 'Сейчас студия бесплатная.' : on ? `Доступ открыт до ${date(u.until)}.` : !w.length ? 'Доступ выдаёт владелец студии. Напишите нам, и его откроют.' : `Доступ на ${days(p.days)}: ${usd(p.cents)}, без автосписания.`, ...(boss && p.pause ? ['Включена пауза: студию видите только вы.'] : [])].join('\n\n'), kb: [
+    const u = await getUser(env, id), p = await plan(env), b = await mine(env, id), boss = id === +env.ADMIN_ID, on = !!u && u.until > now(), first = fresh(p, b, u), left = b.bank + (first ? p.trial * 60 : 0), lite = !p.free && !on && !boss && left > 0, ok = p.free || on || boss || lite, w = ways(env); // lite — открыто на минуты
+    return { text: ['Cove', p.hello || 'Ролики-переписки с подарками, NFT и номерами стран. Соберите в студии, а готовое видео придёт сюда.', p.free ? 'Сейчас студия бесплатная.' : on ? `Доступ открыт до ${date(u.until)}.` : lite ? `${first ? `Попробуйте бесплатно: ${span(left)} в студии.` : `Осталось: ${rest(left)} в студии.`}${p.open ? ' Часть NFT под замком, с полным доступом открыты все.' : ''}` : !w.length ? 'Доступ выдаёт владелец студии. Напишите нам, и его откроют.' : `Доступ на ${days(p.days)}: ${usd(p.cents)}, без автосписания.`, ...(boss && p.pause ? ['Включена пауза: студию видите только вы.'] : [])].join('\n\n'), kb: [
       ...(ok ? [open(origin, go)] : []),
       ...(p.free || boss || (on && !w.length) ? [] : !w.length ? [[{ ...to('Попросить доступ', 'ask', 'ask'), style: 'success' }]] : [[{ ...to(`${on ? 'Продлить' : 'Купить доступ'} · ${usd(p.cents)}`, 'buy', 'pay'), style: 'success' }]]),
       ...(ok ? [[web(origin, 'Подарки', 'gifts', 'gifts'), web(origin, 'NFT', 'nft', 'nft')], [web(origin, 'Номера', 'nums', 'nums'), to('Мои ролики', 'mine', 'mine')]] : []),
+      ...(ok || p.friend || p.streak ? [[to('Ролик из текста', 'text', 'text'), ...(p.friend || p.streak || lite ? [to('Бонусы', 'bonus', 'bonus')] : [])]] : []),
       [to('Как сделать', 'how', 'how'), to('Помощь', 'help', 'help')], ...(ok ? [] : [[to('Мои ролики', 'mine', 'mine')]]),
       ...(boss ? [[{ text: 'Админка', icon: 'admin', web_app: { url: origin + '/?to=admin' }, style: 'primary' }]] : [])] };
   },
@@ -96,6 +99,15 @@ const VIEWS = { // (env, origin, кто, номер страницы, куда �
     const cut = s => { const a = [...(s || 'Ролик').replace(/\.\w+$/, '')]; return a.length > 26 ? a.slice(0, 25).join('') + '…' : a.join(''); };
     return { text: 'Мои ролики\n\nНажмите на ролик, и бот пришлёт его ещё раз. Они хранятся 30 дней.', kb: [...L.slice(n * 4 - 4, n * 4).map(v => [to(`${cut(v.name)} · ${short(v.at)}`, 'v:' + v.id)]), ...(all > 1 ? [pager('mine', n, all)] : []), back()] };
   },
+  // минуты: сколько осталось, ссылка для друга, серия дней
+  async bonus(env, origin, id) {
+    const [u, p, b, bot] = await Promise.all([getUser(env, id), plan(env), mine(env, id), botName(env)]), on = !!u && u.until > now(), n = row(b), next = STREAK.find(x => x[0] > n) || STREAK[0], c = p.friend ? await env.DB.prepare('SELECT COUNT(*) came, COALESCE(SUM(paid > 0), 0) done FROM bonus WHERE inviter = ?').bind(id).first() : {};
+    return { text: ['Бонусы', p.free ? `Сейчас студия бесплатная${b.bank ? `. На потом у вас ${mins(Math.round(b.bank / 60))}` : ', а минуты копятся на потом'}.` : on ? `Доступ открыт до ${date(u.until)}. Бонусные минуты прибавляются к нему.` : b.bank ? `Осталось: ${rest(b.bank)} в студии. Время идёт, только пока она открыта.` : fresh(p, b, u) ? `Попробуйте бесплатно: ${span(p.trial * 60)} в студии. Время пойдёт, когда вы её откроете.` : 'Сейчас минут нет.',
+      ...(p.friend ? [`Друзья\nОтправьте свою ссылку. Друг получит ${mins(p.friend)}, и вы столько же, когда он проведёт в студии три минуты. Друг должен быть новым. За сутки считаем не больше ${FRIENDS} друзей.${c.came ? `\nПришло: ${c.came}, засчитано: ${c.done}.` : ''}`] : []),
+      ...(p.streak ? [`Серия дней\n${n ? `Сейчас ${days(n)} подряд. Через ${days(n < 14 ? next[0] - n : 3)} получите ${mins(next[1])}.` : 'Заходите каждый день.'}\n${STREAK.map(([d, m]) => `${days(d)}: ${mins(m)}`).join('\n')}\nПосле двух недель серия начинается заново.`] : [])].join('\n\n'), heads: ['Друзья', 'Серия дней'],
+      kb: [...(p.friend ? [[{ text: 'Позвать друга', url: shareOf(bot, b, p), style: 'success', icon: 'bonus' }], [{ text: 'Скопировать ссылку', copy_text: { text: linkOf(bot, b) } }]] : []), back()] };
+  },
+  text: (env, origin) => ({ text: 'Ролик из текста\n\nПришлите сюда переписку одним сообщением, и она сразу станет роликом. В начале строки пишите, кто говорит:\n\nя: привет, что делаешь?\nон: зашёл подарить тебе кое-что\nон: подарок: мишка\nя: ого, спасибо!\n\nПодарком может быть мишка, сердце, роза, торт или NFT по названию. Номер страны: «номер: Япония». Ник, фото и тему поменяете в студии.', kb: [[web(origin, 'Написать в студии', 'text', 'text')], back()] }),
   help: () => ({ text: 'Помощь\n\nВыберите вопрос или напишите нам.', kb: [...FAQ.map((q, i) => [to(q[0], 'faq:' + (i + 1))]), [to('Написать нам', 'ask', 'ask'), to('Условия', 'terms')], back()] }),
   faq(env, origin, id, n) { const q = FAQ[page(n, FAQ.length) - 1]; return { text: q[0] + '\n\n' + q[1], kb: [[web(origin, q[2], q[3], q[3] || 'open', 'danger')], [to('Написать нам', 'ask', 'ask')], back('help')] }; },
   terms: (env, origin, id, n) => ({ text: TERMS[page(n, 2) - 1], kb: [pager('terms', page(n, 2), 2), back('help')] }),
@@ -116,14 +128,16 @@ const FREE = ['help', 'faq', 'terms']; // помощь открыта и без 
 /* ---------- подарок или NFT отдельным сообщением ---------- */
 const shots = new Map(); // номера картинок, которые Телеграм уже видел
 async function gift(env, origin, id, x) {
-  const kb = [[web(origin, 'Сделать ролик с ним', 'gift:' + x.id, 'open', 'danger')], HOME]; if (x.kind !== 'nft') return card(env, origin, id, { text: `${x.name}\n\nПодарок за ${x.stars} ${plural(x.stars, 'звезду', 'звезды', 'звёзд')}. Откройте его в студии и соберите ролик.`, kb });
-  const text = [`${x.name} #${x.num}`, '', ...[['Модель', x.model], ['Фон', x.backdrop], ['Узор', x.symbol]].filter(a => a[1]).map(a => a.join(': '))].join('\n'), cap = { chat_id: id, caption: text, caption_entities: bold(text) };
+  const shut = x.kind === 'nft' && await isShut(env, id, x.id), kb = shut ? [[to(ways(env).length ? 'Купить доступ' : 'Попросить доступ', ways(env).length ? 'buy' : 'ask')], HOME] : [[web(origin, 'Сделать ролик с ним', 'gift:' + x.id, 'open', 'danger')], HOME]; if (x.kind !== 'nft') return card(env, origin, id, { text: `${x.name}\n\nПодарок за ${x.stars} ${plural(x.stars, 'звезду', 'звезды', 'звёзд')}. Откройте его в студии и соберите ролик.`, kb });
+  const text = [`${x.name} #${x.num}`, '', ...[['Модель', x.model], ['Фон', x.backdrop], ['Узор', x.symbol]].filter(a => a[1]).map(a => a.join(': ')), ...(shut ? ['', 'Этот NFT откроется с полным доступом.'] : [])].join('\n'), cap = { chat_id: id, caption: text, caption_entities: bold(text) };
   try {
     const old = shots.get(x.id); if (old) try { return await put(env, 'sendPhoto', { ...cap, photo: old }, kb); } catch (e) { if (e.code !== 400) throw e; }
     const b = await picture(env, id, x.id), r = await put(env, 'sendPhoto', cap, kb, { photo: { data: b, name: x.id + '.webp', type: 'image/webp' } }), ph = (r.photo || []).at(-1); // картинку шлём файлом, без ссылок на чужой сайт
     if (ph) { if (shots.size > 500) shots.clear(); shots.set(x.id, ph.file_id); } return r;
   } catch (e) { if (e.code === 403) throw e; oops(env, 'картинка NFT', e); return put(env, 'sendMessage', { chat_id: id, text, entities: bold(text), link_preview_options: { is_disabled: true } }, kb); }
 }
+// человек на минутах: часть NFT под замком, и кнопка «Сделать ролик» его бы обманула
+async function isShut(env, id, x) { const p = await plan(env), u = await getUser(env, id); return !p.free && p.open > 0 && id !== +env.ADMIN_ID && !(u && u.until > now()) && (!await find(env, x) || (await locked(env, p.open)).has(x)); }
 async function byLink(env, origin, id, q) {
   tg(env, 'sendChatAction', { chat_id: id, action: 'upload_photo' }).catch(() => { });
   let x; try { x = await nft(env, id, q); } catch (e) { if (!e.status) oops(env, 'NFT', e); return put(env, 'sendMessage', { chat_id: id, text: e.status ? e.message : 'Не получилось загрузить NFT, попробуйте позже.' }, [HOME]); }
@@ -134,7 +148,7 @@ async function start(env, origin, id, q) {
   const m = /^(tpl|gift|nft)_([\w-]{1,60})$/.exec(q);
   if (m && m[1] === 'tpl') { const N = await names(env); if (Object.hasOwn(N, m[2])) return card(env, origin, id, { text: `${N[m[2]]}\n\nСценарий уже готов: впишите ник и свои слова, потом нажмите «Скачать».`, kb: [[web(origin, 'Открыть сценарий', 'tpl:' + m[2], 'open', 'danger')], HOME] }); }
   else if (m) { const x = await find(env, m[2]); return x ? gift(env, origin, id, x) : parse(m[2]) ? byLink(env, origin, id, m[2]) : show(env, origin, id, 'home'); }
-  if (['mine', 'help', 'how', 'buy'].includes(q)) return show(env, origin, id, q);
+  if (['mine', 'help', 'how', 'buy', 'bonus', 'text'].includes(q)) return show(env, origin, id, q);
   return show(env, origin, id, 'home', null, 0, false, /^(gifts|nft|nums)$/.test(q) ? q : '');
 }
 
@@ -142,6 +156,8 @@ async function start(env, origin, id, q) {
 const ASK = 'Напишите вопрос одним сообщением. Можно приложить скриншот.', FROM = /^(Ответ|Сообщение) от студии/, HEAD = /^Вопрос(?: (\d+))? · ID (\d+)\n/;
 const KIND = { photo: 'Фото', animation: 'Гифка', video: 'Видео', document: 'Файл', voice: 'Голосовое', video_note: 'Кружок', audio: 'Аудио', sticker: 'Стикер' };
 const inside = m => { const kind = Object.keys(KIND).find(k => m[k]); return kind ? { kind, file: kind === 'photo' ? m.photo.at(-1).file_id : m[kind].file_id, cap: !/note|sticker/.test(kind) } : { kind: 'text', file: null }; };
+const quiet = env => e => { if (e.code !== 403) oops(env, 'сообщение', e); }; // письмо не дошло — остальное всё равно делаем
+const talks = new Map(), awaitText = id => { if (talks.size > 5000) talks.clear(); talks.set(id, now() + 900); }; // кто открыл «Ролик из текста»: 15 минут ждём переписку
 const waiting = new Map(), albums = new Map(); // кто нажал «Написать нам» (15 минут) и чьи снимки пришли пачкой
 const ask = (env, id) => { if (waiting.size > 5000) waiting.clear(); waiting.set(id, now() + 900); return tg(env, 'sendMessage', { chat_id: id, text: ASK, reply_markup: { force_reply: true, input_field_placeholder: 'Что случилось?' } }); };
 async function question(env, m, text) {
@@ -169,7 +185,7 @@ async function reply(env, m, n, uid) {
 
 /* ---------- что видно до «Старта» и в профиле бота ---------- */
 export const ABOUT = {
-  cmds: [['start', 'Главная'], ['how', 'Как сделать ролик'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description })),
+  cmds: [['start', 'Главная'], ['how', 'Как сделать ролик'], ['text', 'Ролик из текста'], ['bonus', 'Бонусы и минуты'], ['mine', 'Мои ролики'], ['help', 'Помощь'], ['buy', 'Доступ и оплата'], ['terms', 'Условия'], ['id', 'Мой ID']].map(([command, description]) => ({ command, description })),
   boss: { command: 'admin', description: 'Админка' },
   text: 'Студия роликов-переписок с подарками, NFT и номерами стран.\n\nВыберите подарок, впишите свой ник и сообщения. Готовое видео в 1080p придёт сюда, в чат.\n\nПришлите ссылку на NFT, и он появится в вашем ролике.',
   short: 'Ролики-переписки с подарками, NFT и номерами стран. Готовое видео приходит в чат.'
@@ -187,8 +203,9 @@ async function pressed(env, origin, q) {
     await done('Включено'); return tg(env, 'editMessageText', { chat_id: id, message_id: m && m.message_id, text: `Готово. Без подписки на «${c.title}» студия не откроется. Вас это не касается.\n\nВыключить можно в админке или командой /sub off` }).catch(e => oops(env, 'подписка', e));
   }
   if (!boss && !FREE.includes(view) && d !== 'ask') { const L = await missing(env, id, p, d === 'sub'); if (L.length) { await done(d === 'sub' ? 'Подписки пока не видно. Подпишитесь и нажмите ещё раз' : '', d === 'sub'); return d === 'sub' ? undefined : gate(env, origin, id, L, m, step); } }
+  if (!p.pause) { const t = await day(env, id, p); if (t) await say(env, id, t + '.', [[to('Мои бонусы', 'bonus')]]).catch(e => oops(env, 'серия', e)); }
   if (d === 'sub') { await done('Готово, студия открыта'); return show(env, origin, id, 'home', m); }
-  if (view && Object.hasOwn(VIEWS, view)) { await done(); return show(env, origin, id, view, m, +n, !!step); }
+  if (view && Object.hasOwn(VIEWS, view)) { await done(); if (view === 'text') { waiting.delete(id); awaitText(id); } return show(env, origin, id, view, m, +n, !!step); }
   if (d === 'new') { await done(); return show(env, origin, id, 'home'); }
   if (d === 'ask') { await done(); return ask(env, id); }
   const lock = /^(shut|free):(\d{1,15})$/.exec(d); // письмо о попытке копирования: закрыть вход и открыть обратно
@@ -219,17 +236,21 @@ export async function onUpdate(env, origin, up) {
     return say(env, j.from.id, `Бот теперь админ канала «${j.chat.title || 'без названия'}».\n\nПускать в студию только его подписчиков?`, [[{ text: 'Включить', callback_data: 'op:' + j.chat.id, style: 'success' }]]);
   }
   const m = up.message; if (!m || !m.from || m.from.is_bot || m.chat.type !== 'private') return;
-  const id = m.from.id, boss = id === +env.ADMIN_ID, body = m.text || m.caption || '', [c0, ...a] = (m.text || '').trim().split(/\s+/), cmd = c0[0] === '/' ? c0.split('@')[0].toLowerCase() : '', re = m.reply_to_message, was = re && (re.text || re.caption) || '', p = await plan(env);
-  await addUser(env, id, nameOf(m.from)).run(); if (cmd) await log(env, id, 'bot', cmd + (cmd === '/start' && /^[\w-]{1,64}$/.test(a[0] || '') ? ' ' + a[0] : ''));
+  const id = m.from.id, boss = id === +env.ADMIN_ID, body = m.text || m.caption || '', [c0, ...a] = (m.text || '').trim().split(/\s+/), cmd = c0[0] === '/' ? c0.split('@')[0].toLowerCase() : '', re = m.reply_to_message, was = re && (re.text || re.caption) || '', p = await plan(env), ref = cmd === '/start' && (/^r_([0-9a-f]{10})$/.exec(a[0] || '') || [])[1], first = ref && !await getUser(env, id);
+  await addUser(env, id, nameOf(m.from)).run(); if (ref) { const t = await invited(env, id, ref, first, p); if (t) await say(env, id, t).catch(quiet(env)); } // до проверки подписки: иначе приглашение потеряется
+  if (cmd) waiting.delete(id); if (cmd) await log(env, id, 'bot', cmd + (cmd === '/start' && /^[\w-]{1,64}$/.test(a[0] || '') ? ' ' + a[0] : ''));
   if (boss) { if (cmd && await admin(env, origin, id, cmd, a) !== false) return; const q = HEAD.exec(was); if (q) return reply(env, m, +q[1], +q[2]); }
   else if (p.pause) return again(id) ? undefined : closed(env, origin, id, p);
-  if (!boss && (!cmd || ['/start', '/mine', '/how', '/buy'].includes(cmd)) && !(/^Напишите вопрос/.test(was) || FROM.test(was) || waiting.get(id) > now() || albums.has(m.media_group_id))) { const L = await missing(env, id, p); if (L.length) return again(id) ? undefined : gate(env, origin, id, L); }
+  if (!boss && (!cmd || ['/start', '/mine', '/how', '/buy', '/text', '/bonus'].includes(cmd)) && !(/^Напишите вопрос/.test(was) || FROM.test(was) || waiting.get(id) > now() || albums.has(m.media_group_id))) { const L = await missing(env, id, p); if (L.length) return again(id) ? undefined : gate(env, origin, id, L); }
+  const gift = await day(env, id, p); if (gift) await say(env, id, gift + '.', [[to('Мои бонусы', 'bonus')]]).catch(quiet(env));
   if (cmd === '/start') return start(env, origin, id, a[0] || '');
-  if (['/mine', '/how', '/terms', '/buy'].includes(cmd)) return show(env, origin, id, cmd.slice(1));
+  if (cmd === '/text') awaitText(id); if (['/mine', '/how', '/terms', '/buy', '/text', '/bonus'].includes(cmd)) return show(env, origin, id, cmd.slice(1));
   if (cmd === '/id') return say(env, id, 'Ваш ID: ' + id);
   if (['/help', '/paysupport', '/support'].includes(cmd)) return a.length ? question(env, m, a.join(' ')) : show(env, origin, id, 'help');
   if (!cmd && (/^Напишите вопрос/.test(was) || (!boss && FROM.test(was)) || waiting.get(id) > now() || albums.has(m.media_group_id))) return question(env, m, body);
+  const hot = talks.get(id) > now(); if (!cmd && m.text && isTalk(m.text, hot)) { talks.delete(id); await log(env, id, 'bot', 'talk'); return card(env, origin, id, { text: 'Ролик из текста\n\nСобрали из вашей переписки. Откройте и проверьте: ник, фото, тему и подарки можно поменять.', kb: [[web(origin, 'Открыть ролик', 'text:' + await keepText(env, id, m.text), 'open', 'danger')], HOME] }); }
   // ссылка может быть спрятана под словом или прийти в пересланном сообщении
   const hidden = [...(m.entities || []), ...(m.caption_entities || [])].map(e => e.url).filter(Boolean).join(' '), link = linkIn(body) || linkIn(hidden) || (/^[^\n]{3,60}[#№]\s*\d{1,7}$|^[a-z0-9]{3,40}-\d{1,7}$/i.test(body.trim()) && parse(body)); if (link && !cmd) { await log(env, id, 'bot', 'link'); return byLink(env, origin, id, link); }
+  if (hot && m.text && !cmd) return say(env, id, 'Не вижу, кто говорит. Начинайте каждую строку так:\n\nя: привет\nон: держи подарок\nон: подарок: мишка\n\nПришлите переписку ещё раз одним сообщением.', [HOME]);
   if (!again(id)) return show(env, origin, id, 'home');
 }

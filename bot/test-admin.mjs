@@ -57,6 +57,8 @@ function stand(db) { // то, чего не даёт счётчик: вопро�
   const N = db.prepare('INSERT INTO posts (at, text, btn, total, sent, failed, last, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'); N.run(t - 9 * DAY, 'Новые сценарии уже в студии: мишки-ангелы и номера во льду.', 'Открыть студию', 301, 288, 13, 1, 2); N.run(t - 2 * DAY - 7000, 'В студии появились коллекционные номера с узором. Откройте сценарий «NFT-номера» и поменяйте страны.', 'Открыть студию', 412, 391, 21, 1, 2);
   const X = db.prepare('INSERT INTO orders (id, uid, prov, ext, url, cents, days, at, done, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'); [3, 20, 47, 71].forEach((h, i) => X.run('o' + i, who(i * 2), i % 2 ? 'xr' : 'cb', 'x', 'x', 50, 7, t - h * 3600, i === 3 ? 2 : 1, t - h * 3600)); db.prepare('UPDATE users SET until = ? WHERE id IN (?, ?, ?)').run(t + 5 * DAY, who(0), who(2), who(4));
   db.prepare('INSERT INTO outages (at, till) VALUES (?, ?), (?, ?)').run(t - 3 * DAY - 4000, t - 3 * DAY - 1480, t - 11 * DAY, t - 11 * DAY + 420); db.prepare('INSERT INTO bans (uid, at) VALUES (?, ?), (?, ?)').run(who(7), t - DAY, who(11), t - 5 * DAY);
+  // бонусы: проба, друзья, серии дней
+  const B = db.prepare('INSERT OR REPLACE INTO bonus (uid, code, bank, trial, inviter, paid, sday, sn) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'), today = Math.floor((t + 3 * 3600) / DAY), man = i => L[L.length - 4 - i].id; for (let i = 0; i < 60; i++) B.run(man(i), 'stand' + i, i % 3 ? 0 : 60 * (5 + i), i % 5 ? t : 0, i > 8 && i % 4 ? man([0, 0, 0, 2, 2, 5][i % 6]) : 0, i % 4 === 1 ? t : 0, today, 1 + i % 9);
   // лента: заходы сегодняшних людей
   const A = db.prepare('INSERT INTO acts (uid, at, k, v, n) VALUES (?, ?, ?, ?, ?)'), S = db.prepare('INSERT OR REPLACE INTO times (d, uid, s) VALUES (?, ?, ?)'), D = Math.floor((t + 3 * 3600) / DAY), W = [
     [['page', 'songs'], ['song', 'nftnum'], ['new', 'nftnum'], ['theme', 'Чёрный'], ['nick'], ['face'], ['play', '', 4], ['add', 'Номер: Япония'], ['make', '1080p, 60 к/с, 14 с'], ['made', 'за 31 с, 9.4 МБ'], ['save'], ['tiktok']],
@@ -68,7 +70,7 @@ function stand(db) { // то, чего не даёт счётчик: вопро�
 }
 
 /* ---------- сервер ---------- */
-spawnSync(process.execPath, ['pack.mjs'], { stdio: 'inherit' });
+if (!process.env.NOPACK) spawnSync(process.execPath, ['pack.mjs'], { stdio: 'inherit' });
 const dir = mkdtempSync(join(tmpdir(), 'cove-adm-')), w = spawn(process.execPath, ['--no-warnings', 'fps/index.js'], { stdio: 'pipe', env: { ...E, BOT_TOKEN: TOKEN, HOOK_SECRET: 'hs', SIGN_KEY: 'sk', ADMIN_ID: '1', TG_API: 'http://127.0.0.1:' + TP, CB_API: 'http://127.0.0.1:' + TP + '/cb', CRYPTOBOT: 'K', SERVER_PORT: String(TP + 1), PUBLIC_URL: O, DATA_DIR: dir, NO_POLL: '1', TEST: '1' } });
 let out = ''; w.stdout.on('data', x => out += x); w.stderr.on('data', x => out += x);
 const init = id => { const p = { auth_date: String(T()), query_id: 'q', user: JSON.stringify({ id, first_name: 'Т' + id }) }, s = Object.entries(p).map(([k, v]) => k + '=' + v).sort().join('\n'); p.hash = createHmac('sha256', createHmac('sha256', 'WebAppData').update(TOKEN).digest()).update(s).digest('hex'); return new URLSearchParams(p).toString(); };

@@ -2,12 +2,13 @@
 import { DAY, enc, wait, json, hmac, hex, same, dayOf, rnd, mark, keyOf, cookie, apiBase, tg, say, tell, oops, botName, getUser, addUser, plan, usd, days, date, nameOf, mb, now } from './base.js';
 import { PAY, ways, order, settle } from './pay.js';
 import { desk } from './boss.js';
-import { answer, serve } from './gifts.js';
-import { onUpdate, names, PAUSE } from './menu.js';
+import { answer, serve, locked } from './gifts.js';
+import { onUpdate, names, show, PAUSE } from './menu.js';
 import { missing } from './sub.js';
 import { log, take, spent, pass, fits, naked, copied, greedy, tool, sneak, TAKE } from './acts.js';
+import { mine, trial, burn, friend, day, note, noted, draft, sweep, mins, shareOf } from './bonus.js';
 export { settle, PAY } from './pay.js';
-const MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
+const asked = new Map(), MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
 const OPEN = f => /^[\w-]+\.css$/.test(f) || ['index.html', 's.js', 'covesms.jpg', 'flags.png', 'lot.js'].includes(f);
 
 // с чего человек зашёл: модель есть у Android, iPhone сообщает только версию iOS
@@ -22,18 +23,19 @@ function device(ua) {
 /* ---------- вход: ключ лежит в cookie устройства, в адресе его нет; у человека открыт один вход ---------- */
 async function whoIs(env, req, slack = 0) { // slack — сколько секунд после конца доступа ещё пускаем: досдать готовый ролик
   const c = cookie(req); if (!c) return null;
-  const s = await env.DB.prepare('SELECT s.uid, u.until FROM sessions s JOIN users u ON u.id = s.uid WHERE s.id = ?1 AND s.live = 1 AND s.at > ?2 AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.uid = s.uid)').bind(await keyOf(env, c), now() - DAY).first();
-  return s && (s.uid === +env.ADMIN_ID || s.until > now() - slack || (await plan(env)).free) ? s.uid : null;
+  const s = await env.DB.prepare('SELECT s.uid, u.until, COALESCE(m.bank, 0) bank, COALESCE(m.at, 0) at FROM sessions s JOIN users u ON u.id = s.uid LEFT JOIN bonus m ON m.uid = s.uid WHERE s.id = ?1 AND s.live = 1 AND s.at > ?2 AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.uid = s.uid)').bind(await keyOf(env, c), now() - DAY).first();
+  if (!s) return null; if (s.uid === +env.ADMIN_ID || s.until > now() - slack) return { uid: s.uid }; const p = await plan(env); if (p.free) return { uid: s.uid };
+  return s.bank > 0 || (slack && s.at > now() - slack) || await trial(env, s.uid, p, s) ? { uid: s.uid, lite: true, open: p.open } : null; // lite — студия открыта на минуты из банка, часть NFT под замком
 }
 // почему не пустили: от этого зависит, что человек увидит в студии
-const WHY = { other: 'Студия открыта на другом устройстве', end: 'Доступ закончился', old: 'Войдите ещё раз', ban: 'Вход закрыт', sub: 'Подпишитесь на канал' };
+const WHY = { other: 'Студия открыта на другом устройстве', end: 'Доступ закончился', mins: 'Минуты закончились', old: 'Войдите ещё раз', ban: 'Вход закрыт', sub: 'Подпишитесь на канал' };
 async function reason(env, req) {
-  const c = cookie(req), s = c && await env.DB.prepare('SELECT s.live, s.at, EXISTS (SELECT 1 FROM bans b WHERE b.uid = s.uid) shut FROM sessions s WHERE s.id = ?').bind(await keyOf(env, c)).first();
-  return !s ? 'old' : s.shut ? 'ban' : !s.live ? 'other' : s.at <= now() - DAY ? 'old' : 'end';
+  const c = cookie(req), s = c && await env.DB.prepare('SELECT s.live, s.at, EXISTS (SELECT 1 FROM bans b WHERE b.uid = s.uid) shut, u.until, COALESCE(m.at, 0) used FROM sessions s JOIN users u ON u.id = s.uid LEFT JOIN bonus m ON m.uid = s.uid WHERE s.id = ?').bind(await keyOf(env, c)).first();
+  return !s ? 'old' : s.shut ? 'ban' : !s.live ? 'other' : s.at <= now() - DAY ? 'old' : s.used > s.until ? 'mins' : 'end';
 }
 async function openSession(env, req, uid) {
   await env.DB.prepare('INSERT INTO visits (d, uid) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(dayOf(now()), uid).run(); await log(env, uid, 'enter', device(req.headers.get('user-agent')));
-  if (await whoIs(env, req) === uid) return json({ url: '/studio/' });
+  note(uid, await day(env, uid, await plan(env))); if ((await whoIs(env, req) || {}).uid === uid) return json({ url: '/studio/' });
   const t = now(), v = rnd(), n = (await env.DB.prepare('SELECT COUNT(*) n FROM sessions WHERE uid = ? AND at > ?').bind(uid, t - DAY).first()).n;
   if (n >= LOGINS) return json({ error: 'Слишком много входов за сутки. Доступ рассчитан на одного человека. Попробуйте завтра или напишите нам в боте: «Помощь».' }, 429);
   await env.DB.batch([env.DB.prepare('UPDATE sessions SET live = 0 WHERE uid = ?').bind(uid), env.DB.prepare('INSERT INTO sessions (id, uid, at, seen, dev) VALUES (?1, ?2, ?3, ?3, ?4)').bind(await keyOf(env, v), uid, t, device(req.headers.get('user-agent')))]);
@@ -125,7 +127,7 @@ export default {
     if (path === '/api/copy' && req.method === 'GET') { await copied(env, url.searchParams).catch(e => oops(env, 'чужая копия', e)); return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } }); }
     const ad = /^\/admin(?:\/(.*))?$/.exec(path);
     if (ad) {
-      const boss = +env.ADMIN_ID && await whoIs(env, req) === +env.ADMIN_ID, f = ad[1]; if (!boss) return f ? json({ error: 'Откройте админку из бота' }, 403) : Response.redirect(url.origin + '/', 302);
+      const boss = +env.ADMIN_ID && (await whoIs(env, req) || {}).uid === +env.ADMIN_ID, f = ad[1]; if (!boss) return f ? json({ error: 'Откройте админку из бота' }, 403) : Response.redirect(url.origin + '/', 302);
       if (f === undefined) return Response.redirect(url.origin + '/admin/', 302);
       return desk(env, req, url, f);
     }
@@ -135,9 +137,9 @@ export default {
       await addUser(env, user.id, nameOf(user)).run(); const p = await plan(env); if (p.pause && user.id !== +env.ADMIN_ID) return json({ pause: p.pauseText || PAUSE });
       if (await env.DB.prepare('SELECT 1 x FROM bans WHERE uid = ?').bind(user.id).first()) return json({ error: 'Вход закрыт владельцем студии. Если это ошибка, нажмите «Помощь» в боте.', why: 'ban' }, 403);
       const need = await missing(env, user.id, p); if (need.length) return json({ subs: need.map(c => ({ title: c.title, url: c.url })) });
-      const u = await getUser(env, user.id);
-      if (p.free || u.until > now() || user.id === +env.ADMIN_ID) return openSession(env, req, user.id);
-      return json({ price: usd(p.cents), days: days(p.days), had: !!(u && u.until), pay: ways(env) });
+      const u = await getUser(env, user.id); if (!p.free && user.id !== +env.ADMIN_ID) await trial(env, user.id, p, u); note(user.id, await day(env, user.id, p)); const b = await mine(env, user.id); // серию считаем до проверки минут: она сама может их принести
+      if (p.free || u.until > now() || b.bank > 0 || user.id === +env.ADMIN_ID) return openSession(env, req, user.id);
+      const bot = p.friend ? await botName(env).catch(e => oops(env, 'имя бота', e)) : ''; return json({ price: usd(p.cents), days: days(p.days), had: !!u.until, over: b.at > u.until, pay: ways(env), ...(bot ? { friend: { m: mins(p.friend), url: shareOf(bot, b, p) } } : {}) });
     }
     if (path === '/api/pay' && req.method === 'POST') {
       const b = await req.json().catch(() => ({})), user = await readInit(env, String(b.init || ''));
@@ -148,26 +150,33 @@ export default {
     }
     const m = /^\/studio\/((?:gifts\/)?[^/]*)$/.exec(path);
     if (m) {
-      const f = m[1] || 'index.html', uid = await whoIs(env, req, f === 'send' && req.method === 'POST' ? 900 : 0);
+      const f = m[1] || 'index.html', w = await whoIs(env, req, f === 'send' && req.method === 'POST' ? 900 : 0), uid = w && w.uid, lite = !!(w && w.lite);
       if (!uid) { if (f === 'index.html') return Response.redirect(url.origin + '/' + url.search, 302); const why = await reason(env, req); return json({ error: WHY[why], why }, 403); }
       if (req.method === 'POST') {
         const from = req.headers.get('origin'); if (from && from !== url.origin) return json({ error: 'Нельзя' }, 403);
         if (f === 'send') return sendVideo(req, env, uid, url);
         if (f === 'log') { await take(env, uid, await req.json().catch(() => null), url.origin); return json({ ok: true }); }
+        if (f === 'card') { // кнопка в студии: показать в чате оплату или бонусы
+          const v = (await req.json().catch(() => null) || {}).view, t = Date.now(); if (!['buy', 'bonus'].includes(v) || t - (asked.get(uid) || 0) < 4000) return json({ ok: true }); if (asked.size > 5000) asked.clear(); asked.set(uid, t);
+          try { await show(env, url.origin, uid, v); return json({ ok: true }); } catch (e) { asked.delete(uid); if (e.code !== 403) oops(env, 'карточка из студии', e); return json({ error: 'Откройте чат с ботом и нажмите «Старт»' }, 409); }
+        }
         if (f === 'ping') {
           const b = await req.json().catch(() => null), tpl = b && typeof b.tpl === 'string' && /^[\w-]{0,40}$/.test(b.tpl) ? b.tpl : null, key = await keyOf(env, cookie(req)), seen = env.DB.prepare('UPDATE sessions SET seen = ? WHERE id = ?').bind(now(), key);
-          await env.DB.batch([spent(env, key), seen, ...(tpl === null ? [] : [env.DB.prepare('INSERT INTO doing (uid, tpl, at) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET tpl = ?2, at = ?3').bind(uid, tpl, now())])]);
+          await env.DB.batch([spent(env, key), ...(lite ? [burn(env, uid, key)] : []), seen, ...(tpl === null ? [] : [env.DB.prepare('INSERT INTO doing (uid, tpl, at) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET tpl = ?2, at = ?3').bind(uid, tpl, now())])]);
           const p = await plan(env); if ((await missing(env, uid, p)).length) return json({ error: WHY.sub, why: 'sub' }, 403);
-          const until = p.free || uid === +env.ADMIN_ID ? 0 : ((await getUser(env, uid)) || {}).until || 0; // left — сколько секунд осталось: студия закроется минута в минуту
-          return json({ ok: true, ...(until ? { left: until - now() } : {}), copy: p.copy > 0 && uid !== +env.ADMIN_ID, ...(uid === +env.ADMIN_ID ? { boss: 1 } : {}) });
+          note(uid, await day(env, uid, p)); await friend(env, uid, p).catch(e => oops(env, 'друг', e)); const boss = uid === +env.ADMIN_ID, until = p.free || boss ? 0 : ((await getUser(env, uid)) || {}).until || 0, bank = lite ? (await mine(env, uid)).bank : 0, t = noted(uid); // left — сколько секунд осталось: студия закроется минута в минуту
+          if (lite && !bank && until <= now()) return json({ error: WHY.mins, why: 'mins' }, 403);
+          return json({ ok: true, ...(until > now() ? { left: until - now() } : bank ? { left: bank, lite: 1, locks: w.open > 0 ? 1 : 0 } : {}), ...(t ? { note: t } : {}), copy: p.copy > 0 && uid !== +env.ADMIN_ID, ...(uid === +env.ADMIN_ID ? { boss: 1 } : {}) });
         }
       }
       // файлы студии по одному, мимо страницы: не отдаём и показываем хозяину
       if (req.method === 'GET' && tool(req)) { await log(env, uid, 'copy', 'программа для скачивания'); await sneak(env, url.origin, uid, 'программа для скачивания сайтов'); return new Response('© Cove, @covesms. Студия открывается только из бота.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
       if (req.method === 'GET' && f !== 'index.html' && (naked(req) || (f === 's.js' && !await fits(env, uid, url.searchParams.get('k'))))) { await log(env, uid, 'copy', 'открыт файл ' + f); await sneak(env, url.origin, uid, 'открывал файл студии ' + f); return new Response('© Cove, @covesms. Файлы студии отдельно не открываются.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
       if (req.method === 'GET' && f.startsWith('gifts/') && greedy(env, uid, f.slice(6))) { await log(env, uid, 'copy', 'скачивал подарки подряд'); await sneak(env, url.origin, uid, `скачивал подарки подряд, больше ${TAKE} за час`); return json({ error: 'Слишком много подарков подряд. Продолжите через час' }, 429); }
-      if (req.method === 'GET' && f.startsWith('gifts/')) return serve(env, uid, f.slice(6), req);
-      if (req.method === 'GET' && f === 'nft') return answer(env, uid, url.searchParams.get('q'));
+      const lock = lite && req.method === 'GET' && (f === 'nft' || f.startsWith('gifts/')) ? await locked(env, w.open) : null;
+      if (req.method === 'GET' && f.startsWith('gifts/')) return serve(env, uid, f.slice(6), req, lock);
+      if (req.method === 'GET' && f === 'nft') return answer(env, uid, url.searchParams.get('q'), lock);
+      if (req.method === 'GET' && f === 'draft') return draft(env, uid, url.searchParams.get('id'));
       if (req.method !== 'GET' || !OPEN(f)) return new Response('Не найдено', { status: 404 });
       if (f === 'index.html' && (await missing(env, uid, await plan(env))).length) return Response.redirect(url.origin + '/' + url.search, 302);
       const r = await asset(f), h = new Headers(r.headers);
@@ -183,7 +192,7 @@ export default {
   async scheduled(ev, env) {
     const t = now(), p = await plan(env);
     await settle(env, env.PUBLIC_URL || '', DAY);
-    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM orders WHERE done = 0 AND at < ?').bind(t - 7 * DAY), env.DB.prepare('DELETE FROM visits WHERE d < ?').bind(dayOf(t) - 120), env.DB.prepare('UPDATE videos SET file = NULL WHERE at < ? AND file IS NOT NULL').bind(t - 30 * DAY), env.DB.prepare('UPDATE made SET thumb = NULL WHERE thumb IS NOT NULL AND id IN (SELECT id FROM videos WHERE file IS NULL)'), env.DB.prepare('DELETE FROM doing WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM acts WHERE at < ?').bind(t - 30 * DAY), env.DB.prepare('DELETE FROM times WHERE d < ?').bind(dayOf(t) - 120)]);
+    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM orders WHERE done = 0 AND at < ?').bind(t - 7 * DAY), env.DB.prepare('DELETE FROM visits WHERE d < ?').bind(dayOf(t) - 120), env.DB.prepare('UPDATE videos SET file = NULL WHERE at < ? AND file IS NOT NULL').bind(t - 30 * DAY), env.DB.prepare('UPDATE made SET thumb = NULL WHERE thumb IS NOT NULL AND id IN (SELECT id FROM videos WHERE file IS NULL)'), env.DB.prepare('DELETE FROM doing WHERE at < ?').bind(t - 2 * DAY), env.DB.prepare('DELETE FROM acts WHERE at < ?').bind(t - 30 * DAY), env.DB.prepare('DELETE FROM times WHERE d < ?').bind(dayOf(t) - 120), sweep(env, t)]);
     if (p.free) return; // пока бесплатно, напоминать не о чем
     const { results } = await env.DB.prepare('SELECT id, until FROM users WHERE reminded = 0 AND until > ?1 AND until <= ?2 LIMIT 40').bind(t, t + DAY).all();
     for (const u of results) {

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { minify } from 'terser';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), out = join(here, 'site');
-let html = readFileSync(join(root, 'index.html'), 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '');
+let html = readFileSync(join(root, 'index.html'), 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '').replace(/<!-- own -->[\s\S]*?<!-- \/own -->\n?/g, ''); // что нужно только хозяину, в студию для всех не идёт
 // что входит в студию, решает index.html: новый файл в нём попадёт в сборку сам, а чего ещё нет на диске — пропускаем с предупреждением
 const has = f => existsSync(join(root, f)) || (console.warn('! В index.html есть ' + f + ', а файла нет: пропускаю'), false);
 const tags = [...html.matchAll(/<script src="([\w-]+\.js)"><\/script>\n?/g)], JS = tags.map(m => m[1]).filter(has), CSS = [...html.matchAll(/<link rel="stylesheet" href="([\w-]+\.css)">/g)].map(m => m[1]).filter(has);
@@ -34,6 +34,7 @@ const min = await minify(`(function () {\n${code}\n})();`, { // общая об�
 for (const x of ['cv0000000000000000', 'cvhost.invalid']) if (!min.code.includes(x)) throw new Error('Пропала метка ' + x);
 if (/Зелёный чат|Солнечный|#d3c6f7|Маджента|Ультра|#c914d6/.test(min.code)) throw new Error('Темы хозяина не вырезались');
 if (/Не ошибись с выбором"|Ты приснился|Last Christmas|КИРПИЧ|1001 мишка|ты же подписан на меня|хочу сделать тебе подарок/.test(min.code)) throw new Error('Сценарии хозяина не вырезались');
+if (/Повтор по кругу|Пост в канал|Лучшие /.test(min.code) || /best\.(js|css)/.test(html)) throw new Error('В сборку попало то, что нужно только хозяину');
 const LAW = '© 2026 Cove (@covesms). Все права защищены. Код, дизайн и тексты студии нельзя копировать, переделывать и использовать для обучения нейросетей без письменного разрешения автора. All rights reserved: no copying, derivative works or AI training without written permission.';
 writeFileSync(join(out, 's.js'), `/*! ${LAW} */\n` + min.code);
 // из стилей и страницы убираем пояснения и переносы: по ним легче разобраться, как всё устроено

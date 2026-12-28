@@ -107,7 +107,7 @@
   async function hear(blob) { const s = await sound(blob), a = await analyze(s.x, s.sr); if (!a) throw new Error('В этом файле слишком мало звука: нужна музыка хотя бы на пару секунд.'); return Object.assign(s, { a }); }
 
   /* ---------- подарки: наборы ---------- */
-  const A = () => window.APP, G = () => window.GIFTS, $ = id => document.getElementById(id), BEARS = { id: 'bear', name: 'Мишки' }, sets = () => [BEARS, ...(G().SETS || [])], inSet = id => id === 'bear' ? G().list.filter(g => g.name === 'Toy Bear') : G().set(id);
+  const A = () => window.APP, G = () => window.GIFTS, $ = id => document.getElementById(id), BEARS = { id: 'bear', name: 'Мишки' }, sets = () => [BEARS, ...(G().SETS || [])], inSet = id => (id === 'bear' ? G().list.filter(g => g.name === 'Toy Bear') : G().set(id)).filter(g => !g.lock), first = id => inSet(id).length ? id : (sets().find(q => inSet(q.id).length) || BEARS).id;
   function choose(id, n, seed = 1) { // разные подряд: одинаковые названия не стоят рядом, пока есть из чего выбрать
     let h = seed * 7919 + 13; const rnd = () => (h = h * 16807 % 2147483647) / 2147483647, L = inSet(id).map(g => [rnd(), g]).sort((a, b) => a[0] - b[0]).map(q => q[1]), out = []; if (!L.length) return out; let pool = L.slice();
     while (out.length < n) { if (!pool.length) pool = L.slice(); const seen = out.slice(-6).map(g => g.name); let i = pool.findIndex(g => !seen.includes(g.name)); if (i < 0) i = pool.findIndex(g => g !== out[out.length - 1]); out.push(pool.splice(Math.max(0, i), 1)[0]); }
@@ -127,7 +127,7 @@
   const LEAD = '<h2>Подарки в такт</h2>', isDlg = () => S && $('dlg').open && document.querySelector('.rh');
   const isGift = i => i.kind === 'nft', view = 6; // секунд звука на экране
   function open() {
-    if (!A()) return; A().stop(); halt(); S = { peak: 0, shift: 0, mode: 'each', from: 'start', add: 0, set: 'bear', seed: 1, v: 0, snd: false }; const L = sources(); L.length ? take(L[0]) : start();
+    if (!A()) return; A().stop(); halt(); S = { peak: 0, shift: 0, mode: 'each', from: 'start', add: 0, set: first('bear'), seed: 1, v: 0, snd: false }; const L = sources(); L.length ? take(L[0]) : start();
   }
   function sources() { // что уже есть в ролике
     const P = A().P, m = P.music, f = m && !m.preset && A().beat.media(m.id), o = P.over && A().beat.media(P.over.id), L = [];
@@ -248,7 +248,7 @@
   let Z = null; const LOOK = [/* own */['haze', 'doodle'], ['grape', 'doodle'], ['dawn', 'doodle'], ['iris', ''], ['magenta', ''], ['berry', 'doodle'], ['meadow', 'doodle'], ['cosmos', 'space'], /* /own */['sapphire', 'doodle'], ['black', 'space'], ['toneRed', 'doodle'], ['toneOrange', 'doodle'], ['toneMint', 'doodle'], ['toneBlue', 'doodle'], ['toneViolet', 'doodle'], ['tonePink', 'doodle']];
   async function spam() {
     if (!A()) return; A().stop(); halt(); S = null; if (G()) await G().ready; if (!G() || !G().list.length) { A().toast('Подарки не загрузились. Проверьте интернет'); return; }
-    const m = A().LS.get('cs.spam') || {}; Z = { text: m.text || 'ДАЙ ПОДАРОК', reply: m.reply ?? 'зря ты это начал', n: clamp(+m.n || 15, 3, 30), k: clamp(+m.k || 9, 3, 12), set: numOf(m.set) || sets().some(q => q.id === m.set) ? m.set : 'black', theme: LOOK.some(q => q[0] === m.theme) ? m.theme : LOOK[0][0], seed: 1, file: null, a: null };
+    const m = A().LS.get('cs.spam') || {}; Z = { text: m.text || 'ДАЙ ПОДАРОК', reply: m.reply ?? 'зря ты это начал', n: clamp(+m.n || 15, 3, 30), k: clamp(+m.k || 9, 3, 12), set: numOf(m.set) || sets().some(q => q.id === m.set) ? numOf(m.set) ? m.set : first(m.set) : first('black'), theme: LOOK.some(q => q[0] === m.theme) ? m.theme : LOOK[0][0], seed: 1, file: null, a: null };
     const T = window.CHAT.THEMES, bg = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`;
     A().dlg(`<div class="rh rh-z"><h2>Конструктор спама</h2><div class="rh-top"><div><label class="f" for="rhT">Что пишем</label><input type="text" id="rhT" value="${esc(Z.text)}" maxlength="60" autocomplete="off"><label class="f" for="rhA">Что ответят</label><input type="text" id="rhA" value="${esc(Z.reply)}" maxlength="80" placeholder="Без ответа" autocomplete="off"></div><canvas class="rh-pv" aria-hidden="true"></canvas></div>
     <div class="rh-r"><b>Сколько раз</b>${step('n', Z.n, 'Сколько раз написать')}</div>

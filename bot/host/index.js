@@ -1,7 +1,7 @@
 // Запуск бота на обычном Node-хостинге (FPS.MS и похожие): тот же worker.js, база в файле, команды — опросом Telegram
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -21,7 +21,7 @@ catch (e) {
   try { sql = new (await import('better-sqlite3')).default(join(data, 'bot.db')); }
   catch (e2) { console.error('Нужен Node.js 22 или новее. Сейчас ' + process.version + '. Поменяйте версию на вкладке Startup.'); process.exit(1); }
 }
-sql.exec('PRAGMA busy_timeout = 3000'); sql.exec('PRAGMA journal_mode = DELETE'); sql.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
+sql.exec('PRAGMA busy_timeout = 3000'); sql.exec('PRAGMA secure_delete = ON'); sql.exec('PRAGMA journal_mode = DELETE'); sql.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
 // тот же вид, что у базы Cloudflare: ?1, ?2 раскрываем в обычные ?
 function stmt(q, args = []) {
   const run = () => { const v = []; let n = 0; const s = q.replace(/\?(\d*)/g, (m, d) => { v.push(d ? args[+d - 1] : args[n++]); return '?'; }); return [sql.prepare(s), v]; };
@@ -101,8 +101,12 @@ async function publish() {
   await tg('setMyDescription', { description: ABOUT.text }).catch(() => { }); await tg('setMyShortDescription', { short_description: ABOUT.short }).catch(() => { });
   await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Студия', web_app: { url: base() + '/' } } });
 }
+// копия базы без присланных людьми переписок: мы обещаем, что их никто не видит
+function copyDb() {
+  const f = join(data, `copy-${randomBytes(4).toString('hex')}.db`), S = sql.constructor; try { sql.exec(`VACUUM INTO '${f.replace(/'/g, "''")}'`); const c = new S(f); try { c.exec('DROP TABLE IF EXISTS drafts; VACUUM'); } finally { c.close(); } return readFileSync(f); } finally { try { unlinkSync(f); } catch (e) { } }
+}
 env.backup = async () => { // копию базы хозяин просит командой /backup или кнопкой в пульте
-  const f = new FormData(); f.set('chat_id', String(env.ADMIN_ID)); f.set('caption', 'Копия базы: люди и оплаты'); f.set('document', new Blob([readFileSync(join(data, 'bot.db'))]), 'bot.db');
+  const f = new FormData(); f.set('chat_id', String(env.ADMIN_ID)); f.set('caption', 'Копия базы: люди и оплаты'); f.set('document', new Blob([copyDb()]), 'bot.db');
   const r = await (await fetch(`${E.TG_API || 'https://api.telegram.org'}/bot${token}/sendDocument`, { method: 'POST', body: f, signal: AbortSignal.timeout(60000) })).json(); if (!r.ok) throw new Error('sendDocument: ' + r.description);
 };
 // команды первого запуска: /owner код — кто хозяин, /url адрес — где открыт сайт

@@ -230,11 +230,15 @@
   }
 
   /* ---------- window.GIFTS ---------- */
-  const G = window.GIFTS = { list: [], source: 'none', onload: null, exact: false }, BY = new Map(), DATA = new Map(), PICS = new Map(), KEEP = new Set(), KEY = 'cs.nft', CALM = matchMedia('(prefers-reduced-motion: reduce)');
+  const G = window.GIFTS = { list: [], lite: false, source: 'none', onload: null, exact: false }, BY = new Map(), DATA = new Map(), PICS = new Map(), KEEP = new Set(), KEY = 'cs.nft', CALM = matchMedia('(prefers-reduced-motion: reduce)');
   const good = r => !!r && /^[a-z0-9-]{1,80}$/.test(r.id) && (r.kind === 'star' || r.kind === 'nft'), note = r => { if (good(r) && !BY.has(r.id)) BY.set(r.id, r); }, say = () => { if (G.onload) G.onload(); };
   const mem = () => { try { const L = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(L) ? L.filter(good) : []; } catch (e) { return []; } };
   const get = async (u, n) => { try { const r = await fetch(u); if (r.ok) return await r.json(); return null; } catch (e) { if (!n) return null; await new Promise(q => setTimeout(q, 900)); return get(u, n - 1); } };
-  G.ready = Promise.all([get('gifts/list.json', 1), window.MAMMOTH && MAMMOTH.ready]).then(([L]) => { L = Array.isArray(L) ? L.filter(good) : []; if (L.length) G.source = 'file'; const own = L.length ? mem().filter(r => !L.some(q => q.id === r.id)) : []; G.list = own.filter(r => !MINE.has(r.id)).concat(MINE.size && MAMMOTH.ok ? [...MINE.values()] : [], L); G.list.forEach(note); return G.list; });
+  G.ready = Promise.all([get('gifts/list.json', 1), window.MAMMOTH && MAMMOTH.ready]).then(([L]) => { L = Array.isArray(L) ? L.filter(good) : []; if (L.length) G.source = 'file'; const own = L.length ? mem().filter(r => !L.some(q => q.id === r.id)) : []; G.list = own.filter(r => !MINE.has(r.id)).concat(MINE.size && MAMMOTH.ok ? [...MINE.values()] : [], L); G.list.forEach(note); marks(L); return G.list; });
+  // без полного доступа часть NFT под замком: сервер помечает их в списке (lock). NFT, добавленные по ссылке раньше, тогда тоже ждут
+  function marks(L) { G.lite = L.some(g => g.lock); const by = new Map(L.map(g => [g.id, !!g.lock])); G.list.concat([...BY.values()]).forEach(g => { if (g.kind === 'nft' && !MINE.has(g.id) && (by.get(g.id) ?? G.lite)) g.lock = 1; else delete g.lock; }); }
+  G.relock = async want => { await G.ready; if (G.lite === !!want || G.asking) return; G.asking = true; const L = await get('gifts/list.json', 1); G.asking = false; if (!Array.isArray(L)) return; marks(L.filter(good)); DATA.forEach((d, id) => { if (d.bad) DATA.delete(id); }); say(); window.CATALOG?.fresh?.(); }; // доступ открыли или он кончился, пока студия открыта
+  G.shut = id => !!(BY.get(id) || {}).lock; G.open = () => G.lite ? G.list.filter(g => !g.lock) : G.list;
   // наборы NFT: по названию подарка или по фону. GIFTS.SETS — список, GIFTS.set('ny') — подарки набора
   G.SETS = [{ id: 'new', name: 'Новые', f: 1 }, ...(MINE.size ? [{ id: 'mammoth', name: 'Мамонты', n: /^Cove Mammoth$/ }] : []), { id: 'ny', name: 'Новый год', n: /^(Candy Cane|Ginger Cookie|Holiday Drink|Jingle Bells|Santa Hat|Sleigh Bell|Snow Globe|Snow Mittens|Spiced Wine|Winter Wreath|Xmas Stocking|Party Sparkler)$/ }, { id: 'black', name: 'Чёрные', b: /^Black$/ }, { id: 'onyx', name: 'Оникс', b: /^Onyx Black$/ },
     { id: 'gold', name: 'Золотые', b: /^(Pure Gold|Satin Gold|Mustard|Amber|Old Gold)$/ }, { id: 'pink', name: 'Розовые', b: /^(Raspberry|Rosewood|Fandango|Hot Pink|Mystic Pearl|Burgundy|Strawberry|Pastel Pink|Carmine)$/ }, { id: 'red', name: 'Красные', b: /^(Fire Engine|Tomato|Coral Red|Persimmon|Orange|Carrot Juice)$/ },
@@ -255,7 +259,7 @@
   G.load = id => {
     if (!/^[a-z0-9-]{1,80}$/.test(id)) return Promise.resolve(false); let d = DATA.get(id) || { a: null, p: null }; DATA.delete(id); DATA.set(id, d); if (d.a || d.p) return d.p || Promise.resolve(true);
     for (const [k, q] of DATA) { if (DATA.size <= 36) break; if (q.a && !KEEP.has(k)) DATA.delete(k); } // держим в памяти не больше трёх с половиной десятков, подарки открытого ролика не выбрасываем
-    if (MINE.has(id)) { d.a = new Own(MINE.get(id)); return d.p = MAMMOTH.ready; }
+    if (MINE.has(id)) { d.a = new Own(MINE.get(id)); return d.p = MAMMOTH.ready; } if (G.shut(id)) { d.bad = Date.now(); return Promise.resolve(false); }
     return d.p = file(id).then(J => { d.a = new Anim(J); d.p = null; say(); return true; }).catch(() => { d.p = null; d.bad = Date.now(); return false; });
   };
   G.media = id => { // картинка: для аватарок, миниатюр и пока анимация ещё едет

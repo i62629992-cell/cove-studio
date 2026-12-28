@@ -27,3 +27,9 @@ CREATE INDEX IF NOT EXISTS act_at ON acts (at);
 CREATE TABLE IF NOT EXISTS times (d INTEGER NOT NULL, uid INTEGER NOT NULL, s INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (d, uid));
 CREATE INDEX IF NOT EXISTS tim_uid ON times (uid);
 CREATE TABLE IF NOT EXISTS copies (host TEXT NOT NULL, uid INTEGER NOT NULL, at INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (host, uid));
+-- минуты в подарок: bank — секунд в студии без доступа, trial — когда дали пробу, code — ссылка-приглашение, inviter — кто привёл, paid — когда за него заплатили, sday и sn — серия дней
+CREATE TABLE IF NOT EXISTS bonus (uid INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, bank INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL DEFAULT 0, trial INTEGER NOT NULL DEFAULT 0, inviter INTEGER NOT NULL DEFAULT 0, paid INTEGER NOT NULL DEFAULT 0, sday INTEGER NOT NULL DEFAULT 0, sn INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS bon_by ON bonus (inviter, paid);
+-- «Ролик из текста»: переписка, которую человек прислал боту; живёт сутки
+CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, uid INTEGER NOT NULL, at INTEGER NOT NULL, text TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS dra_uid ON drafts (uid, at);

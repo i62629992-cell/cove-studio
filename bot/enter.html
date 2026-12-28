@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cove</title>
-<script>(function(){var d=true;try{d=localStorage.getItem("cs.ui")!=='"light"'}catch(e){}if(d)document.documentElement.classList.add("dark");document.write('<meta name="theme-color" content="'+(d?"#090b0f":"#eef3f8")+'">')})()</script>
+<script>(function(){var d=false;try{d=localStorage.getItem("cs.look")==='"dark"'}catch(e){}if(d)document.documentElement.classList.add("dark");document.write('<meta name="theme-color" content="'+(d?"#1e1d24":"#ffffff")+'">')})()</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#eef3f8;--pan:#fff;--fill:#e2e8ef;--ink:#16202b;--ink2:#3b4653;--mut:#66717e;--line:#dbe3ec;--link:#1f7ae0}
-.dark{color-scheme:dark;--bg:#090b0f;--pan:#12151b;--fill:#232833;--ink:#f4f6f9;--ink2:#c4cbd6;--mut:#8d97a6;--line:#262c37;--link:#5aa9ff}
+:root{color-scheme:light;--bg:#fff;--pan:#f4f3f7;--fill:#e9e7ee;--ink:#17151c;--ink2:#3d3a45;--mut:#67636f;--line:transparent;--link:#b84300;--sky:#d9d3f7}
+.dark{color-scheme:dark;--bg:#1e1d24;--pan:#35323d;--fill:#433f4d;--ink:#f7f5fa;--ink2:#d5d1dd;--mut:#aaa5b6;--link:#ffb06e;--sky:#35304f}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;align-items:center;justify-items:center;background:var(--bg);color:var(--ink);font:16px/1.45 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;padding:calc(48px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 main{width:100%;max-width:400px}
-#pic{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:22px;margin:0 0 24px;background:radial-gradient(circle at 66% 45%,#5286c2,#101a27 78%)}
+#pic{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:22px;margin:0 0 24px;background:var(--sky)}
 h1{margin:0 0 8px;font:600 21px/1.25 Unbounded,"Golos Text",system-ui,sans-serif;text-wrap:balance}
 p{margin:0;color:var(--ink2);text-wrap:pretty}
 #s{color:var(--mut);font-size:14px;margin-top:14px}
 #price{display:flex;align-items:baseline;gap:8px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--pan)}
 #price b{font:600 22px/1.1 Unbounded,"Golos Text",sans-serif}#price span{color:var(--mut)}
 #w{display:grid;gap:8px;margin-top:22px}#w:empty{display:none}
-#w>*{display:grid;place-items:center;width:100%;min-height:50px;border:0;border-radius:13px;padding:12px 18px;background:var(--fill);color:var(--ink);font:600 16px/1.2 "Golos Text",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
-#w>.hot{background:radial-gradient(circle at 50% 0%,#f0666a,#d93a40 70%);color:#fff}
+#w>*{display:grid;place-items:center;width:100%;min-height:54px;border:0;border-radius:27px;padding:12px 18px;background:var(--fill);color:var(--ink);font:600 16px/1.2 "Golos Text",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+#w>.hot{background:#ff7f24;color:#1e0e00}
 #w>:active{transform:scale(.97)}
 #w>:disabled{opacity:.55}
 :focus-visible{outline:2px solid var(--link);outline-offset:3px}
 .wait{text-align:center}.wait #pic{display:none}
-#bar{height:3px;width:132px;margin:18px auto 0;border-radius:3px;background:var(--fill);overflow:hidden}#bar::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:#e5484d;animation:go 1.1s cubic-bezier(.5,0,.5,1) infinite alternate}
+#bar{height:3px;width:132px;margin:18px auto 0;border-radius:3px;background:var(--fill);overflow:hidden}#bar::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:#ff7f24;animation:go 1.1s cubic-bezier(.5,0,.5,1) infinite alternate}
 main:not(.wait) #bar{display:none}
 @keyframes go{to{transform:translateX(88px)}}
 #top{position:fixed;inset:env(safe-area-inset-top) 0 auto;height:0}.ny-gar{position:absolute;left:0;top:0;height:34px;pointer-events:none}.ny-gar canvas{position:absolute;left:0;top:0}
@@ -76,7 +76,8 @@ async function enter(silent) {
   if (j.bot && init()) return show('stale', 'Откройте студию заново', 'Окно было открыто слишком давно. Закройте его и снова нажмите «Студия» в боте.', [['Закрыть', bye, true]]);
   if (j.bot) return show('out', 'Откройте из Телеграма', 'Студия работает внутри бота. Зайдите в него и нажмите «Открыть студию».', [['Перейти в бота', 'https://t.me/' + j.bot, true]]);
   if (!j.pay) return show(j.why || 'no', j.why === 'ban' ? 'Вход закрыт' : 'Не получилось открыть', j.why === 'ban' ? 'Если это ошибка, нажмите «Помощь» в боте.' : j.error || 'Попробуйте ещё раз.', j.why === 'ban' ? [['Вернуться в чат', bye]] : [['Попробовать снова', again, true]]);
-  show(j.had ? 'end' : 'need', j.had ? 'Доступ закончился' : 'Нужен доступ', j.had ? 'Ваши проекты на месте. Продлите доступ и продолжайте.' : j.pay.length ? 'Подарки, NFT и номера стран, готовое видео в 1080p.' : 'Доступ выдаёт владелец студии. Напишите в бот, и его откроют.', !j.pay.length ? [['Вернуться в чат', bye, true]] : j.pay.map((x, i) => ['Оплатить через ' + x.name, b => pay(x.id, b), !i]), j.pay.length ? 'Криптовалютой, один раз. Само ничего не спишется.' : '');
+  const inv = j.friend ? [[`Позвать друга: ${j.friend.m} в подарок`, () => { if (tg && tg.openTelegramLink) tg.openTelegramLink(j.friend.url); else window.open(j.friend.url, '_blank', 'noopener'); }, !j.pay.length]] : [], tail = j.friend ? ' Или позовите друга: минуты получите вы оба.' : '';
+  show(j.had ? 'end' : 'need', j.over ? 'Минуты закончились' : j.had ? 'Доступ закончился' : 'Нужен доступ', j.over ? 'Ваши проекты на месте. ' + (j.pay.length ? 'С полным доступом открыты все NFT и нет счёта минут.' : 'Полный доступ выдаёт владелец студии, напишите в бот.') + tail : j.had ? 'Ваши проекты на месте. Продлите доступ и продолжайте.' : j.pay.length ? 'Подарки, NFT и номера стран, готовое видео в 1080p.' : 'Доступ выдаёт владелец студии. Напишите в бот, и его откроют.', [...j.pay.map((x, i) => ['Оплатить через ' + x.name, b => pay(x.id, b), !i]), ...inv, ...(j.pay.length ? [] : [['Вернуться в чат', bye, !inv.length]])], j.pay.length ? 'Криптовалютой, один раз. Само ничего не спишется.' : '');
   $('price').hidden = !j.pay.length; $('price').firstChild.textContent = j.price; $('price').lastChild.textContent = 'за ' + j.days;
 }
 let waiting = 0; const check = () => enter(true).catch(() => { });
@@ -90,7 +91,7 @@ async function pay(way, b) {
   for (const x of all) x.disabled = false; b.textContent = t;
 }
 const offline = () => navigator.onLine === false ? show('net', 'Нет интернета', 'Проверьте связь и попробуйте ещё раз.', [['Попробовать снова', again, true]]) : show('net', 'Студия не отвечает', 'Похоже, ваш интернет не пускает на сайт студии. Включите VPN, а если он включён, выключите. Ещё можно сменить Wi-Fi на мобильный интернет.', [['Попробовать снова', again, true]]);
-document.addEventListener('visibilitychange', () => { if (state === 'sub' && !document.hidden) check(); }); // подписался в канале и вернулся: пускаем сами
+document.addEventListener('visibilitychange', () => { if (/^(sub|end|need)$/.test(state) && !document.hidden) check(); }); // подписался в канале и вернулся: пускаем сами
 addEventListener('online', () => { if (state === 'net') again(); });
 const paint = () => { const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); try { tg.setBackgroundColor(c); tg.setHeaderColor(c); } catch (e) { } };
 // внутри Телеграма адрес приходит с данными мини-приложения; в обычном браузере их нет

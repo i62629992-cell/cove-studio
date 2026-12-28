@@ -1,0 +1,13 @@
+/* best.css — повтор по кругу и лучшие ролики: только в студии хозяина */
+#bsCv{display:block;width:min(62%,250px);margin:12px auto 6px;border-radius:18px;background:var(--fill)}
+#bsCv.w{width:100%}
+#bsPost video{display:block;max-width:100%;max-height:34vh;margin:10px auto 4px;border-radius:16px}
+#bsPost textarea{min-height:128px;resize:vertical}
+.bs-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#bsPost a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+#bsPost a.btn[hidden]{display:none}
+.bs-st{position:absolute;left:0;top:0;width:48px!important;height:48px;display:grid!important;place-items:center;color:#fff!important}
+.bs-st svg{width:32px;height:32px;padding:6px;border-radius:50%;background:rgba(0,0,0,.55);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bs-st.on svg{fill:#ffc53d;stroke:#ffc53d}
+.tl-way:has(>:nth-child(9)):not(:has(>:nth-child(10))){grid-template-columns:repeat(3,minmax(0,1fr))}
+#bsPost>.row{margin-top:14px}#bsPost .hint,#bsLoop .hint{margin-bottom:12px}

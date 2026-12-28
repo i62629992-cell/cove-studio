@@ -720,7 +720,7 @@ function openProject(id, data) {
   pid = id; P = data || LS.get('cs.p.' + id) || demo();
   fix(P); window.GIFTS?.need(P);
   undo = []; redo = []; mk = null; t = 0; sel = first(); runIds.clear(); listRun.clear(); if (zoomWas) { PPS = zoomWas; zoomWas = 0; }
-  sheetOff(); save(true); all(); if (was) note(data ? 'new' : 'open', P.tpl || '');
+  sheetOff(); save(true); all(); $('tscroll').scrollLeft = 0; if (was) note(data ? 'new' : 'open', P.tpl || '');
 }
 // у некоторых тем свой узор и снег: ставим вместе с темой, а при смене темы убираем
 function setTheme(c, id) {
@@ -1034,7 +1034,7 @@ function tick(ts) {
     clockUi();
   } else draw();
   followHead();
-  if (t >= PL.total) { if (exporting) finishExport(); stop(); return; }
+  if (t >= PL.total) { if (!exporting && P.chat.loop && window.BEST) t = 0; else { if (exporting) finishExport(); stop(); return; } } // «по кругу»: ролик играет, пока его не остановят
   raf = requestAnimationFrame(tick);
 }
 function play() {
@@ -1066,14 +1066,14 @@ function followHead() {
 
 /* ---------- обновление интерфейса ---------- */
 function refresh(level) {
-  PL = C.plan(P); if (cold()) GIFTS.need(P);
+  stageTone(); PL = C.plan(P); if (cold()) GIFTS.need(P);
   if (t > PL.total) t = PL.total;
   draw(); renderTl();
   if (lt === 'script') renderList(); else if (level === 'all') renderLeft();
   if (level === 'all') renderRight();
   topUi();
 }
-function all() { PL = C.plan(P); renderLeft(); renderRight(); renderTl(); topUi(); draw(); }
+function all() { stageTone(); PL = C.plan(P); renderLeft(); renderRight(); renderTl(); topUi(); draw(); }
 const FR = { three: [3, 4, '3:4', 'крупно'], vertical: [9, 16, '9:16', 'весь экран'], square: [1, 1, '1:1', 'квадрат'], portrait: [4, 5, '4:5', 'лента'], wide: [16, 9, '16:9', 'компьютер'], tiktok: [9, 16, 'Кадр TikTok', 'с полосами'] };
 const frameIco = k => { const [a, b] = FR[k], s = 19 / Math.max(a, b), w = a * s, h = b * s, x = 12 - w / 2, y = 12 - h / 2; return `<svg viewBox="0 0 24 24"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.6"/>${k === 'tiktok' ? `<path d="M${x} ${y + 4}h${w}M${x} ${y + h - 4}h${w}"/>` : ''}</svg>`; };
 function topUi() {
@@ -1109,7 +1109,7 @@ function renderLeft() {
   const L = $('lbody'), y = L.scrollTop, x = L.querySelector('.strip')?.scrollLeft, same = L.dataset.lt === lt; L.hidden = lt === 'gifts'; $('gbody').hidden = lt !== 'gifts'; if (lt === 'gifts') return;
   L.dataset.lt = lt; L.classList.toggle('split', lt === 'script');
   if (lt === 'script') chatLeft(L); else if (lt === 'people') peopleLeft(L); else lookLeft(L, same ? x : undefined);
-  if (same) L.scrollTop = y;
+  L.scrollTop = same ? y : 0;
 }
 function chatLeft(L) {
   const v = $('cmp')?.value || '';
@@ -1175,7 +1175,7 @@ function fileBox(path, id, accept, empty) {
 
 /* ---------- лист «Добавить» ---------- */
 function plusSheet() {
-  const G = window.GIFTS?.list || [], a = G.find(g => g.kind === 'star'), n = G.find(g => g.kind === 'nft'), tb = ([at, i, l]) => `<button type="button" class="tb" ${at}><i>${ico(i)}</i>${l}</button>`;
+  const G = window.GIFTS?.list || [], a = G.find(g => g.kind === 'star'), n = G.find(g => g.kind === 'nft' && !g.lock), tb = ([at, i, l]) => `<button type="button" class="tb" ${at}><i>${ico(i)}</i>${l}</button>`;
   openSheet(`<div class="big3"><button type="button" data-act="gift:star" style="${bkOf('gift')}">${a ? `<img src="${esc(GIFTS.url(a.id))}" alt="">` : ''}<span>Подарок</span></button><button type="button" data-act="gift:nft" style="${bkOf('me')}">${n ? `<img class="full" src="${esc(GIFTS.url(n.id))}" alt="">` : ''}<span>NFT</span></button><button type="button" data-add="num" style="${bkOf('num')}"><canvas id="numPic"></canvas><span>Номер</span></button></div>
   ${window.WIDGETS ? `<div class="tg wd">${Object.keys(WIDGETS.KIND).map(k => `<button type="button" class="tb" data-add="${k}"><i style="background:${WCOL[k]}">${ico(k)}</i>${KINDS[k]}</button>`).join('')}</div>` : ''}
   <div class="tg">${[['data-act="addMedia"', 'photo', 'Фото или видео'], ['data-add="voice"', 'voice', 'Голосовое'], ['data-add="circle"', 'circle', 'Кружок'], ['data-add="sticker"', 'sticker', 'Стикер'],
@@ -1315,7 +1315,7 @@ function renderRight() {
     h += F.range('Сколько держать до следующего', 'it.hold', it.hold ?? (it.open !== '' ? 2.4 : 1.2), 0, 8, 0.1, ' с');
   }
   if (k === 'choice') {
-    const arts = [['avatar', 'Аватар отправителя (медальон)'], ...(window.GIFTS ? (GIFTS.list || []).map(g => ['gift:' + g.id, (g.kind === 'nft' ? 'NFT: ' : 'Подарок: ') + (g.name || g.id)]) : []), ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
+    const arts = [['avatar', 'Аватар отправителя (медальон)'], ...(window.GIFTS ? (GIFTS.list || []).filter(g => !g.lock || String(it.picks || '').includes(g.id)).map(g => ['gift:' + g.id, (g.kind === 'nft' ? 'NFT: ' : 'Подарок: ') + (g.name || g.id)]) : []), ...(window.ART ? ART.list.map(a => [a.id, a.name]) : []), ...window.FLAGS.list.map(f => ['flag:' + f.code, 'Флаг: ' + f.name])];
     const ids = String(it.picks || 'stocking,lamp,crystal').split(',');
     for (let i = 0; i < 3; i++) h += F.sel('Плитка ' + (i + 1), 'it.pick' + i, ids[i] || '', [['', '— нет —'], ...arts]);
     h += F.sel('Фон плиток', 'it.back', it.back || 'black', Object.entries(C.BACKS).map(([k2, v]) => [k2, v[0]]));
@@ -1623,7 +1623,7 @@ function goBack() {
   if (dlg.open) { if (!exporting) closeDlg(); } else if (BEAT) beatEnd(false); else if (sheet && mob()) sheetOff(); else if (isBig()) bigView(false); else menu();
   regBack();
 }
-const regBack = () => { if ($('home').hidden) window.COVE_BOT?.back?.(goBack); };
+const regBack = () => { if ($('home').hidden) window.COVE_BOT?.back?.(goBack); else if (window.CATALOG?.page === 'home') window.COVE_BOT?.back?.(dlg.open ? () => { if (!exporting) closeDlg(); } : null); }; // на главной «назад» закрывает окно, а если окон нет — студию
 new MutationObserver(regBack).observe($('home'), { attributes: true, attributeFilter: ['hidden'] }); // меню закрылось — «назад» снова наша
 function menu() { stop(); if (!stub(window.CATALOG?.home)) CATALOG.home(); else menuSheet(); }
 /* панель тянется пальцем: два положения, лист ещё и закрывается вниз */
@@ -1677,7 +1677,7 @@ function addItem(kind, extra, stay) {
   if (kind === 'notify') extra = Object.assign({ text: 'Вам подарили аккаунт +1 🎁' }, extra || {});
   if (kind === 'lyric') extra = Object.assign({ text: 'ваша строчка', scene: 'tree', country: 'US', len: 3, gap: 0 }, extra || {});
   if (kind === 'login') extra = Object.assign({ style: 'black', country: 'JP', phone: '90 0000 2013', from: 'DE', code: '20138', bad: '12345, 00000', hook: 'номер мечты', gap: 0 }, extra || {});
-  if (extra?.art === 'num:strip' && !extra.label && who === heroOf(P).id) extra.label = nickOf(P) + ' дарит вам номер';
+  if (extra?.art === 'num:strip' && !extra.label && (extra.who || who) === heroOf(P).id) extra.label = nickOf(P) + ' дарит вам номер';
   const it = Object.assign({ id: uid(), kind, who, gap: 0.6 }, {
     text: kind === 'text' ? '' : kind === 'block' ? 'Разблокировать' : kind === 'date' ? today() : undefined,
     emoji: kind === 'sticker' ? '😎' : undefined,
@@ -1793,7 +1793,7 @@ function safeZones() {
 }
 function bigView(on) { $('stage').classList.toggle('big', on); clockTxt = ''; sizeCanvas(); regBack(); }
 $('bigBtn').onclick = () => bigView(true); $('bigX').onclick = () => bigView(false);
-cv.addEventListener('dblclick', () => bigView(!isBig()));
+cv.addEventListener('dblclick', () => { if (!mob()) bigView(!isBig()); }); // на телефоне два касания открывают сообщение
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || dlg.open || BEAT || !$('home').hidden) return; if (isBig()) bigView(false); else if (sheet) sheetOff(); });
 $('muteBtn').onclick = () => { muted = !muted; LS.set('cs.muted', muted); audio(); topUi(); toast(muted ? 'Звук выключен' : 'Звук включён'); };
 $('fmtBtn').onclick = openFormat;
@@ -1895,7 +1895,7 @@ function handleAct(e) {
   else if (a === 'addPerson') {
     const np = person('Персонаж ' + P.people.length, COLORS[P.people.length % COLORS.length]); change(() => P.people.push(np)); writerId = np.id; LS.set('cs.writer', np.id);
     if (appEl.dataset.pane === 'people') { const c = L0.querySelector(`[data-f="person.${np.id}.name"]`); c?.scrollIntoView({ block: 'center' }); if (!mob()) c?.select(); } else renderList();
-    toast(P.people.length > 2 && P.chat.type !== 'group' ? 'Людей больше двух — в «Шапке чата» есть «Группа»' : 'Добавлен: ' + np.name);
+    toast(P.people.length > 2 && P.chat.type !== 'group' ? 'Добавлен: ' + np.name + '. Общий чат включается в «Вид», «Шапка чата»' : 'Добавлен: ' + np.name);
   }
   else if (a === 'delPerson') {
     const victim = pp(arg); if (!victim) return;
@@ -2076,6 +2076,7 @@ const profCard = () => { const h = heroOf(P); return `<button type="button" clas
 function profile(keep) {
   const h = heroOf(P), me = P.people.find(x => x.me) || {};
   if (!keep) PF = { nick: nickOf(P), status: P.chat.head === h.id ? P.chat.status || '' : null, avatar: h.avatar, myName: me.name || 'Вы', myAvatar: me.avatar || null, all: true };
+  if (!keep && !$('home').hidden && (P.own || P.shop)) Object.assign(PF, { nick: '@covesms', avatar: 'builtin:covesms' }, (m => m && m.nick ? { nick: m.nick, avatar: m.avatar } : null)(LS.get('cs.me'))); // с главной меняют свой профиль, а не героя готового ролика
   openDlg(`<div id="pfBox"><div class="pfTop"><button type="button" class="pfAv" data-pf="avatar" aria-label="Сменить фото">${avHtml(PF.avatar, PF.nick, 'xl')}<i>${ico('photo')}</i></button><button type="button" class="lnk" data-pf="avatar">Сменить фото</button></div>
   <label class="f" for="pfNick">Ник</label><input type="text" id="pfNick" value="${esc(PF.nick)}" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="hint">Поменяется сразу везде: в шапке, на карточках и в уведомлениях.</p>
   ${PF.status === null ? '' : `<label class="f" for="pfStat">Подпись под ником</label><input type="text" id="pfStat" value="${esc(PF.status)}" placeholder="в сети" maxlength="40">`}
@@ -2088,7 +2089,7 @@ function pfSave() {
   pfRead(); const f = PF;
   change(() => { const h = heroOf(P), me = P.people.find(x => x.me); renick(P, f.nick); h.avatar = f.avatar; if (f.status !== null) P.chat.status = f.status || 'в сети'; if (me) { me.name = f.myName; me.avatar = f.myAvatar; } });
   if (f.all) { LS.set('cs.me', { nick: f.nick, avatar: f.avatar, status: f.status, myName: f.myName, myAvatar: f.myAvatar }); window.TOOLS?.renick?.(f.nick, f.avatar); }
-  PF = null; closeDlg(); toast(f.all ? 'Сохранено, поставлю и в новые ролики' : 'Сохранено');
+  PF = null; closeDlg(); window.CATALOG?.fresh?.(); toast(f.all ? 'Сохранено, поставлю и в новые ролики' : 'Сохранено');
 }
 
 /* ---------- сообщения в такт ----------
@@ -2146,13 +2147,14 @@ function beatClick(e) { const b = e.target.closest('[data-b]'); if (!b || !BEAT)
 const dlg = $('dlg'), dlgB = $('dlgBody');
 function openDlg(html) {
   dlg.classList.remove('cat'); dlgB.innerHTML = html; dlgB.scrollTop = 0; if (dlg.open) return;
-  try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } dlg.append($('toast')); dlgB.tabIndex = -1; dlgB.focus({ preventScroll: true }); regBack(); // подсказка едет в окно: оно рисуется поверх всего
+  try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } dlg.append($('toast')); dlgB.scrollTop = 0; dlgB.tabIndex = -1; dlgB.focus({ preventScroll: true }); regBack(); // подсказка едет в окно: оно рисуется поверх всего
 }
 const openSheet = (html, title) => openDlg((title ? `<h2>${esc(title)}</h2>` : '') + html);
 function closeDlg() { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } }
 dlg.addEventListener('close', () => { appEl.append($('toast')); dlgB.querySelectorAll('video,audio').forEach(v => v.pause()); regBack(); });
 dlg.addEventListener('click', e => { if (e.target === dlg && !exporting) closeDlg(); });
 dlg.addEventListener('cancel', e => { if (exporting) e.preventDefault(); });
+new MutationObserver(regBack).observe(dlg, { attributes: true, attributeFilter: ['open'] });
 $('dlgX').onclick = () => { closeDlg(); LS.set('cs.welcomed', 1); };
 const mlRow = (d, i, n, sub, c) => `<button type="button" class="${c || ''}" data-d="${d}">${i[0] === '<' ? i : ico(i)}<span>${n}</span>${sub === undefined ? '' : `<small>${sub}</small>`}</button>`;
 /* название ролика и всё, что делают с роликом целиком */
@@ -2278,7 +2280,7 @@ function projects(tab) {
 }
 function tplOpen(tid, end) { // новый ролик из готового сценария
   const tp = TEMPLATES.find(x => x.id === tid); if (!tp) return; const own = LS.get('cs.song.' + tid);
-  openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Сценарий создан с вашим текстом' : 'Сценарий «' + tp.name + '» создан');
+  openProject(uid('pr'), mine(withSong(tp.make(end || 'nft'), tid))); toast(own ? 'Ролик создан с вашим текстом' : 'Ролик «' + tp.name + '» готов, впишите свой ник');
   if (!own && !['spamwar', 'fresh', 'shop1'].includes(tid) && P.silent && songItems().length > 1) songText();
   if (tid === 'nftown') giftDlg();
 }
@@ -2379,6 +2381,7 @@ const OWN = 'cvhost.invalid', alien = () => !OWN.startsWith('cvhost') && locatio
 function exportDlg(again) {
   if (alien()) return toast('Это копия чужой студии. Настоящая открывается в боте @covesms');
   if (exporting) return; stop(); if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
+  const shut = window.GIFTS?.lite && P.items.find(i => i.gift && GIFTS.shut(i.gift)); if (shut) return CATALOG.locked(shut.gift); // NFT под замком в ролик не попадёт
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), fresh = lastVideo && lastVideo.key === vKey();
   if (fresh && again !== true || again === false && lastVideo) { doneDlg(); return; }
   const Q = [['1080', 'Обычное'], ['1080x60', 'Плавное'], ['720', 'Быстрее']], q = Q.some(x => x[0] === LS.get('cs.quality')) ? LS.get('cs.quality') : '1080', [w, h] = exportSize(!exact || q === '720' ? 720 : 1080);
@@ -2386,7 +2389,7 @@ function exportDlg(again) {
   ${exact ? `<label class="f">Качество</label><div class="seg xq">${Q.map(([k, n]) => `<button type="button" data-d="xq:${k}" class="${k === q ? 'on' : ''}" aria-pressed="${k === q}">${n}</button>`).join('')}</div>` : ''}
   <p class="hint">${w}×${h}, ${exact && q === '1080x60' ? 60 : 30} кадров в секунду, длина ${clk(PL.total)}.${exact && q === '1080x60' ? ' Собирается дольше, файл больше.' : ''}</p>
   <label class="chk">Без звука<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
-  <p class="hint" id="silentHint" ${isSilent() ? '' : 'hidden'}>Сейчас видео соберётся без звука: музыку добавите в TikTok или CapCut. Нужна музыка из студии — снимите галочку.</p>
+  <p class="hint" id="silentHint" ${isSilent() ? '' : 'hidden'}>Сейчас видео соберётся без звука: музыку добавите в TikTok или CapCut. Нужна музыка из студии? Выключите «Без звука».</p>
   ${exact ? '' : '<p class="hint">Браузер старый, поэтому ролик запишется в реальном времени. Чтобы видео было ровнее, обновите iOS или откройте студию в Chrome.</p>'}
   ${BOT ? `<p class="hint" id="botNote">Готовый ролик сам придёт в чат с ботом.${(BOT.told = BOT.copy) ? ' Копию видит владелец студии.' : ''}</p>` : ''}
   <div class="row"><button type="button" class="btn pri" data-d="rec:${exact ? q : '720'}">Собрать видео</button>${lastVideo ? '<button type="button" class="btn" data-d="ready">Прошлое видео</button>' : ''}</div>`
@@ -2398,7 +2401,7 @@ function doneDlg() {
   openDlg(`<div class="rec"><h2>Видео готово</h2><video src="${v.url}" controls playsinline></video></div>
   <div class="row">${L.map(([d, n, off], i) => b(d, n, !i, off)).join('')}</div>
   <p class="hint" id="ttHint">${inTg ? 'Видео придёт в чат с ботом файлом, без потери качества.' : share ? 'На айфоне выберите «Сохранить видео», и ролик появится в «Фото».' : DL ? '' : 'Скачивание недоступно в этом окне. Откройте студию на claude.ai в браузере.'}</p>
-  <div class="ml">${window.TOOLS ? mlRow('tl:cover', 'photo', 'Сделать обложку') : ''}${mlRow('again', 'film', 'Собрать заново')}</div>${v.info ? `<p class="hint">${esc(v.info)}</p>` : ''}`);
+  <div class="ml">${window.TOOLS ? mlRow('tl:cover', 'photo', 'Сделать обложку') : ''}${/* own */(window.BEST ? mlRow('bs:post', 'share', 'Пост в канал') : '') + /* /own */''}${mlRow('again', 'film', 'Собрать заново')}</div>${v.info ? `<p class="hint">${esc(v.info)}</p>` : ''}`);
 }
 /* окно записи: кадр ролика, процент, сколько осталось */
 function recDlg(hint, n) {
@@ -2413,10 +2416,13 @@ $('expBtn').onclick = () => exportDlg();
 // тема студии: тёмная по умолчанию, светлую можно включить кнопкой в шапке
 function uiTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0a100d' : '#e7edea';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#1e1d24' : '#ffffff';
 }
-uiTheme(LS.get('cs.ui') !== 'light');
-const flipTheme = () => { const dark = !document.documentElement.classList.contains('dark'); LS.set('cs.ui', dark ? 'dark' : 'light'); uiTheme(dark); if (lt === 'look') renderLeft(); return dark; };
+uiTheme(LS.get('cs.look') === 'dark');
+// цвет ролика ложится на фон студии: берём оттенок, а светлоту задаёт тема самой студии
+function tone(el, c) { const [r, g, b] = c.map(v => v / 255), a = Math.max(r, g, b), m = Math.min(r, g, b), d = a - m, l = (a + m) / 2; let h = !d ? 0 : a === r ? (g - b) / d % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4; el.style.setProperty('--h', Math.round((h * 60 + 360) % 360)); el.style.setProperty('--s', Math.round(d < 0.06 ? d * 160 : Math.min(60, Math.max(26, d / (1 - Math.abs(2 * l - 1) + 0.001) * 92))) + '%'); }
+let toneOn = ''; function stageTone() { const c = P.chat, W = c.theme === 'custom' ? [c.custom?.wallA || '#888', c.custom?.wallB || '#333'] : (C.THEMES[C.themeOf(c.theme)] || C.THEMES.glass).wall || [], k = W.join(); if (toneOn === k) return; toneOn = k; const w = W.filter(x => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x)).map(x => x.length < 5 ? '#' + [...x.slice(1)].map(q => q + q).join('') : x).map(x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16))); if (w.length) tone($('app'), [0, 1, 2].map(i => w.reduce((s, c) => s + c[i], 0) / w.length)); }
+const flipTheme = () => { const dark = !document.documentElement.classList.contains('dark'); LS.set('cs.look', dark ? 'dark' : 'light'); uiTheme(dark); if (lt === 'look') renderLeft(); return dark; };
 $('uiBtn').onclick = () => toast(flipTheme() ? 'Тёмная тема' : 'Светлая тема');
 function setLastVideo(blob, ext, info) {
   if (lastVideo) URL.revokeObjectURL(lastVideo.url);
@@ -2771,7 +2777,7 @@ function fitKb() {
   const field = el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'file'].includes(el.type)));
   // Телеграм на iPhone сам поджимает окно под клавиатуру, а Safari потом вычитает её ещё раз. Поэтому помним полную высоту и второй раз не вычитаем
   const H = document.documentElement.clientHeight; if (tallW !== innerWidth) { tallW = innerWidth; tall = 0; } tall = Math.max(tall, H);
-  const own = tall - H > 120, vis = VV ? own ? H : VV.height : H, top = VV && !own ? VV.offsetTop : 0, up = !!(VV && mob() && field && VV.height < H - 120), kb = up && app.contains(el), inDlg = up && dlg.open && dlg.contains(el);
+  const own = tall - H > 120, vis = VV ? own ? H : VV.height : H, top = VV && !own ? VV.offsetTop : 0, up = !!(mob() && field && (own || (VV && VV.height < H - 120))), kb = up && app.contains(el), inDlg = up && dlg.open && dlg.contains(el);
   dlg.style.bottom = inDlg ? Math.max(0, Math.round(H - top - vis)) + 'px' : ''; dlg.style.maxHeight = inDlg ? `calc(${Math.round(vis)}px - var(--T) - 12px)` : ''; // лист стоит над клавиатурой
   if (inDlg) requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' })); else if (!field && mob() && (scrollY || document.body.scrollTop)) scrollTo(0, 0); // клавиатура ушла, страница возвращается на место
   const mode = !kb ? '' : el.id === 'cmp' ? 'cmp' : 'f';
@@ -2822,10 +2828,11 @@ window.APP = {
   hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
   TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank, single, get busy() { return !!exporting || (dlg.open && !!$('dlgBody').querySelector('.rec')); }, // видео собирается или готово и ещё не отправлено
  
+  get video() { return lastVideo && lastVideo.key === vKey() ? lastVideo : null; }, // готовый файл этого же ролика
   projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },
-  beat: { apply: beatApply, media: id => MEDIA.get(id), add: addFiles, audio }, kit: { shop, gnft, numc, FLYUI, DAY }, // авторитм и конструктор спама (beat.js)
+  beat: { apply: beatApply, media: id => MEDIA.get(id), add: addFiles, audio }, kit: { shop, timed, gnft, numc, FLYUI, DAY }, // авторитм и конструктор спама (beat.js)
   dlg: openDlg, sheet: openSheet, closeDlg, profile, openFormat, now, help, exportDlg, pick, setTheme, saveFile, rec: recOther, look: openLook, undo: () => hist(undo, redo), show: id => { select(id, true); openItem(); }, // для tools.js: тема, файл, запись пачки, раздел «Вида», отмена, открыть сообщение
-  giftPics: giftDlg, tour: () => window.TOUR && TOUR.start(tourApi), theme: uiTheme
+  giftPics: giftDlg, tour: () => window.TOUR && TOUR.start(tourApi), theme: uiTheme, tone
 };
 async function boot(hot) {
   // файлы
@@ -2842,7 +2849,7 @@ async function boot(hot) {
   pane($('app').dataset.pane);
   sizeCanvas();
   if (window.CATALOG && !(hot && hot.P)) { await Promise.race([window.GIFTS?.ready, new Promise(r => setTimeout(r, 900))]); CATALOG.start(); }
-  if (!LS.get('cs.welcomed') && !(hot && hot.P)) window.TOUR ? TOUR.welcome(tourApi) : help(true);
+  if (!LS.get('cs.welcomed') && !(hot && hot.P) && !/^text:/.test(window.COVE_BOT?.go || '')) window.TOUR ? TOUR.welcome(tourApi) : help(true);
   try { DL = await (window.claude && window.claude.use ? window.claude.use('downloads') : null); } catch (e) { DL = null; }
   // на обычном сайте (не в Claude) — скачивание через ссылку браузера
   if (!DL) DL = { async save({ filename, data }) { const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); } };

@@ -1,6 +1,7 @@
 // Хозяин: команды в чате и пульт на сайте (/admin/)
 import { DAY, json, dayOf, mark, apiBase, tg, say, getUser, addUser, plan, usd, date, now, botName, span } from './base.js';
 import { addSub, delSub, setSub } from './sub.js';
+import { empty, stats, about, mins } from './bonus.js';
 import { PAY, ways } from './pay.js';
 
 const H3 = 3 * 3600, LIVE = 130, KEEP = 60; // KEEP — столько дней посещения хранились раньше, теперь дольше (см. scheduled); старше этого пустой день может значить «стёрто»; сутки считаем по Москве; студия отмечается раз в минуту, 130 с тишины — человек ушёл
@@ -17,6 +18,7 @@ async function names(env) {
 }
 
 /* ---------- действия, общие для чата и пульта ---------- */
+const LIMIT = 1440, OPEN = [10, 25, 50, 0]; // минут за раз не больше суток; сколько NFT можно открыть без доступа, 0 — все
 const UNIT = { m: [60, 5256000], h: [3600, 87600], d: [DAY, 3650] }; // минуты, часы, дни: сколько это секунд и сколько можно за раз
 const unitOf = s => /^(м|m|мин.*)$/i.test(s) ? 'm' : /^(ч|h|час.*)$/i.test(s) ? 'h' : /^(|д|d|дн.*|день)$/i.test(s) ? 'd' : '';
 async function give(env, uid, secs) { // напоминание «закончится завтра» нужно только тем, у кого больше суток
@@ -38,7 +40,7 @@ export async function admin(env, origin, id, cmd, a) {
   }
   if (cmd === '/free' || cmd === '/paid') {
     await set(env, 'free', cmd === '/free' ? 1 : 0);
-    const p = await plan(env); return say(env, id, p.free ? 'Студия бесплатная для всех.' : `${ways(env).length ? `Студия платная: ${usd(p.cents)} за ${p.days} дн. Войти теперь могут только те, кто купил или кому вы выдали доступ.` : 'Войти теперь могут только те, кому вы выдали доступ: /give ID 30м. Чтобы люди покупали его сами, подключите оплату:\n/cryptobot КЛЮЧ\n/xrocket КЛЮЧ'}\n\nВернуть бесплатный режим: /free`);
+    const p = await plan(env); return say(env, id, p.free ? 'Студия бесплатная для всех.' : `${ways(env).length ? `Студия платная: ${usd(p.cents)} за ${p.days} дн. Войти теперь могут только те, кто купил или кому вы выдали доступ.` : 'Войти теперь могут только те, кому вы выдали доступ: /give ID 30м. Чтобы люди покупали его сами, подключите оплату:\n/cryptobot КЛЮЧ\n/xrocket КЛЮЧ'}${p.trial ? `\n\nНовичкам — ${mins(p.trial)} на пробу, потом студия закроется. Выключить: /trial 0` : ''}\n\nВернуть бесплатный режим: /free`);
   }
   if (cmd === '/price' || cmd === '/days') {
     const price = cmd === '/price', v = price ? Math.round(+(a[0] || '').replace(',', '.').replace('$', '') * 100) : num(0);
@@ -55,9 +57,13 @@ export async function admin(env, origin, id, cmd, a) {
     if (q) { const c = await addSub(env, p, q); return say(env, id, c.error || `Готово. Без подписки на «${c.title}» студия не откроется. Вас это не касается.\n\nВыключить: /sub off`); }
     return say(env, id, `${p.sub && p.subs.length ? 'Студия пускает только подписчиков:\n' + p.subs.map(c => `• ${c.title}, ${c.url}`).join('\n') + '\n\nВыключить: /sub off' : 'Подписка сейчас не обязательна.'}\n\nДобавить канал:\n1. Сделайте бота админом канала\n2. Напишите /sub @канал`);
   }
+  if (cmd === '/trial' || cmd === '/friend') { // минуты новичку и за друга
+    const k = cmd.slice(1), n = /^\d{1,4}$/.test(a[0] || '') ? +a[0] : -1; if (n < 0 || n > LIMIT) return say(env, id, `${k === 'trial' ? 'Сколько минут бесплатно получает новичок' : 'Сколько минут получают друг и тот, кто его позвал'}. Пример: ${cmd} 30. Не больше ${LIMIT} за раз. Выключить: ${cmd} 0`);
+    await set(env, k, n); return say(env, id, `${k === 'trial' ? 'Новичку' : 'За друга'}: ${n ? mins(n) : 'минут не даём'}${(await plan(env)).free ? '\n\nСейчас студия бесплатная для всех. Минуты понадобятся, когда вы включите «Только с доступом».' : ''}`);
+  }
   if (cmd === '/take') {
     const uid = num(0); if (!uid) return say(env, id, 'Пример: /take 123456789');
-    const r = await run(env, 'UPDATE users SET until = 0 WHERE id = ?', uid);
+    const r = await run(env, 'UPDATE users SET until = 0 WHERE id = ?', uid); if (r.meta.changes) await empty(env, uid);
     return say(env, id, r.meta.changes ? 'Доступ закрыт' : 'Такого человека нет в боте');
   }
   if (cmd === '/refund') { const uid = num(0); return say(env, id, uid ? await refund(env, uid) || 'Оплат для возврата нет' : 'Пример: /refund 123456789'); }
@@ -156,14 +162,14 @@ async function videos(env, q) {
 }
 async function person(env, id) {
   const t = now(), u = await one(env, 'SELECT u.id, u.name, u.until, u.created, b.at shut FROM users u LEFT JOIN bans b ON b.uid = u.id WHERE u.id = ?', id); if (!u) return null;
-  const [spent, feed, vis, ses, tpl, n, vids, asks, pays] = await Promise.all([one(env, 'SELECT COALESCE(SUM(s), 0) "all", COALESCE(SUM(CASE WHEN d = ? THEN s END), 0) day FROM times WHERE uid = ?', dayOf(t), id), acts(env, new URLSearchParams({ uid: id }), 40),
+  const bonus = await about(env, id), [spent, feed, vis, ses, tpl, n, vids, asks, pays] = await Promise.all([one(env, 'SELECT COALESCE(SUM(s), 0) "all", COALESCE(SUM(CASE WHEN d = ? THEN s END), 0) day FROM times WHERE uid = ?', dayOf(t), id), acts(env, new URLSearchParams({ uid: id }), 40),
     one(env, 'SELECT COUNT(*) days, MAX(d) last FROM visits WHERE uid = ?', id), all(env, 'SELECT dev, at, seen, live FROM sessions WHERE uid = ? ORDER BY seen DESC LIMIT 60', id), one(env, 'SELECT tpl, at FROM doing WHERE uid = ?', id), one(env, 'SELECT COUNT(*) n FROM videos WHERE uid = ?', id),
     all(env, VID + ' WHERE v.uid = ? ORDER BY v.at DESC, v.id DESC LIMIT 12', id), all(env, `${ASK} WHERE a.uid = ? ORDER BY a.at DESC, a.id DESC LIMIT 30`, id), all(env, 'SELECT id, cents, days, paid, prov, done FROM orders WHERE uid = ? AND done > 0 ORDER BY paid DESC LIMIT 20', id)]);
   const devs = []; for (const s of ses) if (!devs.some(x => x.dev === s.dev)) devs.push({ dev: s.dev || 'Другое', seen: s.seen });
-  return { t, day: dayOf(t), me: id === +env.ADMIN_ID, ...u, days: vis.days, last: vis.last || 0, seen: ses.length ? ses[0].seen : 0, on: ses.some(s => s.live && s.seen > t - LIVE), tpl: tpl ? tpl.tpl || '' : null, spent, feed, logins: ses.filter(s => s.at > t - DAY).length, devs, made: n.n, vids: vids.map(vid), asks, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })) };
+  return { t, day: dayOf(t), me: id === +env.ADMIN_ID, ...u, days: vis.days, last: vis.last || 0, bonus, seen: ses.length ? ses[0].seen : 0, on: ses.some(s => s.live && s.seen > t - LIVE), tpl: tpl ? tpl.tpl || '' : null, spent, feed, logins: ses.filter(s => s.at > t - DAY).length, devs, made: n.n, vids: vids.map(vid), asks, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })) };
 }
 /* ---------- лента: кто что делает. from — старше этой записи, after — новее ---------- */
-const SORTS = { video: ['make', 'made', 'sent', 'stop', 'fail', 'save', 'share', 'tiktok'], err: ['err', 'fail'], copy: ['copy', 'leak'], bot: ['bot', 'pay', 'paid'] };
+const SORTS = { video: ['make', 'made', 'sent', 'stop', 'fail', 'save', 'share', 'tiktok'], err: ['err', 'fail'], copy: ['copy', 'leak'], bot: ['bot', 'pay', 'paid', 'bonus'] };
 export async function acts(env, q, lim = 200) {
   const uid = idOf(q.get('uid')), from = idOf(q.get('from')), after = parseInt(q.get('after'), 10), f = q.get('f') || '', w = [], a = [], t = now(), fresh = Number.isSafeInteger(after) && after >= 0;
   if (uid) { w.push('a.uid = ?'); a.push(uid); } if (from) { w.push('a.id < ?'); a.push(from); } if (fresh) { w.push('a.id > ?'); a.push(after); }
@@ -187,7 +193,7 @@ async function more(env) {
     one(env, 'SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM videos) videos, (SELECT COUNT(*) FROM users WHERE until > ?1) paid, (SELECT COUNT(*) FROM orders WHERE done = 1) pays, (SELECT COALESCE(SUM(cents), 0) FROM orders WHERE done = 1) money, (SELECT COALESCE(SUM(cents), 0) FROM orders WHERE done = 1 AND paid > ?2) week, (SELECT COALESCE(SUM(till - at), 0) FROM outages WHERE at > ?3) down', t, t - 7 * DAY, t - 30 * DAY),
     one(env, REACH, +env.ADMIN_ID), one(env, 'SELECT page_count * page_size n FROM pragma_page_count(), pragma_page_size()').catch(() => null)]);
   const log = (Array.isArray(env.LOG) ? env.LOG : []).slice(-50).reverse().map(x => ({ at: +x.at || 0, where: String(x.where || '').slice(0, 60), text: String(x.text || '').replaceAll(env.BOT_TOKEN, '***').slice(0, 400) }));
-  return { t, copies, plan: p, ways: ways(env).map(w => w.name), pause: +s.pause === 1, pauseText: s.pauseText || '', hello: s.hello || '', posts, outs, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })), n, reach: reach.n, bot: await botName(env).catch(() => ''), size: size ? size.n : 0, log, backup: typeof env.backup === 'function' };
+  return { t, copies, plan: p, bonus: await stats(env), ways: ways(env).map(w => w.name), pause: +s.pause === 1, pauseText: s.pauseText || '', hello: s.hello || '', posts, outs, pays: pays.map(o => ({ ...o, prov: PAY[o.prov] ? PAY[o.prov].name : o.prov })), n, reach: reach.n, bot: await botName(env).catch(() => ''), size: size ? size.n : 0, log, backup: typeof env.backup === 'function' };
 }
 
 /* ---------- пульт: что сделать ---------- */
@@ -206,13 +212,17 @@ export async function command(env, b, origin = env.PUBLIC_URL || '') {
   if (b.act === 'free') { await set(env, 'free', b.v ? 1 : 0); return ok(); }
   if (b.act === 'price') { const c = Math.round(v * 100); if (!(c >= 10 && c <= 100000)) return bad('Цена от 0.1 до 1000 долларов'); await set(env, 'cents', c); return ok(); }
   if (b.act === 'days') { if (!(Number.isInteger(v) && v >= 1 && v <= 365)) return bad('Срок от 1 до 365 дней'); await set(env, 'days', v); return ok(); }
+  if (b.act === 'bonus') { // минуты и замки: меняем только то, что прислали
+    const S = { trial: x => Number.isInteger(x) && x >= 0 && x <= LIMIT, friend: x => Number.isInteger(x) && x >= 0 && x <= LIMIT, streak: x => x === 0 || x === 1, open: x => OPEN.includes(x) }, L = Object.keys(S).filter(k => k in b); if (!L.length || L.some(k => !(typeof b[k] === 'number' || (typeof b[k] === 'string' && /^\d+$/.test(b[k].trim()))) || !S[k](+b[k]))) return bad('Впишите минуты числом, не больше 1440. Ноль выключает');
+    for (const k of L) await set(env, k, +b[k]); return ok();
+  }
   if (b.act === 'copy') { if (![0, 1, 2].includes(v)) return bad('Нет такого варианта'); await set(env, 'copy', v); return ok(); }
   if (b.act === 'pause') { if (text.length > 300) return bad('Слишком длинно: до 300 знаков'); if ('text' in b) await set(env, 'pauseText', text); await set(env, 'pause', b.v ? 1 : 0); return ok(); }
   if (b.act === 'hello') { if (text.length > 600) return bad('Слишком длинно: до 600 знаков'); await set(env, 'hello', text); return ok(); }
   if (b.act === 'quick') { const l = (Array.isArray(b.list) ? b.list : []).map(x => String(x).trim().slice(0, 500)).filter(Boolean).slice(0, 6); await set(env, 'quick', JSON.stringify(l)); return ok({ quick: l }); }
 
   if (b.act === 'give' && uid) { const u = 'u' in b ? UNIT[Object.hasOwn(UNIT, b.u) ? b.u : ''] : UNIT.d; if (!u || !(Number.isInteger(v) && v >= 1 && v <= u[1])) return bad('Впишите срок числом, не больше десяти лет'); await give(env, uid, v * u[0]); return ok({ said: span(v * u[0]), free: (await plan(env)).free }); }
-  if (b.act === 'take' && uid) { await run(env, 'UPDATE users SET until = 0 WHERE id = ?', uid); return ok(); }
+  if (b.act === 'take' && uid) { await run(env, 'UPDATE users SET until = 0 WHERE id = ?', uid); await empty(env, uid); return ok(); }
   if (b.act === 'refund' && uid) { const r = await refund(env, uid); return r ? ok({ said: r }) : bad('Оплат для возврата нет'); }
   if (b.act === 'shut' && uid) { if (uid === +env.ADMIN_ID) return bad('Себя закрыть нельзя'); await run(env, 'INSERT INTO bans (uid, at) VALUES (?1, ?2) ON CONFLICT DO NOTHING', uid, now()); return ok(); }
   if (b.act === 'open' && uid) { await run(env, 'DELETE FROM bans WHERE uid = ?', uid); return ok(); }

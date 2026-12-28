@@ -12,6 +12,15 @@ let built = null, found = null, shop = null;
 const base = async env => { if (!built) { const r = await env.ASSETS.fetch('https://site/gifts/list.json'); built = r.ok ? await r.json() : []; } return built; };
 const added = async env => env.STORE ? found ||= await read(env, 'gifts/new.json', []) : (await store(env)).map(card);
 export async function list(env) { const a = await base(env), ids = new Set(a.map(x => x.id)); return [...(await added(env)).filter(x => !ids.has(x.id)), ...a]; }
+// без полного доступа открыта только часть NFT, остальные видны с замком. Открытые берём из разных коллекций, новинки — в последнюю очередь
+let door = {};
+export async function locked(env, n) { // n — сколько открыто, 0 — все. Отдаёт запертые
+  if (!n) return new Set(); const L = await list(env); if (door.n === n && door.k === L.length) return door.set;
+  const by = new Map([['Toy Bear', []]]), Q = []; for (const g of [...L.filter(x => x.kind === 'nft' && !x.fresh), ...L.filter(x => x.kind === 'nft' && x.fresh)]) by.has(g.name) ? by.get(g.name).push(g.id) : by.set(g.name, [g.id]);
+  for (let i = 0; [...by.values()].some(a => a.length > i); i++) for (const a of by.values()) if (a[i]) Q.push(a[i]);
+  door = { n, k: L.length, set: new Set(Q.slice(n)) }; return door.set;
+}
+export const LOCK = 'Этот NFT откроется с полным доступом';
 export const find = async (env, id) => (await list(env)).find(x => x.id === id) || null;
 
 /* ---------- новые подарки: раз в 6 часов спрашиваем магазин Телеграма ---------- */
@@ -96,7 +105,11 @@ export async function nft(env, uid, q) {
 }
 // ответ студии: GET /studio/nft?q=
 const sorry = (env, e) => { if (!e.status) oops(env, 'подарки', e); return json({ error: e.status ? e.message : LATER }, e.status || 502); };
-export const answer = (env, uid, q) => nft(env, uid, q).then(json, e => sorry(env, e));
+// lock — запертые NFT, если доступ неполный; по ссылке тогда можно взять только открытые
+export async function answer(env, uid, q, lock) {
+  if (lock && lock.size) { const id = parse(q), x = id && await find(env, id); if (id && (!x || lock.has(id))) return json({ error: x ? LOCK : 'NFT по ссылке добавляются с полным доступом', why: 'lock' }, 403); }
+  return nft(env, uid, q).then(json, e => sorry(env, e));
+}
 
 /* ---------- файлы ---------- */
 async function part(env, uid, id, ext) { // json.gz или webp; null — нет такого подарка
@@ -106,9 +119,10 @@ async function part(env, uid, id, ext) { // json.gz или webp; null — нет
   return (env.STORE && await env.STORE.get(`gifts/nft/${id}.${ext}`)) || (await get(env, uid, id))[ext];
 }
 export async function picture(env, uid, id) { const b = await part(env, uid, id, 'webp'); return b instanceof Uint8Array || !b ? b : bytes(new Response(b), SIZE); }
-export async function serve(env, uid, f, req) {
-  if (f === 'list.json') return json(await list(env));
+export async function serve(env, uid, f, req, lock) {
+  if (f === 'list.json') { const L = await list(env); return json(lock && lock.size ? L.map(x => lock.has(x.id) ? { ...x, lock: 1 } : x) : L); }
   const m = /^([\w-]+)\.(json|webp)$/.exec(f), ok = m && (isStar(m[1]) || isNft(m[1])), mam = f === 'mammoth.webp', H = { 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-robots-tag': 'noindex, noai, noimageai' };
+  if (ok && m[2] === 'json' && lock && lock.size && isNft(m[1]) && (lock.has(m[1]) || !await find(env, m[1]))) return json({ error: LOCK, why: 'lock' }, 403); // картинку запертого подарка видно, анимацию не отдаём
   let b = null; if (mam) { const r = await env.ASSETS.fetch('https://site/gifts/mammoth.webp'); return new Response(r.ok ? r.body : 'Не найдено', { status: r.ok ? 200 : 404, headers: { ...H, 'content-type': r.ok ? 'image/webp' : 'text/plain; charset=utf-8' } }); } // картинка, из которой студия рисует мамонтов
   if (ok) try { b = await part(env, uid, m[1], m[2] === 'json' ? 'json.gz' : 'webp'); } catch (e) { return sorry(env, e); }
   if (!b) return new Response('Не найдено', { status: 404 });
