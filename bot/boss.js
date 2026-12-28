@@ -61,6 +61,10 @@ export async function admin(env, origin, id, cmd, a) {
     const k = cmd.slice(1), n = /^\d{1,4}$/.test(a[0] || '') ? +a[0] : -1; if (n < 0 || n > LIMIT) return say(env, id, `${k === 'trial' ? 'Сколько минут бесплатно получает новичок' : 'Сколько минут получают друг и тот, кто его позвал'}. Пример: ${cmd} 30. Не больше ${LIMIT} за раз. Выключить: ${cmd} 0`);
     await set(env, k, n); return say(env, id, `${k === 'trial' ? 'Новичку' : 'За друга'}: ${n ? mins(n) : 'минут не даём'}${(await plan(env)).free ? '\n\nСейчас студия бесплатная для всех. Минуты понадобятся, когда вы включите «Только с доступом».' : ''}`);
   }
+  if (cmd === '/bring') { // дни доступа тому, чей друг купил
+    const n = /^\d{1,2}$/.test(a[0] || '') ? +a[0] : -1; if (n < 0 || n > 30) return say(env, id, 'Сколько дней доступа получает тот, чей друг впервые купил доступ. Пример: /bring 1. Не больше 30. Выключить: /bring 0');
+    await set(env, 'bring', n); return say(env, id, `За покупку друга: ${n ? days(n) + ' доступа' : 'ничего не даём'}`);
+  }
   if (cmd === '/take') {
     const uid = num(0); if (!uid) return say(env, id, 'Пример: /take 123456789');
     const r = await run(env, 'UPDATE users SET until = 0 WHERE id = ?', uid); if (r.meta.changes) await empty(env, uid);
@@ -213,7 +217,7 @@ export async function command(env, b, origin = env.PUBLIC_URL || '') {
   if (b.act === 'price') { const c = Math.round(v * 100); if (!(c >= 10 && c <= 100000)) return bad('Цена от 0.1 до 1000 долларов'); await set(env, 'cents', c); return ok(); }
   if (b.act === 'days') { if (!(Number.isInteger(v) && v >= 1 && v <= 365)) return bad('Срок от 1 до 365 дней'); await set(env, 'days', v); return ok(); }
   if (b.act === 'bonus') { // минуты и замки: меняем только то, что прислали
-    const S = { trial: x => Number.isInteger(x) && x >= 0 && x <= LIMIT, friend: x => Number.isInteger(x) && x >= 0 && x <= LIMIT, streak: x => x === 0 || x === 1, open: x => OPEN.includes(x) }, L = Object.keys(S).filter(k => k in b); if (!L.length || L.some(k => !(typeof b[k] === 'number' || (typeof b[k] === 'string' && /^\d+$/.test(b[k].trim()))) || !S[k](+b[k]))) return bad('Впишите минуты числом, не больше 1440. Ноль выключает');
+    const S = { trial: x => Number.isInteger(x) && x >= 0 && x <= LIMIT, friend: x => Number.isInteger(x) && x >= 0 && x <= LIMIT, bring: x => Number.isInteger(x) && x >= 0 && x <= 30, streak: x => x === 0 || x === 1, open: x => OPEN.includes(x) }, L = Object.keys(S).filter(k => k in b); if (!L.length || L.some(k => !(typeof b[k] === 'number' || (typeof b[k] === 'string' && /^\d+$/.test(b[k].trim()))) || !S[k](+b[k]))) return bad('Впишите числа: минут не больше 1440, дней не больше 30. Ноль выключает');
     for (const k of L) await set(env, k, +b[k]); return ok();
   }
   if (b.act === 'copy') { if (![0, 1, 2].includes(v)) return bad('Нет такого варианта'); await set(env, 'copy', v); return ok(); }

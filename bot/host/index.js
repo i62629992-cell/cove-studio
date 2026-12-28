@@ -79,6 +79,7 @@ const web = createServer(async (q, s) => {
     const has = !['GET', 'HEAD'].includes(q.method), h = new Headers(); for (const [k, v] of Object.entries(q.headers)) if (typeof v === 'string') h.set(k, v);
     const origin = base() || 'http://localhost', path = q.url.startsWith('/') ? q.url : '/';
     if (E.TEST && path.startsWith('/__')) { if (path.startsWith('/__scheduled')) await worker.scheduled({}, env); if (path === '/__gifts') await gifts(true); if (path === '/__deliver') mail(); if (path === '/__log') { s.end(JSON.stringify(env.LOG)); return; } s.end('ok'); return; } // только в проверках
+    if (has) { let n = -1, still = 0; const at = Date.now(), tm = setInterval(() => { if (q.complete || q.destroyed) return clearInterval(tm); const b = q.socket.bytesRead; still = b === n ? still + 5 : 0; n = b; if (still >= 60 || (!send && Date.now() - at > 30000)) { clearInterval(tm); q.destroy(); } }, 5000); tm.unref(); } // видео может идти долго, но не стоять на месте
     const r = await worker.fetch(new Request(origin + path, { method: q.method, headers: h, ...(has ? { body: Readable.toWeb(q), duplex: 'half' } : {}) }), env);
     const out = Object.fromEntries(r.headers); // cookie тут один, поэтому обычного объекта хватает
     if (r.body && r.status === 200 && !out['content-encoding'] && /text\/|javascript|json/.test(out['content-type'] || '') && /gzip/.test(q.headers['accept-encoding'] || '')) { const b = await zip(Buffer.from(await r.arrayBuffer())); s.writeHead(200, { ...out, 'content-encoding': 'gzip', 'content-length': b.length, vary: 'accept-encoding' }); s.end(b); return; }
@@ -86,7 +87,7 @@ const web = createServer(async (q, s) => {
     if (r.body) Readable.fromWeb(r.body).on('error', () => s.destroy()).pipe(s); else s.end();
   } catch (e) { oops(env, 'сайт', e); if (!s.headersSent) s.writeHead(500); s.end(); }
 });
-web.headersTimeout = 15000; web.requestTimeout = 300000; web.keepAliveTimeout = 10000; web.maxConnections = 500;
+web.headersTimeout = 15000; web.requestTimeout = 900000; web.keepAliveTimeout = 10000; web.maxConnections = 500;
 web.listen(port, '0.0.0.0', () => console.log('Сайт слушает порт ' + port));
 
 /* ---------- Telegram ---------- */

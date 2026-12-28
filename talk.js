@@ -58,15 +58,16 @@
     other.forEach((x, i) => { if (!i) { ids.set(x, hero.id); if (named.includes(x)) { hero.name = x; hero.avatar = /covesms/i.test(x) ? hero.avatar : null; P0.chat.title = x; P0.own = true; } return; } const p = { id: app.uid('p'), name: x, color: cols[i % cols.length], me: false, avatar: null, bubble: '' }; P0.people.push(p); ids.set(x, p.id); });
     if (other.length > 1) { P0.chat.type = 'group'; P0.chat.groupName = 'Чат'; }
     const own = app.LS.get('cs.me'); if (P0.own && own) { if (own.myAvatar && (/^(builtin|gift):/.test(own.myAvatar) || app.M(own.myAvatar))) me.avatar = own.myAvatar; if (own.myName && !mineN) me.name = own.myName; } // ник чужой, а вы — это вы
+    let put = 0, over = false; const room = window.COVE_BOT?.lite ? window.CATALOG.ROOM : 1e3, full = () => { if (put < room) return !++put; if (!over) notes.push(`На пробе в ролике до ${room} подарков, остальные пропустили`); return over = true; };
     const rows = []; let t = -0.45, last = 0; // первое сообщение видно сразу, дальше — с паузой, чтобы успеть прочитать
     const step = (kind, x, len, act) => { rows.push([t, kind, '', Object.assign(act ? { act: Math.min(act, Math.max(0, last - 0.15)) } : {}, x)]); last = len; t = +(t + len).toFixed(3); };
     for (const r of R.rows) {
       const w = ids.get(r.who) || hero.id; if (r.wait) { t += r.wait; last += r.wait; }
       if (r.k === 'text') { const n = [...r.v].length; step('text', { who: w, text: r.v }, Math.min(3.2, Math.max(0.85, 0.6 + n * 0.042)), w === me.id ? 0 : Math.min(0.9, 0.3 + n * 0.02)); }
       else if (r.k === 'date') step('date', { text: r.v || 'Сегодня' }, 0.5);
-      else if (r.k === 'num') for (const q of parts(r.v || '')) { let c = land(q); if (!c) { notes.push(`Не нашли страну «${q}», поставили Японию`); c = 'JP'; } step('nft', { who: w, country: c, design: 'gift', back: 'auto', num: '-', label: '', ...(w === me.id ? {} : { pass: true }) }, 1.25); }
+      else if (r.k === 'num') for (const q of parts(r.v || '')) { if (full()) break; let c = land(q); if (!c) { notes.push(`Не нашли страну «${q}», поставили Японию`); c = 'JP'; } step('nft', { who: w, country: c, design: 'gift', back: 'auto', num: '-', label: '', ...(w === me.id ? {} : { pass: true }) }, 1.25); }
       else for (const q of parts(r.v || '')) {
-        let g = await gift(q, r.k); if (!g.id) { const d = list().find(x => x.kind === 'star' && !x.lock); if (!d) continue; notes.push(g.lock ? `«${q}» пока под замком, поставили другой подарок` : `Не нашли «${q}», поставили: ${d.name.toLowerCase()}`); g = { id: d.id }; }
+        if (full()) break; let g = await gift(q, r.k); if (!g.id) { const d = list().find(x => x.kind === 'star' && !x.lock); if (!d) continue; notes.push(g.lock ? `«${q}» пока под замком, поставили другой подарок` : `Не нашли «${q}», поставили: ${d.name.toLowerCase()}`); g = { id: d.id }; }
         step('nft', Object.assign({}, G().item(g.id), { who: w, design: '', label: '' }, w === me.id ? {} : { pass: true }), 1.35);
       }
     }

@@ -29,18 +29,20 @@ export const burn = (env, uid, key) => db(env, 'UPDATE bonus SET at = ?1, bank =
 // хозяин забрал доступ: минуты и проба уходят вместе с ним
 export const empty = async (env, uid) => { await mine(env, uid); await db(env, 'UPDATE bonus SET bank = 0, trial = MAX(trial, 1) WHERE uid = ?', uid).run(); };
 
-/* ---------- друзья ---------- */
+/* ---------- друзья: минуты обоим за приход, дни доступа пригласившему за первую покупку друга (её считает pay.js) ---------- */
+export const refs = p => p.friend > 0 || p.bring > 0;
 export const linkOf = (bot, b) => `https://t.me/${bot}?start=r_${b.code}`;
-export const shareOf = (bot, b, p) => 'https://t.me/share/url?url=' + encodeURIComponent(linkOf(bot, b)) + '&text=' + encodeURIComponent(p.free ? 'Студия роликов с подарками, NFT и номерами стран' : `Студия роликов с подарками, NFT и номерами стран. По этой ссылке новичку ${mins(p.friend)} в подарок`);
+export const shareOf = (bot, b, p) => 'https://t.me/share/url?url=' + encodeURIComponent(linkOf(bot, b)) + '&text=' + encodeURIComponent(p.free || !p.friend ? 'Студия роликов с подарками, NFT и номерами стран' : `Студия роликов с подарками, NFT и номерами стран. По этой ссылке новичку ${mins(p.friend)} в подарок`);
 const later = p => p.free ? ' Сейчас студия бесплатная, минуты останутся на потом.' : '';
 // человек пришёл по ссылке. first — раньше его в боте не было. Отдаёт строку, которую ему стоит сказать
 export async function invited(env, uid, code, first, p) {
-  const h = await db(env, 'SELECT uid FROM bonus WHERE code = ? AND uid NOT IN (SELECT uid FROM bans)', code).first(); if (!h || !p.friend) return '';
-  if (h.uid === uid) return 'Это ваша ссылка. Отправьте её другу: минуты получите вы оба.';
+  const h = await db(env, 'SELECT uid FROM bonus WHERE code = ? AND uid NOT IN (SELECT uid FROM bans)', code).first(); if (!h || !refs(p)) return '';
+  if (h.uid === uid) return 'Это ваша ссылка. Отправьте её другу' + (p.friend ? ': минуты получите вы оба.' : '.');
+  if (!first && !p.friend) return '';
   if (!first && (await mine(env, uid)).inviter) return 'Минуты за приглашение вы уже получили. Теперь можете позвать своих друзей: кнопка «Бонусы».';
   if (!first) return 'Минуты за приглашение получают те, кто пришёл в первый раз. Зато вы можете позвать своих друзей: кнопка «Бонусы».';
   await mine(env, uid); const r = await db(env, 'UPDATE bonus SET inviter = ?1 WHERE uid = ?2 AND inviter = 0', h.uid, uid).run(); if (!r.meta.changes) return '';
-  await add(env, uid, p.friend, 'пришёл по приглашению'); return `Вас пригласил друг: ${mins(p.friend)} в подарок.${later(p)}`;
+  if (!p.friend) return ''; await add(env, uid, p.friend, 'пришёл по приглашению'); return `Вас пригласил друг: ${mins(p.friend)} в подарок.${later(p)}`;
 }
 // друг пожил в студии три минуты — платим тому, кто позвал. Пустые аккаунты так не проходят
 export async function friend(env, uid, p) {
@@ -78,11 +80,11 @@ export const sweep = (env, t) => db(env, 'DELETE FROM drafts WHERE at < ?', t - 
 /* ---------- для пульта ---------- */
 export async function stats(env) {
   try {
-    const t = now(), [n, top] = await Promise.all([db(env, 'SELECT COALESCE(SUM(inviter > 0), 0) came, COALESCE(SUM(paid > 0), 0) done, COALESCE(SUM(trial > 1), 0) tried, COALESCE(SUM(bank > 0), 0) rich, COALESCE(SUM(sday >= ? AND sn > 1), 0) row FROM bonus', dayOf(t) - 1).first(),
+    const t = now(), [n, top] = await Promise.all([db(env, 'SELECT COALESCE(SUM(inviter > 0), 0) came, COALESCE(SUM(paid > 0), 0) done, COALESCE(SUM(trial > 1), 0) tried, COALESCE(SUM(bank > 0), 0) rich, COALESCE(SUM(sday >= ? AND sn > 1), 0) row, (SELECT COUNT(*) FROM bonus x WHERE x.inviter > 0 AND EXISTS (SELECT 1 FROM orders o WHERE o.uid = x.uid AND o.done = 1)) bought FROM bonus', dayOf(t) - 1).first(),
       db(env, 'SELECT b.inviter uid, u.name, COUNT(*) n, SUM(b.paid > 0) done FROM bonus b LEFT JOIN users u ON u.id = b.inviter WHERE b.inviter > 0 GROUP BY b.inviter ORDER BY n DESC, done DESC LIMIT 10').all()]); return { ...n, top: top.results };
-  } catch (e) { oops(env, 'бонусы', e); return { came: 0, done: 0, tried: 0, rich: 0, row: 0, top: [] }; }
+  } catch (e) { oops(env, 'бонусы', e); return { came: 0, done: 0, tried: 0, rich: 0, row: 0, bought: 0, top: [] }; }
 }
 export const about = async (env, uid) => { // карточка человека: минуты, серия, кого привёл и кто привёл его
-  const b = await db(env, 'SELECT b.bank, b.trial, b.sday, b.sn, b.inviter, u.name host, (SELECT COUNT(*) FROM bonus x WHERE x.inviter = b.uid) came, (SELECT COUNT(*) FROM bonus x WHERE x.inviter = b.uid AND x.paid > 0) done FROM bonus b LEFT JOIN users u ON u.id = b.inviter WHERE b.uid = ?', uid).first();
-  return b ? { bank: b.bank, tried: b.trial > 0, row: row(b), came: b.came, done: b.done, ...(b.inviter ? { inviter: b.inviter, host: b.host } : {}) } : null;
+  const b = await db(env, 'SELECT b.bank, b.trial, b.sday, b.sn, b.inviter, u.name host, (SELECT COUNT(*) FROM bonus x WHERE x.inviter = b.uid) came, (SELECT COUNT(*) FROM bonus x WHERE x.inviter = b.uid AND x.paid > 0) done, (SELECT COUNT(*) FROM bonus x WHERE x.inviter = b.uid AND EXISTS (SELECT 1 FROM orders o WHERE o.uid = x.uid AND o.done = 1)) bought FROM bonus b LEFT JOIN users u ON u.id = b.inviter WHERE b.uid = ?', uid).first();
+  return b ? { bank: b.bank, tried: b.trial > 0, row: row(b), came: b.came, done: b.done, bought: b.bought, ...(b.inviter ? { inviter: b.inviter, host: b.host } : {}) } : null;
 };

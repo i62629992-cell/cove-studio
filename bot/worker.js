@@ -6,7 +6,7 @@ import { answer, serve, locked } from './gifts.js';
 import { onUpdate, names, show, PAUSE } from './menu.js';
 import { missing } from './sub.js';
 import { log, take, spent, pass, fits, naked, copied, greedy, tool, sneak, TAKE } from './acts.js';
-import { mine, trial, burn, friend, day, note, noted, draft, sweep, mins, shareOf } from './bonus.js';
+import { mine, trial, burn, friend, day, note, noted, draft, sweep, mins, shareOf, refs } from './bonus.js';
 export { settle, PAY } from './pay.js';
 const asked = new Map(), MAX = 49 * 1024 * 1024, LOGINS = 20, MARK = 'cv0000000000000000';
 const OPEN = f => /^[\w-]+\.css$/.test(f) || ['index.html', 's.js', 'covesms.jpg', 'flags.png', 'lot.js'].includes(f);
@@ -63,31 +63,37 @@ async function keepVideo(env, origin, uid, url, name, size, doc) {
 }
 
 /* ---------- видео в чат: поток идёт насквозь, в память целиком не читается. В начале запроса может ехать картинка ролика, её длина в x-pic ---------- */
+const SENT = new Map(); // номер отправки: up — принимаем, full — приняли целиком, done — видео в чате. По нему повтор не присылает ролик второй раз
+const sidOf = (uid, url) => { const s = url.searchParams.get('sid') || ''; return /^[0-9a-f]{16}$/.test(s) ? uid + ':' + s : ''; };
 async function sendVideo(req, env, uid, url) {
+  const key = sidOf(uid, url), was = key && SENT.get(key);
+  if (was) { if (was.st === 'up') was.stop.abort(); await was.end; if (was.st === 'done') { await req.body?.cancel().catch(() => { }); return json({ ok: true }); } } // прошлая попытка оборвалась или ещё идёт
   const all = +(req.headers.get('content-length') || req.headers.get('x-file-size')), pic = Math.max(0, Math.floor(+req.headers.get('x-pic')) || 0), size = all - pic;
   if (!all || !req.body || size <= 0 || pic > 200e3) return json({ error: 'Пустой файл' }, 400);
   if (size > MAX) return json({ error: 'Файл больше 49 МБ. Выберите качество 720p' }, 413);
-  const t = now(), r = await env.DB.prepare('UPDATE users SET sent = ?1 WHERE id = ?2 AND sent < ?1 - 5').bind(t, uid).run();
+  const t = now(), r = was ? { meta: { changes: 1 } } : await env.DB.prepare('UPDATE users SET sent = ?1 WHERE id = ?2 AND sent < ?1 - 5').bind(t, uid).run();
   if (!r.meta.changes) return json({ error: 'Подождите пару секунд и попробуйте снова' }, 429);
   const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\p{L}\p{N} ._()-]/gu, '_').slice(-80), b = 'cove' + crypto.randomUUID().replace(/-/g, '');
   const f = (k, v) => `--${b}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`, part = (k, file, type) => `--${b}\r\nContent-Disposition: form-data; name="${k}"; filename="${file}"\r\nContent-Type: ${type}\r\n\r\n`;
   const head = enc.encode(f('chat_id', uid) + f('disable_content_type_detection', 'true') + f('caption', 'Готово. Сохраните видео в галерею, откройте TikTok и выберите его.') + f('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: 'Открыть TikTok', url: 'https://www.tiktok.com/upload' }]] })) + (pic ? f('thumbnail', 'attach://pic') + part('pic', 'pic.jpg', 'image/jpeg') : ''));
   const mid = enc.encode((pic ? '\r\n' : '') + part('document', name, /\.mov$/i.test(name) ? 'video/quicktime' : 'video/mp4')), tail = enc.encode(`\r\n--${b}--\r\n`), total = head.length + mid.length + all + tail.length;
-  const { readable, writable } = new FixedLengthStream(total);
+  const { readable, writable } = new FixedLengthStream(total), stop = new AbortController(), me = { st: 'up', at: Date.now(), stop }; let over; me.end = new Promise(ok => over = ok);
+  if (key) { for (const [k, v] of SENT) if (Date.now() - v.at > 36e5) SENT.delete(k); SENT.set(key, me); }
   const pump = (async () => {
     let w = writable.getWriter(), left = pic, rest = null; await w.write(head);
     if (left) { const rd = req.body.getReader(); while (left) { const { done, value } = await rd.read(); if (done) throw new Error('запрос оборвался'); const n = Math.min(left, value.length); await w.write(value.subarray(0, n)); left -= n; if (n < value.length) rest = value.subarray(n); } rd.releaseLock(); }
-    await w.write(mid); if (rest) await w.write(rest); w.releaseLock(); await req.body.pipeTo(writable, { preventClose: true }); w = writable.getWriter(); await w.write(tail); await w.close();
+    await w.write(mid); if (rest) await w.write(rest); w.releaseLock(); await req.body.pipeTo(writable, { preventClose: true }); me.st = 'full'; w = writable.getWriter(); await w.write(tail); await w.close();
   })();
   try {
-    const [res] = await Promise.all([fetch(apiBase(env) + 'sendDocument', { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=' + b, 'content-length': String(total) }, body: readable, duplex: 'half' }), pump]);
-    const j = await res.json(); if (!j.ok) throw Object.assign(new Error(j.description), { code: j.error_code });
+    const [res] = await Promise.all([fetch(apiBase(env) + 'sendDocument', { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=' + b, 'content-length': String(total) }, body: readable, duplex: 'half', signal: stop.signal }), pump]);
+    const j = await res.json(); if (!j.ok) throw Object.assign(new Error(j.description), { code: j.error_code }); me.st = 'done';
     await keepVideo(env, url.origin, uid, url, name, size, j.result.document || j.result.video || {}).catch(e => oops(env, 'ролик в списке', e));
     return json({ ok: true });
   } catch (e) {
+    if (me.st !== 'done') me.st = 'no'; if (stop.signal.aborted) return json({ error: 'Отправляем заново', again: 1 }, 409);
     oops(env, 'отправка ролика', e); await env.DB.prepare('UPDATE users SET sent = 0 WHERE id = ?').bind(uid).run();
-    return e.code === 403 ? json({ error: 'Бот не может вам написать. Откройте чат с ботом, нажмите «Старт» и отправьте ещё раз', why: 'write' }, 409) : json({ error: 'Telegram не принял файл, попробуйте ещё раз' }, 502);
-  }
+    return e.code === 403 ? json({ error: 'Бот не может вам написать. Откройте чат с ботом, нажмите «Старт» и отправьте ещё раз', why: 'write' }, 409) : json({ error: 'Telegram не принял файл, попробуйте ещё раз', ...(!e.code || e.code === 429 || e.code >= 500 ? { again: 1 } : {}) }, 502);
+  } finally { over(); }
 }
 
 /* ---------- рассылка: текст хозяин пишет в пульте, здесь отправка. state: 1 идёт, 2 готово, 3 остановлена ---------- */
@@ -139,7 +145,7 @@ export default {
       const need = await missing(env, user.id, p); if (need.length) return json({ subs: need.map(c => ({ title: c.title, url: c.url })) });
       const u = await getUser(env, user.id); if (!p.free && user.id !== +env.ADMIN_ID) await trial(env, user.id, p, u); note(user.id, await day(env, user.id, p)); const b = await mine(env, user.id); // серию считаем до проверки минут: она сама может их принести
       if (p.free || u.until > now() || b.bank > 0 || user.id === +env.ADMIN_ID) return openSession(env, req, user.id);
-      const bot = p.friend ? await botName(env).catch(e => oops(env, 'имя бота', e)) : ''; return json({ price: usd(p.cents), days: days(p.days), had: !!u.until, over: b.at > u.until, pay: ways(env), ...(bot ? { friend: { m: mins(p.friend), url: shareOf(bot, b, p) } } : {}) });
+      const bot = refs(p) ? await botName(env).catch(e => oops(env, 'имя бота', e)) : ''; return json({ price: usd(p.cents), days: days(p.days), had: !!u.until, over: b.at > u.until, pay: ways(env), ...(bot ? { friend: { m: p.friend ? mins(p.friend) : '', d: p.bring ? days(p.bring) : '', url: shareOf(bot, b, p) } } : {}) });
     }
     if (path === '/api/pay' && req.method === 'POST') {
       const b = await req.json().catch(() => ({})), user = await readInit(env, String(b.init || ''));
@@ -150,11 +156,12 @@ export default {
     }
     const m = /^\/studio\/((?:gifts\/)?[^/]*)$/.exec(path);
     if (m) {
-      const f = m[1] || 'index.html', w = await whoIs(env, req, f === 'send' && req.method === 'POST' ? 900 : 0), uid = w && w.uid, lite = !!(w && w.lite);
+      const f = m[1] || 'index.html', w = await whoIs(env, req, (f === 'send' || f === 'sent') && req.method === 'POST' ? 900 : 0), uid = w && w.uid, lite = !!(w && w.lite);
       if (!uid) { if (f === 'index.html') return Response.redirect(url.origin + '/' + url.search, 302); const why = await reason(env, req); return json({ error: WHY[why], why }, 403); }
       if (req.method === 'POST') {
         const from = req.headers.get('origin'); if (from && from !== url.origin) return json({ error: 'Нельзя' }, 403);
         if (f === 'send') return sendVideo(req, env, uid, url);
+        if (f === 'sent') return json({ st: (SENT.get(sidOf(uid, url)) || {}).st || 'no' }); // студия спрашивает после обрыва: дошло ли видео
         if (f === 'log') { await take(env, uid, await req.json().catch(() => null), url.origin); return json({ ok: true }); }
         if (f === 'card') { // кнопка в студии: показать в чате оплату или бонусы
           const v = (await req.json().catch(() => null) || {}).view, t = Date.now(); if (!['buy', 'bonus'].includes(v) || t - (asked.get(uid) || 0) < 4000) return json({ ok: true }); if (asked.size > 5000) asked.clear(); asked.set(uid, t);

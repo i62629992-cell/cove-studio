@@ -1,7 +1,7 @@
 // Экраны бота: одна карточка с картинкой, кнопки меняют её на месте. Здесь же NFT по ссылке, вопросы людей и ссылки ?start=
 import { log } from './acts.js';
 import { DAY, now, tg, say, read, save, oops, bytes, getUser, addUser, plan, usd, days, plural, date, short, span, nameOf, botName } from './base.js';
-import { STREAK, FRIENDS, mins, mine, fresh, invited, day, row, linkOf, shareOf, isTalk, keepText } from './bonus.js';
+import { STREAK, FRIENDS, refs, mins, mine, fresh, invited, day, row, linkOf, shareOf, isTalk, keepText } from './bonus.js';
 import { PAY, ways, order, settle } from './pay.js';
 import { admin } from './boss.js';
 import { missing, addSub } from './sub.js';
@@ -81,11 +81,11 @@ const page = (n, all) => Math.min(Math.max(1, n || 1), all);
 const VIEWS = { // (env, origin, кто, номер страницы, куда открыть студию)
   async home(env, origin, id, n, go) {
     const u = await getUser(env, id), p = await plan(env), b = await mine(env, id), boss = id === +env.ADMIN_ID, on = !!u && u.until > now(), first = fresh(p, b, u), left = b.bank + (first ? p.trial * 60 : 0), lite = !p.free && !on && !boss && left > 0, ok = p.free || on || boss || lite, w = ways(env); // lite — открыто на минуты
-    return { text: ['Cove', p.hello || 'Ролики-переписки с подарками, NFT и номерами стран. Соберите в студии, а готовое видео придёт сюда.', p.free ? 'Сейчас студия бесплатная.' : on ? `Доступ открыт до ${date(u.until)}.` : lite ? `${first ? `Попробуйте бесплатно: ${span(left)} в студии.` : `Осталось: ${rest(left)} в студии.`}${p.open ? ' Часть NFT под замком, с полным доступом открыты все.' : ''}` : !w.length ? 'Доступ выдаёт владелец студии. Напишите нам, и его откроют.' : `Доступ на ${days(p.days)}: ${usd(p.cents)}, без автосписания.`, ...(boss && p.pause ? ['Включена пауза: студию видите только вы.'] : [])].join('\n\n'), kb: [
+    return { text: ['Cove', p.hello || 'Ролики-переписки с подарками, NFT и номерами стран. Соберите в студии, а готовое видео придёт сюда.', p.free ? 'Сейчас студия бесплатная.' : on ? `Доступ открыт до ${date(u.until)}.` : lite ? `${first ? `Попробуйте бесплатно: ${span(left)} в студии.` : `Осталось: ${rest(left)} в студии.`}${p.open ? ' Часть NFT под замком, спам и 1080p закрыты. С полным доступом открыто всё.' : ' Спам и 1080p закрыты. С полным доступом открыто всё.'}` : !w.length ? 'Доступ выдаёт владелец студии. Напишите нам, и его откроют.' : `Доступ на ${days(p.days)}: ${usd(p.cents)}, без автосписания.`, ...(boss && p.pause ? ['Включена пауза: студию видите только вы.'] : [])].join('\n\n'), kb: [
       ...(ok ? [open(origin, go)] : []),
       ...(p.free || boss || (on && !w.length) ? [] : !w.length ? [[{ ...to('Попросить доступ', 'ask', 'ask'), style: 'success' }]] : [[{ ...to(`${on ? 'Продлить' : 'Купить доступ'} · ${usd(p.cents)}`, 'buy', 'pay'), style: 'success' }]]),
       ...(ok ? [[web(origin, 'Подарки', 'gifts', 'gifts'), web(origin, 'NFT', 'nft', 'nft')], [web(origin, 'Номера', 'nums', 'nums'), to('Мои ролики', 'mine', 'mine')]] : []),
-      ...(ok || p.friend || p.streak ? [[to('Ролик из текста', 'text', 'text'), ...(p.friend || p.streak || lite ? [to('Бонусы', 'bonus', 'bonus')] : [])]] : []),
+      ...(ok || refs(p) || p.streak ? [[to('Ролик из текста', 'text', 'text'), ...(refs(p) || p.streak || lite ? [to('Бонусы', 'bonus', 'bonus')] : [])]] : []),
       [to('Как сделать', 'how', 'how'), to('Помощь', 'help', 'help')], ...(ok ? [] : [[to('Мои ролики', 'mine', 'mine')]]),
       ...(boss ? [[{ text: 'Админка', icon: 'admin', web_app: { url: origin + '/?to=admin' }, style: 'primary' }]] : [])] };
   },
@@ -101,11 +101,11 @@ const VIEWS = { // (env, origin, кто, номер страницы, куда �
   },
   // минуты: сколько осталось, ссылка для друга, серия дней
   async bonus(env, origin, id) {
-    const [u, p, b, bot] = await Promise.all([getUser(env, id), plan(env), mine(env, id), botName(env)]), on = !!u && u.until > now(), n = row(b), next = STREAK.find(x => x[0] > n) || STREAK[0], c = p.friend ? await env.DB.prepare('SELECT COUNT(*) came, COALESCE(SUM(paid > 0), 0) done FROM bonus WHERE inviter = ?').bind(id).first() : {};
+    const [u, p, b, bot] = await Promise.all([getUser(env, id), plan(env), mine(env, id), botName(env)]), on = !!u && u.until > now(), n = row(b), next = STREAK.find(x => x[0] > n) || STREAK[0], c = refs(p) ? await env.DB.prepare('SELECT COUNT(*) came, COALESCE(SUM(paid > 0), 0) done, COALESCE(SUM(EXISTS (SELECT 1 FROM orders o WHERE o.uid = bonus.uid AND o.done = 1)), 0) bought FROM bonus WHERE inviter = ?').bind(id).first() : {};
     return { text: ['Бонусы', p.free ? `Сейчас студия бесплатная${b.bank ? `. На потом у вас ${mins(Math.round(b.bank / 60))}` : ', а минуты копятся на потом'}.` : on ? `Доступ открыт до ${date(u.until)}. Бонусные минуты прибавляются к нему.` : b.bank ? `Осталось: ${rest(b.bank)} в студии. Время идёт, только пока она открыта.` : fresh(p, b, u) ? `Попробуйте бесплатно: ${span(p.trial * 60)} в студии. Время пойдёт, когда вы её откроете.` : 'Сейчас минут нет.',
-      ...(p.friend ? [`Друзья\nОтправьте свою ссылку. Друг получит ${mins(p.friend)}, и вы столько же, когда он проведёт в студии три минуты. Друг должен быть новым. За сутки считаем не больше ${FRIENDS} друзей.${c.came ? `\nПришло: ${c.came}, засчитано: ${c.done}.` : ''}`] : []),
+      ...(refs(p) ? [`Друзья\nОтправьте свою ссылку. ${p.friend ? `Друг получит ${mins(p.friend)}, и вы столько же, когда он проведёт в студии три минуты. Покупать ничего не нужно. ` : ''}Друг должен быть новым.${p.friend ? ` За сутки считаем не больше ${FRIENDS} друзей.` : ''}${p.bring ? `\nА если друг купит доступ, вам ${p.friend ? 'ещё ' : ''}${days(p.bring)} полного доступа.` : ''}${c.came ? `\nПришло: ${c.came}${p.friend ? `, засчитано: ${c.done}` : ''}${c.bought ? `, купили: ${c.bought}` : ''}.` : ''}`] : []),
       ...(p.streak ? [`Серия дней\n${n ? `Сейчас ${days(n)} подряд. Через ${days(n < 14 ? next[0] - n : 3)} получите ${mins(next[1])}.` : 'Заходите каждый день.'}\n${STREAK.map(([d, m]) => `${days(d)}: ${mins(m)}`).join('\n')}\nПосле двух недель серия начинается заново.`] : [])].join('\n\n'), heads: ['Друзья', 'Серия дней'],
-      kb: [...(p.friend ? [[{ text: 'Позвать друга', url: shareOf(bot, b, p), style: 'success', icon: 'bonus' }], [{ text: 'Скопировать ссылку', copy_text: { text: linkOf(bot, b) } }]] : []), back()] };
+      kb: [...(refs(p) ? [[{ text: 'Позвать друга', url: shareOf(bot, b, p), style: 'success', icon: 'bonus' }], [{ text: 'Скопировать ссылку', copy_text: { text: linkOf(bot, b) } }]] : []), back()] };
   },
   text: (env, origin) => ({ text: 'Ролик из текста\n\nПришлите сюда переписку одним сообщением, и она сразу станет роликом. В начале строки пишите, кто говорит:\n\nя: привет, что делаешь?\nон: зашёл подарить тебе кое-что\nон: подарок: мишка\nя: ого, спасибо!\n\nПодарком может быть мишка, сердце, роза, торт или NFT по названию. Номер страны: «номер: Япония». Ник, фото и тему поменяете в студии.', kb: [[web(origin, 'Написать в студии', 'text', 'text')], back()] }),
   help: () => ({ text: 'Помощь\n\nВыберите вопрос или напишите нам.', kb: [...FAQ.map((q, i) => [to(q[0], 'faq:' + (i + 1))]), [to('Написать нам', 'ask', 'ask'), to('Условия', 'terms')], back()] }),

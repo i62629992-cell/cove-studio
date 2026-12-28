@@ -1,5 +1,5 @@
 // Проверка бота на локальном сервере с поддельным Telegram. Запуск: npm test
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
 import { createHmac, randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -65,7 +65,7 @@ let code = 0;
 try {
   await up();
   // node test.mjs node bonus — только минуты, замки, приглашения и серия дней
-  if (process.argv[3] === 'bonus') await (await import('./test-bonus.mjs')).default({ msg, last, init, enter, get, press, seen, text, textOf, kb, labels, db, put1, nap, till, calls, J, O, ok, cron, TOKEN, LIST, hook });
+  if (process.argv[3] === 'bonus') await (await import('./test-bonus.mjs')).default({ msg, last, init, enter, get, press, seen, text, textOf, kb, labels, db, put1, nap, till, calls, J, O, ok, cron, TOKEN, LIST, hook, inv });
   else {
   await msg(1, '/trial 0'); // пробу проверяет test-bonus.mjs
   assert.equal((await hook({}, 'bad')).status, 403); ok('чужой вебхук отклонён');
@@ -83,6 +83,15 @@ try {
   const file = randomBytes(22 * 1024 * 1024), x = await get('/studio/send?name=' + encodeURIComponent('Мой "ролик".mp4'), e2.ck, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file });
   assert.equal(x.status, 200, await x.clone().text()); const d = last('sendDocument'), i0 = d.raw.indexOf(file.subarray(0, 64)); assert.ok(i0 > 0 && d.raw.subarray(i0, i0 + file.length).equals(file)); assert.match(d.raw.subarray(0, i0).toString(), /name="chat_id"\r\n\r\n5\r\n/); assert.match(d.raw.subarray(0, i0).toString(), /filename="Мой _ролик_\.mp4"/); assert.match(d.raw.subarray(0, i0).toString(), /name="reply_markup"\r\n\r\n\{"inline_keyboard".*tiktok\.com\/upload/); ok('видео 22 МБ дошло в чат байт в байт, под ним кнопка TikTok');
   assert.equal((await get('/studio/send', e2.ck, { method: 'POST', body: 'x' })).status, 429); ok('частая отправка ограничена');
+  { // связь рвётся: повтор с тем же номером доводит видео до чата, и второй раз оно не приходит
+    const B = randomBytes(9 * 1024 * 1024), docs = () => calls.filter(c => c.method === 'sendDocument'), state = async (sid, ck = e2.ck) => (await (await get('/studio/sent?sid=' + sid, ck, { method: 'POST' })).json()).st, free = () => put1('UPDATE users SET sent = 0 WHERE id = 5');
+    const half = (sid, cut) => new Promise(done => { const q = request(O + '/studio/send?name=a.mp4&sid=' + sid, { method: 'POST', headers: { cookie: e2.ck, 'content-type': 'application/octet-stream', 'content-length': B.length } }, r => r.resume()); q.on('error', () => { }); q.write(B.subarray(0, 4e6), () => setTimeout(() => { if (cut) q.destroy(); done(q); }, 400)); });
+    const full = async sid => (await get('/studio/send?name=a.mp4&sid=' + sid, e2.ck, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: B })).status, whole = d => { const i = d.raw.indexOf(B.subarray(0, 64)); return i > 0 && d.raw.subarray(i, i + B.length).equals(B); };
+    let n0 = docs().length; const s1 = '00000000000000a1', s2 = '00000000000000a2'; free(); await half(s1, true); await till(async () => await state(s1) === 'no'); assert.equal(docs().length, n0); assert.equal(await full(s1), 200); assert.equal(docs().length, n0 + 1); assert.ok(whole(docs().pop())); ok('отправка оборвалась на середине: повтор доставил видео целиком');
+    assert.equal(await state(s1), 'done'); assert.equal(await full(s1), 200); assert.equal(docs().length, n0 + 1); const o7 = await enter(init(7)); assert.equal(await state(s1, o7.ck), 'no'); assert.equal(await state('нет'), 'no'); ok('повтор готовой отправки второй ролик не присылает, чужому её не видно');
+    free(); const q = await half(s2); assert.equal(await state(s2), 'up'); assert.equal(await full(s2), 200); assert.equal(docs().length, n0 + 2); assert.ok(whole(docs().pop())); q.destroy(); assert.equal(await state(s2), 'done'); ok('старая попытка зависла: новая её заменяет');
+    trouble = m => m === 'sendDocument' ? { code: 502, text: 'Bad Gateway' } : 0; free(); let r = await get('/studio/send?name=a.mp4&sid=00000000000000a3', e2.ck, { method: 'POST', body: B }); assert.equal(r.status, 502); assert.equal((await r.json()).again, 1); trouble = m => m === 'sendDocument' ? { code: 403, text: 'Forbidden' } : 0; r = await get('/studio/send?name=a.mp4&sid=00000000000000a3', e2.ck, { method: 'POST', body: B }); assert.equal(r.status, 409); const j = await r.json(); assert.equal(j.why, 'write'); assert.equal(j.again, undefined); trouble = null; assert.equal(await full('00000000000000a3'), 200); put1("DELETE FROM videos WHERE name = 'a.mp4'"); ok('сбой Телеграма повторяем, запрет писать — нет');
+  }
   await msg(5, '/give 5 100'); await msg(5, '/paid'); await msg(5, '/price 1'); assert.equal((await enter(init(7))).url, '/studio/'); ok('чужой не управляет ботом');
 
   // экраны бота, ролики и админка

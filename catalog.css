@@ -329,10 +329,29 @@ dialog.cat #dlgBody{padding:0}
 /* студия открыта на минуты: полоска на главной и замки на NFT */
 .hm-tr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0 auto 4px;padding:0 18px;border:0;border-radius:24px;background:var(--pan);color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;position:relative;z-index:2}
 .hm-tr b{color:var(--lk);font-weight:650}
-.c-lk .c-gp img{opacity:.42}
-.c-lc{position:absolute;left:50%;top:0;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:rgba(12,14,18,.72);color:#fff;display:grid;place-items:center;font-style:normal}
-.c-gi .c-lc{top:calc((100% - 46px)/2 - 22px)}
-.c-big1 .c-lc{top:calc((100% - 28px)/2 - 22px)}
-.c-lkt .c-lc{top:calc(50% - 32px);width:64px;height:64px;margin-left:-32px}
-.c-lkt .c-lc svg{width:28px;height:28px}
-.c-lkt .c-gp img{opacity:.62}
+.c-lc{position:absolute;right:7px;top:7px;width:30px;height:30px;border-radius:50%;background:#d92d3a;color:#fff;display:grid;place-items:center;font-style:normal;z-index:1}
+.c-lc svg{width:17px;height:17px}
+.hm-dk>button{position:relative}
+.hm-dk .c-lc{right:12px;top:52px;width:38px;height:38px}
+.hm-dk .c-lc svg{width:21px;height:21px}
+.c-lkt .c-lc{right:auto;top:auto;left:50%;bottom:12px;width:48px;height:48px;margin-left:-24px}
+.c-lkt .c-lc svg{width:25px;height:25px}
+.c-gi small.c-no{color:var(--del);font-weight:600}
+.hm-make.c-no{background:#d92d3a;color:#fff}
+.c-tag{display:block;margin:-4px 0 14px;color:var(--del);font-size:15.5px;font-weight:650}
+/* что закрыто на бесплатных минутах: замок в разметке есть всегда, виден только пока студия открыта на минуты */
+.lk{display:none;flex:none;width:20px;height:20px;border-radius:50%;background:#d92d3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='9.5' rx='2.6'/%3E%3Cpath d='M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5'/%3E%3C/svg%3E") center/13px no-repeat}
+.lite .lk{display:block}
+.hm-w .lk{position:absolute;right:12px;top:12px;width:30px;height:30px;background-size:18px;z-index:1}
+.tl-way button{position:relative}
+.tl-way .lk{position:absolute;right:7px;top:7px}
+.tl-ml .lk{margin-left:auto;width:26px;height:26px;background-size:16px}
+.c-need .c-lc{position:static;flex:none;width:44px;height:44px}
+.c-need .c-lc svg{width:24px;height:24px}
+.c-need .c-hd b{font-size:20px}
+#dlgBody .c-need .c-sub{margin:0 0 14px}
+#dlgBody .c-need ul{list-style:none;margin:0 0 16px;padding:14px 16px;border-radius:20px;background:var(--fill);display:grid;gap:9px;font-size:15.5px;line-height:1.3}
+.c-need li{display:flex;gap:10px;margin:0}
+.c-need li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--act)}
+/* видео уходит в чат: сколько уже ушло, видно на самой кнопке */
+.btn.going:disabled{opacity:1;color:#1e0e00;background:linear-gradient(90deg,#ff7f24 var(--p),#ffc79c var(--p))}

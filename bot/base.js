@@ -67,7 +67,7 @@ export async function plan(env) {
   const { results } = await env.DB.prepare('SELECT k, v FROM settings').all(), s = Object.fromEntries(results.map(r => [r.k, r.v])), num = (k, d) => s[k] === undefined || isNaN(+s[k]) ? d : +s[k];
   return {
     cents: num('cents', 0) || DEF.cents, days: num('days', 0) || DEF.days, free: num('free', 1) !== 0, copy: num('copy', 2), // copy: копии роликов хозяину — 2 в чат и админку, 1 только в админку, 0 не нужны
-    trial: num('trial', 15), friend: num('friend', 30), streak: num('streak', 1) === 1, open: num('open', 25), // минуты новичку и за друга, бонусы за серию дней, сколько NFT открыто без доступа: 0 — все
+    trial: num('trial', 15), friend: num('friend', 30), bring: num('bring', 1), streak: num('streak', 1) === 1, open: num('open', 25), // минуты новичку и за друга, дни доступа за покупку друга, бонусы за серию дней, сколько NFT открыто без доступа: 0 — все
     sub: num('sub', 0) === 1, subs: parseSubs(s.subs), // обязательная подписка: включена ли и на какие каналы
     pause: num('pause', 0) === 1, pauseText: (s.pauseText || '').trim(), hello: (s.hello || '').trim() // на обновлении; приветствие бота, пусто — обычное
   };

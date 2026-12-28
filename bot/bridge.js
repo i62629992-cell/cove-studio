@@ -91,7 +91,7 @@
     if (document.hidden) return;
     try {
       const w = what(), r = await fetch('ping', { method: 'POST', ...(w ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tpl: told = w.tpl || '' }) } : {}) }), j = await r.json();
-      if (r.status === 403) shut(j.why, j.error); else if (r.ok) { BOT.lite = !!j.lite; BOT.locks = !!j.locks; BOT.left = j.left || 0; timed(j.left || 0); quiet(() => window.GIFTS.relock(BOT.locks)); quiet(() => window.CATALOG.trial()); if (j.note) quiet(() => window.APP.toast(j.note)); BOT.copy = j.copy; if (j.boss) boss(); }
+      if (r.status === 403) shut(j.why, j.error); else if (r.ok) { BOT.lite = !!j.lite; root.classList.toggle('lite', BOT.lite); BOT.locks = !!j.locks; BOT.left = j.left || 0; timed(j.left || 0); quiet(() => window.GIFTS.relock(BOT.locks)); quiet(() => window.CATALOG.trial()); if (j.note) quiet(() => window.APP.toast(j.note)); BOT.copy = j.copy; if (j.boss) boss(); }
     } catch (e) { }
   };
 
@@ -105,6 +105,15 @@
       c.toBlob(b => ok(b && b.size < 190e3 ? b : null), 'image/jpeg', .82);
     } catch (e) { ok(null); }
   });
+  const SID = new WeakMap(), nap = ms => new Promise(r => setTimeout(r, ms)), seen = () => document.hidden ? new Promise(ok => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); setTimeout(ok, 400); } }; document.addEventListener('visibilitychange', f); }) : null; // свёрнутому Телеграму телефон рвёт связь: ждём, пока вернутся
+  const put = (url, H, body, show) => new Promise(ok => {
+    const x = new XMLHttpRequest(); let idle = 0; const wait = s => { clearTimeout(idle); idle = setTimeout(() => x.abort(), s * 1000); }, lost = () => { clearTimeout(idle); ok({ again: 1, error: 'Нет связи. Проверьте интернет и попробуйте ещё раз' }); };
+    x.open('POST', url); for (const k in H) x.setRequestHeader(k, H[k]); x.upload.onprogress = e => { wait(45); if (e.total) show(Math.min(99, Math.round(e.loaded / e.total * 100))); }; x.upload.onload = () => { wait(240); show(100); };
+    x.onload = () => { clearTimeout(idle); let j = null; try { j = JSON.parse(x.responseText); } catch (e) { } const s = x.status; if (s === 200 && j) return ok({ ...j, ok: true }); ok({ error: 'Не удалось отправить', ...j, ok: false, again: !!j?.again || s === 429 || s === 503 || (s >= 500 && !j), wait: s === 429 ? 6000 : s === 503 ? 10000 : 0 }); };
+    x.onerror = x.onabort = lost; wait(60); x.send(body);
+  });
+  // ответ мог потеряться, хотя видео дошло: спрашиваем сервер, прежде чем слать заново
+  const state = async (sid, show) => { let miss = 0; for (let i = 0; i < 90; i++) { try { const st = (await (await fetch('sent?sid=' + sid, { method: 'POST' })).json()).st; if (st === 'done') return true; if (st !== 'full') return false; show(100); } catch (e) { if (++miss > 4) return false; } await nap(2500); await seen(); } return false; };
   const allow = () => new Promise(ok => { if (!can('6.9')) return ok(false); try { app().requestWriteAccess(ok); } catch (e) { ok(false); } }); // человек мог открыть студию, ни разу не нажав «Старт»
   const BOT = window.COVE_BOT = {
     mark: MARK, log,
@@ -116,11 +125,20 @@
     async card(view) { try { await flush(); const r = await fetch('card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ view }) }), j = await r.json(); if (!r.ok) throw new Error(j.error); } catch (e) { window.APP.toast(/[а-яё]/i.test(e.message) ? e.message : 'Нет связи. Попробуйте ещё раз'); return; } if (app()) quiet(() => app().close()); else window.APP.toast('Ответ пришёл в чат с ботом'); },
     copy: true, told: false, // told — человек видел строчку, что копию получает владелец
     max: 49 * 1024 * 1024,
-    async send(file) {
-      const n = what() || {}, pic = await frame(), body = pic ? new Blob([pic, file]) : file, q = new URLSearchParams({ copy: this.told ? 1 : 0, name: file.name, tpl: n.tpl || '', gifts: (n.gifts || []).join(',') });
-      const post = async () => { let r; try { r = await fetch('send?' + q, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-size': String(body.size), ...(pic ? { 'x-pic': String(pic.size) } : {}) }, body }); } catch (e) { throw new Error('Нет связи. Проверьте интернет и попробуйте ещё раз'); } return { ok: r.ok, ...await r.json().catch(() => ({})) }; };
-      let j = await post(); if (!j.ok && j.why === 'write' && await allow()) j = await post();
-      if (!j.ok) { buzz('notificationOccurred', 'error'); throw new Error(j.error || 'Не удалось отправить'); } buzz('notificationOccurred', 'success');
+    sending: false,
+    // show(n): 0…99 — сколько процентов ушло, 100 — видео на сервере, ждём чат, -1 — связь прервалась, скоро попробуем ещё раз
+    async send(file, show = () => { }) {
+      let pic = await frame(), body = pic ? new Blob([pic, file]) : file, tries = 0, asked = false, j; const n = what() || {}, sid = SID.get(file) || [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); SID.set(file, sid); // номер отправки: повтор не пришлёт ролик второй раз
+      const q = new URLSearchParams({ copy: this.told ? 1 : 0, name: file.name, tpl: n.tpl || '', gifts: (n.gifts || []).join(','), sid }), H = { 'content-type': 'application/octet-stream', 'x-file-size': String(body.size), ...(pic ? { 'x-pic': String(pic.size) } : {}) };
+      this.sending = true; if (can('6.2')) quiet(() => app().enableClosingConfirmation()); let lock = await quiet(() => navigator.wakeLock?.request('screen').catch(() => null));
+      try {
+        for (let all = 0; ; all++) {
+          await seen(); let hid = false; const mark = () => { if (document.hidden) hid = true; }; document.addEventListener('visibilitychange', mark); show(0); j = await put('send?' + q, H, body, show); document.removeEventListener('visibilitychange', mark);
+          if (j.ok) break; if (j.why === 'write' && !asked) { asked = true; if (await allow()) continue; } if (!j.again) break;
+          show(-1); if (!hid) tries++; await nap(j.wait || 2000 * Math.max(1, tries)); await seen(); if (await state(sid, show)) { j = { ok: true }; break; } if (tries > 2 || all > 9) break; // свернули студию — это не попытка
+        }
+      } finally { this.sending = false; if (can('6.2')) quiet(() => app().disableClosingConfirmation()); quiet(() => lock?.release()); }
+      if (!j.ok) { buzz('notificationOccurred', 'error'); throw new Error(j.error || 'Не удалось отправить'); } SID.delete(file); buzz('notificationOccurred', 'success');
     }
   };
   setTimeout(ping, 0); setTimeout(() => { if (told !== ((what() || {}).tpl || '')) ping(); }, 8000); setInterval(ping, 60000); // второй раз — когда студия уже загрузила проект

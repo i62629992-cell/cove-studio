@@ -1664,7 +1664,9 @@ function widForm(it, k) {
   if (k !== 'call') h += k === 'dice' ? F.sel('Цвет кубика', 'it.color', it.color || '', [['', 'Белый'], ...tint.slice(1)]) : F.sel('Цвет', 'it.color', it.color || '', tint);
   return h;
 }
+const tight = n => !!window.CATALOG?.gate?.('many', P.items.filter(CATALOG.isG).length + n); // на пробе подарков в ролике немного
 function addItem(kind, extra, stay) {
+  if (/^(nft|num|flag)$/.test(kind) && tight(1)) return null;
   if (kind === 'num') { kind = 'nft'; extra = Object.assign({ art: 'num:strip', country: 'JP', design: 'ice', move: 'shake', back: 'auto', open: '' }, extra || {}); }
   const idx = P.items.findIndex(i => i.id === sel);
   const prev = idx >= 0 ? P.items[idx] : P.items[P.items.length - 1];
@@ -1694,7 +1696,7 @@ function addItem(kind, extra, stay) {
   return it;
 }
 // несколько подарков сразу: отменяются тоже разом
-function addMany(L) { const was = undo.slice(), snap = JSON.stringify(P), r = L.map(f => addItem('nft', f, true)); undo = [...was, snap].slice(-150); topUi(); return r; }
+function addMany(L) { if (tight(L.length)) return []; const was = undo.slice(), snap = JSON.stringify(P), r = L.map(f => addItem('nft', f, true)); undo = [...was, snap].slice(-150); topUi(); return r; }
 const seeLi = now => { const li = sel && document.querySelector(`#list li[data-id="${sel}"],#list li[data-ids~="${sel}"]`); if (li) li.scrollIntoView({ block: now ? 'center' : 'nearest' }); else if (now && $('list')) { const s = $('list').parentElement; s.scrollTop = s.scrollHeight; } };
 function select(id, seekTo) {
   sel = id; if (sheet === 'look') { sheetSet(''); look = ''; }
@@ -1710,11 +1712,11 @@ function delItem(id) {
 }
 function delRun(ids) { change(() => { P.items = P.items.filter(i => !ids.includes(i.id)); }); if (ids.includes(sel)) { sel = mob() ? null : P.items[0]?.id || null; if (sheet === 'item') sheetOff(); refresh('all'); } toast('Удалено сообщений: ' + ids.length, 'Вернуть', () => hist(undo, redo)); }
 function dupIds(ids) { // копии встают сразу после оригиналов
-  const L = P.items.filter(i => ids.includes(i.id)); if (!L.length) return; const C1 = L.map(i => Object.assign(JSON.parse(JSON.stringify(i)), { id: uid() }));
+  const L = P.items.filter(i => ids.includes(i.id)); if (!L.length || (window.CATALOG?.isG && L.some(CATALOG.isG) && tight(L.filter(CATALOG.isG).length))) return; const C1 = L.map(i => Object.assign(JSON.parse(JSON.stringify(i)), { id: uid() }));
   change(() => P.items.splice(P.items.findIndex(i => i.id === ids[ids.length - 1]) + 1, 0, ...C1)); const li = document.querySelector(`#list li[data-id="${C1[0].id}"]`); li?.classList.add('mv-new'); setTimeout(() => li?.classList.remove('mv-new'), 900);
   toast(C1.length > 1 ? 'Копия добавлена: ' + C1.length : 'Копия добавлена', 'Вернуть', () => hist(undo, redo));
 }
-function dupItem() { const it = cur(), i = P.items.indexOf(it); if (!it) return; const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); toast('Копия добавлена'); }
+function dupItem() { const it = cur(), i = P.items.indexOf(it); if (!it || (window.CATALOG?.isG?.(it) && tight(1))) return; const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); toast('Копия добавлена'); }
 function setPath(path, v) {
   const parts = path.split('.');
   let obj;
@@ -2307,7 +2309,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'format') { closeDlg(); openFormat(); }
   else if (a === 'again') exportDlg(true);
   else if (a === 'ready') exportDlg(false);
-  else if (a === 'xq') { LS.set('cs.quality', arg); exportDlg(true); }
+  else if (a === 'xq') { if (arg !== '720' && window.CATALOG?.gate?.('hd')) return; LS.set('cs.quality', arg); exportDlg(true); }
   else if (a === 'gifts') pick('_gifts', 'image/*');
   else if (a === 'songSave') { const { L, T, same, extra } = songPlan(); closeDlg(); if (same || !T.length) return; change(() => sing(L, T)); if (P.tpl) LS.set('cs.song.' + P.tpl, L.map(lineOf)); toast(extra ? 'Лишние строки не вошли: карточек ' + L.length : 'Текст заменён'); }
   else if (a === 'ptab') { projects(arg); $('dlgBody').scrollTop = 0; }
@@ -2382,11 +2384,12 @@ function exportDlg(again) {
   if (alien()) return toast('Это копия чужой студии. Настоящая открывается в боте @covesms');
   if (exporting) return; stop(); if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
   const shut = window.GIFTS?.lite && P.items.find(i => i.gift && GIFTS.shut(i.gift)); if (shut) return CATALOG.locked(shut.gift); // NFT под замком в ролик не попадёт
+  if (window.CATALOG?.gate?.('trim', P.items.filter(CATALOG.isG).length)) return; // на пробе в ролике до трёх подарков
   const exact = canExact(), can = exact || !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream), fresh = lastVideo && lastVideo.key === vKey();
   if (fresh && again !== true || again === false && lastVideo) { doneDlg(); return; }
-  const Q = [['1080', 'Обычное'], ['1080x60', 'Плавное'], ['720', 'Быстрее']], q = Q.some(x => x[0] === LS.get('cs.quality')) ? LS.get('cs.quality') : '1080', [w, h] = exportSize(!exact || q === '720' ? 720 : 1080);
+  const Q = [['1080', 'Обычное'], ['1080x60', 'Плавное'], ['720', 'Быстрее']], q = BOT?.lite ? '720' : Q.some(x => x[0] === LS.get('cs.quality')) ? LS.get('cs.quality') : '1080', [w, h] = exportSize(!exact || q === '720' ? 720 : 1080);
   openDlg(`<h2>Скачать видео</h2>${can ? `<div class="ml">${mlRow('format', frameIco(fmtKey()), 'Формат', FR[fmtKey()][2])}${window.TOOLS ? mlRow('tl:cover', 'photo', 'Обложка', 'Картинка') : ''}</div>${window.TOOLS?.line?.(P) || ''}
-  ${exact ? `<label class="f">Качество</label><div class="seg xq">${Q.map(([k, n]) => `<button type="button" data-d="xq:${k}" class="${k === q ? 'on' : ''}" aria-pressed="${k === q}">${n}</button>`).join('')}</div>` : ''}
+  ${exact ? `<label class="f">Качество</label><div class="seg xq">${Q.map(([k, n]) => `<button type="button" data-d="xq:${k}" class="${k === q ? 'on' : ''}" aria-pressed="${k === q}">${n}${k === '720' ? '' : '<i class="lk" role="img" aria-label="По подписке"></i>'}</button>`).join('')}</div>` : ''}
   <p class="hint">${w}×${h}, ${exact && q === '1080x60' ? 60 : 30} кадров в секунду, длина ${clk(PL.total)}.${exact && q === '1080x60' ? ' Собирается дольше, файл больше.' : ''}</p>
   <label class="chk">Без звука<input type="checkbox" id="silentChk" ${isSilent() ? 'checked' : ''}></label>
   <p class="hint" id="silentHint" ${isSilent() ? '' : 'hidden'}>Сейчас видео соберётся без звука: музыку добавите в TikTok или CapCut. Нужна музыка из студии? Выключите «Без звука».</p>
@@ -2632,6 +2635,7 @@ async function drain(enc, k) {
   while (enc.encodeQueueSize > k) await new Promise(r => { const f = () => { clearTimeout(to); enc.removeEventListener('dequeue', f); r(); }; const to = setTimeout(f, 8); enc.addEventListener('dequeue', f); });
 }
 async function exportVideo(base = 1080, fps = 30, one) {
+  if (BOT?.lite) { base = 720; fps = 30; } // на бесплатных минутах видео в 720p
   if (!P.items.length) { toast('Сначала добавьте сообщения'); return; }
   if (exporting) return;
   if (!canExact()) { if (cold()) { toast('Загружаем подарок…'); await GIFTS.need(P); } if (one) return new Promise(ok => startExport(exportSize(720), 30, one, ok)); startExport(exportSize(720), 30); return; } // старый браузер — запись в реальном времени
@@ -2717,8 +2721,10 @@ async function recOther(id, p, n) {
   finally { [pid, P, PL, t, sel] = was; window.GIFTS?.need(P); all(); }
 }
 /* Сохранить готовый файл: на телефоне через «Поделиться», иначе скачать. Нужен прямой тап человека. Вернёт, получилось ли */
-async function saveFile(file) {
-  if (BOT?.inTg && /^video/.test(file.type)) { try { await BOT.send(file); toast('Видео отправлено в чат с ботом'); return true; } catch (er) { toast(er.message || 'Не удалось отправить'); return false; } }
+const sendLab = n => n < 0 ? 'Пробуем ещё раз…' : n > 99 ? 'Почти готово…' : n ? `Отправляем ${n}%` : 'Отправляем…';
+const sendBar = (b, n) => { b.textContent = sendLab(n); b.classList.add('going'); b.style.setProperty('--p', Math.max(0, n) + '%'); }, sendEnd = b => { b?.classList.remove('going'); b?.style.removeProperty('--p'); }; // полоска прямо на кнопке
+async function saveFile(file, b) { // b — кнопка, на ней виден процент
+  if (BOT?.inTg && /^video/.test(file.type)) { try { await BOT.send(file, n => { if (b) sendBar(b, n); }); toast('Видео отправлено в чат с ботом'); return true; } catch (er) { toast(er.message || 'Не удалось отправить'); return false; } finally { sendEnd(b); } }
   const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); let can = false; try { can = phone && !!navigator.share && navigator.canShare({ files: [file] }); } catch (e) { }
   if (can) try { await navigator.share({ files: [file] }); return true; } catch (er) { if (er && er.name === 'AbortError') return false; }
   try { await DL.save({ filename: file.name, data: file }); toast('Сохранено'); return true; } catch (er) { toast(er && er.code === 'declined' ? 'Сохранение отменено' : 'Не удалось сохранить файл'); return false; }
@@ -2734,10 +2740,11 @@ async function sendToBot(b) {
   if (!lastVideo || !BOT) return false;
   let ok = false;
   if (lastVideo.blob.size > BOT.max) { toast('Файл больше 49 МБ: соберите в 720p'); return false; }
-  b.disabled = true; b.textContent = 'Отправляем…';
-  try { await BOT.send(lastVideo.file); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; lastVideo.sent = ok = true; }
+  const h = $('ttHint'), old = h?.textContent, tell = s => { if (h && h.textContent !== s) h.textContent = s; };
+  b.disabled = true; sendBar(b, 0);
+  try { await BOT.send(lastVideo.file, n => { sendBar(b, n); tell(n < 0 ? 'Связь прервалась. Отправка продолжится сама, ничего нажимать не нужно.' : BOT.inTg ? 'Не сворачивайте Телеграм, пока видео уходит.' : 'Не закрывайте страницу, пока видео уходит.'); }); toast('Видео отправлено в чат с ботом'); b.textContent = 'Отправлено'; lastVideo.sent = ok = true; }
   catch (er) { note('fail', 'не отправилось: ' + er.message); toast(er.message || 'Не удалось отправить'); b.textContent = 'Отправить ещё раз'; }
-  b.disabled = false; return ok;
+  if (old) tell(old); sendEnd(b); b.disabled = false; return ok;
 }
 async function toTikTok(b) {
   if (!lastVideo) return;
@@ -2826,7 +2833,7 @@ window.APP = {
   get P() { return P; }, get PL() { return PL || (PL = C.plan(P)); }, get pid() { return pid; }, get t() { return t; }, get playing() { return playing; },
   change, draw, cur, select, seek, play, stop, pane, addMany, add: addItem, // add(вид, поля, остаться на месте) → новый элемент
   hero: () => heroOf(P), nick: () => nickOf(P), person: pp, me: meP, avatar: avHtml,
-  TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank, single, get busy() { return !!exporting || (dlg.open && !!$('dlgBody').querySelector('.rec')); }, // видео собирается или готово и ещё не отправлено
+  TEMPLATES, SONGS, thumb: tplPic, tpl: tplOpen, fix, mine, blank, single, get busy() { return !!exporting || !!BOT?.sending || (dlg.open && !!$('dlgBody').querySelector('.rec')); }, // видео собирается или готово и ещё не отправлено
  
   get video() { return lastVideo && lastVideo.key === vKey() ? lastVideo : null; }, // готовый файл этого же ролика
   projects: { list: index, load: id => LS.get('cs.p.' + id), open: openProject, fresh: p => openProject(uid('pr'), mine(p || blank())), copy: projCopy, remove: projDel },

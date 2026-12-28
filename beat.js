@@ -231,7 +231,7 @@
   const playBtn = () => { const b = document.querySelector('.rh-play'); if (b) { b.innerHTML = S && S.play ? PAUSE : PLAY; b.setAttribute('aria-label', S && S.play ? 'Пауза' : 'Послушать'); } };
   function halt() { if (S && S.play) { S.play.L.forEach(n => { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } }); S.play = null; playBtn(); } }
   async function put(b) {
-    halt(); b.disabled = true; const x = S.src, L = S.L, k = L.put.length, first = L.put[0].t; let id = null; if (x.file) { const m = (await A().beat.add([x.file]))[0]; if (!m) { b.disabled = false; return; } id = m.id; }
+    halt(); if (window.CATALOG?.gate?.('many', S.L.put.length)) return; b.disabled = true; const x = S.src, L = S.L, k = L.put.length, first = L.put[0].t; let id = null; if (x.file) { const m = (await A().beat.add([x.file]))[0]; if (!m) { b.disabled = false; return; } id = m.id; }
     A().change(() => {
       const P = A().P; if (id) P.music = { id, vol: P.music?.vol ?? 70, off: 0, preset: '' }; if (x.k !== 'over') P.silent = !S.snd;
       P.items = A().beat.apply(L.src, L.T, true).items; if (!P.chat.instant && L.put[0].it === P.items.find(i => i.kind !== 'date')) P.chat.startPause = 0;
@@ -247,7 +247,7 @@
   const numPics = () => document.querySelectorAll('.rh-z canvas[data-n]').forEach(c => { const [d, cc] = c.dataset.n.split(':'), k = Math.min(3, devicePixelRatio || 1), P = A().blank(); A().fix(P); c.width = c.height = 40 * k; P.chat.theme = 'black'; window.CHAT.nftThumb(c.getContext('2d'), c.width, c.height, P, { id: 'n', kind: 'nft', art: 'num:strip', country: cc, back: 'auto', num: '-' }, P.people.find(x => !x.me) || P.people[0], d, A().M); });
   let Z = null; const LOOK = [/* own */['haze', 'doodle'], ['grape', 'doodle'], ['dawn', 'doodle'], ['iris', ''], ['magenta', ''], ['berry', 'doodle'], ['meadow', 'doodle'], ['cosmos', 'space'], /* /own */['sapphire', 'doodle'], ['black', 'space'], ['toneRed', 'doodle'], ['toneOrange', 'doodle'], ['toneMint', 'doodle'], ['toneBlue', 'doodle'], ['toneViolet', 'doodle'], ['tonePink', 'doodle']];
   async function spam() {
-    if (!A()) return; A().stop(); halt(); S = null; if (G()) await G().ready; if (!G() || !G().list.length) { A().toast('Подарки не загрузились. Проверьте интернет'); return; }
+    if (!A() || window.CATALOG?.gate?.('spam')) return; A().stop(); halt(); S = null; if (G()) await G().ready; if (!G() || !G().list.length) { A().toast('Подарки не загрузились. Проверьте интернет'); return; }
     const m = A().LS.get('cs.spam') || {}; Z = { text: m.text || 'ДАЙ ПОДАРОК', reply: m.reply ?? 'зря ты это начал', n: clamp(+m.n || 15, 3, 30), k: clamp(+m.k || 9, 3, 12), set: numOf(m.set) || sets().some(q => q.id === m.set) ? numOf(m.set) ? m.set : first(m.set) : first('black'), theme: LOOK.some(q => q[0] === m.theme) ? m.theme : LOOK[0][0], seed: 1, file: null, a: null };
     const T = window.CHAT.THEMES, bg = v => v.wall[0] === 'r' ? `radial-gradient(circle at 55% 30%,${v.wall[1]},${v.wall[2]} 50%,${v.wall[3]})` : `linear-gradient(160deg,${v.wall[1]},${v.wall[2]})`;
     A().dlg(`<div class="rh rh-z"><h2>Конструктор спама</h2><div class="rh-top"><div><label class="f" for="rhT">Что пишем</label><input type="text" id="rhT" value="${esc(Z.text)}" maxlength="60" autocomplete="off"><label class="f" for="rhA">Что ответят</label><input type="text" id="rhA" value="${esc(Z.reply)}" maxlength="80" placeholder="Без ответа" autocomplete="off"></div><canvas class="rh-pv" aria-hidden="true"></canvas></div>

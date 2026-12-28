@@ -137,7 +137,7 @@
   }
   let K = null; // { b, ids } — открытая пачка
   function pack(all) {
-    if (busyOr()) return; A().stop(); const b = base(); K = { b, ids: brew(b, all === true) }; const old = packs()[b]?.sk !== bones(load(b));
+    if (busyOr() || window.CATALOG?.gate?.('pack')) return; A().stop(); const b = base(); K = { b, ids: brew(b, all === true) }; const old = packs()[b]?.sk !== bones(load(b));
     const ready = K.ids.every(id => DONE.get(id)?.key === keyOf(load(id)));
     A().dlg(`<div id="tlPack"><h2>Пачка из трёх</h2><p>Тот же ролик с разными подарками и фоном. Все три уже лежат в «Моих роликах».</p>
     <div class="tl-pk">${K.ids.map((id, i) => { const p = load(id); return `<div data-i="${i}"><button type="button" class="tl-pv" data-d="tl:popen:${i}" aria-label="Открыть вариант ${i + 1}">${cvsOf(p, 1)}<i>${i + 1}</i></button><button type="button" class="btn" data-d="tl:pswap:${i}">Заменить</button><button type="button" class="btn" data-d="tl:popen:${i}">Открыть</button></div>`; }).join('')}</div>
@@ -164,7 +164,7 @@
     ${L.map((x, i) => `<div class="tl-dn"><video ${x.v ? `src="${x.v.url}#t=0.1"` : ''} muted playsinline preload="metadata"></video><span><b>Вариант ${i + 1}</b><small>${esc(x.v ? (x.v.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ, фон «' + themeName(x.p.chat.theme) + '»' : 'Ещё не собран')}</small></span>${x.v ? `<button type="button" class="btn${x.v.saved ? '' : ' pri'}" data-d="tl:psave:${i}">${x.v.saved ? 'Сохранено' : tg ? 'Отправить' : 'Сохранить'}</button>` : ''}</div>`).join('')}
     <div class="row">${n < 3 ? btn('pgo', n ? 'Собрать остальные' : 'Собрать ещё раз', n ? '' : 'pri') : ''}${btn('pack', 'К вариантам')}</div></div>`);
   }
-  async function packSave(i, b) { const v = DONE.get(K.ids[i]); if (!v) return; b.disabled = true; const ok = await A().saveFile(v.file); b.disabled = false; if (ok) { v.saved = true; b.textContent = 'Сохранено'; b.classList.remove('pri'); } }
+  async function packSave(i, b) { const v = DONE.get(K.ids[i]); if (!v) return; b.disabled = true; const was = b.textContent, ok = await A().saveFile(v.file, b); if (!ok) b.textContent = was; b.disabled = false; if (ok) { v.saved = true; b.textContent = 'Сохранено'; b.classList.remove('pri'); } }
 
   /* ---------- 3. проверка: совет, а не запрет ---------- */
   const PRE = '(?:а|о|на|по|ни|до|не|за|вы|от|об|при|про|пере|рас|раз|под)?', RU = [
@@ -376,7 +376,7 @@
   const nftOf = re => () => { const L = nfts().filter(g => re.test(g.name)); return i => ({ gift: L[i % L.length].id }); }, one = re => () => { const g = stars().find(x => re.test(x.name)) || stars()[0]; return () => ({ gift: g.id }); };
   const SPAM = { bear: ['Мишки', one(/ангел/i)], mam: ['Мамонты', nftOf(/^Cove Mammoth$/)], heart: ['Сердца', one(/^сердце/i)], rose: ['Розы', one(/^роза/i)], toy: ['NFT-мишки', nftOf(/^Toy Bear$/)], num: ['Номера', () => i => ({ num: LANDS[i % LANDS.length], d: 'gift' })], numice: ['Номера во льду', () => i => ({ num: LANDS[i % LANDS.length], d: 'ice' })], nummam: ['Номера с мамонтом', () => i => ({ num: LANDS[i % LANDS.length], d: 'mammoth' })] };
   function spam() {
-    A().stop(); const has = k => { try { return !!SPAM[k][1]()(0); } catch (e) { return false; } }, x = $('tlSpam')?.querySelector('.hues')?.scrollLeft || 0;
+    if (window.CATALOG?.gate?.('spam')) return; A().stop(); const has = k => { try { return !!SPAM[k][1]()(0); } catch (e) { return false; } }, x = $('tlSpam')?.querySelector('.hues')?.scrollLeft || 0;
     A().dlg(`<div id="tlSpam"><h2>Много подарков</h2><p>Карточки пойдут одна за другой и встанут в конец этого ролика.</p><label class="f">Что летит</label><div class="hues">${Object.keys(SPAM).filter(has).map(k => chip('swhat:' + k, SP.what === k, SPAM[k][0])).join('')}</div>
     <label class="f" for="tlSn">Сколько<output>${SP.n}</output></label><input type="range" id="tlSn" min="3" max="40" step="1" value="${SP.n}"><label class="f" for="tlSd">Как часто<output>${String(SP.dt).replace('.', ',')} с</output></label><input type="range" id="tlSd" min="0.1" max="1" step="0.05" value="${SP.dt}"><p class="hint" id="tlSh"></p><div class="row">${btn('sgo', 'Добавить', 'pri')}${btn('close', 'Отмена')}</div></div>`);
     $('tlSpam').querySelector('.hues').scrollLeft = x; const f = () => { SP.n = +$('tlSn').value; SP.dt = +$('tlSd').value; $('tlSn').previousElementSibling.lastChild.textContent = SP.n; $('tlSd').previousElementSibling.lastChild.textContent = String(SP.dt).replace('.', ',') + ' с'; $('tlSh').textContent = 'Займёт ' + secs(SP.n * SP.dt) + ' с.'; }; $('tlSn').oninput = $('tlSd').oninput = f; f();
@@ -388,10 +388,11 @@
 
   /* ---------- входы: строка в меню ролика и кнопка «Ещё» под роликом ---------- */
   const WAYS = [/* own */...(window.BEST ? [['loop', 'loop', 'По кругу', 'Повтор по кругу', 'Конец ролика плавно переходит в начало']] : []), /* /own */['variant', 'dice', 'Вариант', 'Ещё вариант', 'Другие подарки и фон, слова те же'], ['pack', 'pack', 'Пачка', 'Пачка из трёх', 'Три разных видео из одного ролика'], ['cover', 'cover', 'Обложка', 'Обложка', 'Картинка, где подарки крупно'], ['check', 'check', 'Проверка', 'Проверка', 'Слова, скорость и длина'], ['all', 'all', 'У всех', 'Поменять у всех', 'Дизайн номеров, размер, фон и ник сразу везде'], ['length', 'len', 'Длина', 'Длина ролика', 'Ускорить или растянуть под нужные секунды'], ['spam', 'spam', 'Много', 'Много подарков', 'Мишки, мамонты или номера подряд, до 40 штук'], ['style', 'brush', 'Стиль', 'Свой стиль', 'Ваш ник и фон сразу в новых роликах']];
-  const tiles = () => `<div class="tl-way">${WAYS.map(([d, i, n]) => `<button type="button" data-d="tl:${d}">${ico(i)}<span>${n}</span></button>`).join('')}</div>`;
-  const more = () => { if (busyOr()) return; A().stop(); A().dlg(`<h2>Что сделать с роликом</h2><div class="ml tl-ml">${WAYS.map(([d, i, , n, s]) => `<button type="button" data-d="tl:${d}">${ico(i)}<span>${n}<small>${s}</small></span></button>`).join('')}</div>`); };
+  const lk = d => d === 'spam' || d === 'pack' ? '<i class="lk" role="img" aria-label="По подписке"></i>' : ''; // замок виден только на бесплатных минутах
+  const tiles = () => `<div class="tl-way">${WAYS.map(([d, i, n]) => `<button type="button" data-d="tl:${d}">${ico(i)}<span>${n}</span>${lk(d)}</button>`).join('')}</div>`;
+  const more = () => { if (busyOr()) return; A().stop(); A().dlg(`<h2>Что сделать с роликом</h2><div class="ml tl-ml">${WAYS.map(([d, i, , n, s]) => `<button type="button" data-d="tl:${d}">${ico(i)}<span>${n}<small>${s}</small></span>${lk(d)}</button>`).join('')}</div>`); };
   const mount = () => {
-    document.querySelector('.transport')?.insertAdjacentHTML('afterend', `<div id="tWays" role="group" aria-label="Что сделать с роликом">${WAYS.map(([d, i, n, t]) => `<button type="button" data-d="tl:${d}" title="${t}">${ico(i)}<span>${n}</span></button>`).join('')}</div>`);
+    document.querySelector('.transport')?.insertAdjacentHTML('afterend', `<div id="tWays" role="group" aria-label="Что сделать с роликом">${WAYS.map(([d, i, n, t]) => `<button type="button" data-d="tl:${d}" title="${t}">${ico(i)}<span>${n}</span>${lk(d)}</button>`).join('')}</div>`);
     document.querySelector('.transport .tsel')?.insertAdjacentHTML('beforebegin', `<button type="button" id="tAdd" data-act="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Добавить</span></button><button type="button" id="tMore" data-d="tl:more" title="Вариант, пачка, обложка, проверка">${ico('more')}<span>Ещё</span></button>`);
   }; document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', mount) : setTimeout(mount); // значки берём у студии, она загружается последней
   const ACT = {

@@ -47,14 +47,21 @@ export async function order(env, uid, prov) {
   return { ...o, ...x };
 }
 async function grant(env, origin, o) {
+  const p = await plan(env), host = 'SELECT inviter FROM bonus WHERE uid = ?3 AND inviter > 0 AND inviter <> ?3 AND inviter NOT IN (SELECT uid FROM bans)';
   // одна транзакция: сколько бы раз ни пришла оплата, срок прибавится один раз
   const t = now(), r = await env.DB.batch([
     env.DB.prepare('UPDATE users SET until = MAX(until, ?1) + ?2, reminded = 0 WHERE id = ?3 AND EXISTS (SELECT 1 FROM orders WHERE id = ?4 AND done = 0)').bind(t, o.days * DAY, o.uid, o.id),
+    // друг купил впервые: тому, кто его позвал, дни доступа. Выданное хозяином вручную покупкой не считается
+    env.DB.prepare(`UPDATE users SET until = MAX(until, ?1) + ?2, reminded = 0 WHERE ?2 > 0 AND id = (${host}) AND EXISTS (SELECT 1 FROM orders WHERE id = ?4 AND done = 0) AND NOT EXISTS (SELECT 1 FROM orders WHERE uid = ?3 AND done = 1)`).bind(t, p.bring * DAY, o.uid, o.id),
     env.DB.prepare('UPDATE orders SET done = 1, paid = ?1 WHERE id = ?2 AND done = 0').bind(t, o.id)]);
-  if (!r[1].meta.changes) return;
+  if (!r[2].meta.changes) return; let came = '';
+  if (r[1].meta.changes) try {
+    const b = await env.DB.prepare('SELECT b.inviter id, u.name, u.until FROM bonus b JOIN users u ON u.id = b.inviter WHERE b.uid = ?').bind(o.uid).first(); came = `\nПозвал: ${b.name || 'ID ' + b.id}, за это ${days(p.bring)} доступа`; await log(env, b.id, 'bonus', `+${days(p.bring)}, друг купил доступ`);
+    say(env, b.id, `Друг купил доступ. Вам ${days(p.bring)} полного доступа, до ${date(b.until)}.`, [[{ text: 'Мои бонусы', callback_data: 'bonus' }]]).catch(() => { });
+  } catch (e) { oops(env, 'награда за друга', e); }
   const u = await getUser(env, o.uid); await log(env, o.uid, 'paid', usd(o.cents));
   await say(env, o.uid, `Оплата получена. Доступ открыт до ${date(u.until)}.`, [[{ text: 'Открыть студию', web_app: { url: origin + '/' }, style: 'danger' }]]).catch(() => { });
-  if (+env.ADMIN_ID !== o.uid) await tell(env, `Оплата: ${usd(o.cents)} через ${PAY[o.prov].name}\n${u.name || 'Без имени'} · ID ${o.uid}`);
+  if (+env.ADMIN_ID !== o.uid) await tell(env, `Оплата: ${usd(o.cents)} через ${PAY[o.prov].name}\n${u.name || 'Без имени'} · ID ${o.uid}${came}`);
 }
 // проверяет неоплаченные счета не старше age секунд
 export async function settle(env, origin, age, uid = 0) {
