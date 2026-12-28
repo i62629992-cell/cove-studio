@@ -14,7 +14,7 @@
 .rh-play{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--pan);display:grid;place-items:center;flex:none}
 .rh-play svg{stroke:none}
 .rh-tip{flex:1;color:var(--mut);font-size:13px;line-height:1.3}
-.rh-st{display:flex;align-items:center;flex:none;background:var(--fill);border-radius:13px}
+.rh-st{display:flex;align-items:center;flex:none;background:var(--fill);border-radius:22px}
 .rh-st button{width:46px;height:46px;font-size:23px;font-weight:500;line-height:1;color:var(--ink);touch-action:manipulation}
 .rh-st b{min-width:34px;text-align:center;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
 .rh-sh b{min-width:56px;font-size:15px;line-height:1.15}
@@ -27,7 +27,7 @@
 .rh-r>b{flex:1;font-weight:600;font-size:15px}
 .rh-r .ib{color:var(--ink2)}
 .rh-sets{margin-top:6px}
-.rh-sets button{flex:0 0 auto;min-width:104px;border-radius:16px;background:var(--pan2);padding:8px 10px 9px;font-size:13px;font-weight:500;color:var(--mut);text-align:center;white-space:nowrap}
+.rh-sets button{flex:0 0 auto;min-width:104px;border-radius:20px;background:var(--pan2);padding:8px 10px 9px;font-size:13px;font-weight:500;color:var(--mut);text-align:center;white-space:nowrap}
 .rh-sets button.on{color:var(--ink);box-shadow:0 0 0 2px var(--link)}
 .rh-sets i{display:flex;justify-content:center;height:40px;margin-bottom:5px}
 .rh-sets img{width:38px;height:38px;object-fit:cover;border-radius:11px;margin:1px -4px}

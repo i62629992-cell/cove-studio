@@ -13,7 +13,7 @@
     back: '<path d="m14.5 5-7 7 7 7"/>', next: '<path d="m9.5 5 7 7-7 7"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', help: '<path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.2-1.5 2.4"/><path d="M12 17.6v.1"/><circle cx="12" cy="12" r="9"/>',
     film: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', face: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/>',
     snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>', moon: '<path d="M20 14.3A8.3 8.3 0 1 1 9.7 4 6.6 6.6 0 0 0 20 14.3z"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
-    cam: '<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13" r="3.4"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', dots: '<path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', win: '<rect x="4" y="9.5" width="16" height="11" rx="3"/><path d="M8 5.5h8M10 2.5h4"/>', eye: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.2 9.5"/>', star: '<path d="M12 2.8l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 16.9 6.4 20l1.3-6.3L3 9.4l6.3-.8z" fill="#ffc23c" stroke="none"/>'
+    cam: '<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13" r="3.4"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>', hand: '<path d="M9 11V5.5a1.75 1.75 0 0 1 3.5 0V10l4.6 1.1a2.5 2.5 0 0 1 1.9 2.5l-.7 4a4 4 0 0 1-3.9 3.4h-2.6a4 4 0 0 1-3.2-1.6L5 14.6a1.6 1.6 0 0 1 2.4-2.1L9 14"/><path d="M16 4.5h4.5M18.5 2.5l2 2-2 2"/>', dots: '<path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', win: '<rect x="4" y="9.5" width="16" height="11" rx="3"/><path d="M8 5.5h8M10 2.5h4"/>', eye: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.2 9.5"/>', star: '<path d="M12 2.8l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 16.9 6.4 20l1.3-6.3L3 9.4l6.3-.8z" fill="#ffc23c" stroke="none"/>'
   };
 
   /* ---------- «коллекционный фон»: круглый градиент и бледные значки кругами ---------- */
@@ -55,13 +55,14 @@
   const drops = pl => pl.list.filter(e => e.it.kind === 'nft').map(e => e.reveal);
   // последний кадр: всё уже показано, конфетти улеглось; у роликов с затемнением — чуть раньше
   const peak = (P, pl, at) => { const e = drops(pl).pop(); return at || Math.max(e === undefined ? 0 : Math.min(pl.total - 0.05, e + 0.9), pl.total - (P.chat.fadeOut !== false || P.chat.outro?.on ? 0.75 + (P.chat.outro?.on ? P.chat.outro.len || 3 : 0) : 0.05)); };
-  function still(P, w, at) { const pl = C().plan(P), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, peak(P, pl, at), { media: app().M, plan: pl }); c._len = pl.total; return c; }
+  const calmAt = (P, pl, at) => { const e = peak(P, pl, at); if (at) return e; const T = pl.list.map(i => i.show).filter(t => t < e), gap = t => { let g = 9; for (const s of T) if (s <= t) g = Math.min(g, t - s); return Math.min(g, 0.5); }; let b = e, m = gap(e); for (let t = e; m < 0.5 && t > Math.max(0.6, e * 0.35); t -= 0.05) if (gap(t) > m + 0.01) { m = gap(t); b = t; } return b; };
+  function still(P, w, at) { const pl = C().plan(P), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * size(P)); C().render(c.getContext('2d'), P, calmAt(P, pl, at), { media: app().M, plan: pl }); c._len = pl.total; return c; }
   const make = (x, end) => { const P = app().mine(x.make(end || 'nft')); app().fix(P); return P; };
   function fill(root) {
     root.querySelectorAll('[data-shot]').forEach(el => later(el, async () => {
       const [k, id] = el.dataset.shot.split(/:(.*)/s), w = +el.dataset.w || 300, key = k + id + w + (k === 'p' ? (app().projects.list().find(x => x.id === id) || {}).at : ''); el.removeAttribute('data-shot');
       let c = shots.get(key); if (!c) { const P = k === 't' ? make(app().TEMPLATES.find(x => x.id === id)) : app().projects.load(id); if (!P) return; app().fix(P); if (G()?.need) await Promise.race([G().need(P).catch(() => { }), new Promise(r => setTimeout(r, 2500))]); c = still(P, w, k === 't' && (app().TEMPLATES.find(x => x.id === id) || {}).shot); shots.set(key, c); if (shots.size > 80) shots.delete(shots.keys().next().value); }
-      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); el.prepend(o); el.classList.add('on'); const b = (el.closest('button') || el).querySelector('.c-len'); if (b) b.textContent = app().fmt(c._len).slice(1, 5);
+      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); el.prepend(o); el.classList.add('on'); const b = (el.closest('button') || el).querySelector('.c-len'); if (b) b.textContent = app().fmt(c._len).slice(1, 5); el.dispatchEvent(new CustomEvent('shot', { bubbles: true }));
     }));
   }
   function movie(cv, P) { // ролик играет прямо в окне
@@ -122,8 +123,30 @@
   function kinds() {
     const L = G()?.list || [], st = L.filter(g => g.kind === 'star'), nf = L.filter(g => g.kind === 'nft'), used = new Set(), bear = one(NEW); if (!L.length) return '';
     const face = Q => { const g = Q.find(g => !used.has(g.name) && g.name !== 'Toy Bear') || Q[0]; used.add(g.name); return g; }, card = (c, g, n, s, x) => `<button type="button" class="c-gi${g.kind === 'star' ? ' c-st' : ''}" data-c="${c}">${pic(g.id)}<b>${esc(n)}</b><small>${s}</small>${x || ''}</button>`;
-    return (bear ? card('gift:' + NEW, bear, bear.name, sub(bear), '<i class="c-new">Новый</i>') : '') + (st.length > 1 ? card('shop:star', st.find(g => g.id !== NEW), 'За звёзды', count(st.length, GW)) : '') + (nf.length ? card('shop:nft', face(nf), 'Все NFT', count(nf.length, GW)) : '')
-      + `<button type="button" class="c-gi c-nu" data-c="shop:num"><canvas data-num="JP"></canvas><b>Номера</b><small>${count(window.FLAGS.list.length, ['страна', 'страны', 'стран'])}</small></button>` + sets().map(q => card('shop:nft:' + q.id, face(q.L), q.name, count(q.L.length, GW))).join('');
+    return (bear ? card('gift:' + NEW, bear, bear.name, sub(bear)) : '') + (st.length > 1 ? card('shop:star', st.find(g => g.id !== NEW), 'За звёзды', count(st.length, GW)) : '') + (nf.length ? card('shop:nft', face(nf.filter(g => g.name !== 'Cove Mammoth')), 'Все NFT', count(nf.length, GW)) : '')
+      + `<button type="button" class="c-gi c-nu" data-c="shop:num"><canvas data-num="JP"></canvas><b>Номера</b><small>${count(window.FLAGS.list.length, ['страна', 'страны', 'стран'])}</small></button>` + sets().filter(q => q.id !== 'new').map(q => card('shop:nft:' + q.id, face(q.L), q.name, count(q.L.length, GW))).join('');
+  }
+  // афиша: карточка в середине играет, её цвет ложится на фон страницы, кнопка под ней делает такой же ролик
+  const DECK = ['spamhow', 'exams', 'footnum', 'icewords', 'howbear', 'numfast', 'betbear', 'bearwords', 'xmas', 'greennum', 'mamwheel', 'soloice'];
+  const deck = () => { const L = DECK.map(id => app().TEMPLATES.find(x => x.id === id)).filter(Boolean); return `<div class="hm-rail hm-deck"><div class="hm-dk">${L.map(x => `<button type="button" data-c="deck:${x.id}" aria-label="${esc(x.name)}">${shot('t:' + x.id, 420, 'c-fr').replace('data-shot', `data-tpl="${x.id}" data-shot`)}<small class="c-len" hidden></small></button>`).join('')}</div><button type="button" class="hm-ar l" data-c="turn:-1" aria-label="Назад">${svg(I.back)}</button><button type="button" class="hm-ar r" data-c="turn:1" aria-label="Вперёд">${svg(I.next)}</button></div><div class="hm-cap"><b></b><small></small></div><div class="hm-act"><button type="button" class="hm-make" data-c="use">Сделать такой</button><button type="button" class="hm-own" data-c="make">${svg(I.plus)}Свой</button></div>`; };
+  function deckRun() {
+    const D = H.querySelector('.hm-dk'), L = D && [...D.children]; if (!L?.length) return; let on = null, raf = 0; const cap = H.querySelector('.hm-cap'), use = H.querySelector('.hm-make');
+    const mid = () => { const m = D.scrollLeft + D.clientWidth / 2; return L.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? b : a); };
+    const say = () => { const x = app().TEMPLATES.find(q => q.id === on.dataset.c.slice(5)), l = on.querySelector('.c-len').textContent; cap.firstChild.textContent = x.name; cap.lastChild.textContent = l ? l.replace(/^0:0?/, '') + ' сек' : ''; use.dataset.c = 'use:' + x.id; S.deck = x.id; const c = on.querySelector('canvas'); if (c) tint(c); };
+    const set = () => { raf = 0; const b = mid(); if (b === on) return; on?.classList.remove('on'); on = b; b.classList.add('on'); if (!calm.matches) cap.animate?.([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' }); say(); };
+    D.addEventListener('scroll', () => { raf = raf || requestAnimationFrame(set); }, { passive: true }); D.addEventListener('shot', e => { if (on?.contains(e.target)) say(); });
+    const s = L.find(b => b.dataset.c === 'deck:' + S.deck) || L[1] || L[0]; D.scrollLeft = s.offsetLeft + s.offsetWidth / 2 - D.clientWidth / 2; set();
+  }
+  function tint(c) { // средний цвет кадра, яркие точки важнее серых
+    try { const q = document.createElement('canvas'), x = q.getContext('2d'); q.width = 12; q.height = 16; x.drawImage(c, 0, 0, 12, 16); const D = x.getImageData(0, 0, 12, 16).data, s = [0, 0, 0]; let w = 0; for (let i = 0; i < D.length; i += 4) { const k = Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) + 6; w += k; for (let n = 0; n < 3; n++) s[n] += D[i + n] * k; } H.style.setProperty('--amb', `rgb(${(a => { const m = (a[0] + a[1] + a[2]) / 3; return a.map(v => Math.round(Math.max(0, Math.min(255, m * 0.82 + (v - m) * 2.4)))); })(s.map(v => v / w)).join()})`); } catch (e) { }
+  }
+  const turn = d => { const D = H.querySelector('.hm-dk'), b = D?.querySelector(':scope>.on'), n = d > 0 ? b?.nextElementSibling : b?.previousElementSibling; if (n) D.scrollTo({ left: n.offsetLeft + n.offsetWidth / 2 - D.clientWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); else if (b) window.MOVES?.no(b); };
+  // новые подарки: по одному из каждой коллекции
+  const FIRSTG = ['creamybowl-76189', 'nekohelmet-1135', 'toybear-2862', 'moodpack-109903', 'hoarsehorse-463', 'jellybunny-36933', 'heroichelmet-1149', 'restlessjar-3343', 'miragelamp-101521', 'libertyfigure-10170', 'artisanbrick-1654', 'ionicdryer-11802', 'timelessbook-11271', 'finepen-10349', 'inputkey-101221'];
+  const fr = g => !g.fresh ? 0 : FIRSTG.includes(g.id) ? 100 - FIRSTG.indexOf(g.id) : 1; // новые впереди, самые яркие первыми
+  function fresh() {
+    const L = G()?.set?.('new') || []; if (L.length < 4) return ''; const S1 = [...FIRSTG.map(one).filter(Boolean), ...L].filter((g, i, A) => A.findIndex(x => x.name === g.name) === i);
+    return head('Новые подарки', 'shop:nft:new', 'Все ' + L.length) + rail('c-gsh c-big1', S1.map(g => `<button type="button" class="c-gi" data-c="gift:${g.id}">${pic(g.id)}<b>${esc(g.name)}</b></button>`).join(''));
   }
   // авторитм и инструменты живут в своих файлах: нет функции — нет и кнопки
   const TOOL = [['RHYTHM.open', 'tap', 'Подарки в такт'], ['TOOLS.variant', 'swap', 'Ещё вариант'], ['TOOLS.pack', 'copy', 'Пачка роликов'], ['TOOLS.checkDlg', 'eye', 'Проверка'], ['TOOLS.cover', 'photo', 'Обложка'], ['TOOLS.style', 'brush', 'Свой стиль'], ['TOOLS.all', 'all', 'Поменять у всех'], ['TOOLS.length', 'len', 'Длина ролика'], ['TOOLS.spam', 'spam', 'Много подарков']];
@@ -134,15 +157,15 @@
   const PAGES = {
     home() {
       const A = app(), n = A.projects.list().length, dark = document.documentElement.classList.contains('dark'), P = A.P, h = A.hero(), K = kinds(), T = TOOL.filter(t => fnOf(t[0]));
-      return `<div class="hm"><div class="hm-top"><b class="hm-logo">Cove</b><i class="c-gap"></i><button type="button" class="hm-ib" data-c="help" aria-label="Как сделать ролик">${svg(I.help)}</button><button type="button" class="hm-me" data-c="me">${A.avatar(h.avatar, A.nick())}<span>${esc(A.nick())}</span></button></div>
+      return `<div class="hm hm-main"><div class="hm-top"><b class="hm-logo">Cove</b><i class="c-gap"></i><button type="button" class="hm-ib" data-c="help" aria-label="Как сделать ролик">${svg(I.help)}</button><button type="button" class="hm-me" data-c="me">${A.avatar(h.avatar, A.nick())}<span>${esc(A.nick())}</span></button></div>
+      ${head('Новинки', 'songs:all', 'Все ' + A.TEMPLATES.length)}${deck()}
       <button type="button" class="hm-safe" data-c="safe">${svg(I.lock)}Студия защищена, © @covesms</button>
-      <div class="hm-first"><button type="button" class="hm-make" data-c="make">${svg(I.plus)}Сделать ролик</button>
-      ${P && P.items.length ? `<button type="button" class="hm-last" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span>${svg(I.next)}</button>` : ''}</div>
-      ${head('Новинки', 'songs:bear')}${rail('c-fs', tpls('bear').map(x => song(x)).join(''))}
-      ${head('Подборки', 'songs:all', 'Все ' + A.TEMPLATES.length)}<div class="c-sg c-gr">${GROUPS.filter(g => FACE[g[0]]).map(([k, t]) => { const L = tpls(k), x = L.find(q => q.id === FACE[k][0]) || L[0]; return x ? `<button type="button" data-c="songs:${k}" style="--y:${FACE[k][1]}%">${shot('t:' + x.id, 330, 'c-fr')}<b>${t}</b><small>${count(L.length, SW)}</small></button>` : ''; }).join('')}</div>
-      ${K ? head('Подарки', 'shop:all') + rail('c-gsh', K) : ''}
-      ${T.length ? `${head('Инструменты')}<div class="c-tools">${T.map(([k, i, t]) => `<button type="button" data-c="tool:${k}">${I[i] ? svg(I[i]) : A.ico(i)}<span>${t}</span></button>`).join('')}</div>` : ''}
-      <div class="hm-list">${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div><p class="hm-note hm-c">© 2026 Cove, @covesms. Код и дизайн студии нельзя копировать без разрешения. Ваши ролики принадлежат вам.</p></div>`;
+      ${fresh()}
+      ${head('Сценарии')}<div class="c-sg c-gr">${GROUPS.filter(g => FACE[g[0]]).map(([k, t]) => { const L = tpls(k), x = L.find(q => q.id === FACE[k][0]) || L[0]; return x ? `<button type="button" data-c="songs:${k}" style="--y:${FACE[k][1]}%">${shot('t:' + x.id, 330, 'c-fr')}<b>${t}</b><small>${count(L.length, SW)}</small></button>` : ''; }).join('')}</div>
+      ${K ? head('Все подарки', 'shop:all') + rail('c-gsh', K) : ''}
+      ${T.length ? `${head('Инструменты')}<div class="c-tools">${T.map(([k, i, t]) => `<button type="button" data-c="tool:${k}"><i>${I[i] ? svg(I[i]) : A.ico(i)}</i><span>${t}</span></button>`).join('')}</div>` : ''}
+      <div class="hm-list">${window.MOVES ? row('moves', 'hand', 'Что можно и что нельзя') : ''}${row('mine', 'film', 'Мои ролики', `<em>${n}</em>${svg(I.next)}`)}${row('me', 'face', 'Мой ник и фото')}${window.NY ? row('ny', 'snow', 'Новогодний вид', sw(window.NY.on)) : ''}${row('dark', 'moon', 'Тёмная тема', sw(dark))}${window.COVE_BOT?.boss ? row('admin', 'bars', 'Админка') : ''}</div><p class="hm-note hm-c">© 2026 Cove, @covesms. Код и дизайн студии нельзя копировать без разрешения. Ваши ролики принадлежат вам.</p>
+      ${P && P.items.length ? `<div class="hm-mini"><button type="button" class="hm-go1" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span></button><button type="button" class="hm-pl" data-c="edit:play" aria-label="Открыть и играть">${svg(I.play)}</button></div>` : ''}</div>`;
     },
     songs(tab) {
       const k = tab || S.songs; S.songs = k;
@@ -160,8 +183,8 @@
   function go(p, arg, isBack) {
     if (page) keep[page] = H.scrollTop; sleep(H); hush(); jobs = jobs.filter(j => !H.contains(j.el));
     if (!isBack && page && page !== p) back.push(page); page = p; app().stop(); H.hidden = false; H.dataset.page = p; document.documentElement.classList.add('menu'); H.innerHTML = PAGES[p](arg);
-    H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('[data-tpl]').forEach(el => lens.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('.hm-sh').forEach(shelf);
-    if (p === 'shop') shop(H.querySelector('.c-shop'), arg);
+    H.scrollTop = isBack ? keep[p] || 0 : 0; paintBk(H); H.querySelectorAll('[data-shot]').forEach(el => see.observe(el)); H.querySelectorAll('[data-tpl]').forEach(el => lens.observe(el)); H.querySelectorAll('canvas[data-num]').forEach(num); H.querySelectorAll('.hm-sh').forEach(shelf); if (p === 'home') { deckRun(); window.MOVES?.see('home'); }
+    if (p === 'shop') shop(H.querySelector('.c-shop'), arg); if (p === 'songs') { const o = H.querySelector('.c-chips .on'), r = o?.parentNode; if (o && o.offsetLeft + o.offsetWidth > r.clientWidth) r.scrollLeft = o.offsetLeft - r.offsetLeft - 60; }
     if (p === 'home') { faceUp(0); if (window.NY && window.NY.on) H.querySelector('.hm-top').append(window.NY.garland(H.clientWidth, document.documentElement.classList.contains('dark'))); }
     window.COVE_BOT?.back?.(p === 'home' ? null : up); // на главной «назад» закрывает студию сам Телеграм
   }
@@ -180,9 +203,9 @@
   const lands = () => { const L = window.FLAGS.list, f = c => L.find(x => x.code === c); return [...POP.map(f).filter(Boolean), ...L.filter(x => !POP.includes(x.code) && !TAIL.includes(x.code) && x.dial), ...TAIL.map(f).filter(Boolean)]; };
   const DES = { mammoth: 'Мамонт', bow: 'Сердце', heart: 'Сердце малое', ice: 'Лёд', angelheart: 'Мишка и сердце', angel: 'Мишка-ангел', nft: 'Коллекция', globe: 'Снежный шар', holo: 'Голограмма', gift: 'Подарок', strip: 'Полоска', card: 'Карточка', full: 'Весь флаг' };
   const S = { tab: 'all', q: '', set: '', pick: null, des: 'bow', songs: 'all', me: false, end: 'nft' };
-  const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
+  const cell = g => g.kind === 'star' ? `<button type="button" class="c-gi c-st" data-c="gift:${esc(g.id)}">${pic(g.id)}<b>${esc(g.name)}</b><small>${svg(I.star)}${g.stars}</small></button>` : `<button type="button" class="c-gi" data-c="gift:${esc(g.id)}">${pic(g.id)}${g.fresh && S.set !== 'new' ? '<i class="c-new">Новый</i>' : ''}<b>${esc(g.name)}</b><small>${esc(g.model)}</small></button>`;
   // наборы NFT: пустые не показываем. Кружок — цвет набора
-  const DOT = { ny: '#d8433f', black: '#1b1d20', onyx: '#4d5254', gold: '#dab345', pink: '#e27c9a', red: '#e5533f', violet: '#9a6be0', ice: '#58a6dc', green: '#5fae62' };
+  const DOT = { new: '#ff8b2e', ny: '#d8433f', black: '#1b1d20', onyx: '#4d5254', gold: '#dab345', pink: '#e27c9a', red: '#e5533f', violet: '#9a6be0', ice: '#58a6dc', green: '#5fae62' };
   const sets = () => (G()?.SETS || []).map(q => ({ id: q.id, name: q.name, L: G().set(q.id) })).filter(q => q.L.length).map(q => Object.assign(q, { c: DOT[q.id] || q.L[0].c?.[0] || '#7a8494' }));
   const setRow = n => { const Q = sets(), b = (id, t, k, c) => `<button type="button" data-c="set:${id}" class="${S.set === id ? 'on' : ''}" aria-pressed="${S.set === id}">${c ? `<i style="background:${esc(c)}"></i>` : ''}${esc(t)}<em>${k}</em></button>`; return Q.length ? `<div class="c-chips c-sets">${b('', 'Все', n)}${Q.map(q => b(q.id, q.name, q.L.length, q.c)).join('')}</div>` : ''; };
   const numIt = (c, d) => ({ id: 'x' + c, kind: 'nft', art: 'num:strip', country: c, back: 'auto', num: '-', design: d });
@@ -196,7 +219,7 @@
   }
   const LINK = /t\.me\/nft\/|nft\.fragment\.com|^[\p{L}\d' .-]{3,40}\s*#\s*\d{1,7}$|^[a-z]{3,40}-\d{1,7}$/iu;
   function list(el) {
-    const b = el.querySelector('.c-sb'), q = S.q.trim().toLowerCase(), x0 = q ? S.set = '' : b.querySelector('.c-sets')?.scrollLeft || 0, L = G()?.list || [], hit = g => !q || (g.name + ' ' + (g.model || '') + ' ' + (g.emoji || '')).toLowerCase().includes(q), st = L.filter(g => g.kind === 'star' && hit(g)), nfA = L.filter(g => g.kind === 'nft' && hit(g)), nf = S.tab === 'nft' && S.set ? nfA.filter(g => G().inSet(g, S.set)) : nfA, nm = lands().filter(f => !q || (f.name + ' +' + f.dial).toLowerCase().includes(q)); sleep(b);
+    const b = el.querySelector('.c-sb'), q = S.q.trim().toLowerCase(), x0 = q ? S.set = '' : b.querySelector('.c-sets')?.scrollLeft || 0, L = G()?.list || [], hit = g => !q || (g.name + ' ' + (g.model || '') + ' ' + (g.emoji || '')).toLowerCase().includes(q), st = L.filter(g => g.kind === 'star' && hit(g)), nfA = L.filter(g => g.kind === 'nft' && hit(g)).sort((a, b) => fr(b) - fr(a)), nf = S.tab === 'nft' && S.set ? nfA.filter(g => G().inSet(g, S.set)) : nfA, nm = lands().filter(f => !q || (f.name + ' +' + f.dial).toLowerCase().includes(q)); sleep(b);
     const sec = (t, h, n, x) => h ? `${S.tab === 'all' ? `<h2>${t}${n ? `<button type="button" class="lnk" data-c="tab:${n}">Все</button>` : ''}</h2>` : ''}${x || ''}${h}` : '', all = S.tab === 'all' && !q;
     const link = LINK.test(S.q.trim()) ? `<button type="button" class="hm-r c-one" data-c="link">${svg(I.find)}<span>Найти этот NFT</span>${svg(I.next)}</button>` : '';
     const many = S.tab === 'num' ? nm.length : (S.tab === 'nft' ? 0 : st.length) + (S.tab === 'star' ? 0 : nf.length), top = !many ? '' : `<div class="c-cnt"><span>${S.tab === 'num' ? count(many, ['страна', 'страны', 'стран']) : count(many, GW)}</span><button type="button" class="lnk" data-c="many"></button></div>`;
@@ -290,7 +313,7 @@
 
   /* ---------- нажатия ---------- */
   const ACT = {
-    back: up, edit: close, make: makeSheet, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam') { close(); app().pane('video'); } f(); }, help: () => app().help(), safe: () => app().sheet(SAFE(), 'Студия защищена'), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
+    back: up, edit: p => { close(); if (p) app().play(); }, make: makeSheet, turn, moves: () => window.MOVES.sheet(), deck: (id, b) => { if (b.classList.contains('on')) songSheet(id); else b.parentNode.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - b.parentNode.clientWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam') { close(); app().pane('video'); } f(); }, help: () => app().help(), safe: () => app().sheet(SAFE(), 'Студия защищена'), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
     songs: k => { app().closeDlg(); page === 'songs' ? PAGE('songs', k) : go('songs', k); }, shop: k => go('shop', k),
     ny: el => { window.NY.set(!window.NY.on); go('home', undefined, true); }, dark: () => { const d = !document.documentElement.classList.contains('dark'); app().LS.set('cs.ui', d ? 'dark' : 'light'); app().theme(d); go('home', undefined, true); },
     song: songSheet, end: a => { const [id, k] = a.split(':'); S.end = k; songSheet(id); }, use: id => { app().closeDlg(); close(); app().tpl(id, S.end); app().pane('video'); },
@@ -304,6 +327,10 @@
   };
   const PAGE = (p, arg) => { const y = H.querySelector('.c-chips')?.scrollLeft || 0; go(p, arg, true); H.scrollTop = 0; const c = H.querySelector('.c-chips'); if (c) c.scrollLeft = y; };
   document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b || !app()) return; const [a, arg] = b.dataset.c.split(/:(.*)/s); if (ACT[a]) { tap(); ACT[a](arg, b); } });
+  let hp = 0, hx = 0, hy = 0, held = false; const hoff = () => clearTimeout(hp);
+  document.addEventListener('pointerdown', e => { hoff(); held = false; const b = e.target.closest?.('.c-shop .c-gi'); if (!b || e.button || S.pick || !app() || app().swap) return; hx = e.clientX; hy = e.clientY; hp = setTimeout(() => { held = true; S.pick = new Set(); marks(b.closest('.c-shop')); mark(b); tap(); }, 420); });
+  document.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - hx, e.clientY - hy) > 9) hoff(); }); for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, hoff); document.addEventListener('scroll', hoff, { capture: true, passive: true });
+  document.addEventListener('click', e => { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
   let ft = 0; document.addEventListener('input', e => { if (!e.target.classList?.contains('c-in')) return; const b = e.target.closest('.c-shop, #gbody'); S.q = e.target.value; e.target.closest('.c-sf').querySelector('button').hidden = !S.q; clearTimeout(ft); ft = setTimeout(() => list(b), 160); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && page && !dl.open) { e.preventDefault(); up(); } });
   let rw = 0, rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (page && H.clientWidth !== rw && !(document.activeElement && H.contains(document.activeElement) && document.activeElement.matches('input'))) { rw = H.clientWidth; go(page, page === 'songs' ? S.songs : undefined, true); } }, 180); });

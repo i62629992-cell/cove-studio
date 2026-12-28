@@ -1107,7 +1107,7 @@ function renderWho() {
 }
 function setWriter(id) { writerId = id; LS.set('cs.writer', id); renderWho(); }
 function sendCmp() {
-  const ta = $('cmp'), text = ta.value.trim(); if (!text) { ta.focus(); return; }
+  const ta = $('cmp'), text = ta.value.trim(); if (!text) { window.MOVES?.no($('cmpSend')); ta.focus(); return; }
   addItem('text', { who: writer().id, text }, true); ta.value = ''; cmpFit(); ta.focus();
 }
 let listOld = false; const listRun = new Set(); // список правили, пока его не видно; раскрытые в списке пачки
@@ -1122,7 +1122,7 @@ function renderList() {
   ul.innerHTML = L.map(e => {
     const u = inRun.get(e.it.id); if (u === null) return ''; const ids = u && !u.open ? u.r.map(x => x.id) : null, hit = ids ? ids.includes(sel) : e.it.id === sel;
     const i = e.it, k = kindOf(i), pic = picOf(i), sub = [e.sys || u && pic ? '' : esc(e.p.name), k === 'text' ? '' : KINDS[k], clk(e.show)].filter(Boolean).join(' · ');
-    return `<li data-id="${i.id}"${ids ? ` data-ids="${ids.join(' ')}"` : ''} class="${hit ? 'on' : ''}"><span class="bin" aria-hidden="true">${ico('trash')}Удалить</span><div class="rw">${e.sys ? `<span class="wh"><i>${ico(i.kind)}</i></span>` : `<button type="button" class="wh" data-cyc="${i.id}" title="Сменить, кто пишет" aria-label="Пишет ${esc(e.p.name)}. Сменить">${avOf(e.p)}</button>`}<button type="button" class="bd"><span>${esc(brief(i)) || '<em>пусто</em>'}</span><small>${sub}</small></button>${u ? arrow(u, i) : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="grip" title="Перетащить">${ico('grip')}</span></div></li>`;
+    return `<li data-id="${i.id}"${ids ? ` data-ids="${ids.join(' ')}"` : ''} class="${hit ? 'on' : ''}"><span class="bin" aria-hidden="true">${ico('trash')}Удалить</span><span class="bin cpb" aria-hidden="true">${ico('copy')}Копия</span><div class="rw">${e.sys ? `<span class="wh"><i>${ico(i.kind)}</i></span>` : `<button type="button" class="wh" data-cyc="${i.id}" title="Сменить, кто пишет" aria-label="Пишет ${esc(e.p.name)}. Сменить">${avOf(e.p)}</button>`}<button type="button" class="bd"><span>${esc(brief(i)) || '<em>пусто</em>'}</span><small>${sub}</small></button>${u ? arrow(u, i) : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="grip" title="Перетащить">${ico('grip')}</span></div></li>`;
   }).join('') || '<li class="empty">Ничего не нашлось</li>';
 }
 
@@ -1566,14 +1566,14 @@ function runOpen(id) {
 /* ---------- вкладки и листы ---------- */
 const PANES = ['video', 'script', 'gifts', 'people', 'look'], sheetSet = v => { sheet = v; v ? appEl.dataset.sheet = v : delete appEl.dataset.sheet; };
 const stub = f => !f || /\{\s*\}$/.test(String(f)); // витрины и меню ещё нет: catalog.js пустой
-const navUi = () => [...$('mnav').children].forEach(b => { const on = b.dataset.pane === appEl.dataset.pane; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+const navUi = () => [...$('mnav').children].forEach(b => { const on = b.dataset.pane === appEl.dataset.pane; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (on) $('mnav').style.setProperty('--i', PANES.indexOf(b.dataset.pane)); });
 function pane(p) {
   p = { settings: 'item', chat: 'look', media: 'people' }[p] || p; if (p === 'item') { openItem(); return; } if (!PANES.includes(p)) return;
   if (!mob() && p === 'video') p = lt; const was = appEl.dataset.pane;
   if (was === 'gifts' && p !== 'gifts') { window.APP.swap = null; window.CATALOG?.sleep?.($('gbody')); }
   if (sheet && (mob() || sheet === 'look')) { sheetSet(''); look = ''; }
   appEl.dataset.pane = p; appEl.classList.remove('tall'); navUi(); if (p !== 'video') lt = p;
-  renderLeft(); renderRight(); renderTl(); if (p === 'gifts') giftsTab(); if (p === 'script') seeLi(true); regBack();
+  renderLeft(); renderRight(); renderTl(); if (p === 'gifts') giftsTab(); if (p === 'script') seeLi(true); regBack(); window.MOVES?.see(p);
 }
 let gOn = false;
 function giftsTab(kind) {
@@ -1685,6 +1685,11 @@ function delItem(id) {
   toast('Удалено', 'Вернуть', () => { if (P.items.some(x => x.id === id)) return; change(() => P.items.splice(Math.min(i, P.items.length), 0, it)); if (was || !mob()) select(id); });
 }
 function delRun(ids) { change(() => { P.items = P.items.filter(i => !ids.includes(i.id)); }); if (ids.includes(sel)) { sel = mob() ? null : P.items[0]?.id || null; if (sheet === 'item') sheetOff(); refresh('all'); } toast('Удалено сообщений: ' + ids.length, 'Вернуть', () => hist(undo, redo)); }
+function dupIds(ids) { // копии встают сразу после оригиналов
+  const L = P.items.filter(i => ids.includes(i.id)); if (!L.length) return; const C1 = L.map(i => Object.assign(JSON.parse(JSON.stringify(i)), { id: uid() }));
+  change(() => P.items.splice(P.items.findIndex(i => i.id === ids[ids.length - 1]) + 1, 0, ...C1)); const li = document.querySelector(`#list li[data-id="${C1[0].id}"]`); li?.classList.add('mv-new'); setTimeout(() => li?.classList.remove('mv-new'), 900);
+  toast(C1.length > 1 ? 'Копия добавлена: ' + C1.length : 'Копия добавлена', 'Вернуть', () => hist(undo, redo));
+}
 function dupItem() { const it = cur(), i = P.items.indexOf(it); if (!it) return; const c = JSON.parse(JSON.stringify(it)); c.id = uid(); change(() => P.items.splice(i + 1, 0, c)); select(c.id, true); toast('Копия добавлена'); }
 function setPath(path, v) {
   const parts = path.split('.');
@@ -1889,10 +1894,10 @@ function handleAct(e) {
   }
 }
 
-/* список: ручкой или долгим нажатием — переставить, свайп влево — удалить */
+/* список: ручкой или долгим нажатием — переставить, влево — удалить, вправо — копия */
 let drag = null, press = 0; const HOLD = 220, stopTap = () => { const f = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, true), 60); };
 function moveStart(li, y) {
-  const ul = $('list'), all = [...ul.querySelectorAll('li[data-id]')]; window.COVE_BOT?.tap?.(); li.classList.add('go');
+  const ul = $('list'), all = [...ul.querySelectorAll('li[data-id]')]; window.COVE_BOT?.tap?.(); li.classList.add('up');
   drag = { li, all, i: all.indexOf(li), j: all.indexOf(li), h: li.offsetHeight, y, s: ul.parentElement, s0: ul.parentElement.scrollTop, last: y, raf: 0 };
   const edge = () => { if (!drag || !drag.h) return; const r = drag.s.getBoundingClientRect(), d = drag.last < r.top + 46 ? -7 : drag.last > r.bottom - 46 ? 7 : 0; if (d) { drag.s.scrollTop += d; moveTo(drag.last); } drag.raf = requestAnimationFrame(edge); }; edge();
 }
@@ -1909,12 +1914,12 @@ L0.addEventListener('pointerdown', e => {
   if (q && grip) return; if (grip) { e.preventDefault(); mode = 'mv'; moveStart(li, y0); } else if (touch && !q) press = setTimeout(() => { mode = 'mv'; moveStart(li, y0); }, HOLD + 130);
   const mv = ev => {
     if (mode === 'mv') { moveTo(ev.clientY); return; } dx = ev.clientX - x0; const dy = ev.clientY - y0;
-    if (!mode && Math.hypot(dx, dy) > 8) { clearTimeout(press); mode = touch && dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.3 ? 'sw' : 'no'; if (mode === 'sw') { try { rw.setPointerCapture(ev.pointerId); } catch (er) { } } }
-    if (mode === 'sw') { rw.style.transform = `translateX(${clamp(dx, -innerWidth, 0)}px)`; li.classList.toggle('sure', dx < -96); }
+    if (!mode && Math.hypot(dx, dy) > 8) { clearTimeout(press); mode = touch && (dx < 0 || x0 > 24) && Math.abs(dx) > Math.abs(dy) * 1.3 ? 'sw' : 'no'; if (mode === 'sw') { try { rw.setPointerCapture(ev.pointerId); } catch (er) { } } }
+    if (mode === 'sw') { rw.style.transform = `translateX(${dx > 110 ? 110 + (dx - 110) * 0.25 : dx}px)`; li.classList.toggle('cp', dx > 0); const s = dx < -96 || dx > 96; if (s !== li.classList.contains('sure')) { li.classList.toggle('sure', s); window.COVE_BOT?.tap?.(); } }
   };
   const up = ev => {
     clearTimeout(press); for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) removeEventListener(n, f);
-    if (mode === 'mv') moveEnd(ev.type === 'pointerup'); else if (mode === 'sw') { stopTap(); rw.style.transition = 'transform .18s'; const go = ev.type === 'pointerup' && dx < -96; rw.style.transform = go ? 'translateX(-100%)' : ''; if (go) setTimeout(() => li.dataset.ids ? delRun(idsOf(li)) : delItem(li.dataset.id), 150); }
+    if (mode === 'mv') moveEnd(ev.type === 'pointerup'); else if (mode === 'sw') { stopTap(); rw.style.transition = 'transform .18s'; const go = ev.type === 'pointerup' && dx < -96; rw.style.transform = go ? 'translateX(-100%)' : ''; if (ev.type === 'pointerup' && dx > 96) setTimeout(() => dupIds(idsOf(li)), 160); else if (go) setTimeout(() => li.dataset.ids ? delRun(idsOf(li)) : delItem(li.dataset.id), 150); }
   };
   for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) addEventListener(n, f);
 });
@@ -2161,8 +2166,9 @@ function help(first) {
   openDlg(`<h2>${first ? 'Ролик за три шага' : 'Как сделать ролик'}</h2><div class="steps">
     ${st(1, 'Соберите переписку', 'Вкладка «Чат»: выберите, кто пишет, и отправьте сообщение. Кнопка «+» добавит номер, подарок, фото и другое.')}
     ${st(2, 'Настройте вид', 'На вкладке «Люди» ник и фото, на вкладке «Вид» тема, формат и музыка.')}
-    ${st(3, 'Скачайте видео', 'Круглая кнопка запускает ролик, красная «Скачать» сохраняет видео со звуком.')}</div>
+    ${st(3, 'Скачайте видео', 'Круглая кнопка запускает ролик, оранжевая «Скачать» сохраняет видео.')}</div>
   ${first || m ? '' : `<h3>Горячие клавиши</h3><div class="keys"><kbd>Пробел</kbd><span>Играть и пауза</span><kbd>← →</kbd><span>На секунду назад и вперёд, с Shift на 5</span><kbd>↑ ↓</kbd><span>Предыдущее и следующее сообщение</span><kbd>Home</kbd><span>В начало</span><kbd>Ctrl+Z</kbd><span>Отменить</span><kbd>Ctrl+Shift+Z</kbd><span>Вернуть</span><kbd>Delete</kbd><span>Удалить выбранное</span></div>`}
+  ${first || !window.MOVES ? '' : `<button type="button" class="btn w" data-d="moves">${ico('tap')}Что можно и что нельзя</button>`}
   ${first ? '' : '<p class="hint" style="margin-top:14px">Ролики и файлы хранятся на этом устройстве. Нажмите на название ролика, чтобы перенести его на другое.</p>'}
   ${first || !window.NY ? '' : `<label class="chk" style="margin-top:6px">Новогодний вид<input type="checkbox" id="nyOn" data-d="ny" ${NY.on ? 'checked' : ''}></label>`}
   <div class="row">${first ? '<button type="button" class="btn pri" data-d="close">Открыть пример</button><button type="button" class="btn" data-d="blank">Начать с нуля</button>' : `${window.TOUR ? '<button type="button" class="btn pri" data-d="tour">Показать на экране</button>' : ''}<button type="button" class="btn${window.TOUR ? '' : ' pri'}" data-d="close">Понятно</button>`}</div>`);
@@ -2280,6 +2286,7 @@ $('dlgBody').addEventListener('click', async e => {
   else if (a === 'ptab') { projects(arg); $('dlgBody').scrollTop = 0; }
   else if (a === 'ny') { NY.set(!NY.on); const n = $('nyOn'); if (n) n.checked = NY.on; else menuSheet(); if (lt === 'look') renderLeft(); }
   else if (a === 'tour') { closeDlg(); TOUR.start(tourApi); }
+  else if (a === 'moves') MOVES.sheet();
   else if (a === 'pfSave') pfSave();
   else if (a === 'toBot') sendToBot(b);
   else if (a === 'demo') { closeDlg(); openProject(uid('pr'), mine(demo())); }
@@ -2379,7 +2386,7 @@ $('expBtn').onclick = () => exportDlg();
 // тема студии: тёмная по умолчанию, светлую можно включить кнопкой в шапке
 function uiTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#090b0f' : '#ffffff';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0a100d' : '#e7edea';
 }
 uiTheme(LS.get('cs.ui') !== 'light');
 const flipTheme = () => { const dark = !document.documentElement.classList.contains('dark'); LS.set('cs.ui', dark ? 'dark' : 'light'); uiTheme(dark); if (lt === 'look') renderLeft(); return dark; };
@@ -2770,7 +2777,7 @@ for (const n of ['touchend', 'touchcancel']) dlg.addEventListener(n, e => {
 /* ---------- прочее ---------- */
 let toastT = 0;
 function toast(s, act, fn) {
-  const el = $('toast'), a = document.createElement('span'); a.textContent = s; el.replaceChildren(a);
+  const el = $('toast'), a = document.createElement('span'), k = window.MOVES?.tone(s) || ''; a.textContent = s; el.replaceChildren(a); el.dataset.k = k; if (k) a.insertAdjacentHTML('afterbegin', k === 'ok' ? '<svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3L18.5 8"/></svg>' : '<svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>');
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.onclick = () => { el.classList.remove('on'); fn(); }; el.append(b); }
   el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), act ? 4500 : 2200);
 }

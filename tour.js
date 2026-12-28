@@ -200,7 +200,7 @@
         text: s => s.did ? 'Понравится другая, нажмите на неё.' : 'Нажмите на любую, список листается.',
         tap(s, e) { if (e.target.closest('[data-theme]')) { s.did = true; s.write(); s.later(2000); } } },
       { id: 'save', enter: tab('video'), leave: () => call(api, 'stop'), find: () => q('#expBtn'), also: () => ['#cv', '#tPlay'], pad: 2,
-        title: 'Посмотрите и скачайте', text: 'Круглая кнопка запускает ролик. Всё нравится — нажмите красную, получится видео для TikTok, Reels и Shorts.',
+        title: 'Посмотрите и скачайте', text: 'Круглая кнопка запускает ролик. Всё нравится — нажмите оранжевую, получится видео для TikTok, Reels и Shorts.',
         tap(s) { setTimeout(() => s.end(), 0); } }
     ];
   }
