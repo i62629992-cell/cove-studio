@@ -246,11 +246,17 @@
   G.url = id => MINE.has(id) ? MAMMOTH.url(id) : 'gifts/' + id + '.webp';
   G.has = id => !!(DATA.get(id) || {}).a;
   G.dur = id => { const a = (DATA.get(id) || {}).a; return a ? a.len / a.fr : 3; };
+  // анимация лежит своим файлом или, если в списке есть pk, сжатой в пачке по пять: у страницы предел на число файлов
+  const PACK = new Map(), file = async id => {
+    const k = (BY.get(id) || {}).pk; if (!/^pack-\d{1,4}$/.test(k || '') || typeof DecompressionStream === 'undefined') return get('gifts/' + id + '.json', 1);
+    if (!PACK.has(k)) { if (PACK.size > 5) PACK.delete(PACK.keys().next().value); PACK.set(k, get('gifts/' + k + '.json', 1)); } const J = await PACK.get(k); if (!J || !J[id]) { PACK.delete(k); return null; }
+    const u = Uint8Array.from(atob(J[id]), c => c.charCodeAt(0)); return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  };
   G.load = id => {
     if (!/^[a-z0-9-]{1,80}$/.test(id)) return Promise.resolve(false); let d = DATA.get(id) || { a: null, p: null }; DATA.delete(id); DATA.set(id, d); if (d.a || d.p) return d.p || Promise.resolve(true);
     for (const [k, q] of DATA) { if (DATA.size <= 36) break; if (q.a && !KEEP.has(k)) DATA.delete(k); } // держим в памяти не больше трёх с половиной десятков, подарки открытого ролика не выбрасываем
     if (MINE.has(id)) { d.a = new Own(MINE.get(id)); return d.p = MAMMOTH.ready; }
-    return d.p = get('gifts/' + id + '.json', 1).then(J => { d.a = new Anim(J); d.p = null; say(); return true; }).catch(() => { d.p = null; d.bad = Date.now(); return false; });
+    return d.p = file(id).then(J => { d.a = new Anim(J); d.p = null; say(); return true; }).catch(() => { d.p = null; d.bad = Date.now(); return false; });
   };
   G.media = id => { // картинка: для аватарок, миниатюр и пока анимация ещё едет
     let m = PICS.get(id); if (!/^[a-z0-9-]{1,80}$/.test(id)) return null; if (m && !(Date.now() - m.bad > 8000)) return m; const el = new Image(); PICS.set(id, m = { el, w: 0, h: 0, url: G.url(id), ready: false, key: 'gift:' + id, gift: true, kind: 'img', get name() { return (BY.get(id) || {}).name || 'Подарок'; }, get star() { return (BY.get(id) || {}).kind === 'star'; } });
