@@ -9,6 +9,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const I = {
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7M12 14.6v2"/>',
     back: '<path d="m14.5 5-7 7 7 7"/>', next: '<path d="m9.5 5 7 7-7 7"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', help: '<path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.2-1.5 2.4"/><path d="M12 17.6v.1"/><circle cx="12" cy="12" r="9"/>',
     film: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', face: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/>',
     snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>', moon: '<path d="M20 14.3A8.3 8.3 0 1 1 9.7 4 6.6 6.6 0 0 0 20 14.3z"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
@@ -128,10 +129,13 @@
   const TOOL = [['RHYTHM.open', 'tap', 'Подарки в такт'], ['TOOLS.variant', 'swap', 'Ещё вариант'], ['TOOLS.pack', 'copy', 'Пачка роликов'], ['TOOLS.checkDlg', 'eye', 'Проверка'], ['TOOLS.cover', 'photo', 'Обложка'], ['TOOLS.style', 'brush', 'Свой стиль'], ['TOOLS.all', 'all', 'Поменять у всех'], ['TOOLS.length', 'len', 'Длина ролика'], ['TOOLS.spam', 'spam', 'Много подарков']];
   const fnOf = k => { const [o, f] = k.split('.'), x = window[o]; return x && typeof x[f] === 'function' ? x[f].bind(x) : null; };
   const bar = (title, x) => `<div class="hm-bar"><button type="button" class="hm-ib" data-c="back" aria-label="Назад">${svg(I.back)}</button><h1>${title}</h1>${x || '<i class="hm-ib"></i>'}</div>`;
+  // что защищено: видно с телефона, по нажатию на строчку с замком
+  const SAFE = () => `<ul class="hm-sl">${[...(window.COVE_BOT ? ['Студия открывается только из бота. По ссылке без входа ничего не видно.', 'Скачанная копия на другом сайте не запустится, а владелец увидит её адрес и с какого входа её сняли.', 'Попытки скопировать страницу с компьютера видны владельцу в админке.'] : []), 'Текст и картинки не выделяются и не сохраняются долгим нажатием.', 'Код и дизайн принадлежат @covesms. Копировать, переделывать и отдавать их нейросетям без разрешения нельзя.'].map(x => `<li>${svg(I.lock)}<span>${x}</span></li>`).join('')}</ul><p class="hint">Свои ролики скачивайте и выкладывайте свободно.</p>`;
   const PAGES = {
     home() {
       const A = app(), n = A.projects.list().length, dark = document.documentElement.classList.contains('dark'), P = A.P, h = A.hero(), K = kinds(), T = TOOL.filter(t => fnOf(t[0]));
       return `<div class="hm"><div class="hm-top"><b class="hm-logo">Cove</b><i class="c-gap"></i><button type="button" class="hm-ib" data-c="help" aria-label="Как сделать ролик">${svg(I.help)}</button><button type="button" class="hm-me" data-c="me">${A.avatar(h.avatar, A.nick())}<span>${esc(A.nick())}</span></button></div>
+      <button type="button" class="hm-safe" data-c="safe">${svg(I.lock)}Студия защищена, © @covesms</button>
       <div class="hm-first"><button type="button" class="hm-make" data-c="make">${svg(I.plus)}Сделать ролик</button>
       ${P && P.items.length ? `<button type="button" class="hm-last" data-c="edit">${shot('p:' + A.pid, 160)}<span class="c-tx"><small>Продолжить</small><b>${esc(P.name || 'Без названия')}</b></span>${svg(I.next)}</button>` : ''}</div>
       ${head('Новинки', 'songs:bear')}${rail('c-fs', tpls('bear').map(x => song(x)).join(''))}
@@ -286,7 +290,7 @@
 
   /* ---------- нажатия ---------- */
   const ACT = {
-    back: up, edit: close, make: makeSheet, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam') { close(); app().pane('video'); } f(); }, help: () => app().help(), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
+    back: up, edit: close, make: makeSheet, roll: (d, b) => { const el = b.parentNode.firstElementChild; el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: calm.matches ? 'auto' : 'smooth' }); }, tool: k => { const f = fnOf(k); if (!f) return; app().closeDlg(); if (k !== 'RHYTHM.spam') { close(); app().pane('video'); } f(); }, help: () => app().help(), safe: () => app().sheet(SAFE(), 'Студия защищена'), me: () => app().profile(), admin: () => { location.href = '/admin/'; }, mine: () => go('mine'), blank: () => { app().closeDlg(); app().projects.fresh(); close(); app().pane('script'); },
     songs: k => { app().closeDlg(); page === 'songs' ? PAGE('songs', k) : go('songs', k); }, shop: k => go('shop', k),
     ny: el => { window.NY.set(!window.NY.on); go('home', undefined, true); }, dark: () => { const d = !document.documentElement.classList.contains('dark'); app().LS.set('cs.ui', d ? 'dark' : 'light'); app().theme(d); go('home', undefined, true); },
     song: songSheet, end: a => { const [id, k] = a.split(':'); S.end = k; songSheet(id); }, use: id => { app().closeDlg(); close(); app().tpl(id, S.end); app().pane('video'); },

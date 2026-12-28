@@ -398,7 +398,7 @@ dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(4,6,9,.62)}
 #dlgX{position:absolute;right:8px;top:8px;z-index:3;color:var(--mut)}
 .busy #dlgX,.cat #dlgX{display:none}
-#dlgBody{overflow:auto;overflow-x:hidden;flex:1;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:none}
+#dlgBody{overflow:auto;overflow-x:hidden;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:none}
 #dlgBody h2{padding-right:40px}
 #dlgBody p{margin:0 0 12px;color:var(--mut)}
 #dlgBody p.hint{margin:8px 0 0}
@@ -516,7 +516,8 @@ dialog #toast{position:fixed;bottom:calc(var(--B) + 14px)}
   #rbody .pad{padding-top:4px}
 
   /* окна — нижние листы */
-  dialog{width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:calc(100% - var(--T) - 12px)}
+  /* absolute, а не fixed: после клавиатуры iPhone считает высоту fixed-окна по старому экрану, и от листа остаётся полоска */
+  dialog{position:absolute;inset:0;width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:calc(100vh - var(--T) - 12px)}
   dialog[open]{animation:sheetIn .28s var(--e)}
   dialog::before{content:"";flex:none;width:38px;height:5px;border-radius:3px;background:var(--line2);margin:7px auto 0}
   dialog.drag{animation:none}

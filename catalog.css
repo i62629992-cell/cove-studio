@@ -236,3 +236,13 @@ dialog.cat #dlgBody{padding:0}
 @media(min-width:900px){#home .c-sets{flex-wrap:wrap}}
 html:not(.dark) #home{--pan2:#fff}
 html:not(.dark) #home .c-shop input,html:not(.dark) #home input[type=search]{background:#fff}
+
+/* строчка о защите под шапкой и лист с объяснением */
+.hm-safe{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:32px;margin:12px 0 0;padding:0 13px 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--pan);color:var(--ink2);font-size:13px;font-weight:500;z-index:2}
+.hm-safe::after{content:"";position:absolute;inset:-6px 0}
+.hm .hm-safe svg{width:16px;height:16px}
+.ny .hm-safe{margin-top:30px}
+.hm-safe+.hm-first{margin-top:14px}
+.hm-sl{list-style:none;margin:4px 0 14px;padding:0;display:grid;gap:14px}
+#dlgBody .hm-sl li{display:flex;gap:12px;margin:0;font-size:15px;line-height:1.4;color:var(--ink2)}
+.hm-sl svg{width:20px;height:20px;flex:none;margin-top:1px;fill:none;stroke:var(--link,#5aa9ff);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
