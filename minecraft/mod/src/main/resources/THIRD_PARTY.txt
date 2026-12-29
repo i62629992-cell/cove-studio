@@ -1,0 +1,11 @@
+Cove Visuals: сторонние части
+=============================
+
+JLayer 1.0.1 (javazoom), чтение mp3
+  Лицензия: GNU LGPL 2.1 или новее, https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+  Исходный код: https://repo1.maven.org/maven2/javazoom/jlayer/1.0.1/
+  Библиотека не изменена и лежит отдельным файлом внутри мода: META-INF/jars/jlayer-1.0.1.jar.
+  Её можно заменить своей сборкой с тем же именем.
+
+Шрифт Onest
+  Лицензия: SIL Open Font License 1.1, текст в assets/cove/font/OFL.txt

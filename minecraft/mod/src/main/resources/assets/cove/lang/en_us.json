@@ -1,5 +1,7 @@
 {
   "key.category.cove.main": "Cove Visuals",
   "key.cove.menu": "Cove menu",
-  "key.cove.zoom": "Zoom"
+  "key.cove.zoom": "Zoom",
+  "key.cove.music": "Music: play or pause",
+  "key.cove.music_next": "Music: next track"
 }

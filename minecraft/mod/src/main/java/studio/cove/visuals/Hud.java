@@ -65,7 +65,7 @@ public final class Hud {
         }
     }
 
-    static final List<Item> ITEMS = List.of(new Watermark(), new Keys(), new Armor(), new Effects(), new Target(), new Session(), new Combo(), new Reach(), new Coords(), new Supplies());
+    static final List<Item> ITEMS = List.of(new Watermark(), new Keys(), new Armor(), new Effects(), new Target(), new Session(), new Combo(), new Reach(), new Coords(), new Supplies(), new NowPlaying());
     private static final Config.Module CROSSHAIR = Config.module("crosshair"), NOTIFY = Config.module("notify"), EFFECTS = Config.module("effects"), MARK = Config.module("watermark");
 
     private Hud() {}
@@ -107,7 +107,7 @@ public final class Hud {
     private static final boolean JADE = Cove.beside("jade", "wthit"), MAP = Cove.beside("xaerominimap", "xaerominimapfair", "journeymap", "voxelmap");
 
     /** Откуда начинаются элементы слева. Верхний угол обычно занят миникартой, если она стоит. */
-    private static float left(int sh) {
+    static float left(int sh) {
         return MAP ? sh / 2f - 20 : 5;
     }
 

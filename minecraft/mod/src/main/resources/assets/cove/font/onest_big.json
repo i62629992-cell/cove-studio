@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "cove:onest_latin.ttf",
+      "size": 16,
+      "oversample": 4,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "ttf",
+      "file": "cove:onest_cyrillic.ttf",
+      "size": 16,
+      "oversample": 4,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

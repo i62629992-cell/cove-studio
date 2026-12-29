@@ -311,8 +311,8 @@ public final class VisualsTest implements FabricClientGameTest {
     /** Точка меню в координатах курсора. */
     private void click(double x, double y, int button) {
         double[] at = c.computeOnClient(mc -> {
-            float real = (float) Math.floor(Math.min(mc.getWindow().getWidth() / 730f, mc.getWindow().getHeight() / 460f) * 4) / 4;
-            return new double[] {(mc.getWindow().getWidth() - 640 * real) / 2 + x * real, (mc.getWindow().getHeight() - 400 * real) / 2 + y * real};
+            float real = (float) Math.floor(Math.min(mc.getWindow().getWidth() / (Menu.W + 60f), mc.getWindow().getHeight() / (Menu.H + 50f)) * 4) / 4;
+            return new double[] {(mc.getWindow().getWidth() - Menu.W * real) / 2 + x * real, (mc.getWindow().getHeight() - Menu.H * real) / 2 + y * real};
         });
         in.setCursorPos(at[0], at[1]);
         c.waitTick();
@@ -320,33 +320,85 @@ public final class VisualsTest implements FabricClientGameTest {
         c.waitTicks(3);
     }
 
+    /** Середина строки раздела с этим номером: 0 главная, дальше разделы, наборы и музыка. */
+    private void tab(int i) {
+        click(60, 54 + 13 + i * 28 + (i > 0 ? 9 : 0) + (i > Config.CATEGORIES.size() ? 9 : 0), 0);
+        c.waitTicks(6);
+    }
+
+    private static final int LIST = Menu.RAIL + 1, TOGGLE = LIST + 246 - 8 - 24, ROW = 12 + 32 + 18;
+
     private void menu() {
+        songs();
         in.pressKey(Cove.MENU);
         c.waitTicks(14);
         check(c.computeOnClient(mc -> mc.screen instanceof Menu), "меню открывается правым Shift");
-        shot("menu-combat");
-        for (int i = 1; i < 5; i++) {
-            click(60, 62 + i * 27, 0);
-            c.waitTicks(4);
+        shot("menu-home");
+        // Плитка избранного: первая по умолчанию это хитбоксы
+        boolean box = c.computeOnClient(mc -> Config.module("hitboxes").on);
+        click(LIST + 16 + 60, 16 + 150 + 18 + 22 + 23, 0);
+        check(box != c.computeOnClient(mc -> Config.module("hitboxes").on), "плитка на главной переключает визуал");
+        click(LIST + 16 + 60, 16 + 150 + 18 + 22 + 23, 0);
+        click(LIST + 16 + 12 + 60, 16 + 150 - 12 - 17, 0);
+        c.waitTicks(4);
+        check(c.computeOnClient(mc -> Config.active(Config.PRESETS.get(0))), "набор на главной включается");
+        shot("menu-home-preset");
+        for (int i = 0; i < Config.CATEGORIES.size(); i++) {
+            tab(i + 1);
             shot("menu-" + Config.CATEGORIES.get(i).id());
         }
-        click(60, 62 + 5 * 27 + 5, 0);
+        tab(6);
         shot("menu-looks");
-        click(60, 62, 0);
+        tab(1);
         boolean was = c.computeOnClient(mc -> Config.module("hitboxes").on);
-        click(132 + 236 - 12 - 18, 12 + 30 + 17, 0);
+        click(TOGGLE, ROW, 0);
         check(was != c.computeOnClient(mc -> Config.module("hitboxes").on), "переключатель в списке работает");
-        click(132 + 60, 12 + 30 + 17, 1);
-        check(was == c.computeOnClient(mc -> Config.module("hitboxes").on), "правая кнопка по строке работает");
-        click(132 + 60, 12 + 30 + 17 + 37, 0);
-        shot("menu-particles");
-        click(132 + 60, 22, 0);
+        click(LIST + 60, ROW, 1);
+        check(was == c.computeOnClient(mc -> Config.module("hitboxes").on), "правая кнопка по строке переключает");
+        // Вторая звезда: контур уже в избранном, третья строка нет
+        String third = c.computeOnClient(mc -> Config.MODULES.values().stream().filter(m -> m.cat.equals("combat")).skip(2).findFirst().orElseThrow().id);
+        click(TOGGLE - 25, ROW + 2 * 38, 0);
+        check(c.computeOnClient(mc -> Extra.PINS.contains(third)), "звезда добавляет визуал на главную");
+        shot("menu-star");
+        click(TOGGLE - 25, ROW + 2 * 38, 0);
+        check(!c.computeOnClient(mc -> Extra.PINS.contains(third)), "вторая звезда убирает его");
+        // Палитра первого цвета у хитбоксов
+        click(LIST + 60, ROW, 0);
+        c.waitTicks(4);
+        double[] at = {Menu.W - 56, 191};
+        click(at[0], at[1], 0);
+        c.waitTicks(6);
+        shot("menu-color");
+        slide();
+        music();
+        tab(1);
+        click(LIST + 100, 24, 0);
         in.typeChars("небо");
         c.waitTicks(4);
         shot("menu-search");
         in.pressKey(GLFW.GLFW_KEY_ESCAPE);
         c.waitTicks(2);
-        click(60, 400 - 24, 0);
+        for (int[] size : new int[][] {{1920, 1080, 3}, {1366, 768, 2}}) {
+            in.resizeWindow(size[0], size[1]);
+            c.runOnClient(mc -> {
+                mc.options.guiScale().set(size[2]);
+                mc.resizeDisplay();
+            });
+            c.waitTicks(4);
+            tab(0);
+            shot("size-" + size[1] + "-home");
+            tab(1);
+            shot("size-" + size[1] + "-combat");
+            tab(7);
+            shot("size-" + size[1] + "-music");
+        }
+        in.resizeWindow(1600, 900);
+        c.runOnClient(mc -> {
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+        c.waitTicks(4);
+        click(60, Menu.H - 25, 0);
         c.waitTicks(4);
         check(c.computeOnClient(mc -> mc.screen instanceof Editor), "редактор расположения открывается");
         shot("editor");
@@ -385,6 +437,114 @@ public final class VisualsTest implements FabricClientGameTest {
             Config.module("chinaHat").on = true;
             Config.module("chinaHat").key = -1;
         });
+    }
+
+    /** Ползунок тянется мышью, над ним видно значение. */
+    private void slide() {
+        click(60, 54 + 13 + 28 * 2 + 9, 0);
+        c.waitTicks(6);
+        double[] at = c.computeOnClient(mc -> {
+            float real = (float) Math.floor(Math.min(mc.getWindow().getWidth() / (Menu.W + 60f), mc.getWindow().getHeight() / (Menu.H + 50f)) * 4) / 4;
+            return new double[] {(mc.getWindow().getWidth() - Menu.W * real) / 2, (mc.getWindow().getHeight() - Menu.H * real) / 2, real};
+        });
+        // Второй визуал раздела: у него первая настройка это ползунок
+        click(LIST + 60, ROW + 38, 0);
+        c.waitTicks(4);
+        Config.Setting first = c.computeOnClient(mc -> Config.module(Catalog.picked()).settings.values().iterator().next());
+        check(first.type.equals("num"), "справа открыт визуал с ползунком: " + Catalog.picked());
+        float was = first.num;
+        in.setCursorPos(at[0] + (Menu.W - 200) * at[2], at[1] + SLIDER * at[2]);
+        c.waitTick();
+        in.holdMouse(0);
+        c.waitTicks(2);
+        in.setCursorPos(at[0] + (Menu.W - 100) * at[2], at[1] + SLIDER * at[2]);
+        c.waitTicks(4);
+        shot("menu-slider");
+        in.releaseMouse(0);
+        c.waitTick();
+        check(first.num != was, "ползунок меняет значение: " + was + " → " + first.num);
+        c.runOnClient(mc -> first.reset());
+    }
+
+    private static final int SLIDER = 12 + 38 + 12 + 8 + 38 + 2 + 27;
+
+    /** Кладёт в папку игрока mp3, ogg, wav и испорченный файл, проверяет чтение. */
+    private void songs() {
+        try {
+            Files.createDirectories(Music.FOLDER);
+            for (String s : new String[] {"tone.mp3", "tone.ogg"}) try (java.io.InputStream i = VisualsTest.class.getResourceAsStream("/music/" + s)) {
+                Files.write(Music.FOLDER.resolve(s), i.readAllBytes());
+            }
+            byte[] pcm = new byte[32000 * 3 * 2 * 3];
+            for (int i = 0; i < pcm.length / 6; i++) for (int k = 0; k < 2; k++) {
+                int v = (int) (Math.sin(i * 0.05) * 6_000_000);
+                for (int b = 0; b < 3; b++) pcm[i * 6 + k * 3 + b] = (byte) (v >> 8 * b);
+            }
+            var f = new javax.sound.sampled.AudioFormat(32000, 24, 2, true, false);
+            javax.sound.sampled.AudioSystem.write(new javax.sound.sampled.AudioInputStream(new java.io.ByteArrayInputStream(pcm), f, pcm.length / 6), javax.sound.sampled.AudioFileFormat.Type.WAVE, Music.FOLDER.resolve("tone.wav").toFile());
+            Files.writeString(Music.FOLDER.resolve("broken_file.mp3"), "это не музыка");
+            for (Object[] t : new Object[][] {{"tone.mp3", 44100, 6.0}, {"tone.ogg", 48000, 6.0}, {"tone.wav", 32000, 3.0}}) {
+                try (Decoder d = Decoder.open(Music.FOLDER.resolve((String) t[0]))) {
+                    long n = 0;
+                    int top = 0;
+                    while (d.next()) {
+                        n += d.frames;
+                        for (int i = 0; i < d.frames; i++) top = Math.max(top, Math.abs(d.data[i * 2]));
+                    }
+                    double sec = n / (double) d.rate;
+                    check(d.rate == (int) t[1] && Math.abs(sec - (double) t[2]) < 0.12 && Math.abs(d.length - (double) t[2]) < 0.12 && top > 2000, String.format("%s: %d Гц, прочитано %.2f с, длина %.2f с, громкость %d", t[0], d.rate, sec, d.length, top));
+                    double to = d.seek((double) t[2] / 2);
+                    n = 0;
+                    while (d.next()) n += d.frames;
+                    double rest = n / (double) d.rate;
+                    check(Math.abs(to + rest - (double) t[2]) < 0.25 && Math.abs(to - (double) t[2] / 2) < 1.1, String.format("%s: перемотка на %.2f с, осталось %.2f с", t[0], to, rest));
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            throw new AssertionError(e);
+        }
+        c.runOnClient(mc -> Music.refresh());
+        c.waitTicks(30);
+        check(c.computeOnClient(mc -> Music.tracks().stream().filter(Music.Track::own).count()) == 4, "свои песни найдены");
+    }
+
+    private void music() {
+        tab(7);
+        shot("menu-music");
+        check(c.computeOnClient(mc -> Music.now() != null && !Music.playing()), "сама музыка не включается");
+        click(LIST + 16 + 146 + 96, 16 + 110, 0);
+        check(c.computeOnClient(mc -> Music.playing()), "кнопка включает музыку");
+        c.waitTicks(40);
+        double at = c.computeOnClient(mc -> Music.position());
+        check(at > 1 && at < 12, "время песни идёт и без колонок: " + at);
+        shot("menu-music-play");
+        String was = c.computeOnClient(mc -> Music.now().id());
+        click(LIST + 16 + 146 + 96 + 40, 16 + 110, 0);
+        c.waitTicks(4);
+        check(!was.equals(c.computeOnClient(mc -> Music.now().id())), "следующая песня");
+        click(LIST + 16 + 146 + 200, 16 + 68, 0);
+        c.waitTicks(4);
+        double half = c.computeOnClient(mc -> Music.position() / Music.length());
+        check(half > 0.4 && half < 0.8, "перемотка по полосе: " + half);
+        tab(0);
+        shot("menu-home-music");
+        in.pressKey(GLFW.GLFW_KEY_ESCAPE);
+        c.waitTicks(4);
+        shot("hud-music");
+        check(c.computeOnClient(mc -> Music.playing()), "после закрытия меню музыка играет");
+        // Короткая песня доигрывает сама, битый файл пропускается
+        c.runOnClient(mc -> {
+            Music.play(Music.tracks().stream().filter(t -> t.id().equals("file:tone.wav")).findFirst().orElseThrow());
+            Music.seek(0.6);
+        });
+        c.waitTicks(70);
+        check(c.computeOnClient(mc -> Music.playing() && !Music.now().id().equals("file:tone.wav") && !Music.broken(Music.now())), "после конца песни включилась следующая: " + c.computeOnClient(mc -> Music.now().name()));
+        c.runOnClient(mc -> Music.play(Music.tracks().stream().filter(t -> t.name().equals("broken file")).findFirst().orElseThrow()));
+        c.waitTicks(10);
+        check(c.computeOnClient(mc -> Music.playing() && !Music.broken(Music.now())), "битый файл пропущен");
+        c.runOnClient(mc -> Music.toggle());
+        in.pressKey(Cove.MENU);
+        c.waitTicks(8);
     }
 
     private void perf() {

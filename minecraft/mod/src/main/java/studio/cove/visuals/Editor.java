@@ -12,6 +12,8 @@ final class Editor extends Screen {
     private Hud.Item held, over;
     private double grabX, grabY;
     private boolean snapX, snapY;
+    private float open;
+    private long last = System.nanoTime();
 
     Editor() {
         super(Component.literal("Расположение на экране"));
@@ -24,43 +26,72 @@ final class Editor extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float t) {
-        g.fill(0, 0, width, height, 0x66050A16);
+        g.fill(0, 0, width, height, Draw.alpha(0x050A16, 0.4f * open));
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float t) {
-        g.fill(width / 2, 0, width / 2 + 1, height, snapX ? Draw.alpha(Config.accent, 0.9f) : 0x22FFFFFF);
-        g.fill(0, height / 2, width, height / 2 + 1, snapY ? Draw.alpha(Config.accent, 0.9f) : 0x22FFFFFF);
+        long now = System.nanoTime();
+        open += (1 - open) * (1 - (float) Math.exp(-14 * Math.min(0.1, (now - last) / 1e9)));
+        last = now;
+        Draw.fill(g, width / 2, 0, 1, height, snapX ? Draw.alpha(Config.accent, 0.9f) : 0x22FFFFFF);
+        Draw.fill(g, 0, height / 2, width, 1, snapY ? Draw.alpha(Config.accent, 0.9f) : 0x22FFFFFF);
         if (held == null) over = null;
         for (Hud.Item i : Hud.ITEMS) {
             if (!i.mod.on || !i.measure(minecraft, true)) continue;
             i.put(g, minecraft, true);
             float x = i.x(width), y = i.y(width, height), w = i.w * i.place.scale, h = i.h * i.place.scale;
-            if (held == null && mx >= x && mx <= x + w && my >= y && my <= y + h) over = i;
-            int c = i == over ? Draw.alpha(Config.accent, 1) : 0x50FFFFFF;
-            frame(g, Math.round(x) - 2, Math.round(y) - 2, Math.round(w) + 4, Math.round(h) + 4, c);
+            if (held == null && !buttons(mx, my) && mx >= x && mx <= x + w && my >= y && my <= y + h) over = i;
+            int fx = Math.round(x) - 3, fy = Math.round(y) - 3, fw = Math.round(w) + 6, fh = Math.round(h) + 6;
+            if (i == over) Draw.round(g, fx, fy, fw, fh, 8, Draw.alpha(Config.accent, i == held ? 0.22f : 0.12f));
+            Draw.outline(g, fx, fy, fw, fh, 8, i == over ? Draw.alpha(Config.accent, 1) : 0x58FFFFFF);
             if (i == over) {
                 String s = i.mod.name + " · " + Math.round(i.place.scale * 100) + "%";
-                int ty = y > 16 ? Math.round(y) - 14 : Math.round(y + h) + 5;
-                Draw.text(g, s, Math.clamp(Math.round(x), 2, Math.max(2, width - Draw.width(s) - 2)), ty, Draw.INK);
+                int tw = Draw.width(s) + 12, ty = y > 24 ? fy - 18 : fy + fh + 3, tx = Math.clamp(fx, 2, Math.max(2, width - tw - 2));
+                Draw.round(g, tx, ty, tw, 15, 5, Draw.alpha(Config.accent, 1));
+                Draw.text(g, s, tx + 6, ty + 4, Draw.inkOn(Config.accent));
             }
         }
-        String[] help = {"Перетащите элемент мышью. Колёсико меняет размер.", "Правая кнопка возвращает на место. Esc: готово."};
-        int w = Math.max(Draw.width(help[0]), Draw.width(help[1])) + 20, y = height / 2 - 60;
-        Draw.round(g, (width - w) / 2, y, w, 30, 7, Draw.PANEL);
-        Draw.center(g, help[0], width / 2, y + 5, Draw.INK);
-        Draw.center(g, help[1], width / 2, y + 16, Draw.DIM);
+        Draw.fade = open;
+        int x = (width - W) / 2, y = top();
+        Draw.shadow(g, x, y + 4, W, H, 0.6f);
+        Draw.round(g, x, y, W, H, 10, Draw.PANEL);
+        Draw.outline(g, x, y, W, H, 10, 0x2CFFFFFF);
+        Draw.center(g, "Перетащите элемент мышью. Колёсико меняет размер.", width / 2, y + 11, Draw.INK);
+        Draw.center(g, "Правая кнопка возвращает элемент на место.", width / 2, y + 24, Draw.DIM);
+        for (int i = 0; i < 2; i++) {
+            int bx = x + 12 + i * (BW + 8), by = y + 42;
+            boolean hot = mx >= bx && mx < bx + BW && my >= by && my < by + 22;
+            if (i == 1) Draw.round(g, bx, by, BW, 22, 7, Draw.alpha(Draw.mix(Config.accent, 0xFFFFFF, hot ? 0.15f : 0), 1));
+            else Draw.round(g, bx, by, BW, 22, 7, hot ? 0x28FFFFFF : 0x16FFFFFF);
+            Draw.center(g, i == 0 ? "Вернуть всё на место" : "Готово", bx + BW / 2, by + 7, i == 1 ? Draw.inkOn(Config.accent) : Draw.INK);
+        }
+        Draw.fade = 1;
     }
 
-    private static void frame(GuiGraphics g, int x, int y, int w, int h, int c) {
-        g.fill(x, y, x + w, y + 1, c);
-        g.fill(x, y + h - 1, x + w, y + h, c);
-        g.fill(x, y + 1, x + 1, y + h - 1, c);
-        g.fill(x + w - 1, y + 1, x + w, y + h - 1, c);
+    private static final int W = 288, H = 76, BW = (W - 32) / 2;
+
+    private int top() {
+        return Math.round(height * 0.3f) - H / 2;
+    }
+
+    private boolean buttons(double mx, double my) {
+        int x = (width - W) / 2, y = top();
+        return mx >= x && mx < x + W && my >= y && my < y + H;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
+        if (buttons(e.x(), e.y())) {
+            double x = e.x() - (width - W) / 2.0 - 12, y = e.y() - top() - 42;
+            if (e.button() != 0 || x < 0 || x >= W - 24 || y < 0 || y >= 22) return true;
+            if (x >= BW + 8) onClose();
+            else if (x < BW) {
+                for (Hud.Item i : Hud.ITEMS) i.place.reset();
+                Config.saveSoon();
+            }
+            return true;
+        }
         if (over == null) return false;
         if (e.button() == 1) {
             over.place.reset();

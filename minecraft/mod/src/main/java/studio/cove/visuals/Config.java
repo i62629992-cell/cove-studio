@@ -212,6 +212,7 @@ public final class Config {
             } catch (IOException ignored) { /* копия не обязательна */ }
             return;
         }
+        Extra.read(o);
         if (o.get("theme") instanceof JsonObject t) part("theme", () -> {
             accent = parse(str(t, "accent"));
             accent2 = parse(str(t, "accent2"));
@@ -275,6 +276,7 @@ public final class Config {
             hud.add(e.getKey(), v);
         }
         o.add("hud", hud);
+        Extra.write(o);
         try {
             Files.createDirectories(FILE.getParent());
             Path tmp = FILE.resolveSibling("cove-visuals.json.tmp");

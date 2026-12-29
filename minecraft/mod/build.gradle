@@ -26,6 +26,8 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // Чтение mp3 для плеера. LGPL, лежит внутри мода отдельным файлом, см. THIRD_PARTY.txt
+    include(implementation("javazoom:jlayer:1.0.1"))
 }
 
 processResources {

@@ -25,6 +25,7 @@ public final class Cove implements ClientModInitializer {
     private static final KeyMapping.Category KEYS = KeyMapping.Category.register(id("main"));
     public static final KeyMapping MENU = new KeyMapping("key.cove.menu", GLFW.GLFW_KEY_RIGHT_SHIFT, KEYS);
     public static final KeyMapping ZOOM = new KeyMapping("key.cove.zoom", otherZoom() ? GLFW.GLFW_KEY_UNKNOWN : GLFW.GLFW_KEY_C, KEYS);
+    public static final KeyMapping MUSIC = new KeyMapping("key.cove.music", GLFW.GLFW_KEY_UNKNOWN, KEYS), MUSIC_NEXT = new KeyMapping("key.cove.music_next", GLFW.GLFW_KEY_UNKNOWN, KEYS);
     private static final Set<String> HELD = new HashSet<>();
     private static int age;
 
@@ -57,6 +58,9 @@ public final class Cove implements ClientModInitializer {
         Playtime.load();
         KeyBindingHelper.registerKeyBinding(MENU);
         KeyBindingHelper.registerKeyBinding(ZOOM);
+        KeyBindingHelper.registerKeyBinding(MUSIC);
+        KeyBindingHelper.registerKeyBinding(MUSIC_NEXT);
+        Music.start();
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             Minecraft mc = Minecraft.getInstance();
             if (level.isClientSide() && player == mc.player) Combat.onAttack(mc.player, entity);
@@ -65,6 +69,8 @@ public final class Cove implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Config.tick(++age);
             while (MENU.consumeClick()) if (mc.screen == null) mc.setScreen(new Menu());
+            while (MUSIC.consumeClick()) Music.toggle();
+            while (MUSIC_NEXT.consumeClick()) Music.next();
             boolean playing = mc.player != null && mc.level != null && !mc.isPaused();
             Playtime.tick(playing);
             if (mc.level == null) {
@@ -80,6 +86,7 @@ public final class Cove implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
             Playtime.save();
             Config.flush();
+            Music.quit();
         });
         // До воды и стекла: иначе они закрывают глубиной и хитбокс, и круги
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(c -> Scene.render());

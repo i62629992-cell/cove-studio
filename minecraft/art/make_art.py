@@ -195,11 +195,25 @@ def make_shapes():
     y = np.abs(np.arange(16) - 7.5); a = np.repeat((np.clip((6 - y) / 4, 0, 1) * 255).astype(np.uint8)[:, None], 16, 1)
     c = Image.fromarray(a, 'L'); Image.merge('RGBA', [Image.new('L', c.size, 255)] * 3 + [c]).save(P / 'line.png', optimize=True)
 
+    # тонкая рамка со скруглением (режется на девять частей) и плавный переход прозрачности слева направо
+    k = 8; c = Image.new('L', (64 * k, 64 * k), 0); ImageDraw.Draw(c).ellipse([0, 0, 64 * k - 1, 64 * k - 1], outline=255, width=4 * k); c = c.resize((64, 64), Image.BOX)
+    Image.merge('RGBA', [Image.new('L', c.size, 255)] * 3 + [c]).save(P / 'outline.png', optimize=True)
+    c = Image.fromarray(np.repeat(np.linspace(0, 255, 256).round().astype(np.uint8)[None, :], 4, 0), 'L')
+    Image.merge('RGBA', [Image.new('L', c.size, 255)] * 3 + [c]).save(P / 'ramp.png', optimize=True)
+
+    # большое ровное сияние внутри окна меню; шум убирает заметные ступеньки
+    g = (np.arange(256) + .5) / 128 - 1; x, y = np.meshgrid(g, g); a = np.clip(1 - x * x - y * y, 0, 1) ** 2.2
+    a = np.clip(a * 255 + np.random.default_rng(2).random(a.shape) - .5, 0, 255).round().astype(np.uint8); c = Image.fromarray(a, 'L')
+    Image.merge('RGBA', [Image.new('L', c.size, 255)] * 3 + [c]).save(P / 'light.png', optimize=True)
+
     # мягкая тень под окном меню: режется на девять частей
     c = Image.new('L', (96, 96), 0); ImageDraw.Draw(c).rounded_rectangle([24, 24, 71, 71], 12, fill=255); c = c.filter(ImageFilter.GaussianBlur(10))
     Image.merge('RGBA', [Image.new('L', c.size, 255)] * 3 + [c]).save(P / 'shadow.png', optimize=True)
 
-# ---------- значки разделов меню: ломаные на сетке 24 на 24 ----------
+# ---------- значки меню: ломаные на сетке 24 на 24, кортеж ('f', точки) закрашивается целиком ----------
+STAR = star_pts(12, 9.4, 4.2, 5); STAR.append(STAR[0])
+SPEAKER = ('f', [(3.4, 9.8), (6.8, 9.8), (11.4, 5.8), (11.4, 18.2), (6.8, 14.2), (3.4, 14.2)])
+REPEAT = [[(4, 11.5), (4, 9), (6, 7), (20, 7)], [(17, 4), (20, 7), (17, 10)], [(20, 12.5), (20, 15), (18, 17), (4, 17)], [(7, 14), (4, 17), (7, 20)]]
 ICONS = {
     'combat': [[(4, 3.5), (20, 20)], [(20, 3.5), (4, 20)], [(13.3, 18.7), (18.7, 13.3)], [(10.7, 18.7), (5.3, 13.3)]],
     'player': ['c12,7.6,3.9', 'a12,21.5,7.6,190,350'],
@@ -211,12 +225,30 @@ ICONS = {
     'clock': ['c12,12,8.8', [(12, 7), (12, 12), (15.6, 14)]],
     'search': ['c10.5,10.5,6.3', [(15.2, 15.2), (20.5, 20.5)]],
     'back': [[(14.5, 5), (7.5, 12), (14.5, 19)]],
+    'home': [[(3.5, 11), (12, 3.8), (20.5, 11)], [(5.8, 9.3), (5.8, 20), (18.2, 20), (18.2, 9.3)], [(10, 20), (10, 14.4), (14, 14.4), (14, 20)]],
+    'music': [[(9, 17.6), (9, 5.4), (19.4, 3.4), (19.4, 15.6)], 'c6.4,17.6,2.6', 'c16.8,15.6,2.6'],
+    'play': [('f', [(7.6, 4.8), (19.4, 12), (7.6, 19.2)])],
+    'pause': [('f', [(7, 5), (9.2, 5), (9.2, 19), (7, 19)]), ('f', [(14.8, 5), (17, 5), (17, 19), (14.8, 19)])],
+    'prev': [('f', [(18.6, 5.6), (18.6, 18.4), (8.6, 12)]), [(5.4, 5.4), (5.4, 18.6)]],
+    'next': [('f', [(5.4, 5.6), (5.4, 18.4), (15.4, 12)]), [(18.6, 5.4), (18.6, 18.6)]],
+    'shuffle': [[(3, 7), (7, 7), (15.6, 17), (21, 17)], [(3, 17), (7, 17), (9.8, 13.7)], [(12.8, 10.3), (15.6, 7), (21, 7)], [(18.2, 4.2), (21, 7), (18.2, 9.8)], [(18.2, 14.2), (21, 17), (18.2, 19.8)]],
+    'repeat': REPEAT,
+    'one': REPEAT + [[(11, 10.6), (12.4, 9.8), (12.4, 14.2)]],
+    'volume': [SPEAKER, 'a11.4,12,4.2,-48,48', 'a11.4,12,8.4,-48,48'],
+    'mute': [SPEAKER, [(15.6, 9.4), (20.8, 14.6)], [(20.8, 9.4), (15.6, 14.6)]],
+    'folder': [[(3.2, 19), (3.2, 5.2), (9.4, 5.2), (11.4, 7.8), (20.8, 7.8), (20.8, 19), (3.2, 19)]],
+    'refresh': ['a12,12,8,-35,265', [(18.9, 3), (18.7, 7.4), (14.3, 7.2)]],
+    'star': [[(x, y + .6) for x, y in STAR]],
+    'starred': [('f', [(x, y + .6) for x, y in STAR])],
+    'close': [[(6.5, 6.5), (17.5, 17.5)], [(17.5, 6.5), (6.5, 17.5)]],
 }
 def make_icons():
     P = TEX / 'gui/icon'; P.mkdir(parents=True, exist_ok=True); k = 32; w = 2.0 * k
     for nm, parts in ICONS.items():
         im = Image.new('L', (24 * k, 24 * k), 0); d = ImageDraw.Draw(im)
         for q in parts:
+            if isinstance(q, tuple):
+                d.polygon([(x * k, y * k) for x, y in q[1]], fill=255); q = q[1] + q[1][:1]
             if isinstance(q, str):
                 v = [float(x) for x in q[1:].split(',')]
                 rx = v[2]; ry = v[3] if q[0] == 'e' else rx; a = (v[3], v[4]) if q[0] == 'a' else (0, 360)

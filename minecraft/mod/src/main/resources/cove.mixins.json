@@ -16,6 +16,7 @@
     "LivingEntityMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
+    "MusicManagerMixin",
     "ParticleEngineMixin",
     "ScreenEffectRendererMixin",
     "SkyRendererMixin",

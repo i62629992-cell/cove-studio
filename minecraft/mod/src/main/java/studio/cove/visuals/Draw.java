@@ -18,14 +18,23 @@ import net.minecraft.util.FormattedCharSequence;
 public final class Draw {
     public static final int INK = 0xFFF1F6FF, DIM = 0xFFA6B4CF, PANEL = 0xF00A1122, PILL = 0xB80A1122;
     private static final Identifier ROUND = Cove.id("textures/gui/round.png"), ROUND_BIG = Cove.id("textures/gui/round_big.png");
+    static final Identifier LIGHT = Cove.id("textures/gui/light.png");
     private static final Identifier LOGO = Cove.id("textures/gui/logo.png");
-    private static final Style STYLE = Style.EMPTY.withFont(new FontDescription.Resource(Cove.id("onest")));
-    private static final Map<String, Component> CACHE = new HashMap<>();
+    private static final Identifier OUTLINE = Cove.id("textures/gui/outline.png"), RAMP = Cove.id("textures/gui/ramp.png");
+    private static final Style STYLE = Style.EMPTY.withFont(new FontDescription.Resource(Cove.id("onest"))), BIG = Style.EMPTY.withFont(new FontDescription.Resource(Cove.id("onest_big")));
+    private static final Map<String, Component> CACHE = new HashMap<>(), TITLES = new HashMap<>();
+    /** Общая прозрачность всего, что рисуется сейчас. Нужна для плавного появления меню и страниц. */
+    static float fade = 1;
 
     private Draw() {}
 
     public static int alpha(int rgb, float a) {
         return Math.clamp(Math.round(a * 255), 0, 255) << 24 | rgb & 0xFFFFFF;
+    }
+
+    /** Делает цвет прозрачнее в k раз. */
+    public static int soft(int argb, float k) {
+        return k >= 1 ? argb : Math.round((argb >>> 24) * Math.max(0, k)) << 24 | argb & 0xFFFFFF;
     }
 
     public static int mix(int a, int b, float t) {
@@ -59,7 +68,66 @@ public final class Draw {
     }
 
     private static void part(GuiGraphics g, Identifier t, int x, int y, int u, int v, int w, int h, int uw, int vh, int size, int color) {
-        if (w > 0 && h > 0) g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u, v, w, h, uw, vh, size, size, color);
+        if (w > 0 && h > 0) g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u, v, w, h, uw, vh, size, size, soft(color, fade));
+    }
+
+    public static void fill(GuiGraphics g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + h, soft(color, fade));
+    }
+
+    /** Переход цвета сверху вниз. */
+    public static void fall(GuiGraphics g, int x, int y, int w, int h, int top, int bottom) {
+        g.fillGradient(x, y, x + w, y + h, soft(top, fade), soft(bottom, fade));
+    }
+
+    /** Переход прозрачности: слева цвета нет, справа он полный. back разворачивает наоборот. */
+    public static void ramp(GuiGraphics g, int x, int y, int w, int h, int color, boolean back) {
+        if (w > 0 && h > 0) g.blit(RenderPipelines.GUI_TEXTURED, RAMP, x, y, back ? 256 : 0, 0, w, h, back ? -256 : 256, 4, 256, 4, soft(color, fade));
+    }
+
+    /** Скруглённая плашка с переходом цвета слева направо. */
+    public static void grad(GuiGraphics g, int x, int y, int w, int h, int r, int a, int b) {
+        if (w <= 0 || h <= 0) return;
+        r = Math.min(r, Math.min(w, h) / 2);
+        Identifier t = r > 5 ? ROUND_BIG : ROUND;
+        int c = r > 5 ? 32 : 16, s = c * 2, in = h - 2 * r;
+        part(g, t, x, y, 0, 0, r, r, c, c, s, a);
+        part(g, t, x, y + h - r, 0, c, r, r, c, c, s, a);
+        part(g, t, x, y + r, c - 1, c - 1, r, in, 1, 1, s, a);
+        part(g, t, x + w - r, y, c, 0, r, r, c, c, s, b);
+        part(g, t, x + w - r, y + h - r, c, c, r, r, c, c, s, b);
+        part(g, t, x + w - r, y + r, c - 1, c - 1, r, in, 1, 1, s, b);
+        if (a >>> 24 == 255) part(g, t, x + r, y, c - 1, c - 1, w - 2 * r, h, 1, 1, s, a);
+        else ramp(g, x + r, y, w - 2 * r, h, a, true);
+        ramp(g, x + r, y, w - 2 * r, h, b, false);
+    }
+
+    /** Тонкая рамка по краю плашки. Толщина растёт вместе со скруглением: при 8 это одна единица. */
+    public static void outline(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
+        if (color >>> 24 == 0 || w <= 0 || h <= 0) return;
+        r = Math.min(r, Math.min(w, h) / 2);
+        part(g, OUTLINE, x, y, 0, 0, r, r, 32, 32, 64, color);
+        part(g, OUTLINE, x + w - r, y, 32, 0, r, r, 32, 32, 64, color);
+        part(g, OUTLINE, x, y + h - r, 0, 32, r, r, 32, 32, 64, color);
+        part(g, OUTLINE, x + w - r, y + h - r, 32, 32, r, r, 32, 32, 64, color);
+        part(g, OUTLINE, x + r, y, 31, 0, w - 2 * r, r, 1, 32, 64, color);
+        part(g, OUTLINE, x + r, y + h - r, 31, 32, w - 2 * r, r, 1, 32, 64, color);
+        part(g, OUTLINE, x, y + r, 0, 31, r, h - 2 * r, 32, 1, 64, color);
+        part(g, OUTLINE, x + w - r, y + r, 32, 31, r, h - 2 * r, 32, 1, 64, color);
+    }
+
+    /** То же, что round, но с точностью до четверти единицы: для плавного движения. */
+    public static void fine(GuiGraphics g, float x, float y, float w, float h, float r, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(0.25f);
+        round(g, 0, 0, Math.round(w * 4), Math.round(h * 4), Math.round(r * 4), color);
+        g.pose().popMatrix();
+    }
+
+    /** Мягкое круглое сияние с центром в точке. */
+    public static void glow(GuiGraphics g, int cx, int cy, int r, int color) {
+        g.blit(RenderPipelines.GUI_TEXTURED, LIGHT, cx - r, cy - r, 0, 0, r * 2, r * 2, 256, 256, 256, 256, soft(color, fade));
     }
 
     /** Мягкая тень вокруг прямоугольника. */
@@ -72,8 +140,8 @@ public final class Draw {
 
     /** Картинка со скруглёнными углами: углы закрываются цветом фона back. */
     public static void picture(GuiGraphics g, Identifier t, int x, int y, int w, int h, float u, float v, float uw, float vh, int size, int r, int back, int tint, boolean shade) {
-        g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u, v, w, h, Math.round(uw), Math.round(vh), size, size, tint);
-        if (shade) g.fillGradient(x, y + h - 22, x + w, y + h, 0x00060C1C, 0xC0060C1C);
+        g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u, v, w, h, Math.round(uw), Math.round(vh), size, size, soft(tint, fade));
+        if (shade) fall(g, x, y + h - 22, w, 22, 0x00060C1C, 0xC0060C1C);
         corners(g, x, y, w, h, r, back);
     }
 
@@ -91,7 +159,7 @@ public final class Draw {
     }
 
     public static void image(GuiGraphics g, Identifier t, int x, int y, int size, int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, size, size, 64, 64, 64, 64, color);
+        g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, size, size, 64, 64, 64, 64, soft(color, fade));
     }
 
     public static void logo(GuiGraphics g, int x, int y, int size, int color) {
@@ -112,7 +180,7 @@ public final class Draw {
     }
 
     public static void text(GuiGraphics g, String s, int x, int y, int color) {
-        g.drawString(font(), of(s), x, y, color, false);
+        g.drawString(font(), of(s), x, y, soft(color, fade), false);
     }
 
     public static void center(GuiGraphics g, String s, int x, int y, int color) {
@@ -121,6 +189,47 @@ public final class Draw {
 
     public static void right(GuiGraphics g, String s, int x, int y, int color) {
         text(g, s, x - width(s), y, color);
+    }
+
+    private static Component big(String s) {
+        if (TITLES.size() > 256) TITLES.clear();
+        return TITLES.computeIfAbsent(s, k -> Component.literal(k).withStyle(BIG));
+    }
+
+    /** Есть ли все буквы в крупном шрифте. Остальные, например иероглифы, рисует обычный. */
+    private static boolean known(String s) {
+        return s.chars().allMatch(c -> c < 0x530 || c >= 0x2010 && c <= 0x2030);
+    }
+
+    /** Ширина крупной надписи высотой size. */
+    public static int bigWidth(String s, float size) {
+        return Math.round(known(s) ? font().width(big(s)) * size / 16 : width(s) * size / 9);
+    }
+
+    /** Крупная чёткая надпись. y это верх заглавных букв. */
+    public static void big(GuiGraphics g, String s, float x, float y, float size, int color) {
+        boolean known = known(s);
+        float k = size / (known ? 16 : 9);
+        // У шрифтов игры нижняя линия букв на семь единиц ниже точки рисования
+        pose(g, x, y + size * 0.7f - 7 * k, k, () -> g.drawString(font(), known ? big(s) : of(s), 0, 0, soft(color, fade), false));
+    }
+
+    /** Крупная надпись, которая уменьшается, если не помещается. */
+    public static void bigFit(GuiGraphics g, String s, float x, float y, float size, int w, int color) {
+        int full = bigWidth(s, size);
+        float k = full > w ? Math.max(0.7f, w / (float) full) : 1;
+        String t = s;
+        while (t.length() > 2 && bigWidth(t.equals(s) ? t : t + "…", size * k) > w) t = t.substring(0, t.length() - 1);
+        big(g, t.equals(s) ? t : t.stripTrailing() + "…", x, y + size * 0.35f * (1 - k), size * k, color);
+    }
+
+    /** Мелкая подпись. Мельче этого в меню ничего нет. */
+    public static void tiny(GuiGraphics g, String s, float x, float y, int color) {
+        pose(g, x, y, 0.8f, () -> text(g, s, 0, 0, color));
+    }
+
+    public static int tinyWidth(String s) {
+        return Math.round(width(s) * 0.8f);
     }
 
     /** Рисует что-то в другом масштабе от точки x, y. */
@@ -154,6 +263,6 @@ public final class Draw {
     }
 
     public static void line(GuiGraphics g, FormattedCharSequence s, int x, int y, int color) {
-        g.drawString(font(), s, x, y, color, false);
+        g.drawString(font(), s, x, y, soft(color, fade), false);
     }
 }
