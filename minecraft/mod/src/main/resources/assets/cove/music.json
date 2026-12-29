@@ -1,0 +1,17 @@
+[
+  {
+    "file": "night_drift",
+    "name": "Night Drift",
+    "mood": "Фонк"
+  },
+  {
+    "file": "katana",
+    "name": "Katana",
+    "mood": "Агрессивно"
+  },
+  {
+    "file": "cold_wind",
+    "name": "Cold Wind",
+    "mood": "Спокойно"
+  }
+]

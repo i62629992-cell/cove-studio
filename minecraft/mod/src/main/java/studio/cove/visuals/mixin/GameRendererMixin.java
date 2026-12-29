@@ -6,6 +6,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,6 +22,13 @@ abstract class GameRendererMixin {
     @ModifyReturnValue(method = "getFov", at = @At("RETURN"))
     private float cove$zoom(float fov, Camera camera, float t, boolean world) {
         return world ? fov / View.zoom() : fov;
+    }
+
+    /** Растянутый экран: мир шире, рука и надписи как были. */
+    @ModifyReturnValue(method = "getProjectionMatrix", at = @At("RETURN"))
+    private Matrix4f cove$stretch(Matrix4f m) {
+        float k = View.stretch();
+        return k == 1 ? m : m.scaleLocal(k, 1, 1);
     }
 
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)

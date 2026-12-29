@@ -65,7 +65,7 @@ public final class Hud {
         }
     }
 
-    static final List<Item> ITEMS = List.of(new Watermark(), new Keys(), new Armor(), new Effects(), new Target(), new Session(), new Combo(), new Reach(), new Coords(), new Supplies());
+    static final List<Item> ITEMS = List.of(new Watermark(), new Keys(), new Armor(), new Effects(), new Target(), new Session(), new Combo(), new Reach(), new Coords(), new Supplies(), new Backpack());
     private static final Config.Module CROSSHAIR = Config.module("crosshair"), NOTIFY = Config.module("notify"), EFFECTS = Config.module("effects"), MARK = Config.module("watermark");
 
     private Hud() {}
@@ -595,6 +595,40 @@ public final class Hud {
         @Override
         float[] home(int sw, int sh) {
             return new float[] {sw - w * place.scale - 5, (sh - h * place.scale) / 2f};
+        }
+    }
+
+    // ------------------------------------------------------------ рюкзак
+
+    private static final class Backpack extends Item {
+        Backpack() {
+            super("inventory");
+        }
+
+        @Override
+        boolean measure(Minecraft mc, boolean sample) {
+            w = 9 * 18 + 6;
+            h = 3 * 18 + 6;
+            return true;
+        }
+
+        @Override
+        void draw(GuiGraphics g, Minecraft mc, boolean sample) {
+            Draw.round(g, 0, 0, w, h, 6, Draw.PILL);
+            for (int i = 0; i < 27; i++) {
+                int x = 4 + i % 9 * 18, y = 4 + i / 9 * 18;
+                ItemStack s = mc.player.getInventory().getItem(9 + i);
+                Draw.round(g, x - 1, y - 1, 17, 17, 3, 0x14FFFFFF);
+                if (s.isEmpty()) continue;
+                g.renderItem(s, x, y);
+                g.renderItemDecorations(mc.font, s, x, y);
+            }
+        }
+
+        @Override
+        float[] home(int sw, int sh) {
+            Item keys = ITEMS.get(1);
+            return new float[] {sw - w * place.scale - 5, sh - h * place.scale - 9 - (keys.mod.on ? keys.h * keys.place.scale : 0)};
         }
     }
 

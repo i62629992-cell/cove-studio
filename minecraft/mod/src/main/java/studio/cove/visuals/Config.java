@@ -149,6 +149,8 @@ public final class Config {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cove-visuals.json");
+    /** Номер набора настроек. Растёт, когда меняются стандартные значения. */
+    private static final int SCHEMA = 2;
     private static long stamp;
     private static long saveAt;
 
@@ -216,6 +218,8 @@ public final class Config {
             accent = parse(str(t, "accent"));
             accent2 = parse(str(t, "accent2"));
         });
+        // До версии 1.1 салют стоял сам собой: заменяем его новым эффектом, если его не меняли
+        if (!(o.has("schema") && o.get("schema").getAsInt() >= 2) && o.get("modules") instanceof JsonObject old && old.get("killEffect") instanceof JsonObject k && k.has("style") && k.get("style").getAsString().equals("burst")) k.remove("style");
         if (o.get("modules") instanceof JsonObject all) for (Module m : MODULES.values()) {
             if (all.get(m.id) instanceof JsonObject v) part(m.id, () -> {
                 m.key = v.has("key") ? v.get("key").getAsInt() : -1;
@@ -250,7 +254,7 @@ public final class Config {
     public static void save() {
         saveAt = 0;
         JsonObject o = new JsonObject();
-        o.addProperty("schema", 1);
+        o.addProperty("schema", SCHEMA);
         JsonObject t = new JsonObject();
         t.addProperty("accent", String.format("#%06X", accent));
         t.addProperty("accent2", String.format("#%06X", accent2));

@@ -13,5 +13,20 @@
     "sounds": [
       "cove:bass"
     ]
+  },
+  "crit": {
+    "sounds": [
+      "cove:crit"
+    ]
+  },
+  "slash": {
+    "sounds": [
+      "cove:slash"
+    ]
+  },
+  "thump": {
+    "sounds": [
+      "cove:thump"
+    ]
   }
 }

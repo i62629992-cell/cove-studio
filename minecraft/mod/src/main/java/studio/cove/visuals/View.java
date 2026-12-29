@@ -15,8 +15,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 
 /** Настройки, за которыми следят миксины: приближение, огонь, дождь, яркость, лишние частицы. */
 public final class View {
-    private static final Config.Module ZOOM = Config.module("zoom"), NO_HURT = Config.module("noHurtCam"), FIRE = Config.module("lowFire"), RAIN = Config.module("noWeather"), FEW = Config.module("fewParticles"), FAR = Config.module("entityDistance"), TIME = Config.module("time"), TOTEM = Config.module("smallTotem"), BRIGHT = Config.module("bright");
-    private static final Config.Setting FACTOR = ZOOM.get("factor"), SMOOTH = ZOOM.get("smooth"), DROP = FIRE.get("drop"), KEEP = FEW.get("keep"), SWEEP = FEW.get("sweep"), TOTEM_SIZE = TOTEM.get("size"), BLOCKS = FAR.get("blocks"), CLOCK = TIME.get("time");
+    private static final Config.Module ZOOM = Config.module("zoom"), NO_HURT = Config.module("noHurtCam"), FIRE = Config.module("lowFire"), RAIN = Config.module("noWeather"), FEW = Config.module("fewParticles"), FAR = Config.module("entityDistance"), TIME = Config.module("time"), TOTEM = Config.module("smallTotem"), BRIGHT = Config.module("bright"), STRETCH = Config.module("stretch"), LIGHT = Config.module("autoLight"), SLIDE = Config.module("smooth");
+    private static final Config.Setting FACTOR = ZOOM.get("factor"), SMOOTH = ZOOM.get("smooth"), DROP = FIRE.get("drop"), KEEP = FEW.get("keep"), SWEEP = FEW.get("sweep"), TOTEM_SIZE = TOTEM.get("size"), BLOCKS = FAR.get("blocks"), CLOCK = TIME.get("time"), WIDTH = STRETCH.get("width"), FPS = LIGHT.get("fps"), SLIDE_SPEED = SLIDE.get("speed");
     private static final Random R = new Random();
 
     /** Текстуры нашего шрифта: их сглаживаем, чтобы буквы были ровными при любом масштабе. */
@@ -42,7 +42,49 @@ public final class View {
         float to = on ? Math.clamp(FACTOR.num * wheel, 1.2f, 30) : 1;
         zoom = SMOOTH.bool ? zoom + (to - zoom) * (1 - (float) Math.exp(-14 * dt)) : to;
         if (Math.abs(zoom - to) < 0.003f) zoom = to;
+        float wide = STRETCH.on ? WIDTH.num : 1;
+        stretch += (wide - stretch) * (1 - (float) Math.exp(-9 * dt));
+        if (Math.abs(stretch - wide) < 0.002f) stretch = wide;
         return zoom;
+    }
+
+    private static float stretch = 1, quality = 1, slot = Float.NaN;
+    private static long slotAt = System.nanoTime();
+
+    /** Во сколько раз картинка мира шире обычной. */
+    public static float stretch() {
+        return stretch;
+    }
+
+    /** Сколько эффектов рисовать, от 0.2 до 1: падает вместе с FPS и сама возвращается. */
+    static float quality() {
+        return quality;
+    }
+
+    /** Раз в секунду сверяет FPS с тем, который просили держать. */
+    static void watch(Minecraft mc) {
+        if (!LIGHT.on) {
+            quality = 1;
+            return;
+        }
+        if (!mc.isWindowActive() || mc.screen != null) return;
+        // Если игра сама ограничена частотой экрана, выше неё ждать нечего
+        float limit = mc.options.framerateLimit().get();
+        if (mc.options.enableVsync().get()) limit = Math.min(limit, mc.getWindow().getRefreshRate());
+        float want = Math.min(FPS.num, limit * 0.9f), now = mc.getFps();
+        if (now < want) quality = Math.max(0.2f, quality - (now < want * 0.7f ? 0.3f : 0.12f));
+        else if (now > want * 1.15f || want < FPS.num) quality = Math.min(1, quality + 0.1f);
+    }
+
+    /** Насколько сдвинуть рамку выбранного предмета, чтобы она ехала, а не прыгала. */
+    public static float slot(float x) {
+        long now = System.nanoTime();
+        float dt = Math.min(0.1f, (now - slotAt) / 1e9f);
+        slotAt = now;
+        if (!SLIDE.on || Float.isNaN(slot)) slot = x;
+        slot += (x - slot) * (1 - (float) Math.exp(-22 * SLIDE_SPEED.num * dt));
+        if (Math.abs(slot - x) < 0.05f) slot = x;
+        return slot - x;
     }
 
     public static float zoomed() {

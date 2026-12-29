@@ -11,13 +11,15 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Следит за боем: с кем дерёмся, сколько урона прошло, как часто кликаем. Только читает, ничего не отправляет. */
 public final class Combat {
-    private static final Config.Module PARTICLES = Config.module("hitParticles"), NUMBERS = Config.module("damageNumbers"), SOUND = Config.module("hitSound"), KILL = Config.module("killEffect");
-    private static final Config.Setting VOLUME = SOUND.get("volume"), WHICH = SOUND.get("sound");
+    private static final Config.Module PARTICLES = Config.module("hitParticles"), NUMBERS = Config.module("damageNumbers"), SOUND = Config.module("hitSound"), KILL = Config.module("killEffect"), CRIT = Config.module("critSound");
+    private static final Config.Setting VOLUME = SOUND.get("volume"), WHICH = SOUND.get("sound"), C_VOLUME = CRIT.get("volume"), C_WHICH = CRIT.get("sound");
     private static final ArrayDeque<Long> LEFT = new ArrayDeque<>(), RIGHT = new ArrayDeque<>();
 
     @Nullable private static LivingEntity target;
@@ -42,7 +44,7 @@ public final class Combat {
     }
 
     public static void onAttack(LocalPlayer me, Entity victim) {
-        if (!(victim instanceof LivingEntity e) || victim instanceof ArmorStand || me.isSpectator()) return;
+        if (!(victim instanceof LivingEntity e) || victim instanceof ArmorStand || me.isSpectator() || e.isDeadOrDying()) return;
         if (e != target) lastHealth = total(e);
         if (e != target) {
             lastHurt = e.hurtTime;
@@ -56,10 +58,14 @@ public final class Combat {
         float charge = me.getAttackStrengthScale(0.5f);
         boolean crit = charge > 0.9f && me.fallDistance > 0 && !me.onGround() && !me.onClimbable() && !me.isInWater() && !me.isPassenger() && !me.isSprinting();
         if (PARTICLES.on && seen(e)) Fx.burst(e, crit);
-        if (SOUND.on) {
-            SoundEvent s = SoundEvent.createVariableRangeEvent(Cove.id(WHICH.str));
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(s, crit ? 1.25f : 1f, VOLUME.num));
-        }
+        // Удар булавой с разгона по силе не слабее крита, поэтому звук у них общий
+        boolean smash = me.getMainHandItem().is(Items.MACE) && MaceItem.canSmashAttack(me);
+        if (CRIT.on && (crit || smash)) play(C_WHICH.str, smash ? 0.88f : 0.97f + (float) Math.random() * 0.06f, C_VOLUME.num);
+        else if (SOUND.on) play(WHICH.str, crit ? 1.25f : 1, VOLUME.num);
+    }
+
+    static void play(String id, float pitch, float volume) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(Cove.id(id)), pitch, volume));
     }
 
     public static void tick(Minecraft mc) {

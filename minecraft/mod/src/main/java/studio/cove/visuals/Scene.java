@@ -57,6 +57,8 @@ final class Scene {
         STEPS.clear();
         CIRCLES.clear();
         Fx.clear();
+        Tags.reset();
+        Landing.reset();
     }
 
     private static BlockPos block;
@@ -116,6 +118,8 @@ final class Scene {
         grounded = now;
         hurtColor(mc);
         near = RANGE.on && near(mc);
+        Tags.tick(mc);
+        Landing.tick(mc);
     }
 
     /** Есть ли рядом противник, которого игрок и так видит. За стеной и невидимый не считаются. */
@@ -149,6 +153,8 @@ final class Scene {
             Fx.clear();
             CIRCLES.clear();
             STEPS.clear();
+            Tags.reset();
+            Landing.reset();
         }
         Cove.toggles(mc);
         Combat.clicks(mc.options.keyAttack, mc.options.keyUse);
@@ -163,6 +169,9 @@ final class Scene {
         if (MARK.on) mark(cam, t);
         if (BOXES.on) boxes(mc, camera, cam, t);
         Fx.render(mc, cam, dt);
+        Loot.glow(cam);
+        Landing.render(mc, cam, t, dt);
+        Tags.render(mc, cam, t, dt);
         Fx.numbers(mc, cam);
     }
 
