@@ -14,6 +14,7 @@
     "ItemInHandRendererMixin",
     "ItemModelResolverMixin",
     "KeyMappingMixin",
+    "KeyboardInputMixin",
     "LevelMixin",
     "LevelRendererMixin",
     "LightTextureMixin",
@@ -25,6 +26,7 @@
     "OutlineCustomMixin",
     "OutlineLevelMixin",
     "ParticleEngineMixin",
+    "PlayerTabOverlayMixin",
     "ScreenEffectRendererMixin",
     "SkyRendererMixin",
     "WeatherEffectRendererMixin"

@@ -58,6 +58,7 @@ final class Scene {
         CIRCLES.clear();
         Fx.clear();
         Tags.reset();
+        Shields.reset();
         Landing.reset();
     }
 
@@ -119,6 +120,7 @@ final class Scene {
         hurtColor(mc);
         near = RANGE.on && near(mc);
         Tags.tick(mc);
+        Shields.tick(mc);
         Landing.tick(mc);
     }
 
@@ -154,6 +156,7 @@ final class Scene {
             CIRCLES.clear();
             STEPS.clear();
             Tags.reset();
+            Shields.reset();
             Landing.reset();
         }
         Cove.toggles(mc);
@@ -172,6 +175,7 @@ final class Scene {
         Loot.glow(cam);
         Landing.render(mc, cam, t, dt);
         Tags.render(mc, cam, t, dt);
+        Shields.render(mc, cam, t, dt);
         Fx.numbers(mc, cam);
     }
 

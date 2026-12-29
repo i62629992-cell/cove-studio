@@ -93,6 +93,7 @@ public final class VisualsTest implements FabricClientGameTest {
             if (step("loot")) loot();
             if (step("weapon")) weapon();
             if (step("land")) land();
+            if (step("base")) base();
             if (step("sky")) sky();
             if (step("cross")) cross();
             if (step("menu")) menu();
@@ -322,6 +323,54 @@ public final class VisualsTest implements FabricClientGameTest {
         shot("body-hurt");
         c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         on("hitboxes", true);
+        arena();
+    }
+
+    /** Автобег, щиты и пинг в списке игроков. */
+    private void base() {
+        for (boolean on : new boolean[] {false, true}) {
+            on("sprint", on);
+            run("tp @a 0.5 -60 20.5 0 0");
+            c.waitTicks(5);
+            in.holdKey(o -> o.keyUp);
+            c.waitTicks(8);
+            check(c.computeOnClient(mc -> mc.player.isSprinting()) == on, on ? "по W игрок сразу бежит" : "без визуала по W игрок идёт шагом");
+            in.releaseKey(o -> o.keyUp);
+            c.waitTicks(4);
+        }
+        run("clear @a", "tp @a 0.5 -60 0.5 0 0", "item replace entity @a weapon.offhand with shield", "item replace entity @a weapon.mainhand with diamond_axe",
+            "item replace entity @e[type=husk] weapon.offhand with shield");
+        // Сначала щит должен дойти до клиента, иначе он не поймёт, чем закрываются
+        c.waitTicks(6);
+        world.getServer().runOnServer(s -> s.overworld().getAllEntities().forEach(e -> {
+            if (e instanceof net.minecraft.world.entity.monster.zombie.Husk h) h.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+        }));
+        c.waitTicks(20);
+        // Соперник в проверке не игрок, поэтому на учёт его ставим вручную
+        c.runOnClient(mc -> Shields.broke((LivingEntity) mc.crosshairPickEntity, 1));
+        c.waitTicks(34);
+        check(c.computeOnClient(mc -> Shields.count()) == 1, "поднятый щит соперника виден");
+        shot("shield-up");
+        in.pressKey(o -> o.keyAttack);
+        c.waitTicks(6);
+        shot("shield-broken");
+        run("fill -1 -60 2 2 -58 2 minecraft:stone");
+        c.waitTicks(20);
+        check(c.computeOnClient(mc -> Shields.count()) == 0, "за стеной щита не видно");
+        run("fill -1 -60 2 2 -58 2 minecraft:air", "tp @e[type=husk] 0.5 -60 9");
+        in.holdKey(o -> o.keyUse);
+        c.waitTicks(12);
+        shot("shield-mine");
+        in.releaseKey(o -> o.keyUse);
+        c.runOnClient(mc -> mc.player.getCooldowns().addCooldown(mc.player.getOffhandItem(), 100));
+        c.waitTicks(30);
+        shot("shield-wait");
+        run("scoreboard objectives add t dummy", "scoreboard objectives setdisplay list t");
+        in.holdKey(o -> o.keyPlayerList);
+        c.waitTicks(6);
+        shot("ping");
+        in.releaseKey(o -> o.keyPlayerList);
+        run("scoreboard objectives remove t");
         arena();
     }
 

@@ -125,6 +125,13 @@ public final class View {
         return TIME.on ? (long) CLOCK.num : vanilla;
     }
 
+    private static final Config.Module SPRINT = Config.module("sprint");
+
+    /** Бежать, пока зажата клавиша «вперёд». */
+    public static boolean sprint() {
+        return SPRINT.on && Minecraft.getInstance().options.keyUp.isDown();
+    }
+
     /** Эффект тьмы от Хранителя не отменяем: он часть игры. */
     public static boolean bright() {
         Minecraft mc = Minecraft.getInstance();

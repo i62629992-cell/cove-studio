@@ -50,6 +50,7 @@ public final class Combat {
             lastHurt = e.hurtTime;
             won = false;
         }
+        Shields.onAttack(me, e);
         waiting = true;
         reach = (float) Math.sqrt(e.getBoundingBox().distanceToSqr(me.getEyePosition()));
         target = e;

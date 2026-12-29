@@ -65,7 +65,7 @@ public final class Hud {
         }
     }
 
-    static final List<Item> ITEMS = List.of(new Watermark(), new Keys(), new Armor(), new Effects(), new Target(), new Session(), new Combo(), new Reach(), new Coords(), new Supplies(), new Backpack(), new NowPlaying());
+    static final List<Item> ITEMS = List.of(new Watermark(), new Keys(), new Armor(), new Effects(), new Target(), new Session(), new Combo(), new Reach(), new Coords(), new Supplies(), new Backpack(), new NowPlaying(), new Shields());
     private static final Config.Module CROSSHAIR = Config.module("crosshair"), NOTIFY = Config.module("notify"), EFFECTS = Config.module("effects"), MARK = Config.module("watermark");
 
     private Hud() {}
@@ -92,12 +92,14 @@ public final class Hud {
     private static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.screen instanceof Editor) return;
-        boolean debug = mc.getDebugOverlay().showDebugScreen();
+        // Пока открыт список игроков, верх экрана принадлежит ему
+        boolean debug = mc.getDebugOverlay().showDebugScreen(), list = mc.options.keyPlayerList.isDown();
         for (Item i : ITEMS) {
             if (!i.mod.on || debug && !(i instanceof Keys || i instanceof Armor)) continue;
-            if (i.measure(mc, false)) i.put(g, mc, false);
+            if (!i.measure(mc, false) || list && i.y(g.guiWidth(), g.guiHeight()) < g.guiHeight() / 2f - 10) continue;
+            i.put(g, mc, false);
         }
-        notices(g);
+        if (!list) notices(g);
     }
 
     static void reset() {
@@ -109,6 +111,18 @@ public final class Hud {
     /** Откуда начинаются элементы слева. Верхний угол обычно занят миникартой, если она стоит. */
     static float left(int sh) {
         return MAP ? sh / 2f - 20 : 5;
+    }
+
+    private static final Config.Module PINGS = Config.module("pingTab");
+    private static final boolean OTHER_PING = Cove.beside("betterpingdisplay");
+
+    public static boolean pings() {
+        return PINGS.on && !OTHER_PING;
+    }
+
+    /** Пинг числом у правого края строки. Меньше нуля значит, что сервер его ещё не прислал. */
+    public static void ping(GuiGraphics g, int ms, int right, int y) {
+        Draw.right(g, ms < 0 ? "?" : Integer.toString(Math.min(ms, 9999)), right, y, ms < 0 ? Draw.DIM : ms < 80 ? GOOD : ms < 180 ? WARN : BAD);
     }
 
     static int health(float part) {

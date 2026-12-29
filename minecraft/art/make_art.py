@@ -164,6 +164,16 @@ def make_sprites():
         rgba = np.ones((n, n, 4)); rgba[..., 3] = np.clip(al, 0, 1); (TEX / 'fx').mkdir(parents=True, exist_ok=True)
         Image.fromarray((rgba * 255 + .5).astype(np.uint8), 'RGBA').save(TEX / f'fx/{nm}.png', optimize=True)
 
+def make_shield():
+    """Щит над головой соперника."""
+    n, k = 64, 8; m = Image.new('L', (n * k, n * k), 0); d = ImageDraw.Draw(m)
+    def body(cx, cy, w, h):
+        top = [(cx - w, cy - h * .72), (cx - w * .5, cy - h * .78), (cx, cy - h), (cx + w * .5, cy - h * .78), (cx + w, cy - h * .72)]
+        side = [(cx + w * math.cos(a) ** .72, cy + h * math.sin(a)) for a in np.linspace(0, math.pi / 2, 24)]
+        return [((x) * k, (y) * k) for x, y in top + side + [(2 * cx - x, y) for x, y in side[::-1]]]
+    d.polygon(body(32, 32, 22, 26), fill=255); d.polygon(body(32, 32, 18, 21.5), fill=120); d.polygon(body(32, 32, 12.5, 15.5), fill=255)
+    to_sprite(m, TEX / 'fx/shield.png', glow=.25)
+
 # ---------- логотип: бухта — волна внутри открытого кольца ----------
 def logo_mask(n, k=4):
     s = n * k; im = Image.new('L', (s, s), 0); d = ImageDraw.Draw(im); c = s / 2; R = s * 0.40; w = s * 0.105
@@ -290,11 +300,11 @@ def make_sounds():
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(sr), '-ac', '1', '-i', f.name, '-c:a', 'libvorbis', '-q:a', '4', str(SND / f'{nm}.ogg')], check=True)
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['sky', 'bg', 'sprites', 'logo', 'shapes', 'icons', 'wing', 'sounds']
+    what = sys.argv[1:] or ['sky', 'bg', 'sprites', 'logo', 'shapes', 'icons', 'wing', 'shield', 'sounds']
     with ProcessPoolExecutor(4) as ex:
         jobs = []
         if 'sky' in what: jobs += [ex.submit(make_sky, s) for s in SKIES]
         if 'bg' in what: jobs += [ex.submit(make_bg, s) for s in SKIES]
-        for k, f in (('sprites', make_sprites), ('logo', make_logo), ('shapes', make_shapes), ('icons', make_icons), ('wing', make_wing), ('sounds', make_sounds)):
+        for k, f in (('sprites', make_sprites), ('logo', make_logo), ('shapes', make_shapes), ('icons', make_icons), ('wing', make_wing), ('shield', make_shield), ('sounds', make_sounds)):
             if k in what: jobs.append(ex.submit(f))
         for j in jobs: j.result()
