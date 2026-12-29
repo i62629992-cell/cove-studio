@@ -58,7 +58,7 @@ final class Fx {
 
     static void burst(LivingEntity e, boolean crit) {
         AABB box = e.getBoundingBox();
-        int n = Math.round(COUNT.num * (crit && CRIT.bool ? 1.8f : 1));
+        int n = Math.round(COUNT.num * (crit && CRIT.bool ? 1.8f : 1) * View.quality());
         for (int i = 0; i < n && DOTS.size() < LIMIT; i++) {
             Dot d = new Dot();
             d.x = Mth.lerp(R.nextDouble(), box.minX, box.maxX);
@@ -86,7 +86,9 @@ final class Fx {
 
     static void win(LivingEntity e) {
         WINS.add(new Win(e.getX(), e.getY(), e.getZ(), e.getBbHeight(), Cove.now(), R.nextLong()));
-        int n = K_STYLE.is("burst") ? 70 : K_STYLE.is("bolt") ? 36 : 26;
+        if (K_STYLE.is("loot")) Loot.items(e);
+        if (K_STYLE.is("beam")) Loot.beam(e, K_COLOR.color());
+        int n = Math.round((K_STYLE.is("burst") ? 70 : K_STYLE.is("bolt") ? 36 : 26) * View.quality());
         for (int i = 0; i < n && DOTS.size() < LIMIT; i++) {
             Dot d = new Dot();
             d.x = e.getX() + spread(0.15f);
@@ -103,6 +105,25 @@ final class Fx {
             d.color = Draw.mix(K_COLOR.color(), i % 2 == 0 ? Config.accent2 : 0xFFFFFF, R.nextFloat() * 0.6f);
             d.rot = spread(3);
             d.spin = spread(4);
+            DOTS.add(d);
+        }
+    }
+
+    /** Пыль от воткнувшегося меча. */
+    static void dust(double x, double y, double z, int n) {
+        for (int i = 0; i < n && DOTS.size() < LIMIT; i++) {
+            Dot d = new Dot();
+            d.x = x;
+            d.y = y;
+            d.z = z;
+            d.vx = spread(1.6f);
+            d.vz = spread(1.6f);
+            d.vy = 0.8f + R.nextFloat() * 1.8f;
+            d.falls = true;
+            d.life = 0.35f + R.nextFloat() * 0.35f;
+            d.size = 0.05f + R.nextFloat() * 0.05f;
+            d.shape = GLOW;
+            d.color = 0xFFE08A;
             DOTS.add(d);
         }
     }
@@ -181,6 +202,7 @@ final class Fx {
         AIR.clear();
         DIGITS.clear();
         WINS.clear();
+        Loot.clear();
     }
 
     private static void move(Minecraft mc, float dt) {
@@ -214,7 +236,7 @@ final class Fx {
     }
 
     private static void drift(Minecraft mc, Vec3 cam, float dt) {
-        int want = AMBIENT.on ? Math.round(A_COUNT.num) : 0;
+        int want = AMBIENT.on ? Math.round(A_COUNT.num * View.quality()) : 0;
         while (AIR.size() > want) AIR.removeLast();
         for (int i = 0; i < want; i++) {
             Dot d = i < AIR.size() ? AIR.get(i) : null;

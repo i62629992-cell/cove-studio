@@ -89,6 +89,10 @@ public final class VisualsTest implements FabricClientGameTest {
             if (step("hit")) hit();
             if (step("new")) fresh();
             if (step("player")) player();
+            if (step("tags")) tags();
+            if (step("loot")) loot();
+            if (step("weapon")) weapon();
+            if (step("land")) land();
             if (step("sky")) sky();
             if (step("cross")) cross();
             if (step("menu")) menu();
@@ -112,6 +116,9 @@ public final class VisualsTest implements FabricClientGameTest {
         shot("hit-later");
         check(health() < before, "удар дошёл до сервера, здоровье уменьшилось: " + before + " → " + health());
         check(c.computeOnClient(mc -> Combat.target(4) != null), "цель запомнена после удара");
+        for (String m : new String[] {"hitSound", "critSound"}) for (String[] o : Config.module(m).get("sound").options) {
+            check(c.computeOnClient(mc -> mc.getSoundManager().getSoundEvent(Cove.id(o[0])) != null), "звук «" + o[1] + "» есть в моде");
+        }
         run("fill -1 -60 2 2 -58 2 minecraft:stone");
         c.waitTicks(5);
         shot("behind-wall");
@@ -222,6 +229,128 @@ public final class VisualsTest implements FabricClientGameTest {
         set("hitboxes", "style", "box");
         c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         arena();
+    }
+
+    /** Здоровье под ником, точка «куда бить», вспышка брони. */
+    private void tags() {
+        set("hpTag", "mobs", true);
+        set("hitPoint", "mobs", true);
+        on("hitboxes", false);
+        run("kill @e[type=!player]", "summon husk 0.5 -60 4.8 {NoAI:1b,PersistenceRequired:1b,Silent:1b,CustomName:'Соперник',CustomNameVisible:1b,Health:13f,Rotation:[180f,0f],equipment:{head:{id:diamond_helmet},chest:{id:diamond_chestplate},legs:{id:iron_leggings},feet:{id:iron_boots},mainhand:{id:netherite_sword}}}");
+        c.waitTicks(16);
+        check(c.computeOnClient(mc -> Tags.count()) >= 1 && c.computeOnClient(mc -> Tags.reach()) < 0.1f, "здоровье видно, до соперника не достать");
+        shot("tag-far");
+        run("tp @e[type=husk] 0.5 -60 3.2");
+        c.waitTicks(16);
+        check(c.computeOnClient(mc -> Tags.reach()) > 0.9f, "точка показывает, что соперник в зоне удара");
+        shot("tag-near");
+        in.pressKey(o -> o.keyAttack);
+        c.waitTicks(3);
+        shot("tag-hit");
+        run("fill -1 -60 2 2 -58 2 minecraft:stone");
+        c.waitTicks(16);
+        shot("tag-wall");
+        check(c.computeOnClient(mc -> Tags.count()) == 0, "за стеной здоровье и точка пропадают");
+        run("fill -1 -60 2 2 -58 2 minecraft:air", "effect give @e[type=husk] invisibility 60");
+        c.waitTicks(16);
+        shot("tag-invisible");
+        check(c.computeOnClient(mc -> Tags.count()) == 0, "у невидимки здоровье не показывается");
+        set("hpTag", "mobs", false);
+        set("hitPoint", "mobs", false);
+        on("hitboxes", true);
+        arena();
+    }
+
+    private void loot() {
+        run("kill @e[type=!player]", "tp @a 0.5 -60 0.5 0 8");
+        c.waitTicks(24);
+        for (String s : new String[] {"loot", "beam"}) {
+            set("killEffect", "style", s);
+            run("summon husk 0.5 -60 3.3 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Health:2f,Rotation:[180f,0f]}");
+            c.waitTicks(16);
+            in.pressKey(o -> o.keyAttack);
+            c.waitTicks(3);
+            run("tp @a 0.5 -60 -2.5 0 2");
+            for (int i = 1; i <= 5; i++) {
+                shot("loot-" + s + i);
+                c.waitTicks(i < 3 ? 3 : 10);
+            }
+            c.waitTicks(25);
+            shot("loot-" + s + "-end");
+            run("tp @a 0.5 -60 0.5 0 8");
+        }
+        set("killEffect", "style", "loot");
+        arena();
+    }
+
+    private void weapon() {
+        on("hitboxes", false);
+        run("tp @e[type=!player] 0.5 -100 9");
+        String[] styles = {"katana", "energy", "royal"}, items = {"netherite_sword", "diamond_sword", "diamond_axe", "mace"};
+        for (int i = 0; i < 9; i++) run("item replace entity @a hotbar." + i + " with " + new String[] {"netherite_sword", "diamond_sword", "iron_sword", "golden_sword", "copper_sword", "stone_sword", "diamond_axe", "netherite_axe", "mace"}[i]);
+        check(c.computeOnClient(mc -> String.valueOf(Weapon.model(net.minecraft.resources.Identifier.withDefaultNamespace("mace"), null))).equals("cove:weapon/katana/mace"), "булава получает свою модель");
+        for (String s : styles) {
+            set("weapon", "style", s);
+            for (int i = 0; i < 4; i++) {
+                run("item replace entity @a weapon.mainhand with " + items[i]);
+                c.waitTicks(items[i].equals("mace") ? 40 : 18);
+                shot("weapon-" + s + "-" + items[i]);
+            }
+        }
+        run("item replace entity @a weapon.offhand with air", "tp @e[type=husk] 0.5 -100 9");
+        c.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        for (String s : styles) {
+            set("weapon", "style", s);
+            run("item replace entity @a weapon.mainhand with netherite_sword[enchantments={sharpness:5}]");
+            on("armorColor", !s.equals("katana"));
+            set("armorColor", "glow", s.equals("royal"));
+            set("armorColor", "color", s.equals("royal") ? "#FF2D55" : "#8A5CFF");
+            c.waitTicks(6);
+            shot("body-" + s);
+        }
+        on("armorColor", false);
+        set("weapon", "style", "katana");
+        run("damage @a 3 minecraft:generic");
+        c.waitTicks(1);
+        shot("body-hurt");
+        c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        on("hitboxes", true);
+        arena();
+    }
+
+    /** Метка падения должна совпасть с местом, где игрок и правда приземлился. */
+    private void land() {
+        run("kill @e[type=!player]", "effect give @a resistance infinite 4", "fill 3 -60 3 5 -58 5 minecraft:stone_bricks");
+        c.waitTicks(4);
+        for (String s : new String[] {"stand", "run"}) {
+            run("item replace entity @a weapon.mainhand with " + (s.equals("run") ? "mace[enchantments={density:3}]" : "wind_charge"), "tp @a 0.5 -30 0.5 -40 62");
+            if (s.equals("run")) in.holdKey(o -> o.keyUp);
+            c.waitTicks(12);
+            shot("land-" + s);
+            Landing.Spot at = c.computeOnClient(mc -> Landing.spot());
+            check(at != null, "метка падения появилась в полёте");
+            c.waitTicks(at.ticks() - 5);
+            shot("land-" + s + "-low");
+            c.waitTicks(8);
+            net.minecraft.world.phys.Vec3 real = c.computeOnClient(mc -> mc.player.position());
+            in.releaseKey(o -> o.keyUp);
+            double off = Math.sqrt(real.distanceToSqr(at.at()));
+            check(off < (s.equals("run") ? 1.6 : 0.1), String.format("метка %s: ошибка %.2f блока", s, off));
+            check(c.computeOnClient(mc -> Landing.spot()) == null, "на земле метки нет");
+        }
+        run("fill 3 -60 3 5 -58 5 minecraft:air");
+        arena();
+        shot("wide-off");
+        on("stretch", true);
+        set("stretch", "width", 1.4);
+        c.waitTicks(12);
+        shot("wide-on");
+        check(c.computeOnClient(mc -> View.stretch()) > 1.39f, "экран растянут");
+        on("stretch", false);
+        on("inventory", true);
+        c.waitTicks(12);
+        shot("backpack");
+        on("inventory", false);
     }
 
     private void player() {

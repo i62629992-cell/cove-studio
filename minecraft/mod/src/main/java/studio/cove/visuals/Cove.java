@@ -80,6 +80,7 @@ public final class Cove implements ClientModInitializer {
             }
             if (!playing) return;
             Combat.tick(mc);
+            if (age % 20 == 0) View.watch(mc);
             Scene.tick(mc);
         });
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((c, block) -> Scene.outline(block.pos()));
@@ -89,6 +90,7 @@ public final class Cove implements ClientModInitializer {
             Music.quit();
         });
         // До воды и стекла: иначе они закрывают глубиной и хитбокс, и круги
+        WorldRenderEvents.BEFORE_ENTITIES.register(Loot::submit);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(c -> Scene.render());
         WorldRenderEvents.END_MAIN.register(c -> Scene.block());
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
