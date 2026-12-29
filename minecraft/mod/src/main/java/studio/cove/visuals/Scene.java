@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -132,15 +131,9 @@ final class Scene {
         return false;
     }
 
-    /** Цвет, которым вспыхивает раненое существо, лежит в маленькой текстуре игры: меняем в ней верхнюю половину. */
     private static void hurtColor(Minecraft mc) {
         int want = HURT.on ? Draw.alpha(H_COLOR.color(), 1 - H_ALPHA.num) : VANILLA_HURT;
-        if (want == hurt) return;
-        DynamicTexture t = mc.gameRenderer.overlayTexture().texture;
-        if (t.getPixels() == null) return;
-        for (int y = 0; y < 8; y++) for (int x = 0; x < 16; x++) t.getPixels().setPixel(x, y, want);
-        t.upload();
-        hurt = want;
+        if (want != hurt && Overlay.paint(mc, want)) hurt = want;
     }
 
     static void render() {

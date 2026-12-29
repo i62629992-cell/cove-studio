@@ -1,0 +1,98 @@
+// Код мода общий: он лежит в папке mod и написан для 1.21.11. В 26.4 у многих методов игры другие имена,
+// поэтому перед сборкой исходники копируются сюда с заменой имён. Файлы, которые устроены совсем иначе, лежат в src/main/java и важнее копий.
+def rules = [
+    // Интерфейс
+    [/import net\.minecraft\.client\.renderer\.RenderPipelines;/, 'import net.minecraft.client.gui.GuiPipeline;'],
+    [/(net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_TEXTURED/, 'net.minecraft.client.gui.GuiPipeline.TEXTURED'],
+    [/\bGuiGraphics\b/, 'GuiGraphicsExtractor'],
+    [/\b(g)\.drawString\(/, '$1.text('],
+    [/\.renderItem\(/, '.item('],
+    [/\.renderItemDecorations\(/, '.itemDecorations('],
+    [/import net\.minecraft\.client\.gui\.Gui;/, ''],
+    [/\bGui\.getMobEffectSprite/, 'net.minecraft.client.gui.Hud.getMobEffectSprite'],
+    [/PlayerFaceRenderer/, 'PlayerFaceExtractor'],
+    [/PlayerFaceExtractor\.draw\(/, 'PlayerFaceExtractor.extractRenderState('],
+    [/public void renderBackground\(GuiGraphicsExtractor g, int \w+, int \w+, float t\)/, 'public void extractBackground(GuiGraphicsExtractor g)'],
+    [/public void render\(GuiGraphicsExtractor g, int (\w+), int (\w+), float t\) \{/, 'public void extractRenderState(GuiGraphicsExtractor g) {\n        int $1 = g.mouseX(), $2 = g.mouseY();'],
+    [/vanilla -> \(g, t\) ->/, 'vanilla -> g ->'],
+    [/\(g, t\) -> render\(g\)/, 'g -> render(g)'],
+    [/vanilla\.render\(g, t\)/, 'vanilla.extractRenderState(g)'],
+    // Игра
+    [/\b(mc|minecraft)\.screen\b/, '$1.gui.screen()'],
+    [/\b(mc|minecraft)\.setScreen\(/, '$1.gui.setScreen('],
+    [/\bmc\.getOverlay\(\)/, 'mc.gui.overlay()'],
+    [/mc\.options\.hideGui = (\w+)\)/, '{ if (mc.gui.hud.isHidden() != $1) mc.gui.hud.toggle(); })'],
+    [/\bmc\.options\.hideGui\b/, 'mc.gui.hud.isHidden()'],
+    [/mc\.getToastManager\(\)/, 'mc.gui.toastManager()'],
+    [/mc\.resizeDisplay\(\)/, 'mc.resizeGui()'],
+    [/w\.getClientWorld\(\)/, 'w.getConnection()'],
+    [/getMainCamera\(\)/, 'mainCamera()'],
+    [/mc\.getMainRenderTarget\(\)/, 'mc.gameRenderer.mainRenderTarget()'],
+    [/import net\.minecraft\.client\.renderer\.LightTexture;/, ''],
+    [/LightTexture\.FULL_BRIGHT/, '15728880'],
+    [/com\.mojang\.blaze3d\.textures\./, 'com.mojang.renderpearl.api.textures.'],
+    [/net\.minecraft\.client\.gui\.render\.state\.GlyphRenderState/, 'net.minecraft.client.renderer.state.gui.GlyphRenderState'],
+    [/mc\.renderBuffers\(\)\.bufferSource\(\)/, 'Mesh.ink()'],
+    [/import net\.minecraft\.client\.renderer\.MultiBufferSource;/, ''],
+    [/MultiBufferSource(\.BufferSource)?\b/, 'Mesh.Ink'],
+    [/mc\.font\.drawInBatch\(([^;]*), false, (.+), (\w+), Font\.DisplayMode\.NORMAL, 0, 15728880\)/, '$3.text(mc.font, $1, $2)'],
+    [/\bBufferBuilder\b/, 'VertexConsumer'],
+    [/\.mulPose\(/, '.rotate('],
+    [/"getCurrentSwingDuration"/, '"getModifiedSwingDuration"'],
+    [/(cove.far\(.*double z), /, '$1, float t, '],
+    [/isSectionCompiledAndVisible\(([^;]*?\(\))\)/, 'isSectionCompiledAndVisible($1, 0)'],
+    [/mc\.getWindow\(\)\.getRefreshRate\(\)/, 'Codes.hertz(mc)'],
+    [/getDevice\(\)\.getRenderer\(\)/, 'getDevice().getDeviceInfo().name()'],
+    [/net\.minecraft\.util\.Util\.getPlatform\(\)\.openPath\(/, 'com.mojang.blaze3d.Blaze3D.openPath('],
+    [/UI_BUTTON_CLICK\.value\(\)/, 'UI_BUTTON_CLICK'],
+    [/forUI\((SoundEvent\.create\w+\(Cove\.id\(id\)\))/, 'forUI(net.minecraft.core.Holder.direct($1)'],
+    [/VanillaHudElements\.STATUS_EFFECTS/, 'VanillaHudElements.MOB_EFFECTS'],
+    // Клавиши и мышь: игра перешла с GLFW на SDL, номера другие
+    [/import org\.lwjgl\.glfw\.GLFW;/, 'import com.mojang.blaze3d.platform.InputConstants;'],
+    [/GLFW\.GLFW_KEY_UNKNOWN/, '0'],
+    [/GLFW\.GLFW_KEY_ENTER/, 'InputConstants.KEY_RETURN'],
+    [/GLFW\.GLFW_KEY_RIGHT_SHIFT/, 'InputConstants.KEY_RSHIFT'],
+    [/GLFW\.GLFW_KEY_KP_/, 'InputConstants.KEY_NUMPAD'],
+    [/GLFW\.GLFW_KEY_/, 'InputConstants.KEY_'],
+    [/\|\| k < 0 \?/, '|| k <= 0 ?'],
+    [/InputConstants\.isKeyDown\((mc|minecraft)\.getWindow\(\), /, 'InputConstants.isKeyDown('],
+    [/Type\.KEYSYM/, 'Type.KEYBOARD'],
+    [/\be\.button\(\)/, 'Codes.button(e.button())'],
+    [/v\.get\("key"\)\.getAsInt\(\)/, 'Codes.read(v.get("key").getAsInt())'],
+    [/v\.addProperty\("key", m\.key\)/, 'v.addProperty("key", Codes.write(m.key))'],
+    [/in\.(press|hold|release)Mouse\((\w+)\)/, 'in.$1Mouse($2 == 0 ? 1 : 3)'],
+    // Fabric API
+    [/net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper/, 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper'],
+    [/KeyBindingHelper\.registerKeyBinding\(/, 'KeyMappingHelper.registerKeyMapping('],
+    [/\bKeyBindingHelper\b/, 'KeyMappingHelper'],
+    [/LivingEntityFeatureRendererRegistrationCallback/, 'LivingEntityRenderLayerRegistrationCallback'],
+    [/rendering\.v1\.world\.WorldRenderEvents/, 'rendering.v1.level.LevelRenderEvents'],
+    [/WorldRenderEvents\.BEFORE_BLOCK_OUTLINE/, 'LevelRenderEvents.BEFORE_BLOCK_OUTLINE'],
+    [/WorldRenderEvents\.BEFORE_ENTITIES\.register\(Loot::submit\);/, 'Mesh.register();'],
+    [/^\s*WorldRenderEvents\..*/, ''],
+    [/rendering\.v1\.world\.WorldRenderContext/, 'rendering.v1.level.LevelSubmitContext'],
+    [/\bWorldRenderContext\b/, 'LevelSubmitContext'],
+    [/\bc\.matrices\(\)/, 'c.poseStack()'],
+    [/\bc\.commandQueue\(\)/, 'c.submitNodeCollector()'],
+    [/"Visuals 1\.21\.11"/, '"Visuals 26.4"'],
+]
+
+def port = { String name, String source, File own, String target ->
+    tasks.register(name, Sync) {
+        from(source) {
+            exclude { e -> !e.directory && new File(own, e.relativePath.pathString).exists() }
+            // Эти миксины под 1.21.11, в 26.4 вместо них свои
+            exclude 'studio/cove/visuals/mixin/BlurMixin.java', 'studio/cove/visuals/mixin/GuiMixin.java', 'studio/cove/visuals/mixin/ItemInHandRendererMixin.java', 'studio/cove/visuals/mixin/LevelMixin.java',
+                'studio/cove/visuals/mixin/LightTextureMixin.java', 'studio/cove/visuals/mixin/OutlineBufferMixin.java', 'studio/cove/visuals/mixin/OutlineCustomMixin.java', 'studio/cove/visuals/mixin/OutlineLevelMixin.java'
+            filter { line -> rules.inject(line) { s, r -> s.replaceAll(r[0], r[1]) } }
+        }
+        into layout.buildDirectory.dir(target)
+        inputs.file('port.gradle')
+        inputs.dir(own).optional()
+        filteringCharset = 'UTF-8'
+    }
+}
+def main = port('portMain', '../mod/src/main/java', file('src/main/java'), 'port/main')
+def test = port('portGametest', '../mod/src/gametest/java', file('src/gametest/java'), 'port/gametest')
+sourceSets.main.java.srcDir(main)
+sourceSets.gametest.java.srcDir(test)

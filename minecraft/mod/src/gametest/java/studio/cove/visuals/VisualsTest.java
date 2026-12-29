@@ -392,7 +392,10 @@ public final class VisualsTest implements FabricClientGameTest {
             in.releaseKey(o -> o.keyUp);
             double off = Math.sqrt(real.distanceToSqr(at.at()));
             check(off < (s.equals("run") ? 1.6 : 0.1), String.format("метка %s: ошибка %.2f блока", s, off));
-            check(c.computeOnClient(mc -> Landing.spot()) == null, "на земле метки нет");
+            // С разбега можно сойти с края площадки: тогда игрок снова в воздухе, и метка там по делу
+            c.waitFor(mc -> mc.player.onGround());
+            String now = c.computeOnClient(mc -> mc.player.onGround() + " " + mc.player.position() + " " + Landing.spot());
+            check(now.startsWith("true") && now.endsWith("null"), "на земле метки нет: " + now);
         }
         run("fill 3 -60 3 5 -58 5 minecraft:air");
         arena();

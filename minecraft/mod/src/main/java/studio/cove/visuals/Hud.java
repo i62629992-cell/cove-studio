@@ -253,7 +253,7 @@ public final class Hud {
 
     private static final class Armor extends Item {
         private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
-        private static final ItemStack[] SAMPLE = {new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_BOOTS), new ItemStack(Items.DIAMOND_SWORD)};
+        private static final net.minecraft.world.item.Item[] SAMPLE = {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, Items.DIAMOND_SWORD};
         private final List<ItemStack> items = new ArrayList<>();
 
         Armor() {
@@ -268,7 +268,7 @@ public final class Hud {
                 ItemStack s = mc.player.getItemBySlot(SLOTS[i]);
                 if (!s.isEmpty() && (i < 4 || s.isDamageableItem())) items.add(s);
             }
-            if (items.isEmpty() && sample) for (int i = 0; i < (mod.get("hand").bool ? 5 : 4); i++) items.add(SAMPLE[i]);
+            if (items.isEmpty() && sample) for (int i = 0; i < (mod.get("hand").bool ? 5 : 4); i++) items.add(new ItemStack(SAMPLE[i]));
             w = items.size() * 21 + 3;
             h = 28;
             return !items.isEmpty();
