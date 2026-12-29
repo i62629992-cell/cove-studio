@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title>Cove Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="shell">
+  <nav id="side" aria-label="Разделы">
+    <div class="brand"><img src="img/icon-128.png" alt="" width="30" height="30"><span>Cove</span></div>
+    <div id="tabs" role="tablist" aria-orientation="vertical"></div>
+    <button id="who" type="button"></button>
+  </nav>
+  <div id="main">
+    <header id="bar"><span id="crumb"></span><div class="winctl">
+      <button type="button" data-win="min" aria-label="Свернуть"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button type="button" data-win="max" aria-label="Развернуть"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button type="button" data-win="close" class="x" aria-label="Закрыть"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div></header>
+    <main id="page" tabindex="-1"></main>
+  </div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

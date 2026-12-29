@@ -1,0 +1,19 @@
+{
+  "name": "cove-launcher",
+  "productName": "Cove Launcher",
+  "version": "1.0.0",
+  "description": "Лаунчер Minecraft 1.21.11 Fabric с PvP-визуалами и настройками FPS",
+  "author": "Cove",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "node scripts/dist.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^37.2.0"
+  }
+}

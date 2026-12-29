@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "studio.cove.visuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EntityRenderDispatcherMixin",
+    "FogRendererMixin",
+    "FontTextureMixin",
+    "GameRendererMixin",
+    "GlyphRenderStateMixin",
+    "ItemInHandRendererMixin",
+    "KeyMappingMixin",
+    "LevelMixin",
+    "LevelRendererMixin",
+    "LightTextureMixin",
+    "LivingEntityMixin",
+    "MouseHandlerMixin",
+    "MultiPlayerGameModeMixin",
+    "ParticleEngineMixin",
+    "ScreenEffectRendererMixin",
+    "SkyRendererMixin",
+    "WeatherEffectRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

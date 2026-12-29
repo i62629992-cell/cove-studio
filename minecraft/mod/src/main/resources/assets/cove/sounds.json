@@ -1,0 +1,17 @@
+{
+  "bell": {
+    "sounds": [
+      "cove:bell"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "cove:pop"
+    ]
+  },
+  "bass": {
+    "sounds": [
+      "cove:bass"
+    ]
+  }
+}

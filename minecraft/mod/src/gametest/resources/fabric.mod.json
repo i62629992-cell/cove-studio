@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cove-test",
+  "version": "1.0.0",
+  "name": "Cove Visuals: проверка",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["studio.cove.visuals.VisualsTest"] },
+  "depends": { "cove": "*" }
+}

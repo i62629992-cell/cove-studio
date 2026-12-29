@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "cove",
+  "version": "${version}",
+  "name": "Cove Visuals",
+  "description": "Визуалы для ПвП и настройки FPS. Меню: правый Shift.",
+  "authors": ["Cove"],
+  "license": "All rights reserved",
+  "icon": "assets/cove/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["studio.cove.visuals.Cove"] },
+  "mixins": ["cove.mixins.json"],
+  "accessWidener": "cove.accesswidener",
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}

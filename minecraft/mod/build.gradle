@@ -1,0 +1,71 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+
+version = project.mod_version
+group = 'studio.cove'
+base { archivesName = 'cove-visuals' }
+
+loom {
+    accessWidenerPath = file('src/main/resources/cove.accesswidener')
+}
+
+// Проверка в настоящей игре: ./gradlew runClientGameTest создаёт мир, нажимает клавиши и снимает кадры.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'cove-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+processResources {
+    // Схема визуалов одна на мод и лаунчер.
+    from('../shared/visuals.json') { into 'assets/cove' }
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+// Часть проверки: -Pcove.steps=hud,menu
+tasks.named('runClientGameTest') {
+    if (project.hasProperty('cove.steps')) jvmArgs "-Dcove.steps=${project.property('cove.steps')}"
+}
+
+// То же самое на собранном моде рядом с Sodium и другими модами: ./gradlew prodGameTest -Pcove.mods=<папка с .jar>
+tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = tasks.gametestJar.archiveFile
+    archiveClassifier = 'gametest'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+    addNestedDependencies = false
+}
+configurations { gametestApi }
+dependencies { gametestApi(fabricApi.module('fabric-client-gametest-api-v1', fabric_version)) { transitive = false } }
+tasks.register('prodGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    if (project.hasProperty('cove.mods')) mods.from(fileTree(project.property('cove.mods')) { include '*.jar'; exclude 'cove-visuals-*' })
+    mods.from(tasks.remapGametestJar, configurations.gametestApi)
+    runDir = layout.buildDirectory.dir("run/${project.findProperty('cove.run') ?: 'prod'}")
+    // -Pcove.plain: обычный запуск без проверок, до главного меню
+    if (!project.hasProperty('cove.plain')) jvmArgs.addAll('-Dfabric.client.gametest', "-Dcove.steps=${project.findProperty('cove.steps') ?: ''}")
+}

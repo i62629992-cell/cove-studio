@@ -1,0 +1,98 @@
+package studio.cove.visuals;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.HashSet;
+import java.util.Set;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionResult;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class Cove implements ClientModInitializer {
+    public static final Logger LOG = LoggerFactory.getLogger("Cove");
+    private static final KeyMapping.Category KEYS = KeyMapping.Category.register(id("main"));
+    public static final KeyMapping MENU = new KeyMapping("key.cove.menu", GLFW.GLFW_KEY_RIGHT_SHIFT, KEYS);
+    public static final KeyMapping ZOOM = new KeyMapping("key.cove.zoom", GLFW.GLFW_KEY_C, KEYS);
+    private static final Set<String> HELD = new HashSet<>();
+    private static int age;
+
+    private static final long START = System.nanoTime();
+
+    /** Миллисекунды, которые идут только вперёд: перевод часов компьютера не ломает таймеры. */
+    static long now() {
+        return 100_000 + (System.nanoTime() - START) / 1_000_000;
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("cove", path);
+    }
+
+    @Override
+    public void onInitializeClient() {
+        Hud.register();
+        Config.load();
+        Playtime.load();
+        KeyBindingHelper.registerKeyBinding(MENU);
+        KeyBindingHelper.registerKeyBinding(ZOOM);
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (level.isClientSide() && player == mc.player) Combat.onAttack(mc.player, entity);
+            return InteractionResult.PASS;
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Config.tick(++age);
+            while (MENU.consumeClick()) if (mc.screen == null) mc.setScreen(new Menu());
+            boolean playing = mc.player != null && mc.level != null && !mc.isPaused();
+            Playtime.tick(playing);
+            if (mc.level == null) {
+                Combat.reset();
+                Scene.reset();
+                Hud.reset();
+            }
+            if (!playing) return;
+            Combat.tick(mc);
+            Scene.tick(mc);
+        });
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((c, block) -> Scene.outline(block.pos()));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+            Playtime.save();
+            Config.flush();
+        });
+        // До воды и стекла: иначе они закрывают глубиной и хитбокс, и круги
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(c -> Scene.render());
+        WorldRenderEvents.END_MAIN.register(c -> Scene.block());
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) {
+                helper.register(new ChinaHat(avatar));
+                helper.register(new Wings(avatar));
+            }
+        });
+    }
+
+    /** Клавиши, назначенные визуалам в меню. */
+    static void toggles(Minecraft mc) {
+        for (Config.Module m : Config.MODULES.values()) {
+            if (m.key < 0) continue;
+            // Клавишу, зажатую ещё в чате или вместе с F3, нажатием не считаем
+            if (!InputConstants.isKeyDown(mc.getWindow(), m.key)) HELD.remove(m.id);
+            else if (HELD.add(m.id) && mc.screen == null && !InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_F3)) toggle(m);
+        }
+    }
+
+    public static void toggle(Config.Module m) {
+        m.on = !m.on;
+        Config.saveSoon();
+        Hud.notice(m.name, m.on);
+    }
+}
