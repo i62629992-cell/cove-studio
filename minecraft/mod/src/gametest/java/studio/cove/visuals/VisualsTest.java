@@ -288,6 +288,10 @@ public final class VisualsTest implements FabricClientGameTest {
             c.waitTicks(2);
             shot("cross-" + s);
         }
+        if (Cove.ZOOM.isUnbound()) {
+            check(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify"), "клавиша C оставлена другому моду с приближением");
+            return;
+        }
         run("summon husk 0.5 -60 17 {NoAI:1b,Silent:1b,CustomName:'Далеко',Rotation:[180f,0f]}", "tp @e[type=husk,distance=..8] ~ -100 ~");
         c.waitTicks(6);
         double fov = c.computeOnClient(mc -> (double) View.zoomed());
@@ -371,9 +375,9 @@ public final class VisualsTest implements FabricClientGameTest {
         in.pressKey(GLFW.GLFW_KEY_ESCAPE);
         c.waitTicks(3);
         check(c.computeOnClient(mc -> mc.screen == null), "меню закрывается");
-        c.runOnClient(mc -> Config.module("chinaHat").key = GLFW.GLFW_KEY_H);
+        c.runOnClient(mc -> Config.module("chinaHat").key = GLFW.GLFW_KEY_KP_7);
         boolean hat = c.computeOnClient(mc -> Config.module("chinaHat").on);
-        in.holdKeyFor(GLFW.GLFW_KEY_H, 3);
+        in.holdKeyFor(GLFW.GLFW_KEY_KP_7, 3);
         c.waitTicks(3);
         check(hat != c.computeOnClient(mc -> Config.module("chinaHat").on), "клавиша визуала переключает его");
         shot("notice");

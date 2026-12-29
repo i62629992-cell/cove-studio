@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -23,9 +24,20 @@ public final class Cove implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Cove");
     private static final KeyMapping.Category KEYS = KeyMapping.Category.register(id("main"));
     public static final KeyMapping MENU = new KeyMapping("key.cove.menu", GLFW.GLFW_KEY_RIGHT_SHIFT, KEYS);
-    public static final KeyMapping ZOOM = new KeyMapping("key.cove.zoom", GLFW.GLFW_KEY_C, KEYS);
+    public static final KeyMapping ZOOM = new KeyMapping("key.cove.zoom", otherZoom() ? GLFW.GLFW_KEY_UNKNOWN : GLFW.GLFW_KEY_C, KEYS);
     private static final Set<String> HELD = new HashSet<>();
     private static int age;
+
+    /** Стоит ли рядом хотя бы один из этих модов. */
+    static boolean beside(String... ids) {
+        for (String id : ids) if (FabricLoader.getInstance().isModLoaded(id)) return true;
+        return false;
+    }
+
+    /** Если приближение уже есть в другом моде, свою клавишу не занимаем: иначе сработали бы оба сразу. */
+    static boolean otherZoom() {
+        return beside("zoomify", "ok_zoomer", "wi_zoom", "justzoom", "logical_zoom");
+    }
 
     private static final long START = System.nanoTime();
 

@@ -104,6 +104,13 @@ public final class Hud {
         for (Item i : ITEMS) if (i instanceof Target t) t.who = null;
     }
 
+    private static final boolean JADE = Cove.beside("jade", "wthit"), MAP = Cove.beside("xaerominimap", "xaerominimapfair", "journeymap", "voxelmap");
+
+    /** Откуда начинаются элементы слева. Верхний угол обычно занят миникартой, если она стоит. */
+    private static float left(int sh) {
+        return MAP ? sh / 2f - 20 : 5;
+    }
+
     static int health(float part) {
         return part > 0.5f ? Draw.mix(WARN, GOOD, (part - 0.5f) * 2) : Draw.mix(BAD, WARN, part * 2);
     }
@@ -160,7 +167,8 @@ public final class Hud {
 
         @Override
         float[] home(int sw, int sh) {
-            return new float[] {(sw - w) / 2f, 5};
+            // Сверху по центру показывает свою подсказку Jade
+            return new float[] {JADE ? sw - w * place.scale - 112 : (sw - w) / 2f, 5};
         }
     }
 
@@ -430,7 +438,7 @@ public final class Hud {
 
         @Override
         float[] home(int sw, int sh) {
-            return new float[] {5, 5};
+            return new float[] {5, left(sh)};
         }
     }
 
@@ -533,7 +541,7 @@ public final class Hud {
         @Override
         float[] home(int sw, int sh) {
             Item time = ITEMS.get(5);
-            return new float[] {5, time.mod.on && time.place.x < 0 ? 5 + time.h * time.place.scale + 4 : 5};
+            return new float[] {5, left(sh) + (time.mod.on && time.place.x < 0 ? time.h * time.place.scale + 4 : 0)};
         }
     }
 

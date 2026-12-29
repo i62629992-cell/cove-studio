@@ -192,6 +192,9 @@ public final class Config {
 
     public static void load() {
         if (!Files.exists(FILE)) {
+            // То, что уже показывает другой мод, при первом запуске не дублируем. Включить можно в меню
+            if (Cove.beside("armor_hud")) module("armor").on = false;
+            if (Cove.otherZoom()) module("zoom").on = false;
             save();
             return;
         }
