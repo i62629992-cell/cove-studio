@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "categories": [
     { "id": "combat", "name": "Бой" },
     { "id": "player", "name": "Игрок" },
@@ -27,6 +27,37 @@
         { "id": "players", "type": "bool", "name": "Только игроки", "def": false },
         { "id": "eyes", "type": "bool", "name": "Линия глаз", "def": false },
         { "id": "hurt", "type": "bool", "name": "Вспышка при попадании", "def": true }
+      ]
+    },
+    {
+      "id": "outline", "cat": "combat", "on": true, "name": "Контур игроков",
+      "desc": "Ровная линия вокруг игрока, брони и меча. За стеной не видна.",
+      "settings": [
+        { "id": "color", "type": "color", "name": "Цвет", "def": "#FFFFFF" },
+        { "id": "target", "type": "color", "name": "Цвет цели", "def": "#FF4B4B" },
+        { "id": "width", "type": "num", "name": "Толщина", "min": 1, "max": 5, "step": 0.5, "def": 2 },
+        { "id": "mobs", "type": "bool", "name": "И у мобов", "def": false }
+      ]
+    },
+    {
+      "id": "hpTag", "cat": "combat", "on": true, "name": "Здоровье над игроком",
+      "desc": "Сколько здоровья осталось, прямо под ником.",
+      "settings": [
+        { "id": "style", "type": "enum", "name": "Вид", "options": [["text", "Цифра"], ["bar", "Полоска"], ["both", "Вместе"]], "def": "both" },
+        { "id": "size", "type": "num", "name": "Размер", "min": 0.5, "max": 2, "step": 0.1, "def": 1 },
+        { "id": "far", "type": "num", "name": "Дальность, блоков", "min": 8, "max": 64, "step": 4, "def": 32 },
+        { "id": "mobs", "type": "bool", "name": "И у мобов", "def": false }
+      ]
+    },
+    {
+      "id": "hitPoint", "cat": "combat", "on": true, "name": "Куда бить",
+      "desc": "Точка на теле противника. Меняет цвет, когда вы до него достаёте.",
+      "settings": [
+        { "id": "color", "type": "color", "name": "Далеко", "def": "#FFFFFF" },
+        { "id": "near", "type": "color", "name": "Можно бить", "def": "#4DFF88" },
+        { "id": "size", "type": "num", "name": "Размер", "min": 0.5, "max": 2, "step": 0.1, "def": 1 },
+        { "id": "far", "type": "num", "name": "Дальность, блоков", "min": 4, "max": 24, "step": 1, "def": 10 },
+        { "id": "mobs", "type": "bool", "name": "И у мобов", "def": false }
       ]
     },
     {
@@ -74,6 +105,7 @@
       "id": "hitColor", "cat": "combat", "on": true, "name": "Цвет урона",
       "desc": "Каким цветом вспыхивает противник после удара.",
       "settings": [
+        { "id": "armor", "type": "bool", "name": "Красить и броню", "def": true },
         { "id": "color", "type": "color", "name": "Цвет", "def": "theme" },
         { "id": "alpha", "type": "num", "name": "Сила", "min": 0.1, "max": 0.9, "step": 0.05, "def": 0.5 }
       ]
@@ -100,10 +132,18 @@
       ]
     },
     {
+      "id": "critSound", "cat": "combat", "on": true, "name": "Звук крита",
+      "desc": "Отдельный звук, когда вы попали критом.",
+      "settings": [
+        { "id": "sound", "type": "enum", "name": "Звук", "options": [["crit", "Звон"], ["slash", "Клинок"], ["thump", "Глухой удар"]], "def": "crit" },
+        { "id": "volume", "type": "num", "name": "Громкость", "min": 0.1, "max": 1, "step": 0.05, "def": 0.7 }
+      ]
+    },
+    {
       "id": "killEffect", "cat": "combat", "on": true, "name": "Эффект победы",
       "desc": "Вспышка на месте побеждённого противника.",
       "settings": [
-        { "id": "style", "type": "enum", "name": "Стиль", "options": [["burst", "Салют"], ["bolt", "Молния"], ["soul", "Вихрь"]], "def": "burst" },
+        { "id": "style", "type": "enum", "name": "Стиль", "options": [["loot", "Яблоки и мечи"], ["beam", "Столб света"], ["burst", "Салют"], ["bolt", "Молния"], ["soul", "Вихрь"]], "def": "loot" },
         { "id": "color", "type": "color", "name": "Цвет", "def": "theme" }
       ]
     },
@@ -166,6 +206,35 @@
       "settings": [
         { "id": "style", "type": "enum", "name": "Стиль", "options": [["smooth", "Плавный"], ["spin", "Вращение"], ["stab", "Выпад"], ["down", "Сверху вниз"]], "def": "smooth" },
         { "id": "speed", "type": "num", "name": "Длительность", "min": 0.5, "max": 3, "step": 0.1, "def": 1.4 }
+      ]
+    },
+    {
+      "id": "weapon", "cat": "player", "on": true, "name": "Своё оружие",
+      "desc": "Новые модели мечей, топоров и булавы. Видны только вам.",
+      "settings": [
+        { "id": "style", "type": "enum", "name": "Стиль", "options": [["katana", "Катана"], ["energy", "Энергия"], ["royal", "Рыцарь"]], "def": "katana" },
+        { "id": "axe", "type": "bool", "name": "Топоры", "def": true },
+        { "id": "mace", "type": "bool", "name": "Булава", "def": true },
+        { "id": "others", "type": "bool", "name": "И у других игроков", "def": true }
+      ]
+    },
+    {
+      "id": "armorColor", "cat": "player", "on": false, "name": "Цвет брони",
+      "desc": "Перекрашивает броню и подсвечивает её. Видно только вам.",
+      "settings": [
+        { "id": "who", "type": "enum", "name": "Чья", "options": [["me", "Моя"], ["others", "Чужая"], ["all", "Вся"]], "def": "all" },
+        { "id": "color", "type": "color", "name": "Цвет", "def": "theme" },
+        { "id": "alpha", "type": "num", "name": "Сила", "min": 0.1, "max": 1, "step": 0.05, "def": 0.7 },
+        { "id": "glow", "type": "bool", "name": "Светится", "def": true }
+      ]
+    },
+    {
+      "id": "landing", "cat": "player", "on": true, "name": "Метка падения",
+      "desc": "Показывает блок, на который вы упадёте. Удобно с булавой и зарядом ветра.",
+      "settings": [
+        { "id": "color", "type": "color", "name": "Цвет", "def": "theme" },
+        { "id": "height", "type": "num", "name": "С какой высоты, блоков", "min": 1, "max": 10, "step": 0.5, "def": 2 },
+        { "id": "info", "type": "bool", "name": "Высота и сила булавы", "def": true }
       ]
     },
     {
@@ -312,6 +381,23 @@
       "settings": []
     },
     {
+      "id": "inventory", "cat": "hud", "on": false, "hud": true, "name": "Инвентарь",
+      "desc": "Что лежит в рюкзаке, без открытия инвентаря.",
+      "settings": []
+    },
+    {
+      "id": "music", "cat": "hud", "on": true, "hud": true, "name": "Сейчас играет",
+      "desc": "Название трека, пока включена музыка Cove.",
+      "settings": []
+    },
+    {
+      "id": "smooth", "cat": "hud", "on": true, "name": "Плавная панель",
+      "desc": "Рамка выбранного предмета скользит, а не прыгает.",
+      "settings": [
+        { "id": "speed", "type": "num", "name": "Скорость", "min": 0.5, "max": 2, "step": 0.1, "def": 1 }
+      ]
+    },
+    {
       "id": "notify", "cat": "hud", "on": true, "name": "Уведомления",
       "desc": "Подсказка, когда визуал включён или выключен клавишей.",
       "settings": []
@@ -347,22 +433,48 @@
       "settings": [
         { "id": "blocks", "type": "num", "name": "Блоков", "min": 16, "max": 96, "step": 8, "def": 48 }
       ]
+    },
+    {
+      "id": "stretch", "cat": "perf", "on": false, "name": "Растянуть экран",
+      "desc": "Картинка шире, как на мониторе 4:3. Игроки выглядят крупнее.",
+      "settings": [
+        { "id": "width", "type": "num", "name": "Ширина", "min": 1, "max": 1.8, "step": 0.05, "def": 1.3 }
+      ]
+    },
+    {
+      "id": "blur", "cat": "perf", "on": false, "name": "Плавное движение",
+      "desc": "Размытие при поворотах, как в видео. Немного снижает FPS.",
+      "settings": [
+        { "id": "power", "type": "num", "name": "Сила", "min": 0.1, "max": 0.8, "step": 0.05, "def": 0.4 }
+      ]
+    },
+    {
+      "id": "autoLight", "cat": "perf", "on": true, "name": "Без лагов",
+      "desc": "Когда FPS падает, сам убирает лишние частицы и эффекты.",
+      "settings": [
+        { "id": "fps", "type": "num", "name": "Держать FPS не ниже", "min": 30, "max": 240, "step": 10, "def": 100 }
+      ]
     }
   ],
   "presets": [
     {
+      "id": "video", "name": "Как в видео", "desc": "Контур, призраки, здоровье под ником, катана и яблоки за победу.", "theme": "amethyst",
+      "on": ["outline", "hpTag", "hitPoint", "hitParticles", "damageNumbers", "targetMark", "hitColor", "crosshair", "critSound", "killEffect", "jumpCircles", "viewModel", "swing", "weapon", "landing", "lowShield", "smallTotem", "zoom", "sky", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "session", "combo", "supplies", "music", "smooth", "noHurtCam", "lowFire", "noWeather", "fewParticles", "blur", "autoLight"],
+      "values": { "outline.color": "#FFFFFF", "targetMark.style": "orbit", "jumpCircles.style": "ring", "killEffect.style": "loot", "weapon.style": "katana", "sky.style": "night", "crosshair.shape": "cross", "hitParticles.shape": "glow" }
+    },
+    {
       "id": "glow", "name": "Сияние", "desc": "Синее небо, шляпа, огоньки и волны под ногами.", "theme": "ice",
-      "on": ["hitboxes", "hitParticles", "damageNumbers", "targetMark", "rangeCircle", "hitColor", "crosshair", "chinaHat", "jumpCircles", "trail", "viewModel", "swing", "zoom", "sky", "ambient", "fog", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "wings", "killEffect", "lowShield", "smallTotem", "session", "combo", "supplies"],
+      "on": ["hitboxes", "hitParticles", "damageNumbers", "targetMark", "rangeCircle", "hitColor", "crosshair", "chinaHat", "jumpCircles", "trail", "viewModel", "swing", "zoom", "sky", "ambient", "fog", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "wings", "killEffect", "lowShield", "smallTotem", "session", "combo", "supplies", "hpTag", "outline", "critSound", "weapon", "landing", "music", "smooth", "autoLight"],
       "values": { "hitboxes.style": "glow", "chinaHat.style": "cone", "killEffect.style": "burst", "hitParticles.shape": "glow", "jumpCircles.style": "grid", "sky.style": "night", "crosshair.shape": "star", "ambient.shape": "glow", "ambient.count": 100 }
     },
     {
       "id": "pvp", "name": "Дуэль", "desc": "Только то, что помогает в бою: хитбоксы, цель, броня.", "theme": "ruby",
-      "on": ["hitboxes", "hitParticles", "damageNumbers", "hitColor", "crosshair", "viewModel", "swing", "zoom", "sky", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "killEffect", "lowShield", "smallTotem", "session", "combo", "reach", "supplies"],
+      "on": ["hitboxes", "hitParticles", "damageNumbers", "hitColor", "crosshair", "viewModel", "swing", "zoom", "sky", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "killEffect", "lowShield", "smallTotem", "session", "combo", "reach", "supplies", "hpTag", "outline", "hitPoint", "critSound", "weapon", "landing", "music", "smooth", "autoLight"],
       "values": { "hitboxes.style": "corners", "killEffect.style": "bolt", "hitParticles.shape": "heart", "sky.style": "storm", "crosshair.shape": "cross", "hitParticles.count": 8 }
     },
     {
       "id": "fps", "name": "Максимум FPS", "desc": "Самые лёгкие визуалы, всё лишнее выключено.", "theme": "mono",
-      "on": ["hitboxes", "crosshair", "viewModel", "zoom", "watermark", "keystrokes", "armor", "effects", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "entityDistance", "lowShield", "smallTotem", "supplies"],
+      "on": ["hitboxes", "crosshair", "viewModel", "zoom", "watermark", "keystrokes", "armor", "effects", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "entityDistance", "lowShield", "smallTotem", "supplies", "hpTag", "landing", "smooth", "autoLight"],
       "values": { "hitboxes.style": "box", "crosshair.shape": "cross", "fewParticles.keep": 10, "entityDistance.blocks": 32 }
     }
   ]
