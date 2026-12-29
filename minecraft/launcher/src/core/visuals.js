@@ -23,6 +23,8 @@ export function normalize(schema, raw) {
     modules: {},
     hud: raw?.hud && typeof raw.hud === 'object' ? raw.hud : {}
   };
+  // Избранное и музыка настраиваются в игре: лаунчер их не трогает, но и не теряет
+  for (const k of ['pins', 'music']) if (raw?.[k] && typeof raw[k] === 'object') out[k] = raw[k];
   for (const m of schema.modules) {
     const r = raw?.modules?.[m.id] || {};
     const o = { on: typeof r.on === 'boolean' ? r.on : m.on };
@@ -54,6 +56,7 @@ export const saveVisuals = async (schema, paths, cfg) => {
   if (disk) {
     const d = normalize(schema, disk);
     n.hud = d.hud;
+    for (const k of ['pins', 'music']) if (d[k]) n[k] = d[k];
     for (const [id, m] of Object.entries(n.modules)) {
       delete m.key;
       if (d.modules[id].key !== undefined) m.key = d.modules[id].key;

@@ -106,6 +106,11 @@ test('визуалы: мусор отбрасывается, клавиши и �
   }
   await saveVisuals(schema, m.paths, c);
   assert.deepEqual(JSON.parse(await fs.readFile(m.paths.visuals, 'utf8')), c);
+  // Избранное и музыку ведёт игра: из окна лаунчера они не теряются и не затираются
+  const game = { ...c, pins: ['sky'], music: { volume: 40 } };
+  await fs.writeFile(m.paths.visuals, JSON.stringify(game));
+  await saveVisuals(schema, m.paths, { ...c, pins: ['zoom'] });
+  assert.deepEqual(JSON.parse(await fs.readFile(m.paths.visuals, 'utf8')), game);
 });
 
 test('журнал: XML разбирается по кускам, токен скрыт', () => {

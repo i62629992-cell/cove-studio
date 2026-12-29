@@ -3,6 +3,7 @@
   "package": "studio.cove.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BlurMixin",
     "EntityRenderDispatcherMixin",
     "EquipmentLayerRendererMixin",
     "FogRendererMixin",
@@ -20,6 +21,9 @@
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
     "MusicManagerMixin",
+    "OutlineBufferMixin",
+    "OutlineCustomMixin",
+    "OutlineLevelMixin",
     "ParticleEngineMixin",
     "ScreenEffectRendererMixin",
     "SkyRendererMixin",
