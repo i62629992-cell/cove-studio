@@ -92,6 +92,9 @@ public final class VisualsTest implements FabricClientGameTest {
             if (step("sky")) sky();
             if (step("cross")) cross();
             if (step("menu")) menu();
+            if (step("outline")) outline();
+            if (step("blur")) blur();
+            if (step("shaders")) shaders();
             if (step("perf")) perf();
             if (step("file")) file(file);
         }
@@ -385,6 +388,169 @@ public final class VisualsTest implements FabricClientGameTest {
             Config.module("chinaHat").on = true;
             Config.module("chinaHat").key = -1;
         });
+    }
+
+    private static final String HUSK = "summon husk %s {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[%sf,0f]%s}";
+
+    private void husk(String at, int turn, String more) {
+        run(String.format(HUSK, at, turn, more));
+    }
+
+    /** Сколько на кадре точек цвета контура: в проверке он розовый, такого в мире нет. */
+    private int pink(String name) {
+        c.waitTicks(4);
+        Path file = c.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
+        try {
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(file.toFile());
+            int n = 0;
+            for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) {
+                int p = img.getRGB(x, y);
+                if ((p >> 16 & 255) > 170 && (p >> 8 & 255) < 70 && (p & 255) > 170) n++;
+            }
+            return n;
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** Остаётся только один визуал, интерфейс спрятан. */
+    private void only(String module) {
+        for (String id : Config.MODULES.keySet()) on(id, id.equals(module));
+        c.runOnClient(mc -> mc.options.hideGui = true);
+    }
+
+    /** Убирает всех существ вместе с телами, дымом и добычей. */
+    private void gone() {
+        run("tp @e[type=!player] 0 -150 0", "kill @e[type=!player]");
+        c.waitTicks(3);
+        run("kill @e[type=!player]");
+        c.waitTicks(3);
+    }
+
+    private void outline() {
+        only("outline");
+        set("outline", "mobs", true);
+        set("outline", "color", "#FF00FF");
+        set("outline", "target", "#FF00FF");
+        String armed = ",equipment:{head:{id:iron_helmet},chest:{id:diamond_chestplate},legs:{id:iron_leggings},feet:{id:diamond_boots},mainhand:{id:diamond_sword},offhand:{id:shield}}";
+        run("effect clear @a");
+        gone();
+        check(pink("outline-none") == 0, "без противников контура нет");
+        husk("-1.6 -60 4.5", 160, armed);
+        husk("1.4 -60 4.8", 180, ",equipment:{mainhand:{id:bow}}");
+        run("fill 1 -60 3 2 -60 3 stone", "fill 4 -60 6 6 -57 6 stone");
+        husk("5.5 -60 7.6", 180, "");
+        check(pink("outline") > 1500, "контур виден вокруг брони, меча и над низкой стеной");
+        gone();
+        husk("5.5 -60 7.6", 180, armed);
+        check(pink("outline-wall") == 0, "за сплошной стеной контура нет совсем");
+        run("fill 1 -60 3 6 -57 6 air");
+        check(pink("outline-open") > 200, "стену убрали, контур появился");
+        run("effect give @e[type=husk] invisibility 60");
+        c.waitTicks(20);
+        check(pink("outline-invisible") == 0, "невидимку контур не выдаёт, даже в броне");
+        gone();
+        husk("-0.3 -60 4.5", 180, armed);
+        husk("0.6 -60 6.5", 180, "");
+        run("setblock 1 -60 5 short_grass", "setblock 2 -60 5 tall_grass[half=lower]", "setblock 2 -59 5 tall_grass[half=upper]", "setblock 3 -60 5 oak_fence");
+        husk("2.5 -60 6.5", 180, "");
+        pink("outline-over");
+        gone();
+        run("fill -3 -60 4 5 -59 6 air", "fill -4 -60 3 -1 -58 3 glass", "fill 1 -60 7 5 -58 7 water[level=0]");
+        husk("-1.6 -60 4.5", 180, armed);
+        husk("1.8 -60 5", 180, armed);
+        pink("outline-water-glass");
+        gone();
+        run("fill -6 -60 3 9 -57 9 air");
+        husk("-0.6 -60 3.2", 180, armed);
+        husk("-5 -60 14", 180, armed);
+        husk("-9 -60 30", 180, armed);
+        set("outline", "color", "#FFFFFF");
+        set("outline", "target", "#FF4B4B");
+        run("tp @a 0.5 -60 0.5 22 5");
+        c.waitTicks(4);
+        shot("outline-aim");
+        set("outline", "width", 5);
+        run("tp @a 0.5 -60 0.5 12 0", "effect give @e[type=husk,limit=1,sort=nearest] glowing 60", "team add red", "team modify red color red", "team join red @e[type=husk]");
+        c.waitTicks(4);
+        shot("outline-wide-glow");
+        set("outline", "width", 2);
+        gone();
+        run("tp @a 0.5 -60 0.5 0 0", "summon mannequin -1 -60 3.6 {Rotation:[150f,0f],profile:{name:'Notch'},equipment:{mainhand:{id:netherite_sword}}}", "summon mannequin 1.6 -60 3.6 {Rotation:[-20f,0f],profile:{texture:'entity/player/wide/steve',cape:'entity/player/wide/alex',model:'wide'},equipment:{mainhand:{id:trident}}}");
+        c.waitTicks(10);
+        shot("outline-people");
+        in.resizeWindow(1000, 700);
+        c.waitTicks(5);
+        shot("outline-resize");
+        in.resizeWindow(1600, 900);
+        c.runOnClient(mc -> {
+            mc.resizeDisplay();
+            mc.reloadResourcePacks();
+        });
+        c.waitFor(mc -> mc.getOverlay() == null, 1200);
+        c.waitTicks(5);
+        shot("outline-reload");
+        c.runOnClient(mc -> mc.options.improvedTransparency().set(true));
+        run("fill -2 -60 6 3 -58 6 water[level=0]", "setblock 2 -60 2 blue_stained_glass", "setblock 2 -59 2 blue_stained_glass");
+        c.waitTicks(10);
+        shot("outline-fabulous");
+        c.runOnClient(mc -> mc.options.improvedTransparency().set(false));
+        c.waitTicks(5);
+        shot("outline-fancy");
+        run("fill -2 -60 2 3 -58 6 air");
+        c.runOnClient(mc -> mc.options.hideGui = false);
+        gone();
+    }
+
+    /** С пакетом шейдеров Iris (лежит в папке запуска) контур должен молча отключиться, размытие остаётся. */
+    private void shaders() {
+        if (!java.nio.file.Files.isDirectory(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("shaderpacks/test"))) return;
+        only("outline");
+        on("blur", true);
+        set("outline", "mobs", true);
+        set("outline", "color", "#FF00FF");
+        set("outline", "target", "#FF00FF");
+        gone();
+        husk("0.5 -60 4.5", 180, "");
+        check(pink("shaders") == 0, "с шейдерами контура нет, игра цела");
+        gone();
+    }
+
+    private void blur() {
+        only("blur");
+        gone();
+        run("effect clear @a", "fill 3 -60 8 4 -57 8 stone", "fill -5 -60 9 -4 -57 9 gold_block");
+        c.runOnClient(mc -> mc.options.hideGui = false);
+        set("blur", "power", 0.8);
+        c.waitTicks(30);
+        shot("blur-still");
+        c.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 9));
+        shot("blur-turn");
+        c.waitTicks(40);
+        double[] rest = difference("blur-rest", () -> on("blur", false), "blur-off");
+        check(rest[0] < 0.4, String.format("стоим на месте: след исчезает полностью, средняя разница %.3f, точек с заметной разницей %.4f%%", rest[0], rest[1]));
+        run("fill 3 -60 8 4 -57 8 air", "fill -5 -60 9 -4 -57 9 air");
+    }
+
+    /** Средняя разница яркости двух кадров и доля заметно отличающихся точек. Нижняя часть с рукой не считается. */
+    private double[] difference(String one, Runnable between, String two) {
+        Path a = c.takeScreenshot(TestScreenshotOptions.of(one).disableCounterPrefix());
+        between.run();
+        Path b = c.takeScreenshot(TestScreenshotOptions.of(two).disableCounterPrefix());
+        try {
+            java.awt.image.BufferedImage p = javax.imageio.ImageIO.read(a.toFile()), q = javax.imageio.ImageIO.read(b.toFile());
+            double sum = 0;
+            int n = 0, far = 0;
+            for (int y = p.getHeight() / 3; y < p.getHeight() * 0.6; y++) for (int x = 0; x < p.getWidth(); x++) {
+                int d = Math.abs((p.getRGB(x, y) >> 8 & 255) - (q.getRGB(x, y) >> 8 & 255));
+                sum += d;
+                n++;
+                if (d > 6) far++;
+            }
+            return new double[] {sum / n, far * 100.0 / n};
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private void perf() {

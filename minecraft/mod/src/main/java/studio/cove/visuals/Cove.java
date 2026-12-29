@@ -81,6 +81,7 @@ public final class Cove implements ClientModInitializer {
             Playtime.save();
             Config.flush();
         });
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(c -> Outline.render());
         // До воды и стекла: иначе они закрывают глубиной и хитбокс, и круги
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(c -> Scene.render());
         WorldRenderEvents.END_MAIN.register(c -> Scene.block());
