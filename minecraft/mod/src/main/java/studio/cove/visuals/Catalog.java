@@ -217,6 +217,7 @@ final class Catalog {
         keyRow(g, m, ix + 10, at, iw - 20);
         at += 38;
         if (m.id.equals("zoom")) at = note(g, "Приближение держится, пока нажата клавиша из настроек управления (по умолчанию C). Колёсико меняет силу.", ix, at, iw);
+        if (m.act) at = note(g, "Одно нажатие, один свап. На некоторых серверах свап клавишей запрещён правилами, проверьте их.", ix, at, iw);
         if (!m.settings.isEmpty()) {
             int top = at, box = tall.getOrDefault(m.id, 0);
             if (box > 0) ui.card(g, ix, top, iw, box, 9, 0);
@@ -250,7 +251,7 @@ final class Catalog {
     private void keyRow(GuiGraphics g, Config.Module m, int x, int y, int w) {
         String key = binding ? "нажмите клавишу…" : m.key < 0 ? "не назначена" : key(m.key);
         int kw = Draw.width(key) + 16, kx = x + w - kw + 4;
-        Controls.name(g, m.id.equals("zoom") ? "Включать визуал" : "Клавиша", x, y + 11, w - kw - 8);
+        Controls.name(g, m.id.equals("zoom") ? "Включать визуал" : m.act ? "Клавиша свапа" : "Клавиша", x, y + 11, w - kw - 8);
         float hot = ui.hot("key", kx, y + 5, kw, 20), k = ui.ease("binding", binding ? 1 : 0, 18);
         Draw.round(g, kx, y + 5, kw, 20, 7, Draw.mix(Draw.mix(0x14FFFFFF, 0x28FFFFFF, hot), Draw.alpha(Config.accent, 0.35f), k));
         if (k > 0.02f) Draw.outline(g, kx, y + 5, kw, 20, 7, Draw.alpha(Config.accent, k * (0.6f + 0.4f * (float) Math.sin(Cove.now() / 160.0))));

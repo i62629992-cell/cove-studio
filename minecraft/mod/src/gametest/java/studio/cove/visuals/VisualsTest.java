@@ -94,6 +94,7 @@ public final class VisualsTest implements FabricClientGameTest {
             if (step("weapon")) weapon();
             if (step("land")) land();
             if (step("base")) base();
+            if (step("swap")) swap();
             if (step("sky")) sky();
             if (step("cross")) cross();
             if (step("menu")) menu();
@@ -374,6 +375,71 @@ public final class VisualsTest implements FabricClientGameTest {
         arena();
     }
 
+    /** Что лежит на сервере: на груди, во второй руке, в слоте рюкзака. Клиент мог бы показать и то, чего нет. */
+    private String worn(int bag) {
+        c.waitTicks(6);
+        String server = world.getServer().computeOnServer(s -> kit(s.getPlayerList().getPlayers().getFirst(), bag)), client = c.computeOnClient(mc -> kit(mc.player, bag));
+        check(server.equals(client), "сервер и игра видят одно и то же: " + server);
+        return server;
+    }
+
+    private static String kit(net.minecraft.world.entity.player.Player p, int bag) {
+        return p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() + " " + p.getOffhandItem().getItem() + " " + p.getInventory().getItem(bag).getItem() + " " + p.getInventory().getSelectedSlot();
+    }
+
+    private void swap() {
+        run("clear @a", "item replace entity @a armor.chest with netherite_chestplate", "item replace entity @a weapon.offhand with totem_of_undying", "item replace entity @a hotbar.0 with diamond_sword",
+            "item replace entity @a hotbar.1 with golden_apple 12", "item replace entity @a hotbar.4 with firework_rocket 64", "item replace entity @a inventory.3 with shield", "item replace entity @a inventory.5 with elytra",
+            "item replace entity @a inventory.6 with elytra[damage=431]", "item replace entity @a inventory.7 with iron_chestplate");
+        c.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+        String m = "minecraft:";
+        check(worn(14).equals(m + "netherite_chestplate " + m + "totem_of_undying " + m + "elytra 0"), "до свапа всё на местах");
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(14).equals(m + "elytra " + m + "totem_of_undying " + m + "netherite_chestplate 0"), "X надевает целые элитры из рюкзака");
+        shot("swap-elytra");
+        check(c.computeOnClient(mc -> mc.player.getInventory().getItem(1).getCount()) == 12, "соседний слот панели остался как был");
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(14).equals(m + "netherite_chestplate " + m + "totem_of_undying " + m + "elytra 0"), "X возвращает лучший нагрудник");
+        in.pressKey(GLFW.GLFW_KEY_G);
+        check(worn(12).equals(m + "netherite_chestplate " + m + "shield " + m + "totem_of_undying 0"), "G меняет тотем на щит");
+        shot("swap-hand");
+        in.pressKey(GLFW.GLFW_KEY_G);
+        check(worn(12).equals(m + "netherite_chestplate " + m + "totem_of_undying " + m + "shield 0"), "G возвращает тотем");
+        // На бегу и сразу с фейерверком, элитры на панели
+        set("elytra", "rocket", true);
+        run("item replace entity @a inventory.5 with air", "item replace entity @a hotbar.7 with elytra");
+        c.waitTicks(4);
+        in.holdKey(o -> o.keyUp);
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(7).equals(m + "elytra " + m + "totem_of_undying " + m + "netherite_chestplate 4"), "на бегу: элитры надеты, фейерверк в руке");
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(7).equals(m + "netherite_chestplate " + m + "totem_of_undying " + m + "elytra 0"), "нагрудник надет, в руке снова меч");
+        in.releaseKey(o -> o.keyUp);
+        set("elytra", "rocket", false);
+        // Нечего менять, выключено, снять нельзя, открыто окно
+        run("item replace entity @a inventory.3 with air", "item replace entity @a hotbar.7 with air");
+        c.waitTicks(4);
+        in.pressKey(GLFW.GLFW_KEY_G);
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(7).equals(m + "netherite_chestplate " + m + "totem_of_undying " + m + "air 0"), "без щита и целых элитр ничего не меняется");
+        shot("swap-none");
+        run("item replace entity @a hotbar.7 with elytra", "item replace entity @a armor.chest with diamond_chestplate[enchantments={binding_curse:1}]");
+        c.waitTicks(4);
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(7).equals(m + "diamond_chestplate " + m + "totem_of_undying " + m + "elytra 0"), "проклятый нагрудник остаётся");
+        run("item replace entity @a armor.chest with diamond_chestplate");
+        on("elytra", false);
+        c.waitTicks(4);
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(7).equals(m + "diamond_chestplate " + m + "totem_of_undying " + m + "elytra 0"), "выключенный свап не работает");
+        on("elytra", true);
+        c.runOnClient(mc -> mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
+        in.pressKey(GLFW.GLFW_KEY_X);
+        check(worn(7).equals(m + "diamond_chestplate " + m + "totem_of_undying " + m + "elytra 0"), "в чате клавиша не срабатывает");
+        c.runOnClient(mc -> mc.setScreen(null));
+        arena();
+    }
+
     /** Метка падения должна совпасть с местом, где игрок и правда приземлился. */
     private void land() {
         run("kill @e[type=!player]", "effect give @a resistance infinite 4", "fill 3 -60 3 5 -58 5 minecraft:stone_bricks");
@@ -618,6 +684,12 @@ public final class VisualsTest implements FabricClientGameTest {
         c.runOnClient(mc -> Config.module("chinaHat").key = GLFW.GLFW_KEY_KP_7);
         boolean hat = c.computeOnClient(mc -> Config.module("chinaHat").on);
         in.holdKeyFor(GLFW.GLFW_KEY_KP_7, 3);
+        c.waitTicks(3);
+        check(hat != c.computeOnClient(mc -> Config.module("chinaHat").on), "зажатая клавиша переключает один раз");
+        in.pressKey(GLFW.GLFW_KEY_KP_7);
+        c.waitTicks(3);
+        check(hat == c.computeOnClient(mc -> Config.module("chinaHat").on), "короткое нажатие не теряется");
+        in.pressKey(GLFW.GLFW_KEY_KP_7);
         c.waitTicks(3);
         check(hat != c.computeOnClient(mc -> Config.module("chinaHat").on), "клавиша визуала переключает его");
         shot("notice");

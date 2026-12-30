@@ -1,7 +1,9 @@
 package studio.cove.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -27,6 +29,7 @@ public final class Cove implements ClientModInitializer {
     public static final KeyMapping ZOOM = new KeyMapping("key.cove.zoom", otherZoom() ? GLFW.GLFW_KEY_UNKNOWN : GLFW.GLFW_KEY_C, KEYS);
     public static final KeyMapping MUSIC = new KeyMapping("key.cove.music", GLFW.GLFW_KEY_UNKNOWN, KEYS), MUSIC_NEXT = new KeyMapping("key.cove.music_next", GLFW.GLFW_KEY_UNKNOWN, KEYS);
     private static final Set<String> HELD = new HashSet<>();
+    private static final List<Config.Module> PRESSED = new ArrayList<>();
     private static int age;
 
     /** Стоит ли рядом хотя бы один из этих модов. */
@@ -104,12 +107,24 @@ public final class Cove implements ClientModInitializer {
 
     /** Клавиши, назначенные визуалам в меню. */
     static void toggles(Minecraft mc) {
+        for (Config.Module m : PRESSED) {
+            if (!m.act) toggle(m);
+            else if (m.on) Swap.press(mc, m);
+        }
+        PRESSED.clear();
+        // Клавиша, зажатая ещё в чате, тоже на учёте: её повторы нажатием не считаем
         for (Config.Module m : Config.MODULES.values()) {
             if (m.key < 0) continue;
-            // Клавишу, зажатую ещё в чате или вместе с F3, нажатием не считаем
-            if (!InputConstants.isKeyDown(mc.getWindow(), m.key)) HELD.remove(m.id);
-            else if (HELD.add(m.id) && mc.screen == null && !InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_F3)) toggle(m);
+            if (InputConstants.isKeyDown(mc.getWindow(), m.key)) HELD.add(m.id);
+            else HELD.remove(m.id);
         }
+    }
+
+    /** Нажатие приходит сразу от игры, поэтому не теряется, даже если клавишу отпустили раньше следующего тика. */
+    public static void pressed(InputConstants.Key key) {
+        Minecraft mc = Minecraft.getInstance();
+        if (key.getType() != InputConstants.Type.KEYSYM || mc.player == null || mc.screen != null || InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_F3)) return;
+        for (Config.Module m : Config.MODULES.values()) if (m.key >= 0 && m.key == key.getValue() && HELD.add(m.id)) PRESSED.add(m);
     }
 
     public static void toggle(Config.Module m) {

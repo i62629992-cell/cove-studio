@@ -648,14 +648,18 @@ public final class Hud {
 
     // ------------------------------------------------------------ уведомления
 
-    private record Notice(String text, boolean on, long born) {}
+    private record Notice(String text, String sub, boolean on, long born) {}
 
     private static final List<Notice> NOTICES = new ArrayList<>();
 
     static void notice(String text, boolean on) {
+        notice(text, on ? "включено" : "выключено", on);
+    }
+
+    static void notice(String text, String sub, boolean on) {
         if (!NOTIFY.on) return;
         NOTICES.removeIf(n -> n.text.equals(text));
-        NOTICES.add(new Notice(text, on, Cove.now()));
+        NOTICES.add(new Notice(text, sub, on, Cove.now()));
         while (NOTICES.size() > 4) NOTICES.removeFirst();
     }
 
@@ -667,7 +671,7 @@ public final class Hud {
             Notice n = NOTICES.get(i);
             float t = (now - n.born) / 2200f, in = Math.min(1, t * 10), out = Math.min(1, (1 - t) * 8);
             float k = 1 - (1 - in) * (1 - in);
-            String s = n.on ? "включено" : "выключено";
+            String s = n.sub;
             int w = 24 + Math.max(Draw.width(n.text), Draw.width(s)) + 8;
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() - (w + 6) * k, y);

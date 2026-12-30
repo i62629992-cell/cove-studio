@@ -47,6 +47,8 @@ def rules = [
     [/UI_BUTTON_CLICK\.value\(\)/, 'UI_BUTTON_CLICK'],
     [/forUI\((SoundEvent\.create\w+\(Cove\.id\(id\)\))/, 'forUI(net.minecraft.core.Holder.direct($1)'],
     [/VanillaHudElements\.STATUS_EFFECTS/, 'VanillaHudElements.MOB_EFFECTS'],
+    [/handleInventoryMouseClick\(/, 'handleContainerInput('],
+    [/\bClickType\b/, 'ContainerInput'],
     // Клавиши и мышь: игра перешла с GLFW на SDL, номера другие
     [/import org\.lwjgl\.glfw\.GLFW;/, 'import com.mojang.blaze3d.platform.InputConstants;'],
     [/GLFW\.GLFW_KEY_UNKNOWN/, '0'],

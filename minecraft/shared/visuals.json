@@ -214,6 +214,21 @@
       "settings": []
     },
     {
+      "id": "swap", "cat": "player", "on": true, "press": "g", "name": "Автосвап",
+      "desc": "Клавиша меняет предмет во второй руке: тотем на щит и обратно.",
+      "settings": [
+        { "id": "first", "type": "enum", "name": "Первый предмет", "options": [["totem", "Тотем"], ["head", "Шар"], ["shield", "Щит"], ["apple", "Яблоко"], ["god", "Чарка"], ["rocket", "Фейерверк"], ["crystal", "Кристалл"]], "def": "totem" },
+        { "id": "second", "type": "enum", "name": "Второй предмет", "options": [["totem", "Тотем"], ["head", "Шар"], ["shield", "Щит"], ["apple", "Яблоко"], ["god", "Чарка"], ["rocket", "Фейерверк"], ["crystal", "Кристалл"]], "def": "shield" }
+      ]
+    },
+    {
+      "id": "elytra", "cat": "player", "on": true, "press": "x", "name": "Свап элитр",
+      "desc": "Клавиша надевает элитры вместо нагрудника и нагрудник вместо элитр.",
+      "settings": [
+        { "id": "rocket", "type": "bool", "name": "Сразу брать фейерверк", "def": false }
+      ]
+    },
+    {
       "id": "weapon", "cat": "player", "on": true, "name": "Своё оружие",
       "desc": "Новые модели мечей, топоров и булавы. Видны только вам.",
       "settings": [
@@ -477,22 +492,22 @@
   "presets": [
     {
       "id": "video", "name": "Как в видео", "desc": "Контур, призраки, здоровье под ником, катана и яблоки за победу.", "theme": "amethyst",
-      "on": ["outline", "hpTag", "hitPoint", "hitParticles", "damageNumbers", "targetMark", "hitColor", "crosshair", "critSound", "killEffect", "jumpCircles", "viewModel", "swing", "weapon", "landing", "lowShield", "smallTotem", "zoom", "sky", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "session", "combo", "supplies", "music", "smooth", "noHurtCam", "lowFire", "noWeather", "fewParticles", "blur", "autoLight", "sprint", "shield", "pingTab"],
+      "on": ["outline", "hpTag", "hitPoint", "hitParticles", "damageNumbers", "targetMark", "hitColor", "crosshair", "critSound", "killEffect", "jumpCircles", "viewModel", "swing", "weapon", "landing", "lowShield", "smallTotem", "zoom", "sky", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "session", "combo", "supplies", "music", "smooth", "noHurtCam", "lowFire", "noWeather", "fewParticles", "blur", "autoLight", "sprint", "shield", "pingTab", "swap", "elytra"],
       "values": { "outline.color": "#FFFFFF", "targetMark.style": "orbit", "jumpCircles.style": "ring", "killEffect.style": "loot", "weapon.style": "katana", "sky.style": "night", "crosshair.shape": "cross", "hitParticles.shape": "glow" }
     },
     {
       "id": "glow", "name": "Сияние", "desc": "Синее небо, шляпа, огоньки и волны под ногами.", "theme": "ice",
-      "on": ["hitboxes", "hitParticles", "damageNumbers", "targetMark", "rangeCircle", "hitColor", "crosshair", "chinaHat", "jumpCircles", "trail", "viewModel", "swing", "zoom", "sky", "ambient", "fog", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "wings", "killEffect", "lowShield", "smallTotem", "session", "combo", "supplies", "hpTag", "outline", "critSound", "weapon", "landing", "music", "smooth", "autoLight", "sprint", "shield", "pingTab"],
+      "on": ["hitboxes", "hitParticles", "damageNumbers", "targetMark", "rangeCircle", "hitColor", "crosshair", "chinaHat", "jumpCircles", "trail", "viewModel", "swing", "zoom", "sky", "ambient", "fog", "blockOutline", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "wings", "killEffect", "lowShield", "smallTotem", "session", "combo", "supplies", "hpTag", "outline", "critSound", "weapon", "landing", "music", "smooth", "autoLight", "sprint", "shield", "pingTab", "swap", "elytra"],
       "values": { "hitboxes.style": "glow", "chinaHat.style": "cone", "killEffect.style": "burst", "hitParticles.shape": "glow", "jumpCircles.style": "grid", "sky.style": "night", "crosshair.shape": "star", "ambient.shape": "glow", "ambient.count": 100 }
     },
     {
       "id": "pvp", "name": "Дуэль", "desc": "Только то, что помогает в бою: хитбоксы, цель, броня.", "theme": "ruby",
-      "on": ["hitboxes", "hitParticles", "damageNumbers", "hitColor", "crosshair", "viewModel", "swing", "zoom", "sky", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "killEffect", "lowShield", "smallTotem", "session", "combo", "reach", "supplies", "hpTag", "outline", "hitPoint", "critSound", "weapon", "landing", "music", "smooth", "autoLight", "sprint", "shield", "pingTab"],
+      "on": ["hitboxes", "hitParticles", "damageNumbers", "hitColor", "crosshair", "viewModel", "swing", "zoom", "sky", "watermark", "keystrokes", "armor", "effects", "targetHud", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "killEffect", "lowShield", "smallTotem", "session", "combo", "reach", "supplies", "hpTag", "outline", "hitPoint", "critSound", "weapon", "landing", "music", "smooth", "autoLight", "sprint", "shield", "pingTab", "swap", "elytra"],
       "values": { "hitboxes.style": "corners", "killEffect.style": "bolt", "hitParticles.shape": "heart", "sky.style": "storm", "crosshair.shape": "cross", "hitParticles.count": 8 }
     },
     {
       "id": "fps", "name": "Максимум FPS", "desc": "Самые лёгкие визуалы, всё лишнее выключено.", "theme": "mono",
-      "on": ["hitboxes", "crosshair", "viewModel", "zoom", "watermark", "keystrokes", "armor", "effects", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "entityDistance", "lowShield", "smallTotem", "supplies", "hpTag", "landing", "smooth", "autoLight", "sprint", "shield", "pingTab"],
+      "on": ["hitboxes", "crosshair", "viewModel", "zoom", "watermark", "keystrokes", "armor", "effects", "notify", "noHurtCam", "lowFire", "noWeather", "fewParticles", "entityDistance", "lowShield", "smallTotem", "supplies", "hpTag", "landing", "smooth", "autoLight", "sprint", "shield", "pingTab", "swap", "elytra"],
       "values": { "hitboxes.style": "box", "crosshair.shape": "cross", "fewParticles.keep": 10, "entityDistance.blocks": 32 }
     }
   ]

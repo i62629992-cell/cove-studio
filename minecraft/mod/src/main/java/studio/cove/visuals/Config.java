@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -105,7 +106,8 @@ public final class Config {
 
     public static final class Module {
         public final String id, cat, name, desc;
-        public final boolean hud;
+        /** Клавиша не включает визуал, а делает его действие. */
+        public final boolean hud, act;
         public final Map<String, Setting> settings = new LinkedHashMap<>();
         public boolean on;
         public int key = -1;
@@ -116,6 +118,8 @@ public final class Config {
             name = o.get("name").getAsString();
             desc = o.get("desc").getAsString();
             hud = o.has("hud") && o.get("hud").getAsBoolean();
+            act = o.has("press");
+            if (act) key = InputConstants.getKey("key.keyboard." + o.get("press").getAsString()).getValue();
             on = o.get("on").getAsBoolean();
             for (JsonElement e : o.getAsJsonArray("settings")) {
                 Setting s = new Setting(e.getAsJsonObject());
